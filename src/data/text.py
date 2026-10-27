@@ -6,6 +6,8 @@
 Mặc định theo kiểu ViReCAX: các trường xếp theo 4 nhóm TITLE → DESC → COMPANY → OTHER,
 mỗi trường có tên đứng trước ("Tiêu đề: ..."), trường thiếu ghi "(trống)".
 Hàm chỉ ghép, không làm sạch (bỏ HTML, NFC, chữ thường... là việc của clean.py).
+ViReCAX phân cách bằng [SEP]; mặc định ở đây là " | " (cho TF-IDF), với PhoBERT
+truyền sep=" </s> ".
 
     python -m src.data.text      # in ví dụ và thống kê độ dài
 """
@@ -35,8 +37,9 @@ MARKERS = {
 }
 
 DEFAULT_ORDER = tuple(f for group in ASPECT_FIELDS.values() for f in group)
-# phone và contact_name đã bị tác giả che (09XXXXXX08, M.D) nên mặc định không đưa vào.
-DEFAULT_FIELDS = tuple(f for f in DEFAULT_ORDER if f not in ("phone", "contact_name"))
+# Mặc định dùng đủ mọi trường như ViReCAX. phone và contact_name đã bị tác giả che
+# (09XXXXXX08, M.D) nhưng vẫn giữ: có hay không có liên hệ cũng là tín hiệu.
+DEFAULT_FIELDS = DEFAULT_ORDER
 
 # Cột nhãn: đưa vào văn bản là rò rỉ nhãn.
 LABEL_COLS = ("label", "explanation", "title_aspect", "desc_aspect",

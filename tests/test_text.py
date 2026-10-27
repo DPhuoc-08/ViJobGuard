@@ -35,9 +35,11 @@ def test_custom_order():
     assert text == "Công ty: (trống) | Tiêu đề: Tuyển kế toán"
 
 
-def test_masked_contact_fields_excluded_by_default():
-    text = build_text({**ROW, "phone": "09XXXXXX08", "contact_name": "M.D"})
-    assert "09XXXXXX08" not in text and "Người liên hệ" not in text
+def test_all_fields_used_by_default_like_virecax():
+    text = build_text({**ROW, "phone": "09XXXXXX08"})
+    assert "Điện thoại: 09XXXXXX08" in text
+    assert "Người liên hệ: (trống)" in text
+    assert text.endswith("Tuổi tối đa: (trống)")
 
 
 def test_label_columns_rejected():
