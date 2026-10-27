@@ -1,0 +1,26 @@
+# Dữ liệu ViReCAX: không bao giờ đưa lên repo (User Agreement)
+/data/
+*.csv
+*.tsv
+*.xlsx
+*.parquet
+*.pkl
+*.zip
+!reports/progress1/results.csv
+
+# Mô hình, cache
+checkpoints/
+*.pt
+*.bin
+*.safetensors
+vncorenlp/
+
+# Môi trường
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.DS_Store
+.vscode/
+.idea/
