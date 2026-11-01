@@ -16,10 +16,10 @@ Bộ chia đã đóng băng nằm ở Kaggle dataset private `dphuoc08/vijobguar
 ```bash
 uv pip install kaggle
 # kaggle.com → Settings → API → Create New Token, lưu giá trị token vào ~/.kaggle/access_token, chmod 600
-kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v1 --unzip
+kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v2 --unzip
 ```
 
-Đọc bằng `load_v1("train")` (`src/data/split.py`). Mô tả cột và checksum: [docs/data_card.md](docs/data_card.md).
+Đọc bằng `load_data("train")` (`src/data/split.py`; bản hiện hành là v2, `load_v1()` vẫn đọc được v1). Mô tả cột và checksum: [docs/data_card.md](docs/data_card.md).
 
 ## Cấu trúc
 

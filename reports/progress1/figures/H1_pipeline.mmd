@@ -1,0 +1,25 @@
+%%{init: {"flowchart": {"wrappingWidth": 360}}}%%
+%% H1: sơ đồ quy trình xử lý dữ liệu (báo cáo tiến độ 1, mục 3). Số liệu lấy từ B2.
+%% Dựng lại PNG: npx -y @mermaid-js/mermaid-cli -i H1_pipeline.mmd -o H1_pipeline.png -b white -s 2
+flowchart TB
+    raw["<b>Dữ liệu ViReCAX</b> (data/raw)<br/>train 8.437 · val 1.205 · test 2.412<br/>tổng 12.054 tin, 26 cột"]
+    load["<b>load.py</b><br/>kiểm tra cột, nhãn, mã tin không trùng"]
+    clean["<b>clean.py</b><br/>làm sạch nền: bỏ HTML, NFC, gộp khoảng trắng, sửa mã che<br/>P0: bỏ emoji, chữ thường, giữ stopword"]
+    dedup["<b>dedup.py</b><br/>trùng hoàn toàn (md5): 0 tin<br/>gần trùng: cosine TF-IDF ký tự 3–5-gram ≥ 0,7<br/>(ngưỡng chọn bằng đọc tay)<br/>→ cluster_id (10.349 cụm)"]
+    drop["<b>Loại khỏi val/test</b><br/>tin có tin train giống ≥ 0,7<br/>val −205 · test −424"]
+    split["<b>split.py: bộ chia v2</b><br/>train 8.437 · val 1.000 · test 1.988<br/>tổng 11.425 tin · fold 0–4 theo cụm · MD5SUMS"]
+
+    raw --> load --> clean --> dedup --> drop --> split
+
+    split -->|text| base["Baseline TF-IDF + LR"]
+    split -->|"text → VnCoreNLP, ≤ 256 token"| phobert["PhoBERT"]
+    split -->|text_base| risk["Đặc trưng rủi ro<br/>chữ bị che giấu"]
+    split -->|"text_base của test"| ocr["Dựng ảnh cho OCR"]
+    drop -.->|removed.csv| b9["B9: F1 trước/sau khử trùng"]
+
+    classDef step fill:#eef3fb,stroke:#3b6db3,color:#1b2a41
+    classDef out fill:#f6f6f6,stroke:#888,color:#222
+    classDef cut fill:#fdf0ec,stroke:#c0583a,color:#4a1d10
+    class raw,load,clean,dedup,split step
+    class drop cut
+    class base,phobert,risk,ocr,b9 out
