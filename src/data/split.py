@@ -1,20 +1,24 @@
-"""Chia tập và đóng băng dữ liệu v1 (plan-to-w6.md, quyết định 3 và mục 3).
+"""Chia tập và đóng băng dữ liệu (plan-to-w6.md, quyết định 3 và mục 3). Bản hiện hành: v2.
+
+- v1 (29/10): loại tin val/test có tin train giống ≥ 0,9.
+- v2 (01/11): ngưỡng 0,7, chọn bằng đọc tay hai vòng (#8). Train không đổi; val/test, cluster_id, fold đổi.
 
 Giữ bộ chia gốc của ViReCAX, bỏ các tin dedup() đánh dấu loại (drop_reason khác ""),
 và gán sẵn fold 5-fold CV cho train (StratifiedGroupKFold theo cluster_id, phân tầng
 theo nhãn, seed 42) để cả nhóm chạy CV trên cùng một cách chia.
 
-Ghi ra data/splits/v1/:
+Ghi ra data/splits/<VERSION>/:
 - train.csv, val.csv, test.csv: trường đã làm sạch nền, các cột nhãn (Task 1–3),
   text_orig / text_base / text, cluster_id, cluster_size, max_sim_train, fold (-1 ngoài train).
 - removed.csv: các tin bị loại, thêm cột drop_reason (dựng B2; đo F1 trước/sau khử trùng).
 - MD5SUMS: checksum của 4 file trên.
 và reports/progress1/figures/B2_funnel.md, B3_label_dist.md.
 
-    python -m src.data.split           # tạo v1; dừng nếu v1 đã có
-    python -m src.data.split --check   # dựng lại từ data/raw/, so checksum với v1 đã đóng băng
+    python -m src.data.split           # tạo VERSION; dừng nếu thư mục đã có
+    python -m src.data.split --check   # dựng lại từ data/raw/, so checksum với bản đã đóng băng
 
-Đọc v1:  from src.data.split import load_v1;  train = load_v1("train")
+Đọc:  from src.data.split import load_data;  train = load_data("train")   # bản hiện hành
+      load_data("train", version="v1")                                    # bản cũ
 """
 import argparse
 import hashlib
@@ -33,7 +37,7 @@ from src.data.text import DEFAULT_ORDER
 ROOT = Path(__file__).resolve().parents[2]
 SPLITS_DIR = ROOT / "data" / "splits"
 FIGURES_DIR = ROOT / "reports" / "progress1" / "figures"
-VERSION = "v1"
+VERSION = "v2"
 N_FOLDS = 5
 SEED = 42
 
@@ -93,16 +97,24 @@ def write_splits(splits: dict[str, pd.DataFrame], dest: Path) -> dict[str, str]:
     return sums
 
 
-def load_v1(split: str, splits_dir: Path = SPLITS_DIR / VERSION, verify: bool = True) -> pd.DataFrame:
-    """Đọc một file của v1 ("train", "val", "test" hoặc "removed"). Mặc định kiểm tra
-    checksum để chắc đang dùng đúng bản đã đóng băng."""
-    path = Path(splits_dir) / f"{split}.csv"
+def load_data(split: str, version: str = VERSION, splits_dir: Path | None = None,
+              verify: bool = True) -> pd.DataFrame:
+    """Đọc một file ("train", "val", "test" hoặc "removed") của bản đã đóng băng. Mặc định
+    kiểm tra checksum để chắc đang dùng đúng bản. splits_dir: thư mục chứa file, mặc định
+    data/splits/<version>/ (trên Kaggle Notebook truyền /kaggle/input/vijobguard-data)."""
+    splits_dir = Path(splits_dir) if splits_dir else SPLITS_DIR / version
+    path = splits_dir / f"{split}.csv"
     if verify and file_md5(path) != read_md5sums(splits_dir).get(path.name):
-        raise ValueError(f"{path.name}: checksum mismatch, not the frozen {VERSION} file")
+        raise ValueError(f"{path.name}: checksum mismatch, not the frozen {version} file")
     df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
     df[list(INT_COLS)] = df[list(INT_COLS)].astype(int)
     df["max_sim_train"] = df["max_sim_train"].astype(float)
     return df
+
+
+def load_v1(split: str, splits_dir: Path | None = None, verify: bool = True) -> pd.DataFrame:
+    """Đọc bản v1 (giữ cho code viết trước khi có v2)."""
+    return load_data(split, "v1", splits_dir, verify)
 
 
 def funnel(out: pd.DataFrame) -> pd.DataFrame:

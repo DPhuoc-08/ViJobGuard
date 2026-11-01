@@ -4,7 +4,7 @@ import pytest
 
 from src.data.dedup import dedup
 from src.data.load import ASPECT_COLS
-from src.data.split import FILES, assign_folds, load_v1, make_splits, write_splits
+from src.data.split import FILES, assign_folds, load_data, make_splits, write_splits
 from tests.test_dedup import DF
 
 # Fixture của test_dedup chưa có các cột nhãn Task 2–3.
@@ -36,10 +36,10 @@ def test_write_then_load_roundtrip_and_checksum(tmp_path):
     write_splits(splits, tmp_path)
     assert {p.name for p in tmp_path.iterdir()} == {*FILES, "MD5SUMS"}
 
-    train = load_v1("train", tmp_path)
+    train = load_data("train", splits_dir=tmp_path)
     assert train["cluster_id"].dtype.kind == "i"
     assert train["text"].tolist() == splits["train"]["text"].tolist()
 
     (tmp_path / "train.csv").write_text("tampered\n")
     with pytest.raises(ValueError, match="checksum"):
-        load_v1("train", tmp_path)
+        load_data("train", splits_dir=tmp_path)

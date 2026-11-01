@@ -5,7 +5,9 @@ không ghi "(trống)" (nếu giữ phần khung này, hai tin ngắn khác nhau
 rồi chuẩn hóa P0.
 
 - Trùng hoàn toàn: cùng hash nội dung.
-- Gần trùng: cosine TF-IDF ký tự (char_wb 3–5-gram, IDF học trên train) ≥ ngưỡng (0,9).
+- Gần trùng: cosine TF-IDF ký tự (char_wb 3–5-gram, IDF học trên train) ≥ ngưỡng (0,7).
+  Ngưỡng chọn bằng đọc tay hai vòng (#8): mọi cặp ≥ 0,7 đều là cùng một tin (28/28), dưới 0,7
+  thì phần lớn là hai tin khác nhau. v1 dùng 0,9.
 - cluster_id: thành phần liên thông của đồ thị (trùng hoàn toàn ∪ gần trùng), tính trên
   cả ba tập, để chia CV theo nhóm.
 - Loại: bản trùng hoàn toàn cùng nhãn trong cùng một tập (giữ bản đầu); tin val/test có
@@ -30,8 +32,9 @@ from src.data.clean import normalize_p0
 from src.data.text import DEFAULT_FIELDS, build_texts
 
 INTERIM_DIR = Path(__file__).resolve().parents[2] / "data" / "interim"
-THRESHOLD = 0.9
-THRESHOLDS = (0.8, 0.9, 0.95)  # các ngưỡng so sánh trong B9
+THRESHOLD = 0.7
+THRESHOLDS = (0.7, 0.8, 0.9, 0.95)  # các ngưỡng so sánh trong B9
+REVIEW_BANDS = ((0.9, 0.95), (0.8, 0.9))  # hai khoảng của vòng đọc tay 1 (#8)
 VECTORIZER_KW = dict(analyzer="char_wb", ngram_range=(3, 5), min_df=2,
                      sublinear_tf=True, dtype=np.float32)
 
@@ -82,14 +85,16 @@ def similarity_pairs(texts: np.ndarray, is_train: np.ndarray, min_sim: float = m
 
 def dedup(df: pd.DataFrame, threshold: float = THRESHOLD) -> tuple[pd.DataFrame, pd.DataFrame]:
     """df từ preprocess(). Trả về (df thêm cột content_hash, loose_hash, max_sim_train,
-    cluster_id, cluster_size, drop_reason; bảng mọi cặp có cosine ≥ min(THRESHOLDS)).
+    cluster_id, cluster_size, drop_reason; bảng mọi cặp có cosine ≥ min(threshold, *THRESHOLDS)).
     Không xóa dòng nào: lọc bằng drop_reason == ""."""
     out = df.reset_index(drop=True)
     content = content_text(out)
     out["content_hash"] = content.map(md5)
     out["loose_hash"] = content_text(out, LOOSE_FIELDS).map(loose_text).map(md5)
     is_train = (out["split"] == "train").to_numpy()
-    pairs, out["max_sim_train"] = similarity_pairs(content.to_numpy(), is_train)
+    # Lấy cặp tới ngưỡng thấp nhất cần dùng; nếu không, ngưỡng < min(THRESHOLDS) sẽ thiếu cạnh khi dựng cụm.
+    pairs, out["max_sim_train"] = similarity_pairs(content.to_numpy(), is_train,
+                                                   min_sim=min(threshold, *THRESHOLDS))
 
     # Cạnh của đồ thị: mỗi bản trùng hoàn toàn nối với bản đầu tiên, cộng các cặp gần trùng.
     first = out.index.to_series().groupby(out["content_hash"]).transform("min").to_numpy()
@@ -162,11 +167,10 @@ def report(out: pd.DataFrame, pairs: pd.DataFrame) -> None:
 
 
 def review_sample(out: pd.DataFrame, pairs: pd.DataFrame, n: int = 10, seed: int = 42) -> pd.DataFrame:
-    """n cặp ngay trên ngưỡng [0,9; 0,95) và n cặp ngay dưới [0,8; 0,9) để đọc tay."""
-    bands = [(THRESHOLD, max(THRESHOLDS)), (min(THRESHOLDS), THRESHOLD)]
+    """n cặp ở mỗi khoảng trong REVIEW_BANDS ([0,9; 0,95) và [0,8; 0,9)) để đọc tay."""
     picks = [pairs[(pairs["sim"] >= lo) & (pairs["sim"] < hi)]
              .sample(min(n, ((pairs["sim"] >= lo) & (pairs["sim"] < hi)).sum()), random_state=seed)
-             for lo, hi in bands]
+             for lo, hi in REVIEW_BANDS]
     sample = pd.concat(picks, ignore_index=True)
     named = describe_pairs(out, sample)
     named["text_a"] = out.loc[sample["i"], "text"].str[:1500].to_numpy()
@@ -187,5 +191,10 @@ if __name__ == "__main__":
             "max_sim_train", "cluster_id", "cluster_size", "drop_reason"]
     out[cols].to_csv(INTERIM_DIR / "dedup.csv", index=False)
     describe_pairs(out, pairs).to_csv(INTERIM_DIR / "near_pairs.csv", index=False)
-    review_sample(out, pairs).to_csv(INTERIM_DIR / "review_pairs.csv", index=False)
-    print(f"\nWrote dedup.csv, near_pairs.csv, review_pairs.csv to {INTERIM_DIR}")
+    print(f"\nWrote dedup.csv, near_pairs.csv to {INTERIM_DIR}")
+    review = INTERIM_DIR / "review_pairs.csv"
+    if review.exists():  # đã có kết quả đọc tay, không ghi đè
+        print(f"Kept existing {review.name} (holds manual labels)")
+    else:
+        review_sample(out, pairs).to_csv(review, index=False)
+        print(f"Wrote {review.name}")
