@@ -11,6 +11,16 @@ uv pip install -r requirements.txt
 
 Tải `train.csv`, `dev.csv`, `test.csv` từ Drive nhóm vào `data/raw/`. **Không commit dữ liệu.**
 
+Bộ chia đã đóng băng nằm ở Kaggle dataset private `dphuoc08/vijobguard-data` (nhờ Phước thêm tài khoản Kaggle của bạn). Tải về:
+
+```bash
+uv pip install kaggle
+# kaggle.com → Settings → API → Create New Token, lưu giá trị token vào ~/.kaggle/access_token, chmod 600
+kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v1 --unzip
+```
+
+Đọc bằng `load_v1("train")` (`src/data/split.py`). Mô tả cột và checksum: [docs/data_card.md](docs/data_card.md).
+
 ## Cấu trúc
 
 - `src/data`: đọc, làm sạch, khử trùng lặp, chia tập (Phước)
