@@ -5,3 +5,14 @@ matplotlib
 seaborn
 jupyter
 pytest
+
+# Separate OCR dependencies; inference versions are recorded in each run.
+paddlepaddle>=3.0,<4
+paddleocr>=3.0,<4
+vietocr==0.3.13
+torchvision
+# VietOCR's legacy gdown dependency imports pkg_resources.
+setuptools<81
+jiwer>=3,<5
+opencv-python
+Pillow
