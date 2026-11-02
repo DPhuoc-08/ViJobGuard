@@ -21,6 +21,14 @@ kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v1 --unzip
 
 Đọc bằng `load_v1("train")` (`src/data/split.py`). Mô tả cột và checksum: [docs/data_card.md](docs/data_card.md).
 
+Tách từ (`src/prep/segment.py`) cần Java 17 (đặt `JAVA_HOME`) và mô hình VnCoreNLP trong `vncorenlp/`:
+
+```bash
+mkdir vncorenlp
+python -c "import py_vncorenlp; py_vncorenlp.download_model(save_dir='vncorenlp')"   # cần wget; không có thì tải tay từ github.com/vncorenlp/VnCoreNLP
+python -m src.prep.segment   # lần đầu khoảng 6,5 phút trên CPU, cache ở data/segmented/
+```
+
 ## Cấu trúc
 
 - `src/data`: đọc, làm sạch, khử trùng lặp, chia tập (Phước)
