@@ -4,7 +4,7 @@ Người ghi: Phước. Mỗi phát hiện ghi số liệu, nguồn (lệnh ho�
 và giới hạn. Dùng để viết mục 3 (Tiền xử lý) và mục 6 (Phát hiện chính) của báo cáo.
 Dữ liệu hiện hành: **v2** (`docs/data_card.md`). Không chép văn bản tin vào file này; ví dụ trong báo cáo phải che SĐT, tên, địa chỉ cụ thể.
 
-Cập nhật lần cuối: CN 01/11/2026.
+Cập nhật lần cuối: T2 02/11/2026.
 
 ---
 
@@ -86,7 +86,7 @@ Cập nhật lần cuối: CN 01/11/2026.
 
 - Tin được đăng lại nhiều lần ít khi là CLEAN.
 - **Nguồn:** `figures/B9_thresholds.md`.
-- **Hệ quả:** (1) val/test của v2 có tỷ lệ CLEAN cao hơn train khoảng 1,5 điểm phần trăm, cần nêu khi so F1 với paper. (2) Gợi ý tính năng app "tin này giống N tin đã đăng ở nơi khác". Khi dùng làm đặc trưng mô hình thì phải đo trên train và chỉ dưới ngưỡng khử trùng (xem backlog Tuần 7). Không dùng nhãn của tin giống làm kết luận, vì P6.
+- **Hệ quả:** (1) val/test của v2 có tỷ lệ CLEAN cao hơn train khoảng 1,5 điểm phần trăm, cần nêu khi so F1 với paper. (2) Gợi ý tính năng app "tin này giống N tin đã đăng ở nơi khác". Theo User Agreement, app chỉ được trả về số đếm hoặc độ giống, **không hiển thị nội dung tin của ViReCAX** (`docs/data_card.md`, mục Điều khoản). Khi dùng làm đặc trưng mô hình thì phải đo trên train và chỉ dưới ngưỡng khử trùng (xem backlog Tuần 7). Không dùng nhãn của tin giống làm kết luận, vì P6.
 
 ---
 
@@ -96,4 +96,3 @@ Cập nhật lần cuối: CN 01/11/2026.
 |---|---|---|
 | Macro F1 baseline trên val/test gốc và đã khử trùng (độ thổi phồng do trùng lặp) | Hiệp | #21 → B9 |
 | Kappa giữa Phước và Đạt trên 15 cặp mù | Đạt | #8 |
-| Điều khoản sử dụng (User Agreement) | Phước | #6 |
