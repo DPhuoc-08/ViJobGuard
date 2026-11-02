@@ -24,7 +24,7 @@ Code viết cho v1 vẫn chạy: `load_v1()` đọc v1, `load_data()` đọc b�
 ## Điều khoản sử dụng (ViReCAX User Agreement)
 
 Nguồn: mẫu thỏa thuận `ViReCAX_User_Agreement.docx` của nhóm tác giả (gửi bản PDF đã ký cho email liên hệ trong repo GitHub `quocnguyenx43/ViReCAX`).
-Với sinh viên, thỏa thuận phải do **giảng viên hướng dẫn ký**.
+Với sinh viên, thỏa thuận phải do **giảng viên hướng dẫn ký**. Bản PDF nhóm đã gửi tác giả **có chữ ký của TS. Bùi Tiến Lên** (Đạt xác nhận T2 02/11/2026).
 
 | Điều khoản | Áp dụng cho ViJobGuard |
 |---|---|
