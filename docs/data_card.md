@@ -18,8 +18,27 @@ Code viết cho v1 vẫn chạy: `load_v1()` đọc v1, `load_data()` đọc b�
 - **ViReCAX** (Nguyen và cộng sự, *Neural Computing and Applications*, 2026, DOI [10.1007/s00521-026-12153-5](https://doi.org/10.1007/s00521-026-12153-5)), do UIT, ĐHQG-HCM xây dựng. Nhóm nhận dữ liệu trực tiếp từ tác giả ngày 27/10/2026.
 - Tin tuyển dụng trên muaban.net, đăng từ 05/2022 đến 07/2023, thuộc 27 nhóm ngành. Gán nhãn thủ công, kappa trung bình 0,60.
 - SĐT, tên người liên hệ và phần lớn tên công ty đã được tác giả che sẵn (`09XXXXXX08`, `<XXX>`, `M.D`).
-- **Điều khoản sử dụng:** *chưa điền, chờ đọc User Agreement* (phát tán, trích dẫn, ví dụ trong báo cáo, slide, app).
+- **Điều khoản sử dụng:** xem mục ngay dưới.
 - Lưu trữ: Kaggle dataset **private** [`dphuoc08/vijobguard-data`](https://www.kaggle.com/datasets/dphuoc08/vijobguard-data), chỉ chia sẻ cho 5 thành viên (Settings → Sharing). Phiên bản mới nhất trên Kaggle là bản hiện hành; v1 nằm trong lịch sử phiên bản của dataset. Không đưa lên repo, không bật public, không đính kèm vào app.
+
+## Điều khoản sử dụng (ViReCAX User Agreement)
+
+Nguồn: mẫu thỏa thuận `ViReCAX_User_Agreement.docx` của nhóm tác giả (gửi bản PDF đã ký cho email liên hệ trong repo GitHub `quocnguyenx43/ViReCAX`).
+Với sinh viên, thỏa thuận phải do **giảng viên hướng dẫn ký**.
+
+| Điều khoản | Áp dụng cho ViJobGuard |
+|---|---|
+| Chỉ dùng cho nghiên cứu phi lợi nhuận về xử lý ngôn ngữ tự nhiên và cho giáo dục; **không dùng trong hệ thống thương mại** | Đồ án môn học là hợp lệ. App demo ghi rõ "phục vụ học tập, phi thương mại"; không thương mại hóa, không gắn quảng cáo |
+| **Không phát tán dữ liệu**, kể cả bản đã chỉnh sửa hay cải tiến | Mọi bản (thô, v1, v2) chỉ nằm ở Kaggle private, dùng nội bộ 5 thành viên. Không đưa lên repo, không bật public, không đóng gói vào app, không gửi ra ngoài nhóm. **App không được hiển thị tin của ViReCAX cho người dùng**: tính năng kiểu "tin này giống N tin đã biết" chỉ được trả về số đếm hoặc độ giống, không trả về nội dung tin |
+| Được công bố **tóm tắt, phân tích, diễn giải** về dữ liệu, **với điều kiện không thể dựng lại thông tin** từ đó | Bảng đếm, tỷ lệ, biểu đồ, n-gram đặc trưng: được. Ví dụ trong báo cáo và slide: chỉ trích **đoạn ngắn** (một vài câu), che SĐT, tên, địa chỉ; **không dán nguyên một tin**; không công bố `recruitment_id` kèm nội dung |
+| Tên và địa điểm trong dữ liệu nếu trùng với người hay tổ chức thật là ngẫu nhiên | Ghi câu miễn trừ này ở mục Dữ liệu của báo cáo |
+| **Bắt buộc trích dẫn** paper ViReCAX trong mọi công bố dùng dữ liệu | Trích dẫn theo bản đã xuất bản (dưới). Mẫu thỏa thuận ghi thứ tự tác giả "Tran, Truong", bản xuất bản ghi "Truong, Tran"; dùng theo bản xuất bản kèm DOI |
+
+Trích dẫn:
+
+> Vuong-Quoc Huynh Nguyen, Bao-Khanh Phuoc Truong, Anh Hoang Tran, Duong Tien Pham, Son T. Luu, Trong-Hop Do. 2026. Abnormal job postings detection with explanation on Vietnamese job hunter platforms. *Neural Computing and Applications*, 38:445. Springer. https://doi.org/10.1007/s00521-026-12153-5
+
+Ghi chú: mô hình đã huấn luyện được dùng trong app (không kèm dữ liệu). Việc chia sẻ dataset trong Kaggle private cho 5 thành viên được hiểu là dùng nội bộ của nhóm thực hiện đồ án dưới thỏa thuận đã ký, không phải phát tán.
 
 ## Nhãn
 
