@@ -1,15 +1,25 @@
-# Thẻ dữ liệu ViJobGuard v1 (bản nháp B1)
+# Thẻ dữ liệu ViJobGuard v2 (bản nháp B1)
 
-Đóng băng T5 29/10/2026. Người phụ trách: Phước. Tạo bằng `python -m src.data.split`.
-**Không ai sửa file trong `data/splits/v1/`.** Nếu thấy lỗi thì báo Phước để ra v2 (plan-to-w6.md, mục 5).
+Bản hiện hành: **v2**, đóng băng CN 01/11/2026. Người phụ trách: Phước. Tạo bằng `python -m src.data.split`.
+**Không ai sửa file trong `data/splits/v*/`.** Nếu thấy lỗi thì báo Phước để ra bản mới (plan-to-w6.md, mục 5).
+
+## Lịch sử phiên bản
+
+| Bản | Ngày | Ngưỡng gần trùng | train / val / test | Lý do |
+|---|---|---|---|---|
+| v1 | T5 29/10 | 0,9 | 8.437 / 1.147 / 2.298 | Ngưỡng mặc định trong plan, chưa kiểm tra bằng mắt |
+| **v2** | CN 01/11 | **0,7** | 8.437 / 1.000 / 1.988 | Đọc tay hai vòng (#8): mọi cặp ≥ 0,7 là cùng một tin (28/28); 13,3% tin val/test của v1 vẫn có tin train giống ≥ 0,7 |
+
+Train **không đổi** giữa v1 và v2 (cùng 8.437 tin, cùng nội dung). Thay đổi: val/test nhỏ hơn, `cluster_id` và `fold` gom theo ngưỡng 0,7.
+Code viết cho v1 vẫn chạy: `load_v1()` đọc v1, `load_data()` đọc bản hiện hành.
 
 ## Nguồn và quyền sử dụng
 
 - **ViReCAX** (Nguyen và cộng sự, *Neural Computing and Applications*, 2026, DOI [10.1007/s00521-026-12153-5](https://doi.org/10.1007/s00521-026-12153-5)), do UIT, ĐHQG-HCM xây dựng. Nhóm nhận dữ liệu trực tiếp từ tác giả ngày 27/10/2026.
 - Tin tuyển dụng trên muaban.net, đăng từ 05/2022 đến 07/2023, thuộc 27 nhóm ngành. Gán nhãn thủ công, kappa trung bình 0,60.
-- SĐT và tên người liên hệ đã được tác giả che sẵn (`09XXXXXX08`, `<XXX>`, `M.D`).
+- SĐT, tên người liên hệ và phần lớn tên công ty đã được tác giả che sẵn (`09XXXXXX08`, `<XXX>`, `M.D`).
 - **Điều khoản sử dụng:** *chưa điền, chờ đọc User Agreement* (phát tán, trích dẫn, ví dụ trong báo cáo, slide, app).
-- Lưu trữ: Kaggle dataset **private** [`dphuoc08/vijobguard-data`](https://www.kaggle.com/datasets/dphuoc08/vijobguard-data), chỉ chia sẻ cho 5 thành viên (Settings → Sharing). Không đưa lên repo, không bật public, không đính kèm vào app.
+- Lưu trữ: Kaggle dataset **private** [`dphuoc08/vijobguard-data`](https://www.kaggle.com/datasets/dphuoc08/vijobguard-data), chỉ chia sẻ cho 5 thành viên (Settings → Sharing). Phiên bản mới nhất trên Kaggle là bản hiện hành; v1 nằm trong lịch sử phiên bản của dataset. Không đưa lên repo, không bật public, không đính kèm vào app.
 
 ## Nhãn
 
@@ -21,17 +31,26 @@
 
 Các cột nhãn **không được** đưa vào đầu vào mô hình (`build_text()` sẽ báo lỗi nếu có).
 
-## Các file trong `data/splits/v1/`
+## Các file trong `data/splits/v2/`
 
 | File | Số tin | Nội dung |
 |---|---|---|
 | `train.csv` | 8.437 | Toàn bộ train gốc, có cột `fold` |
-| `val.csv` | 1.147 | `dev.csv` gốc, đã bỏ 58 tin gần trùng với train |
-| `test.csv` | 2.298 | `test.csv` gốc, đã bỏ 114 tin gần trùng với train |
-| `removed.csv` | 172 | Các tin bị loại, thêm cột `drop_reason` |
+| `val.csv` | 1.000 | `dev.csv` gốc, đã bỏ 205 tin gần trùng với train |
+| `test.csv` | 1.988 | `test.csv` gốc, đã bỏ 424 tin gần trùng với train |
+| `removed.csv` | 629 | Các tin bị loại, thêm cột `drop_reason` |
 | `MD5SUMS` | | Checksum của 4 file trên |
 
 Checksum (md5):
+
+```
+f6019fecb6ece2557297376b8c18983c  train.csv
+7ec5811f447823b7f18cc5457ca7bc96  val.csv
+4da5831c450bd28fceccf4e01317a14f  test.csv
+a17948f992d14076e7253a2184784938  removed.csv
+```
+
+<details><summary>Checksum v1</summary>
 
 ```
 c83f299312e97ea4db1c2920af28e0eb  train.csv
@@ -39,6 +58,7 @@ c83f299312e97ea4db1c2920af28e0eb  train.csv
 112fecaf833d2bca631cb1204824245b  test.csv
 6c1fc08ced875b0e7faf8ca32e0ea7db  removed.csv
 ```
+</details>
 
 ### Các cột
 
@@ -50,7 +70,7 @@ c83f299312e97ea4db1c2920af28e0eb  train.csv
 | `text_orig` | `build_text()` trên dữ liệu gốc, để đối chiếu và lấy ví dụ trước/sau |
 | `text_base` | `build_text()` sau làm sạch nền; còn chữ hoa, emoji, chữ kiểu 𝐊. Dành cho `risk.py`, `obfuscation.py` |
 | `text` | P0 (bỏ emoji, chữ thường). Dành cho baseline và PhoBERT |
-| `cluster_id`, `cluster_size` | Cụm gần trùng (cosine ≥ 0,9), tính trên cả ba tập; `cluster_size` đếm cả tin ở tập khác |
+| `cluster_id`, `cluster_size` | Cụm gần trùng (cosine ≥ 0,7), tính trên cả ba tập; `cluster_size` đếm cả tin ở tập khác |
 | `max_sim_train` | Cosine lớn nhất với một tin train khác (đo mức rò rỉ ở ngưỡng bất kỳ) |
 | `fold` | 0–4 cho train (5-fold, chia theo `cluster_id`, phân tầng theo nhãn, seed 42); −1 ở val và test |
 
@@ -59,17 +79,17 @@ c83f299312e97ea4db1c2920af28e0eb  train.csv
 Tải về (cần Kaggle CLI và token, xem README):
 
 ```bash
-kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v1 --unzip
+kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v2 --unzip
 ```
 
-Trên Kaggle Notebook: Add Input → Your Datasets (hoặc Shared with you) → `vijobguard-data`; file nằm ở `/kaggle/input/vijobguard-data/`, đọc bằng `load_v1("train", "/kaggle/input/vijobguard-data")`.
+Trên Kaggle Notebook: Add Input → Your Datasets (hoặc Shared with you) → `vijobguard-data`; file nằm ở `/kaggle/input/vijobguard-data/`, đọc bằng `load_data("train", splits_dir="/kaggle/input/vijobguard-data")`.
 
 ```python
-from src.data.split import load_v1
-train = load_v1("train")        # tự kiểm tra checksum, báo lỗi nếu file khác bản đóng băng
+from src.data.split import load_data
+train = load_data("train")      # bản hiện hành (v2); tự kiểm tra checksum
 ```
 
-- **Hiệp:** chạy CV bằng cột `fold` có sẵn (`PredefinedSplit(train["fold"])`), không tự chia lại, để số CV của mọi người so được với nhau. Để đo F1 trước khử trùng thì ghép `val.csv` với các dòng `split == "val"` trong `removed.csv`.
+- **Hiệp:** chạy CV bằng cột `fold` có sẵn (`PredefinedSplit(train["fold"])`), không tự chia lại. Để đo F1 trước khử trùng (test/val gốc của ViReCAX) thì ghép `val.csv` với các dòng `split == "val"` trong `removed.csv`.
 - **Khang:** cần `sep=" </s> "` thì dựng lại văn bản từ các trường đã làm sạch: `build_texts(df, sep=" </s> ").map(normalize_p0)`.
 - **Phúc:** H2 tính trên các trường đã làm sạch. Trường chỉ có thẻ HTML giờ đã thành `""`.
 - **Đạt:** lấy văn bản dựng ảnh từ `test.csv` (cột `text_base`). Không xem cột nhãn.
@@ -80,29 +100,31 @@ train = load_v1("train")        # tự kiểm tra checksum, báo lỗi nếu fil
 1. Đọc `data/raw/` (`load.py`): kiểm tra cột, nhãn, `recruitment_id` không trùng.
 2. Làm sạch nền và P0 (`clean.py`).
 3. Khử trùng lặp (`dedup.py`) trên phần nội dung (không tên trường, không ghi "(trống)"): trùng hoàn toàn theo md5, gần trùng theo cosine TF-IDF ký tự `char_wb` 3–5-gram, IDF học trên train.
-4. Loại khỏi val/test các tin có tin train giống ≥ 0,9. Train giữ nguyên, các tin gần trùng trong train được gom chung cụm.
+4. Loại khỏi val/test các tin có tin train giống ≥ 0,7. Train giữ nguyên, các tin gần trùng trong train được gom chung cụm.
 5. Gán fold, ghi file, checksum (`split.py`).
 
 | Bước | train | val | test | Tổng |
 |---|---|---|---|---|
 | Dữ liệu gốc (ViReCAX) | 8.437 | 1.205 | 2.412 | 12.054 |
 | Loại: trùng hoàn toàn trong cùng tập | 0 | 0 | 0 | 0 |
-| Loại: gần trùng với train (≥ 0,9) | 0 | −58 | −114 | −172 |
-| **Còn lại (v1)** | **8.437** | **1.147** | **2.298** | **11.882** |
+| Loại: gần trùng với train (≥ 0,7) | 0 | −205 | −424 | −629 |
+| **Còn lại (v2)** | **8.437** | **1.000** | **1.988** | **11.425** |
 
 ## Phân bố nhãn (B3)
 
 | Tập | clean | warning | seeding | Tổng |
 |---|---|---|---|---|
 | train | 3.654 (43,3%) | 2.767 (32,8%) | 2.016 (23,9%) | 8.437 |
-| val | 494 (43,1%) | 367 (32,0%) | 286 (24,9%) | 1.147 |
-| test | 995 (43,3%) | 734 (31,9%) | 569 (24,8%) | 2.298 |
+| val | 447 (44,7%) | 307 (30,7%) | 246 (24,6%) | 1.000 |
+| test | 894 (45,0%) | 617 (31,0%) | 477 (24,0%) | 1.988 |
 
-Mỗi fold có khoảng 1.687 tin; tỷ lệ nhãn giữa các fold lệch nhau không quá 1 tin.
+Mỗi fold có khoảng 1.686–1.691 tin; số tin mỗi nhãn giữa các fold lệch nhau tối đa 3. Không cụm nào nằm ở hai fold.
 
 ## Mức rò rỉ và lưu ý
 
-- Trước khi khử trùng, 4,8% tin val và 4,7% tin test có tin train giống ≥ 0,9 (ở ngưỡng 0,8 là 11,6% và 12,1%).
-- 11.619 cụm, 247 cụm có hơn 1 tin; cụm lớn nhất có 75 tin (tuyển tài xế đăng hàng loạt ở nhiều tỉnh).
-- 36% cặp gần trùng ≥ 0,9 mang nhãn khác nhau, phần lớn là WARNING ↔ SEEDING. **Nhãn được giữ nguyên**, không sửa.
-- Ngưỡng 0,9 chưa được kiểm tra bằng đọc tay (20 cặp, B9). Nếu đọc tay cho thấy ngưỡng sai rõ rệt thì ra v2.
+- Trước khi khử trùng, 17,0% tin val và 17,6% tin test có tin train giống ≥ 0,7 (ở 0,9 chỉ là 4,8% và 4,7%).
+- Tin bị loại nghiêng về WARNING (41,2%, so với 32,7% trong val+test gốc) và ít CLEAN hơn (30,7% so với 42,4%), nên val/test của v2 có tỷ lệ CLEAN cao hơn train khoảng 1,5 điểm phần trăm.
+- 10.349 cụm, 794 cụm có hơn 1 tin; cụm lớn nhất có 157 tin trên cả ba tập (107 tin trong train, 1,3% train).
+- 35% cặp gần trùng ≥ 0,7 mang nhãn khác nhau. Theo đọc tay, các cặp này là cùng một tin, nên đây là nhiễu nhãn. **Nhãn được giữ nguyên**, không sửa.
+- Ngưỡng 0,7 dựa trên một người chấm (Phước). Đang nhờ Đạt chấm mù độc lập để đo độ đồng thuận.
+- Chi tiết đọc tay và so sánh các ngưỡng: `reports/progress1/figures/B9_manual_review.md`, `B9_thresholds.md`.
