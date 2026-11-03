@@ -1,7 +1,7 @@
 import pandas as pd
 
 from src.data.clean import preprocess
-from src.data.dedup import dedup, describe_pairs, loose_text
+from src.data.dedup import THRESHOLDS, dedup, describe_pairs, loose_text
 from src.data.text import DEFAULT_ORDER
 
 BODY_A = ("Cửa hàng cần tuyển gấp 4 nhân viên bán hàng làm việc tại TPHCM. Ca sáng hoặc ca chiều, "
@@ -60,6 +60,16 @@ def test_describe_pairs_orders_splits():
     named = describe_pairs(out, pairs)
     assert set(named["splits"]) <= {"train-train", "train-val", "train-test", "val-val",
                                     "val-test", "test-test"}
+
+
+def test_threshold_below_reported_bands_still_links_clusters():
+    # Lỗi cũ: cặp chỉ được lấy từ min(THRESHOLDS), nên ngưỡng thấp hơn bị thiếu cạnh khi dựng cụm.
+    _, pairs = dedup(DF, threshold=0.0)
+    r = DF.reset_index(drop=True)
+    low = pairs[pairs["sim"] < min(THRESHOLDS)].sort_values("sim").iloc[-1]
+    out, _ = dedup(DF, threshold=float(low["sim"]) - 1e-3)
+    assert out.at[int(low["i"]), "cluster_id"] == out.at[int(low["j"]), "cluster_id"]
+    assert r.at[int(low["i"]), "recruitment_id"] != r.at[int(low["j"]), "recruitment_id"]
 
 
 def test_loose_text_drops_digits_and_urls():

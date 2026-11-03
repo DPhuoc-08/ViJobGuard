@@ -5,6 +5,9 @@ matplotlib
 seaborn
 jupyter
 pytest
+py_vncorenlp
+torch
+transformers
 
 # Separate OCR dependencies; inference versions are recorded in each run.
 paddlepaddle>=3.0,<4
