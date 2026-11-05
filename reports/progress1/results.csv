@@ -1,1 +1,2 @@
 ngay,nguoi,ma,mo_ta,gia_thuyet,phien_ban_du_lieu,che_do,macro_f1,ktc95,delta_f1_p0,f1_clean,f1_warning,f1_seeding,ghi_chu
+2026-11-04,Phước,H2-missing-lr,LR (class_weight=balanced) chỉ dùng 19 cờ thiếu trường; chỉ báo đường tắt cho H2,"Cao hơn đoán lớp đa số rõ rệt, chủ yếu nhờ WARNING (WARNING được định nghĩa là thiếu thông tin); CLEAN và SEEDING khó tách bằng cờ thiếu",v2,cv,0.4775,,,0.5040,0.5383,0.3901,"Out-of-fold, cột fold của v2; sd giữa 5 fold 0.0100; đoán lớp đa số 0.2015"
