@@ -4,7 +4,7 @@ Người ghi: Phước. Mỗi phát hiện ghi số liệu, nguồn (lệnh ho�
 và giới hạn. Dùng để viết mục 3 (Tiền xử lý) và mục 6 (Phát hiện chính) của báo cáo.
 Dữ liệu hiện hành: **v2** (`docs/data_card.md`). Không chép văn bản tin vào file này; ví dụ trong báo cáo phải che SĐT, tên, địa chỉ cụ thể.
 
-Cập nhật lần cuối: T2 02/11/2026.
+Cập nhật lần cuối: T4 04/11/2026.
 
 ---
 
@@ -87,6 +87,25 @@ Cập nhật lần cuối: T2 02/11/2026.
 - Tin được đăng lại nhiều lần ít khi là CLEAN.
 - **Nguồn:** `figures/B9_thresholds.md`.
 - **Hệ quả:** (1) val/test của v2 có tỷ lệ CLEAN cao hơn train khoảng 1,5 điểm phần trăm, cần nêu khi so F1 với paper. (2) Gợi ý tính năng app "tin này giống N tin đã đăng ở nơi khác". Theo User Agreement, app chỉ được trả về số đếm hoặc độ giống, **không hiển thị nội dung tin của ViReCAX** (`docs/data_card.md`, mục Điều khoản). Khi dùng làm đặc trưng mô hình thì phải đo trên train và chỉ dưới ngưỡng khử trùng (xem backlog Tuần 7). Không dùng nhãn của tin giống làm kết luận, vì P6.
+
+## P8. WARNING thiếu thông tin nhiều hơn hẳn, và chỉ riêng việc thiếu trường đã dự đoán được một phần nhãn (H2)
+
+| Trường (% ô trống, train) | clean | warning | seeding | warning − clean |
+|---|---|---|---|---|
+| Lương tối đa (`max_salary`) | 11,8 | 41,9 | 11,2 | +30,1 |
+| Tuổi tối thiểu (`min_age`) | 11,7 | 40,2 | 13,9 | +28,5 |
+| Tuổi tối đa (`max_age`) | 19,3 | 45,2 | 19,0 | +25,9 |
+| Tên công ty (`company_name`) | 4,8 | 29,1 | 6,9 | +24,3 |
+| Lương tối thiểu (`min_salary`) | 5,5 | 28,9 | 6,7 | +23,4 |
+| Học vấn (`education`) | 20,8 | 38,2 | 15,1 | +17,4 |
+
+- Tiêu đề, mô tả, địa điểm, SĐT, người liên hệ không bao giờ trống. Chứng chỉ (74%), quyền lợi (68%), số lượng tuyển (56%) trống nhiều ở **cả ba nhãn**, nên ít mang thông tin.
+- CLEAN và SEEDING có mức thiếu gần như nhau. Khác biệt nằm ở WARNING, đúng với định nghĩa "thông tin thiếu, không rõ ràng".
+- Nhãn khía cạnh khớp với dữ liệu: 1.066/1.119 tin trống tên công ty (95%) có `company_aspect = not_mentioned`; 1.066/1.085 tin `not_mentioned` (98%) trống tên công ty. Trống lương tối thiểu: 305/308 tin `other_aspect = not_mentioned`.
+- **Chỉ báo đường tắt:** LR chỉ dùng 19 cờ "trường có trống không" đạt Macro F1 **0,478** (CV 5-fold theo cụm, sd 0,010), so với 0,201 của đoán lớp đa số. F1: clean 0,504, warning 0,538, seeding 0,390. Giả thuyết ghi trước khi chạy ("cao hơn đoán lớp đa số rõ rệt, chủ yếu nhờ WARNING"): **đúng một phần**. Cao hơn rõ rệt thì đúng, nhưng F1 của CLEAN và WARNING gần nhau, chỉ SEEDING thấp hơn.
+- **Nguồn:** `python -m src.eda.missing` → `figures/H2_missing_heatmap.png`, `figures/H2_missing.md`, dòng `H2-missing-lr` trong `results.csv`.
+- **Hệ quả:** `build_text()` ghi "(trống)" cho trường thiếu, nên mô hình "thấy" được tín hiệu này. Đây là tín hiệu đúng về mặt định nghĩa nhãn, nhưng mô hình có thể dựa quá nhiều vào nó. → Tuần 7: kiểm thử phản thực (CheckList): điền một trường đang trống bằng giá trị hợp lệ, hoặc xóa một trường ở tin CLEAN, rồi xem dự đoán đổi ra sao; so PhoBERT có và không có dấu "(trống)". Phúc có thể dùng các cờ này làm nhóm đặc trưng nền cho `risk.py` (#35, #39).
+- **Giới hạn:** "Không yêu cầu", "Khác" được tính là có điền; nếu coi là thiếu thì tỷ lệ của kinh nghiệm và học vấn sẽ cao hơn.
 
 ---
 
