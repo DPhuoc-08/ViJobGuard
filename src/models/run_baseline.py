@@ -8,7 +8,7 @@ Mỗi mô hình chạy xong ghi một dòng vào reports/progress1/results.csv q
 
     python -m src.models.run_baseline --mode cv  --nguoi Hiệp --ma B8
     python -m src.models.run_baseline --mode val --nguoi Hiệp --ma B8 --models lr
-    python -m src.models.run_baseline --mode cv --no-log          # chạy thử, không ghi results.csv
+    python -m src.models.run_baseline --mode cv --no-log          # chạy thử, không ghi results.csv (chỉ cv)
 
 Chỗ mở cho biến thể (không cần sửa lõi), dùng qua Python:
     run_cv(train, text_col="text_base")                    # đổi cột văn bản
@@ -163,10 +163,13 @@ def format_result(result: dict) -> str:
 
 
 def log_result(result: dict, *, nguoi: str, ma: str, version: str = VERSION, gia_thuyet: str = "",
-               ghi_chu: str = "", path: Path = RESULTS_CSV) -> dict:
-    """Ghi một dòng vào results.csv. cv: macro_f1 trung bình, std vào ghi_chu, không có KTC. val: kèm KTC."""
+               ghi_chu: str = "", delta_f1_p0: str = "", path: Path = RESULTS_CSV) -> dict:
+    """Ghi một dòng vào results.csv. cv: macro_f1 trung bình, std vào ghi_chu, không có KTC. val: kèm KTC.
+
+    delta_f1_p0: ΔMacro F1 so với P0 (#23, #30, #39), ví dụ f"{delta:+.4f}"; ghi thẳng vào cột cùng tên.
+    """
     meta = dict(nguoi=nguoi, ma=ma, mo_ta=result["desc"], gia_thuyet=gia_thuyet,
-                phien_ban_du_lieu=version, che_do=result["mode"])
+                phien_ban_du_lieu=version, che_do=result["mode"], delta_f1_p0=delta_f1_p0)
     if result["mode"] == "val":
         return append_result(result["report"], path=path, ghi_chu=ghi_chu, **meta)
     note = f"std {result['std']:.4f}; folds " + " ".join(f"{s:.4f}" for s in result["fold_scores"])
@@ -193,6 +196,9 @@ def main(argv: list[str] | None = None) -> list[dict]:
     parser.add_argument("--results", type=Path, default=RESULTS_CSV, help=argparse.SUPPRESS)
     parser.add_argument("--no-log", action="store_true", help="do not write to results.csv")
     args = parser.parse_args(argv)
+    if args.mode == "val" and args.no_log:
+        parser.error("--no-log is only allowed with --mode cv: val is run once and every val run "
+                     "must be logged in results.csv (#4)")
     if not args.no_log and not (args.nguoi.strip() and args.ma.strip()):
         parser.error("--nguoi and --ma are required to write results.csv (or pass --no-log)")
 

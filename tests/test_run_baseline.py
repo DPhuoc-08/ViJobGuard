@@ -159,6 +159,30 @@ def test_cli_both_modes_write_one_row_per_model(splits_dir, tmp_path, capsys):
     assert printed.isascii()
 
 
+def test_log_result_passes_delta_f1_p0(tmp_path):
+    path = tmp_path / "results.csv"
+    path.write_text(HEADER + "\n", encoding="utf-8")
+    train, val = fake_split(), fake_split(120, seed=1, with_fold=False)
+    log_result(run_cv(train, "majority"), nguoi="Hiệp", ma="B8", delta_f1_p0="+0.0123", path=path)
+    log_result(run_val(train, val, "majority", n=50), nguoi="Hiệp", ma="B8", delta_f1_p0="-0.0050", path=path)
+    log_result(run_cv(train, "majority"), nguoi="Hiệp", ma="B8", path=path)
+    out = pd.read_csv(path, dtype=str, keep_default_na=False)
+    assert list(out["delta_f1_p0"]) == ["+0.0123", "-0.0050", ""]
+
+
+def test_cli_rejects_no_log_in_val_mode(splits_dir, tmp_path, capsys):
+    results = tmp_path / "results.csv"
+    results.write_text(HEADER + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["--mode", "val", "--no-log", "--models", "majority", "--splits-dir", str(splits_dir),
+              "--results", str(results), "--nguoi", "Hiệp", "--ma", "B8"])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert "--no-log is only allowed with --mode cv" in captured.err
+    assert "Macro F1" not in captured.out                             # không in điểm val nào
+    assert results.read_text(encoding="utf-8") == HEADER + "\n"
+
+
 def test_cli_requires_metadata_unless_no_log(splits_dir, tmp_path, capsys):
     with pytest.raises(SystemExit):
         main(["--mode", "cv", "--splits-dir", str(splits_dir)])
