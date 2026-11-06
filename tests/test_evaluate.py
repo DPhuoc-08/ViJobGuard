@@ -150,7 +150,7 @@ def test_append_result_writes_row_in_header_order(results_csv):
     assert out.loc[0, "delta_f1_p0"] == ""                              # hệ gốc không khai là P0
     assert out.loc[0, "ghi_chu"].startswith("thử; delta vs base +") and "95% CI [" in out.loc[0, "ghi_chu"]
 
-    append_result(rep, path=results_csv, delta_vs_p0=True, **{**META, "che_do": "cv"})
+    append_result(rep, path=results_csv, delta_vs_p0=True, **META)
     out = pd.read_csv(results_csv, dtype=str, keep_default_na=False)
     assert out.loc[1, "delta_f1_p0"].startswith("+") and "delta vs P0" in out.loc[1, "ghi_chu"]
     assert b"\r\n" not in results_csv.read_bytes()
@@ -160,14 +160,14 @@ def test_append_result_writes_row_in_header_order(results_csv):
     (dict(nguoi_lam="Hiệp"), "unknown columns"),
     (dict(ma=""), "missing required"),
     (dict(mo_ta=None), "missing required"),
+    (dict(macro_f1=float("nan")), "missing required"),
     (dict(che_do="test"), "che_do"),
 ])
 def test_append_result_rejects_bad_rows_without_writing(results_csv, bad, match):
     rep = evaluate(*noisy(), n=50)
-    fields = {k: v for k, v in {**META, **bad}.items() if v is not None}
     before = results_csv.read_bytes()
     with pytest.raises(ValueError, match=match):
-        append_result(rep, path=results_csv, **fields)
+        append_result(rep, path=results_csv, **{**META, **bad})
     assert results_csv.read_bytes() == before
 
 
@@ -180,6 +180,27 @@ def test_append_result_requires_metrics_and_95_ci(results_csv):
     with pytest.raises(ValueError, match="no delta"):
         append_result(evaluate(y, pred, n=50), path=results_csv, delta_vs_p0=True, **META)
     assert n_rows(results_csv) == 0
+
+
+def test_append_result_cv_row_needs_no_ci_or_per_class_f1(results_csv):
+    cv = {**META, "che_do": "cv"}
+    row = append_result(path=results_csv, macro_f1="0.7000", delta_f1_p0="+0.0100", ghi_chu="std 0.0100", **cv)
+    out = pd.read_csv(results_csv, dtype=str, keep_default_na=False)
+    assert len(out) == 1 and out.loc[0, "che_do"] == "cv" and row["ktc95"] == out.loc[0, "ktc95"] == ""
+    assert out.loc[0, "f1_clean"] == "" and out.loc[0, "ghi_chu"] == "std 0.0100"
+    with pytest.raises(ValueError, match="missing required.*macro_f1"):
+        append_result(path=results_csv, **cv)
+    assert n_rows(results_csv) == 1
+
+
+@pytest.mark.parametrize("drop", ["ktc95", "f1_clean", "f1_warning", "f1_seeding"])
+def test_append_result_val_row_needs_ci_and_per_class_f1(results_csv, drop):
+    values = dict(macro_f1="0.7000", ktc95="0.6800-0.7200", f1_clean="0.7", f1_warning="0.7", f1_seeding="0.7")
+    with pytest.raises(ValueError, match=f"missing required.*{drop}"):
+        append_result(path=results_csv, **META, **{k: v for k, v in values.items() if k != drop})
+    assert n_rows(results_csv) == 0
+    append_result(path=results_csv, **META, **values)
+    assert n_rows(results_csv) == 1
 
 
 def test_append_result_handles_missing_trailing_newline(tmp_path):

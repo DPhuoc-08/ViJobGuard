@@ -34,8 +34,9 @@ K = len(LABELS)
 LABEL_INDEX = {label: i for i, label in enumerate(LABELS)}
 
 # Cột của results.csv phải có giá trị; gia_thuyet, delta_f1_p0, ghi_chu được để trống, ngay tự điền.
-REQUIRED_COLS = ("nguoi", "ma", "mo_ta", "phien_ban_du_lieu", "che_do",
-                 "macro_f1", "ktc95", *(f"f1_{label}" for label in LABELS))
+REQUIRED_COLS = ("nguoi", "ma", "mo_ta", "phien_ban_du_lieu", "che_do", "macro_f1")
+# Chỉ bắt buộc với val: chế độ cv báo trung bình ± độ lệch chuẩn, không có KTC (luật 3 ở #4).
+REQUIRED_VAL_COLS = ("ktc95", *(f"f1_{label}" for label in LABELS))
 MODES = ("cv", "val")
 
 
@@ -180,6 +181,10 @@ def _read_header(path: Path) -> list[str]:
         return next(csv.reader(f))
 
 
+def _is_blank(value) -> bool:
+    return pd.isna(value) or not str(value).strip()
+
+
 def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta_vs_p0: bool = False,
                   **fields) -> dict:
     """Ghi một dòng vào reports/progress1/results.csv (mỗi lần chạy một dòng).
@@ -188,11 +193,15 @@ def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta
     bằng tên cột: nguoi, ma, mo_ta, phien_ban_du_lieu, che_do (bắt buộc), gia_thuyet, ghi_chu (tùy chọn).
     ngay mặc định là hôm nay.
 
+    Dòng val bắt buộc có ktc95 và f1_*, thường lấy từ report. Dòng cv không cần hai nhóm cột này và
+    không truyền report, vì KTC bootstrap không dùng cho CV; truyền trực tiếp giá trị, ví dụ:
+        append_result(macro_f1=f"{mean:.4f}", ghi_chu=f"std {std:.4f}", che_do="cv", nguoi="Hiệp", ...)
+
     Nếu report có delta: delta và KTC của nó luôn được ghi thêm vào ghi_chu; cột delta_f1_p0 chỉ
     được điền khi delta_vs_p0=True (hệ gốc truyền vào evaluate() đúng là P0).
 
-    Báo ValueError (và không ghi gì) nếu: tên cột lạ, thiếu cột bắt buộc, che_do khác cv/val,
-    alpha khác 0,05. Trả về dòng đã ghi.
+    Báo ValueError (và không ghi gì) nếu: tên cột lạ, thiếu cột bắt buộc (None, NaN, chuỗi rỗng đều
+    tính là thiếu), che_do khác cv/val, alpha khác 0,05. Trả về dòng đã ghi.
     """
     path = Path(path)
     header = _read_header(path)
@@ -219,7 +228,8 @@ def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta
     unknown = set(row) - set(header)
     if unknown:
         raise ValueError(f"unknown columns {sorted(unknown)}; expected {header}")
-    missing = [c for c in REQUIRED_COLS if not str(row.get(c, "")).strip()]
+    required = REQUIRED_COLS + (REQUIRED_VAL_COLS if row.get("che_do") == "val" else ())
+    missing = [c for c in required if _is_blank(row.get(c))]
     if missing:
         raise ValueError(f"missing required columns {missing}")
     if row["che_do"] not in MODES:
