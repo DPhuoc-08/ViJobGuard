@@ -1,2 +1,5 @@
 ngay,nguoi,ma,mo_ta,gia_thuyet,phien_ban_du_lieu,che_do,macro_f1,ktc95,delta_f1_p0,f1_clean,f1_warning,f1_seeding,ghi_chu
 2026-11-04,Phước,H2-missing-lr,LR (class_weight=balanced) chỉ dùng 19 cờ thiếu trường; chỉ báo đường tắt cho H2,"Cao hơn đoán lớp đa số rõ rệt, chủ yếu nhờ WARNING (WARNING được định nghĩa là thiếu thông tin); CLEAN và SEEDING khó tách bằng cờ thiếu",v2,cv,0.4775,,,0.5040,0.5383,0.3901,"Out-of-fold, cột fold của v2; sd giữa 5 fold 0.0100; đoán lớp đa số 0.2015"
+2026-11-06,Hiệp,B8,TF-IDF syllable 1-2gram + LR (text),,v2,cv,0.6212,,,0.7274,0.6101,0.5262,run by Phuoc; std 0.0188; folds 0.6321 0.6230 0.6350 0.6275 0.5887
+2026-11-06,Hiệp,B8,Dummy most_frequent,,v2,cv,0.2015,,,0.6044,0.0000,0.0000,run by Phuoc; std 0.0001; folds 0.2014 0.2014 0.2016 0.2015 0.2014
+2026-11-06,Hiệp,B8,Dummy stratified random,,v2,cv,0.3281,,,0.4339,0.3132,0.2373,run by Phuoc; std 0.0133; folds 0.3268 0.3435 0.3099 0.3382 0.3222
