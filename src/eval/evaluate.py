@@ -3,19 +3,21 @@
 Mọi chỉ số tính trên đúng 3 nhãn theo thứ tự LABELS (clean, warning, seeding), kể cả khi một mẫu
 bootstrap thiếu hẳn một lớp: lớp đó có F1 = 0 thay vì bị bỏ khỏi trung bình.
 
+Bootstrap lấy mẫu lại theo từng tin, nên chỉ dùng KTC cho val. Train có nhiều cụm tin gần trùng
+(cluster_id), nên KTC tính trên dự đoán CV sẽ hẹp hơn thực tế. Không dùng test để đánh giá (#4).
+
     from src.eval.evaluate import evaluate, append_result
-    report = evaluate(val["label"], pred)                  # macro_f1, ktc95, f1 từng lớp, confusion
+    report = evaluate(val["label"], pred)                  # macro_f1, ci, f1 từng lớp, confusion
     append_result(report, nguoi="Hiệp", ma="B5", mo_ta="TF-IDF + LR", phien_ban_du_lieu="v2", che_do="val")
 
     python -m src.eval.evaluate preds.csv                  # cột label, pred; in báo cáo
-    python -m src.eval.evaluate preds.csv --base base.csv --fig B5_confusion.png
+    python -m src.eval.evaluate preds.csv --base p0.csv --fig B5_confusion.png
 """
 import argparse
 import csv
-import sys
 from datetime import date
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Sequence
 
 import numpy as np
 import pandas as pd
@@ -31,6 +33,11 @@ SEED = 42
 K = len(LABELS)
 LABEL_INDEX = {label: i for i, label in enumerate(LABELS)}
 
+# Cột của results.csv phải có giá trị; gia_thuyet, delta_f1_p0, ghi_chu được để trống, ngay tự điền.
+REQUIRED_COLS = ("nguoi", "ma", "mo_ta", "phien_ban_du_lieu", "che_do",
+                 "macro_f1", "ktc95", *(f"f1_{label}" for label in LABELS))
+MODES = ("cv", "val")
+
 
 def encode(y: Sequence[str]) -> np.ndarray:
     """Đổi nhãn chữ thành chỉ số 0..K-1 theo LABELS; báo lỗi nếu có nhãn lạ."""
@@ -42,6 +49,10 @@ def encode(y: Sequence[str]) -> np.ndarray:
 
 
 def _encode_pair(y_true, y_pred) -> tuple[np.ndarray, np.ndarray]:
+    """Ghép nhãn và dự đoán theo vị trí. Hai Series có index khác nhau thì báo lỗi, không tự ghép."""
+    if isinstance(y_true, pd.Series) and isinstance(y_pred, pd.Series) and not y_true.index.equals(y_pred.index):
+        raise ValueError("y_true and y_pred are Series with different index (misaligned rows?); "
+                         "align them first, e.g. y_pred.loc[y_true.index]")
     t, p = encode(y_true), encode(y_pred)
     if len(t) != len(p):
         raise ValueError(f"length mismatch: {len(t)} true vs {len(p)} pred")
@@ -66,20 +77,14 @@ def confusion(y_true, y_pred, normalize: str | None = None) -> pd.DataFrame:
 
     normalize: None (đếm), "true" (chia theo hàng = recall), "pred" (chia theo cột = precision), "all".
     """
-    cm = _confusion_counts(*_encode_pair(y_true, y_pred)).astype(float)
-    if normalize == "true":
-        cm = np.divide(cm, cm.sum(1, keepdims=True), out=np.zeros_like(cm), where=cm.sum(1, keepdims=True) > 0)
-    elif normalize == "pred":
-        cm = np.divide(cm, cm.sum(0, keepdims=True), out=np.zeros_like(cm), where=cm.sum(0, keepdims=True) > 0)
-    elif normalize == "all":
-        cm = cm / cm.sum()
-    elif normalize is not None:
-        raise ValueError(f"normalize must be None, 'true', 'pred' or 'all', got {normalize!r}")
-    else:
-        cm = cm.astype(np.int64)
-    index = pd.Index(LABELS, name="true")
-    columns = pd.Index(LABELS, name="pred")
-    return pd.DataFrame(cm, index=index, columns=columns)
+    cm = _confusion_counts(*_encode_pair(y_true, y_pred))
+    if normalize is not None:
+        axis = {"true": 1, "pred": 0, "all": None}
+        if normalize not in axis:
+            raise ValueError(f"normalize must be None, 'true', 'pred' or 'all', got {normalize!r}")
+        total = cm.sum(axis=axis[normalize], keepdims=True).astype(float)
+        cm = np.divide(cm, total, out=np.zeros(cm.shape), where=total > 0)
+    return pd.DataFrame(cm, index=pd.Index(LABELS, name="true"), columns=pd.Index(LABELS, name="pred"))
 
 
 def f1_per_class(y_true, y_pred) -> dict[str, float]:
@@ -93,16 +98,16 @@ def macro_f1(y_true, y_pred) -> float:
     return float(np.mean(list(f1_per_class(y_true, y_pred).values())))
 
 
-def _bootstrap_macro_f1(t: np.ndarray, preds: list[np.ndarray], n_boot: int, seed: int) -> np.ndarray:
-    """Macro F1 trên n_boot mẫu bootstrap (cùng chỉ số mẫu cho mọi hệ trong preds). Trả về (len(preds), n_boot)."""
-    n = len(t)
+def _bootstrap_macro_f1(t: np.ndarray, preds: list[np.ndarray], n: int, seed: int) -> np.ndarray:
+    """Macro F1 trên n mẫu bootstrap (cùng chỉ số mẫu cho mọi hệ trong preds). Trả về (len(preds), n)."""
+    size = len(t)
     rng = np.random.default_rng(seed)
-    out = np.empty((len(preds), n_boot))
-    offset = (np.arange(n_boot) * K * K)[:, None]
-    chunk = max(1, 2_000_000 // n)                      # giới hạn bộ nhớ khi n lớn
-    for start in range(0, n_boot, chunk):
-        stop = min(start + chunk, n_boot)
-        idx = rng.integers(0, n, size=(stop - start, n))
+    out = np.empty((len(preds), n))
+    offset = (np.arange(n) * K * K)[:, None]
+    chunk = max(1, 2_000_000 // size)                   # giới hạn bộ nhớ khi tập lớn
+    for start in range(0, n, chunk):
+        stop = min(start + chunk, n)
+        idx = rng.integers(0, size, size=(stop - start, size))
         for j, p in enumerate(preds):
             codes = (t * K + p)[idx] + offset[: stop - start]
             cm = np.bincount(codes.ravel(), minlength=(stop - start) * K * K).reshape(-1, K, K)
@@ -110,63 +115,63 @@ def _bootstrap_macro_f1(t: np.ndarray, preds: list[np.ndarray], n_boot: int, see
     return out
 
 
-def bootstrap_ci(y_true, y_pred, n_boot: int = N_BOOT, alpha: float = ALPHA,
-                 seed: int = SEED) -> tuple[float, float]:
-    """Khoảng tin cậy (1 - alpha) của Macro F1, bootstrap percentile trên các tin của tập đánh giá."""
+def bootstrap_ci(y_true, y_pred, n: int = N_BOOT, seed: int = SEED,
+                 alpha: float = ALPHA) -> tuple[float, float]:
+    """Khoảng tin cậy (1 - alpha) của Macro F1, bootstrap percentile theo tin (chỉ dùng cho val)."""
     t, p = _encode_pair(y_true, y_pred)
-    scores = _bootstrap_macro_f1(t, [p], n_boot, seed)[0]
+    scores = _bootstrap_macro_f1(t, [p], n, seed)[0]
     lo, hi = np.quantile(scores, [alpha / 2, 1 - alpha / 2])
     return float(lo), float(hi)
 
 
-def paired_bootstrap(y_true, y_pred, y_pred_base, n_boot: int = N_BOOT, alpha: float = ALPHA,
-                     seed: int = SEED) -> dict[str, float]:
-    """So hai hệ trên cùng tập: delta = Macro F1(y_pred) - Macro F1(y_pred_base).
+def paired_bootstrap(y_true, pred_a, pred_b, n: int = N_BOOT, seed: int = SEED,
+                     alpha: float = ALPHA) -> dict[str, float]:
+    """So hai hệ trên cùng tập: delta = Macro F1(B) - Macro F1(A). A là hệ gốc, B là hệ mới.
 
-    Bootstrap có cặp (cùng mẫu cho cả hai hệ), nên khoảng tin cậy của delta hẹp hơn nhiều so với
-    việc so hai khoảng tin cậy riêng lẻ. p_value: tỷ lệ mẫu mà delta <= 0 (một phía, hệ mới tốt hơn).
+    Bootstrap có cặp (cùng mẫu cho cả hai hệ). KTC của delta chứa 0 thì chưa kết luận B khác A.
     """
-    t, p = _encode_pair(y_true, y_pred)
-    _, b = _encode_pair(y_true, y_pred_base)
-    scores = _bootstrap_macro_f1(t, [p, b], n_boot, seed)
-    diff = scores[0] - scores[1]
-    lo, hi = np.quantile(diff, [alpha / 2, 1 - alpha / 2])
-    return {"delta": macro_f1(y_true, y_pred) - macro_f1(y_true, y_pred_base),
-            "ci_low": float(lo), "ci_high": float(hi), "p_value": float(np.mean(diff <= 0))}
+    t, a = _encode_pair(y_true, pred_a)
+    _, b = _encode_pair(y_true, pred_b)
+    scores = _bootstrap_macro_f1(t, [a, b], n, seed)
+    lo, hi = np.quantile(scores[1] - scores[0], [alpha / 2, 1 - alpha / 2])
+    return {"delta": macro_f1(y_true, pred_b) - macro_f1(y_true, pred_a),
+            "ci_low": float(lo), "ci_high": float(hi)}
 
 
-def evaluate(y_true, y_pred, y_pred_base=None, n_boot: int = N_BOOT, alpha: float = ALPHA,
-             seed: int = SEED) -> dict:
+def evaluate(y_true, y_pred, y_pred_base=None, n: int = N_BOOT, seed: int = SEED,
+             alpha: float = ALPHA) -> dict:
     """Báo cáo đầy đủ cho một lần chạy.
 
-    Khóa: n, macro_f1, ci_low, ci_high, f1_clean, f1_warning, f1_seeding, confusion (DataFrame đếm).
-    Nếu có y_pred_base (thường là hệ P0): thêm delta, delta_ci_low, delta_ci_high, delta_p_value.
+    Khóa: n_samples, alpha, macro_f1, ci_low, ci_high, f1_clean, f1_warning, f1_seeding,
+    confusion (DataFrame đếm). Nếu có y_pred_base: thêm delta (= hệ y_pred trừ hệ gốc),
+    delta_ci_low, delta_ci_high.
     """
     t, p = _encode_pair(y_true, y_pred)
-    cm = _confusion_counts(t, p)
-    f1 = _f1_from_confusion(cm)
-    lo, hi = bootstrap_ci(y_true, y_pred, n_boot, alpha, seed)
-    report = {"n": len(t), "macro_f1": float(f1.mean()), "ci_low": lo, "ci_high": hi,
+    f1 = _f1_from_confusion(_confusion_counts(t, p))
+    lo, hi = bootstrap_ci(y_true, y_pred, n, seed, alpha)
+    report = {"n_samples": len(t), "alpha": alpha, "macro_f1": float(f1.mean()), "ci_low": lo, "ci_high": hi,
               **{f"f1_{label}": float(v) for label, v in zip(LABELS, f1)},
               "confusion": confusion(y_true, y_pred)}
     if y_pred_base is not None:
-        d = paired_bootstrap(y_true, y_pred, y_pred_base, n_boot, alpha, seed)
-        report.update(delta=d["delta"], delta_ci_low=d["ci_low"], delta_ci_high=d["ci_high"],
-                      delta_p_value=d["p_value"])
+        d = paired_bootstrap(y_true, y_pred_base, y_pred, n, seed, alpha)
+        report.update(delta=d["delta"], delta_ci_low=d["ci_low"], delta_ci_high=d["ci_high"])
     return report
 
 
+def _ci_name(report: dict) -> str:
+    return f"{1 - report['alpha']:.0%} CI"
+
+
 def format_report(report: dict) -> str:
-    """Báo cáo dạng chữ để in ra terminal hoặc dán vào sổ ghi."""
-    lines = [f"n = {report['n']}",
-             f"Macro F1 = {report['macro_f1']:.4f}  "
-             f"(KTC 95%: {report['ci_low']:.4f}–{report['ci_high']:.4f})"]
+    """Báo cáo dạng chữ (tiếng Anh) để in ra terminal hoặc dán vào sổ ghi."""
+    ci = _ci_name(report)
+    lines = [f"n = {report['n_samples']}",
+             f"Macro F1 = {report['macro_f1']:.4f}  ({ci}: {report['ci_low']:.4f} to {report['ci_high']:.4f})"]
     lines += [f"  F1 {label:<8} = {report[f'f1_{label}']:.4f}" for label in LABELS]
     if "delta" in report:
-        lines.append(f"Delta so với hệ gốc = {report['delta']:+.4f}  "
-                     f"(KTC 95%: {report['delta_ci_low']:+.4f}–{report['delta_ci_high']:+.4f}, "
-                     f"p = {report['delta_p_value']:.3f})")
-    lines += ["", "Confusion matrix (hàng: nhãn thật, cột: dự đoán):", report["confusion"].to_string()]
+        lines.append(f"Delta vs base = {report['delta']:+.4f}  "
+                     f"({ci}: {report['delta_ci_low']:+.4f} to {report['delta_ci_high']:+.4f})")
+    lines += ["", "Confusion matrix (rows: true, columns: predicted):", report["confusion"].to_string()]
     return "\n".join(lines)
 
 
@@ -175,29 +180,66 @@ def _read_header(path: Path) -> list[str]:
         return next(csv.reader(f))
 
 
-def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, **fields) -> dict:
+def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta_vs_p0: bool = False,
+                  **fields) -> dict:
     """Ghi một dòng vào reports/progress1/results.csv (mỗi lần chạy một dòng).
 
-    report (từ evaluate()) điền macro_f1, ktc95, f1_*, delta_f1_p0 (nếu có); các cột còn lại
-    truyền bằng tên cột: nguoi, ma, mo_ta, gia_thuyet, phien_ban_du_lieu, che_do, ghi_chu.
-    ngay mặc định là hôm nay. Tên cột lạ sẽ báo lỗi. Trả về dòng đã ghi.
+    report (từ evaluate(), alpha phải là 0,05) điền macro_f1, ktc95, f1_*. Các cột còn lại truyền
+    bằng tên cột: nguoi, ma, mo_ta, phien_ban_du_lieu, che_do (bắt buộc), gia_thuyet, ghi_chu (tùy chọn).
+    ngay mặc định là hôm nay.
+
+    Nếu report có delta: delta và KTC của nó luôn được ghi thêm vào ghi_chu; cột delta_f1_p0 chỉ
+    được điền khi delta_vs_p0=True (hệ gốc truyền vào evaluate() đúng là P0).
+
+    Báo ValueError (và không ghi gì) nếu: tên cột lạ, thiếu cột bắt buộc, che_do khác cv/val,
+    alpha khác 0,05. Trả về dòng đã ghi.
     """
     path = Path(path)
     header = _read_header(path)
     row = {"ngay": date.today().isoformat()}
+    note = ""
     if report is not None:
+        if not np.isclose(report["alpha"], 0.05):
+            raise ValueError(f"results.csv stores 95% CIs (ktc95); report has alpha={report['alpha']}")
         row.update(macro_f1=f"{report['macro_f1']:.4f}",
                    ktc95=f"{report['ci_low']:.4f}-{report['ci_high']:.4f}",
                    **{f"f1_{label}": f"{report[f'f1_{label}']:.4f}" for label in LABELS})
         if "delta" in report:
-            row["delta_f1_p0"] = f"{report['delta']:+.4f}"
+            base = "P0" if delta_vs_p0 else "base"
+            note = (f"delta vs {base} {report['delta']:+.4f}, "
+                    f"95% CI [{report['delta_ci_low']:+.4f}, {report['delta_ci_high']:+.4f}]")
+            if delta_vs_p0:
+                row["delta_f1_p0"] = f"{report['delta']:+.4f}"
+    if delta_vs_p0 and not note:
+        raise ValueError("delta_vs_p0=True but report has no delta (pass y_pred_base to evaluate())")
     row.update(fields)
+    if note:
+        row["ghi_chu"] = f"{row['ghi_chu']}; {note}" if str(row.get("ghi_chu", "")).strip() else note
+
     unknown = set(row) - set(header)
     if unknown:
         raise ValueError(f"unknown columns {sorted(unknown)}; expected {header}")
+    missing = [c for c in REQUIRED_COLS if not str(row.get(c, "")).strip()]
+    if missing:
+        raise ValueError(f"missing required columns {missing}")
+    if row["che_do"] not in MODES:
+        raise ValueError(f"che_do must be one of {MODES}, got {row['che_do']!r} (test is not used for evaluation)")
+
+    needs_newline = not path.read_bytes().endswith(b"\n")
     with open(path, "a", encoding="utf-8", newline="") as f:
-        csv.DictWriter(f, fieldnames=header).writerow(row)
+        if needs_newline:
+            f.write("\n")
+        csv.DictWriter(f, fieldnames=header, lineterminator="\n").writerow(row)
     return {c: row.get(c, "") for c in header}
+
+
+def check_aligned(df: pd.DataFrame, base_df: pd.DataFrame, true_col: str = "label") -> None:
+    """Hai file dự đoán phải cùng tin, cùng thứ tự: so recruitment_id (nếu có) và cột nhãn."""
+    if len(df) != len(base_df):
+        raise ValueError(f"row count differs: {len(df)} vs {len(base_df)}")
+    for col in ("recruitment_id", true_col):
+        if col in df and col in base_df and not (df[col].to_numpy() == base_df[col].to_numpy()).all():
+            raise ValueError(f"column {col!r} differs between files (rows must align)")
 
 
 def plot_confusion(y_true, y_pred, normalize: str | None = "true", ax=None, title: str | None = None):
@@ -235,21 +277,22 @@ if __name__ == "__main__":
     parser.add_argument("--true-col", default="label")
     parser.add_argument("--pred-col", default="pred")
     parser.add_argument("--base", type=Path, default=None,
-                        help="CSV of a baseline system (same rows, same order) for a paired-bootstrap delta")
-    parser.add_argument("--n-boot", type=int, default=N_BOOT)
+                        help="CSV of the baseline system (same rows, same order); delta = preds - base")
+    parser.add_argument("--n", type=int, default=N_BOOT, help="bootstrap resamples")
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--fig", default=None, help="save confusion matrix to reports/progress1/figures/<FIG>")
     args = parser.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")            # console Windows mặc định cp1252, không in được dấu
 
     df = pd.read_csv(args.preds, dtype=str, keep_default_na=False)
     base = None
     if args.base is not None:
         base_df = pd.read_csv(args.base, dtype=str, keep_default_na=False)
-        if not base_df[args.true_col].equals(df[args.true_col]):
-            raise SystemExit("--base: true labels differ from preds (rows must align)")
+        try:
+            check_aligned(df, base_df, args.true_col)
+        except ValueError as e:
+            raise SystemExit(f"--base: {e}")
         base = base_df[args.pred_col]
-    rep = evaluate(df[args.true_col], df[args.pred_col], base, n_boot=args.n_boot, seed=args.seed)
+    rep = evaluate(df[args.true_col], df[args.pred_col], base, n=args.n, seed=args.seed)
     print(format_report(rep))
     if args.fig:
         from src.viz.style import save_fig
