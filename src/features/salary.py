@@ -25,6 +25,7 @@ Quy tắc đọc một trường:
 import argparse
 import math
 import re
+import sys
 import unicodedata
 from typing import NamedTuple
 
@@ -238,6 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--top", type=int, default=30, help="how many raw values to show per field")
     parser.add_argument("--no-write", action="store_true", help="print only, do not write H4_salary_status.md")
     args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")    # giá trị lương thô là chữ tiếng Việt; console Windows cp1252 sẽ lỗi
 
     train = load_data("train")
     with pd.option_context("display.max_rows", None, "display.width", 120):
