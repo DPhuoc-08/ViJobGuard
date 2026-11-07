@@ -63,9 +63,24 @@ def _select_text(df: pd.DataFrame, text_col: str, transform: Callable[[str], str
     return texts.map(transform) if transform is not None else texts
 
 
+def _merge(defaults: dict, override: dict | None, name: str) -> dict:
+    """Tham số mặc định, ghi đè bằng override; báo lỗi nếu override có khóa lạ (gõ sai tên tham số)."""
+    override = dict(override or {})
+    allowed = {"tfidf": TfidfVectorizer, "lr": LogisticRegression}[name]().get_params()
+    unknown = set(override) - set(allowed)
+    if unknown:
+        raise ValueError(f"unknown {name} params {sorted(unknown)}")
+    return {**defaults, **override}
+
+
 def build_pipeline(model: str = "lr", text_col: str = TEXT_COL, transform: Callable[[str], str] | None = None,
-                   extra: TransformerMixin | None = None, seed: int = SEED) -> Pipeline:
-    """Pipeline chưa fit, nhận DataFrame. model: "lr", "majority" (lớp đa số), "stratified" (ngẫu nhiên phân tầng)."""
+                   extra: TransformerMixin | None = None, seed: int = SEED,
+                   tfidf_params: dict | None = None, lr_params: dict | None = None) -> Pipeline:
+    """Pipeline chưa fit, nhận DataFrame. model: "lr", "majority" (lớp đa số), "stratified" (ngẫu nhiên phân tầng).
+
+    tfidf_params / lr_params ghi đè TFIDF_PARAMS / LR_PARAMS, ví dụ {"ngram_range": (1, 1)},
+    {"C": 10, "class_weight": "balanced"} (lưới tham số của B8, #20).
+    """
     if model == "majority":
         return Pipeline([("clf", DummyClassifier(strategy="most_frequent"))])
     if model == "stratified":
@@ -74,21 +89,29 @@ def build_pipeline(model: str = "lr", text_col: str = TEXT_COL, transform: Calla
         raise ValueError(f"unknown model {model!r}; expected one of {MODELS}")
     text = Pipeline([
         ("select", FunctionTransformer(_select_text, kw_args={"text_col": text_col, "transform": transform})),
-        ("tfidf", TfidfVectorizer(**TFIDF_PARAMS)),
+        ("tfidf", TfidfVectorizer(**_merge(TFIDF_PARAMS, tfidf_params, "tfidf"))),
     ])
     parts = [("text", text)] + ([("extra", extra)] if extra is not None else [])
     return Pipeline([("features", FeatureUnion(parts)),
-                     ("clf", LogisticRegression(**LR_PARAMS, random_state=seed))])
+                     ("clf", LogisticRegression(**_merge(LR_PARAMS, lr_params, "lr"), random_state=seed))])
 
 
 def describe(model: str = "lr", text_col: str = TEXT_COL, transform: Callable | None = None,
-             extra: TransformerMixin | None = None) -> str:
-    """Mô tả ngắn cho cột mo_ta của results.csv."""
+             extra: TransformerMixin | None = None, tfidf_params: dict | None = None,
+             lr_params: dict | None = None) -> str:
+    """Mô tả ngắn cho cột mo_ta của results.csv. Tham số LR chỉ ghi khi khác mặc định."""
     if model == "majority":
         return "Dummy most_frequent"
     if model == "stratified":
         return "Dummy stratified random"
-    desc = f"TF-IDF syllable 1-2gram + LR ({text_col}"
+    lo, hi = _merge(TFIDF_PARAMS, tfidf_params, "tfidf")["ngram_range"]
+    lr = _merge(LR_PARAMS, lr_params, "lr")
+    clf = "LR"
+    if lr["C"] != LR_PARAMS["C"]:
+        clf += f" C={lr['C']:g}"
+    if lr.get("class_weight"):
+        clf += f" class_weight={lr['class_weight']}"
+    desc = f"TF-IDF syllable {lo}-{hi}gram + {clf} ({text_col}"
     if transform is not None:
         desc += f", transform={getattr(transform, '__name__', type(transform).__name__)}"
     if extra is not None:
@@ -109,12 +132,13 @@ def _inputs(df: pd.DataFrame) -> pd.DataFrame:
 
 def run_cv(train: pd.DataFrame, model: str = "lr", text_col: str = TEXT_COL,
            transform: Callable[[str], str] | None = None, extra: TransformerMixin | None = None,
-           seed: int = SEED) -> dict:
+           seed: int = SEED, tfidf_params: dict | None = None, lr_params: dict | None = None) -> dict:
     """5-fold CV theo cột `fold`; pipeline fit lại từ đầu trong từng fold.
 
     Trả về: model, mode, desc, fold_scores, macro_f1 (trung bình), std (độ lệch chuẩn mẫu, ddof=1),
     f1_<nhãn> (trung bình qua fold), pred (dự đoán out-of-fold, cùng thứ tự với train).
     """
+    params = dict(tfidf_params=tfidf_params, lr_params=lr_params)
     _check_labels(train, "train")
     fold = train["fold"].to_numpy()
     if (fold < 0).any():
@@ -123,12 +147,12 @@ def run_cv(train: pd.DataFrame, model: str = "lr", text_col: str = TEXT_COL,
     pred = np.empty(len(train), dtype=object)
     scores, per_class = [], []
     for tr, te in PredefinedSplit(fold).split():
-        pipe = build_pipeline(model, text_col, transform, extra, seed)
+        pipe = build_pipeline(model, text_col, transform, extra, seed, **params)
         pipe.fit(X.iloc[tr], y[tr])
         pred[te] = pipe.predict(X.iloc[te])
         scores.append(macro_f1(y[te], pred[te]))
         per_class.append(f1_per_class(y[te], pred[te]))
-    return {"model": model, "mode": "cv", "desc": describe(model, text_col, transform, extra),
+    return {"model": model, "mode": "cv", "desc": describe(model, text_col, transform, extra, **params),
             "fold_scores": scores, "macro_f1": float(np.mean(scores)), "std": float(np.std(scores, ddof=1)),
             **{f"f1_{label}": float(np.mean([f[label] for f in per_class])) for label in LABELS},
             "pred": pred}
@@ -136,18 +160,20 @@ def run_cv(train: pd.DataFrame, model: str = "lr", text_col: str = TEXT_COL,
 
 def run_val(train: pd.DataFrame, val: pd.DataFrame, model: str = "lr", text_col: str = TEXT_COL,
             transform: Callable[[str], str] | None = None, extra: TransformerMixin | None = None,
-            n: int = N_BOOT, seed: int = SEED) -> dict:
+            n: int = N_BOOT, seed: int = SEED, tfidf_params: dict | None = None,
+            lr_params: dict | None = None) -> dict:
     """Fit trên toàn bộ train, dự đoán val một lần. val có thể là bất kỳ DataFrame nào cùng cột (#21).
 
     Trả về: model, mode, desc, report (từ evaluate(): macro_f1, ci_low, ci_high, f1_*, confusion), pred.
     """
     _check_labels(train, "train")
     _check_labels(val, "val")
-    pipe = build_pipeline(model, text_col, transform, extra, seed)
+    params = dict(tfidf_params=tfidf_params, lr_params=lr_params)
+    pipe = build_pipeline(model, text_col, transform, extra, seed, **params)
     pipe.fit(_inputs(train), train["label"].to_numpy())
     pred = pipe.predict(_inputs(val))
     report = evaluate(val["label"].to_numpy(), pred, n=n, seed=seed)
-    return {"model": model, "mode": "val", "desc": describe(model, text_col, transform, extra),
+    return {"model": model, "mode": "val", "desc": describe(model, text_col, transform, extra, **params),
             "macro_f1": report["macro_f1"], "report": report, "pred": pred}
 
 
