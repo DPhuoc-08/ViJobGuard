@@ -8,3 +8,4 @@ Mặc định chạy 3 mô hình (`--models lr majority stratified`), mỗi mô 
 Biến thể không cần sửa lõi (Python): `run_cv(train, text_col=..., transform=fn, extra=transformer)`, `run_val(train, val_khac)`. `extra` được fit lại trong từng fold và không thấy các cột nhãn.
 LR Macro F1 gần 0,33 (script in WARNING) → báo Phước: nhiều khả năng dữ liệu hoặc nhãn bị ghép sai.
 B8 (#20): `python -m src.models.b8_baseline --nguoi <tên> --gia-thuyet "..."` chọn 1/12 cấu hình (n-gram, C, class_weight) bằng CV rồi chạy val một lần, ghi `B8_baseline.md`, `B8_confusion.png`; `--cv-only` để xem trước lưới (không đọc val, không ghi gì).
+#23 (P0 + chuẩn hóa tiền): `python -m src.prep.currency` xem trước các phép đổi trên train (chỉ in đoạn tiền); `python -m src.models.currency_variant --nguoi <tên> --gia-thuyet "..."` chạy CV P0 và biến thể trên cùng fold, báo ΔMacro F1 (trung bình, từng fold, paired bootstrap OOF) và ghi 1 dòng `results.csv` có `delta_f1_p0`; `--no-log` để chạy thử.
