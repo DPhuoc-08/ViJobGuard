@@ -9,7 +9,8 @@
    (Dòng cv của hai mốc Dummy đã có từ #16 nên không ghi lại; số CV của chúng vẫn được tính cho bảng.)
 
 Val chỉ chạy một lần (#4): nếu results.csv đã có dòng val mã B8 thì script dừng trước khi đọc val.
-Ghi giả thuyết vào tab registry TRƯỚC khi chạy, và truyền lại bằng --gia-thuyet.
+Ghi giả thuyết vào tab registry TRƯỚC khi chạy, và truyền lại bằng --gia-thuyet (bắt buộc khi chạy thật).
+results.csv được ghi SAU CÙNG: lưu hình hoặc bảng lỗi thì chưa có dòng val nào, nên vẫn chạy lại được.
 
     python -m src.models.b8_baseline --cv-only                       # xem trước lưới, không ghi gì, không đọc val
     python -m src.models.b8_baseline --nguoi Hiệp --gia-thuyet "..." # chạy thật: lưới + val + file + results.csv
@@ -90,14 +91,15 @@ def _fmt_ci(rep: dict) -> str:
 
 
 def to_markdown(table: pd.DataFrame, best: int, cv_rows: dict, val_rows: dict, cm: pd.DataFrame,
-                n_val: int, version: str = VERSION, gia_thuyet: str = "") -> str:
+                n_val: int, version: str = VERSION, gia_thuyet: str = "", text_col: str = TEXT_COL,
+                n: int = N_BOOT, seed: int = SEED) -> str:
     """B8_baseline.md: lưới CV, bảng B8, confusion matrix của LR tốt nhất, chỗ viết nhận xét."""
     best_row = table.iloc[best]
     within = table[table["macro_f1"] >= best_row["macro_f1"] - best_row["std"]]
     lines = [f"# B8: TF-IDF + LR baseline (train {version} → val {version})\n",
              f"Hypothesis (registry, written before running): {gia_thuyet or '_(not recorded)_'}\n",
              "## 1. Grid search (5-fold CV on train, `fold` column, everything refit inside each fold)\n",
-             f"{len(table)} configurations; selected by mean CV Macro F1. Text column `text` (P0), "
+             f"{len(table)} configurations; selected by mean CV Macro F1. Text column `{text_col}`, "
              "syllable n-grams, `min_df=2`, `sublinear_tf`. Sorted by Macro F1.\n",
              "| # | n-gram | C | class_weight | Macro F1 CV (mean ± sd) | F1 clean | F1 warning | F1 seeding |",
              "|---|---|---|---|---|---|---|---|"]
@@ -109,8 +111,8 @@ def to_markdown(table: pd.DataFrame, best: int, cv_rows: dict, val_rows: dict, c
               f"{len(within)} of {len(table)} configurations are within one sd of the best "
               f"({best_row['macro_f1'] - best_row['std']:.4f}), so the CV ranking among them is not decisive.\n",
               f"## 2. B8 table (val {version}, {n_val:,} posts, run once)\n",
-              "Macro F1 CV = mean ± sd over the 5 folds. Val: Macro F1 with 95% bootstrap CI (1000 resamples, "
-              "seed 42); per-class F1 on val.\n",
+              f"Macro F1 CV = mean ± sd over the 5 folds. Val: Macro F1 with 95% bootstrap CI ({n} resamples, "
+              f"seed {seed}); per-class F1 on val.\n",
               "| Model | Macro F1 CV | Macro F1 val [95% CI] | F1 clean | F1 warning | F1 seeding |",
               "|---|---|---|---|---|---|"]
     for key in (*DUMMIES, "lr"):
@@ -156,6 +158,9 @@ def main(argv: list[str] | None = None) -> dict:
     if not args.cv_only:
         if not args.nguoi.strip():
             parser.error("--nguoi is required to write results.csv (use --cv-only to preview the grid)")
+        if not args.gia_thuyet.strip():
+            parser.error("--gia-thuyet is required: write the hypothesis in the registry before the one val run "
+                         "(use --cv-only to preview the grid)")
         done = logged_val_rows(args.results)
         if len(done):
             parser.error(f"results.csv already has {len(done)} val row(s) with ma={MA} "
@@ -183,6 +188,21 @@ def main(argv: list[str] | None = None) -> dict:
     for m in DUMMIES:
         print(f"Val, {MODEL_NAMES[m]}: Macro F1 = {_fmt_ci(val_rows[m]['report'])}")
 
+    from src.eval.evaluate import plot_confusion
+    from src.viz.style import FIGURES_DIR, save_fig
+
+    figures_dir = args.figures_dir or FIGURES_DIR
+    cm = confusion(val["label"].to_numpy(), val_rows["lr"]["pred"])
+    ax = plot_confusion(val["label"].to_numpy(), val_rows["lr"]["pred"],
+                        title=f"B8: TF-IDF + LR on val (Macro F1 = {rep['macro_f1']:.3f})")
+    fig_path = save_fig(ax.figure, FIG_NAME, figures_dir=figures_dir, close=True)
+    md = to_markdown(table, best, cv_rows, val_rows, cm, len(val), args.version, args.gia_thuyet,
+                     args.text_col, args.n, args.seed)
+    md_path = Path(figures_dir) / MD_NAME
+    md_path.write_text(md, encoding="utf-8")
+    print(f"Saved {fig_path}\nSaved {md_path}")
+
+    # Ghi sau cùng: chốt chặn "val chỉ chạy một lần" dựa vào các dòng này, nên chỉ ghi khi đã có đủ hình và bảng.
     meta = dict(nguoi=args.nguoi, ma=MA, version=args.version, path=args.results)
     for i, res in enumerate(results):
         log_result(res, ghi_chu=f"B8 grid {i + 1}/{len(GRID)}" + ("; selected" if i == best else ""), **meta)
@@ -192,19 +212,6 @@ def main(argv: list[str] | None = None) -> dict:
                ghi_chu=f"best of {len(GRID)} by CV Macro F1 ({table.loc[best, 'macro_f1']:.4f} "
                        f"+/- {table.loc[best, 'std']:.4f})", **meta)
     print(f"Wrote {len(results) + len(val_rows)} row(s) to {args.results}")
-
-    from src.eval.evaluate import plot_confusion
-    from src.viz.style import FIGURES_DIR, save_fig
-
-    figures_dir = args.figures_dir or FIGURES_DIR
-    cm = confusion(val["label"].to_numpy(), val_rows["lr"]["pred"])
-    ax = plot_confusion(val["label"].to_numpy(), val_rows["lr"]["pred"],
-                        title=f"B8: TF-IDF + LR on val (Macro F1 = {rep['macro_f1']:.3f})")
-    fig_path = save_fig(ax.figure, FIG_NAME, figures_dir=figures_dir, close=True)
-    md = to_markdown(table, best, cv_rows, val_rows, cm, len(val), args.version, args.gia_thuyet)
-    md_path = Path(figures_dir) / MD_NAME
-    md_path.write_text(md, encoding="utf-8")
-    print(f"Saved {fig_path}\nSaved {md_path}")
     return {"grid": table, "best": best, "cv": cv_rows, "val": val_rows, "confusion": cm}
 
 

@@ -96,7 +96,39 @@ def test_cv_only_never_reads_val_or_writes(splits_dir, tmp_path, capsys):  # noq
     assert "val not read" in capsys.readouterr().out
 
 
-def test_requires_nguoi_for_real_run(splits_dir, results_csv):  # noqa: F811
-    with pytest.raises(SystemExit):
-        main(["--splits-dir", str(splits_dir), "--results", str(results_csv)])
+@pytest.mark.parametrize("given", [["--gia-thuyet", "x"], ["--nguoi", "Hiệp"], ["--nguoi", "Hiệp", "--gia-thuyet", " "]])
+def test_real_run_requires_nguoi_and_hypothesis_before_reading_val(splits_dir, results_csv, given, capsys):  # noqa: F811
+    (splits_dir / "val.csv").unlink()                                        # đọc val thì lỗi khác, không phải SystemExit
+    with pytest.raises(SystemExit) as exc:
+        main(["--splits-dir", str(splits_dir), "--results", str(results_csv), *given])
+    assert exc.value.code == 2
+    assert "is required" in capsys.readouterr().err
     assert results_csv.read_text(encoding="utf-8") == HEADER + "\n"
+
+
+def test_failed_save_writes_no_rows_and_can_run_again(splits_dir, results_csv, tmp_path, monkeypatch):  # noqa: F811
+    figs = tmp_path / "figs"
+    args = ["--splits-dir", str(splits_dir), "--results", str(results_csv), "--figures-dir", str(figs),
+            "--n", "50", "--nguoi", "Hiệp", "--gia-thuyet", "x"]
+
+    def disk_full(*_, **__):
+        raise OSError("disk full")
+
+    with monkeypatch.context() as m:
+        m.setattr("src.viz.style.save_fig", disk_full)
+        with pytest.raises(OSError, match="disk full"):
+            main(args)
+    assert results_csv.read_text(encoding="utf-8") == HEADER + "\n"          # chốt chặn val chưa bị kích hoạt
+    main(args)
+    rows = pd.read_csv(results_csv, dtype=str, keep_default_na=False)
+    assert (rows["che_do"] == "val").sum() == 3
+    assert (figs / "B8_baseline.md").exists() and (figs / "B8_confusion.png").exists()
+
+
+def test_markdown_states_actual_run_settings(splits_dir, results_csv, tmp_path):  # noqa: F811
+    figs = tmp_path / "figs"
+    main(["--splits-dir", str(splits_dir), "--results", str(results_csv), "--figures-dir", str(figs), "--n", "50",
+          "--seed", "7", "--text-col", "text_base", "--nguoi", "Hiệp", "--gia-thuyet", "x"])
+    md = (figs / "B8_baseline.md").read_text(encoding="utf-8")
+    assert "(50 resamples, seed 7)" in md and "Text column `text_base`" in md
+    assert "1000 resamples" not in md
