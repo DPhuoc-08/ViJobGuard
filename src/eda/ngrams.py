@@ -14,6 +14,7 @@
     python -m src.eda.ngrams      # ghi reports/progress1/figures/B5_ngrams.md
 """
 import argparse
+import re
 import sys
 
 import numpy as np
@@ -23,7 +24,7 @@ from sklearn.feature_extraction.text import CountVectorizer
 
 from src.data.clean import normalize_p0
 from src.data.load import LABELS
-from src.data.text import build_text
+from src.data.text import MARKERS, build_text
 
 TEXT_COL = "text"
 NGRAM_RANGE = (1, 2)
@@ -41,6 +42,39 @@ def marker_ngrams(ngram_range=NGRAM_RANGE) -> dict[str, str]:
     skeleton = normalize_p0(build_text({}))
     vec = CountVectorizer(token_pattern=TOKEN_PATTERN, ngram_range=ngram_range).fit([skeleton])
     return {g: ("empty" if "trống" in g.split() else "field") for g in vec.get_feature_names_out()}
+
+
+def field_edge_words() -> tuple[set[str], set[str]]:
+    """(từ đầu, từ cuối) của các tên trường trong MARKERS, sau P0 và cùng cách tách token.
+
+    Ví dụ "Công ty" cho từ đầu "công", từ cuối "ty"; "Địa điểm" cho "địa", "điểm".
+    """
+    firsts, lasts = set(), set()
+    for name in MARKERS.values():
+        words = re.findall(TOKEN_PATTERN, normalize_p0(name))
+        firsts.add(words[0])
+        lasts.add(words[-1])
+    return firsts, lasts
+
+
+def ngram_marker(gram: str, skeleton: dict[str, str], edges: tuple[set[str], set[str]]) -> str:
+    """Nhãn marker của một n-gram: "empty", "field" hoặc "".
+
+    Ngoài n-gram của khung (marker_ngrams), một bigram cũng là "field" nếu nó nằm vắt qua ranh giới
+    tên trường / giá trị: từ đầu là từ cuối của một tên trường ("ty xxx" từ "công ty: <xxx>",
+    "thiểu 3" từ "lương tối thiểu: 3..."), hoặc từ sau là từ đầu của một tên trường ("xxx địa" từ
+    "<xxx> | địa điểm", "000 giới" từ "...000 | giới tính"). Quy tắc này có thể đánh dấu nhầm n-gram
+    có nghĩa thật (ví dụ "lương tháng", vì "lương" là từ cuối của "loại lương").
+    """
+    words = gram.split()
+    if "trống" in words:
+        return "empty"
+    if gram in skeleton:
+        return skeleton[gram]
+    firsts, lasts = edges
+    if len(words) == 2 and (words[0] in lasts or words[1] in firsts):
+        return "field"
+    return ""
 
 
 def count_ngrams(texts, min_df: int = MIN_DF, ngram_range=NGRAM_RANGE) -> tuple[np.ndarray, sparse.csr_matrix]:
@@ -87,7 +121,7 @@ def label_log_odds(df: pd.DataFrame, text_col: str = TEXT_COL, min_df: int = MIN
     docs_all = np.asarray(present.sum(axis=0)).ravel()
     a0 = float(total.sum()) if alpha0 is None else float(alpha0)
     alpha = a0 * total / total.sum()
-    markers = marker_ngrams(ngram_range)
+    skeleton, edges = marker_ngrams(ngram_range), field_edge_words()
 
     frames = []
     for label in LABELS:
@@ -98,7 +132,7 @@ def label_log_odds(df: pd.DataFrame, text_col: str = TEXT_COL, min_df: int = MIN
         frames.append(pd.DataFrame({
             "label": label, "ngram": vocab, "z": z, "delta": delta, "count": y_i,
             "docs": docs, "docs_share": docs / max(mask.sum(), 1), "docs_all": docs_all,
-            "marker": [markers.get(g, "") for g in vocab],
+            "marker": [ngram_marker(g, skeleton, edges) for g in vocab],
         }))
     return pd.concat(frames, ignore_index=True)
 
@@ -120,8 +154,14 @@ def to_markdown(top: pd.DataFrame, n_posts: pd.Series, alpha0_note: str, min_df:
              "Log-odds with informative Dirichlet prior (Monroe, Colaresi & Quinn 2008), each label vs the "
              f"other two; prior from train counts ({alpha0_note}). Ranked by z-score. "
              "`docs` = posts of that label containing the n-gram (share of the label's posts); "
-             "`docs_all` = posts of any label. `marker`: field = part of a field name / separator, "
-             "empty = involves \"(trống)\"; kept on purpose (possible missing-field shortcut, see H2).\n",
+             "`docs_all` = posts of any label. `marker`: field = part of a field name / separator, or a "
+             "bigram across a field name and its value (first word = last word of a field name, e.g. "
+             "`ty xxx` from \"công ty: <xxx>\"; or second word = first word of a field name, e.g. `xxx địa` "
+             "from \"<xxx> | địa điểm\"); empty = involves \"(trống)\". Flagged n-grams are kept on purpose "
+             "(possible missing-field / template shortcut, see H2). The boundary rule can also flag a "
+             "meaningful n-gram (e.g. `lương tháng`, `tuyển nhân`, `chỉ cần`, since \"lương\", \"tuyển\", "
+             "\"chỉ\" end the field names \"loại lương\", \"số lượng tuyển\", \"chứng chỉ\"); read flagged rows "
+             "before counting them as template.\n",
              "Posts: " + ", ".join(f"{lab} {int(n_posts.get(lab, 0)):,}" for lab in LABELS) + ".\n"]
     for label in LABELS:
         sub = top[top["label"] == label]

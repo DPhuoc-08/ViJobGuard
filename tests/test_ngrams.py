@@ -7,9 +7,11 @@ from src.data.load import LABELS
 from src.data.text import build_text
 from src.eda.ngrams import (
     count_ngrams,
+    field_edge_words,
     label_log_odds,
     log_odds_dirichlet,
     marker_ngrams,
+    ngram_marker,
     to_markdown,
     top_ngrams,
 )
@@ -58,6 +60,26 @@ def test_marker_ngrams_cover_field_names_and_empty():
     assert m["trống"] == "empty" and m["đề trống"] == "empty"
     assert m["ngành nghề"] == "field" and m["lương"] == "field" and m["tối thiểu"] == "field"
     assert "khủng" not in m
+
+
+def test_bigrams_across_field_name_and_value_are_flagged():
+    skeleton, edges = marker_ngrams(), field_edge_words()
+    mark = lambda g: ngram_marker(g, skeleton, edges)  # noqa: E731
+    # các n-gram reviewer tìm thấy ở top clean mà bản cũ bỏ sót
+    for gram in ("ty xxx", "xxx địa", "000 giới", "000 lương", "thiểu 3"):
+        assert mark(gram) == "field", gram
+    assert mark("trống") == "empty" and mark("ngành nghề") == "field"
+    assert mark("thu nhập") == "" and mark("khủng") == "" and mark("bhxh") == ""
+    assert mark("lương tháng") == "field"                                   # dương tính giả đã ghi trong chú thích
+
+    # trên văn bản thật dựng bằng build_text: "công ty: <xxx> | địa điểm: ..."
+    row = {"company_name": "<XXX>", "location": "hcm", "body": "thu nhập khủng"}
+    train = pd.DataFrame({"label": [lab for lab in LABELS for _ in range(10)],
+                          "text": [normalize_p0(build_text(row))] * 30})
+    table = label_log_odds(train, min_df=5)
+    flagged = set(table.loc[table["marker"] == "field", "ngram"])
+    assert {"ty xxx", "xxx địa"} <= flagged
+    assert "thu nhập" not in flagged and "nhập khủng" not in flagged
 
 
 def test_label_cues_rank_first_and_counts_are_right():
