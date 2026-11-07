@@ -3,3 +3,18 @@ ngay,nguoi,ma,mo_ta,gia_thuyet,phien_ban_du_lieu,che_do,macro_f1,ktc95,delta_f1_
 2026-11-06,Hiệp,B8,TF-IDF syllable 1-2gram + LR (text),,v2,cv,0.6212,,,0.7274,0.6101,0.5262,run by Phuoc; std 0.0188; folds 0.6321 0.6230 0.6350 0.6275 0.5887
 2026-11-06,Hiệp,B8,Dummy most_frequent,,v2,cv,0.2015,,,0.6044,0.0000,0.0000,run by Phuoc; std 0.0001; folds 0.2014 0.2014 0.2016 0.2015 0.2014
 2026-11-06,Hiệp,B8,Dummy stratified random,,v2,cv,0.3281,,,0.4339,0.3132,0.2373,run by Phuoc; std 0.0133; folds 0.3268 0.3435 0.3099 0.3382 0.3222
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR C=0.1 (text),,v2,cv,0.5539,,,0.6996,0.5429,0.4193,B8 grid 1/12; std 0.0188; folds 0.5667 0.5620 0.5687 0.5491 0.5231
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR C=0.1 class_weight=balanced (text),,v2,cv,0.5941,,,0.6686,0.5539,0.5599,B8 grid 2/12; std 0.0199; folds 0.6148 0.5953 0.6107 0.5835 0.5664
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR (text),,v2,cv,0.6128,,,0.7160,0.5886,0.5337,B8 grid 3/12; std 0.0182; folds 0.6220 0.6211 0.6308 0.6052 0.5846
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR class_weight=balanced (text),,v2,cv,0.6164,,,0.6927,0.5816,0.5749,B8 grid 4/12; std 0.0148; folds 0.6277 0.6198 0.6227 0.6214 0.5904
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR C=10 (text),,v2,cv,0.5868,,,0.6747,0.5688,0.5169,B8 grid 5/12; std 0.0139; folds 0.5856 0.5937 0.6048 0.5825 0.5673
+2026-11-07,Phước,B8,TF-IDF syllable 1-1gram + LR C=10 class_weight=balanced (text),,v2,cv,0.5884,,,0.6587,0.5694,0.5373,B8 grid 6/12; std 0.0161; folds 0.5955 0.5863 0.6101 0.5841 0.5661
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR C=0.1 (text),,v2,cv,0.5229,,,0.6939,0.5646,0.3102,B8 grid 7/12; std 0.0225; folds 0.5543 0.5181 0.5254 0.5255 0.4913
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR C=0.1 class_weight=balanced (text),,v2,cv,0.5983,,,0.6775,0.5726,0.5449,B8 grid 8/12; std 0.0216; folds 0.6217 0.6005 0.6158 0.5835 0.5702
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR (text),,v2,cv,0.6212,,,0.7274,0.6101,0.5262,B8 grid 9/12; std 0.0188; folds 0.6321 0.6230 0.6350 0.6275 0.5887
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR class_weight=balanced (text),,v2,cv,0.6336,,,0.7148,0.6081,0.5778,B8 grid 10/12; selected; std 0.0157; folds 0.6525 0.6364 0.6403 0.6283 0.6102
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR C=10 (text),,v2,cv,0.6237,,,0.7191,0.6143,0.5377,B8 grid 11/12; std 0.0171; folds 0.6461 0.6197 0.6353 0.6145 0.6028
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR C=10 class_weight=balanced (text),,v2,cv,0.6290,,,0.7127,0.6099,0.5645,B8 grid 12/12; std 0.0167; folds 0.6502 0.6312 0.6354 0.6236 0.6046
+2026-11-07,Phước,B8,Dummy most_frequent,,v2,val,0.2059,0.1962-0.2153,,0.6178,0.0000,0.0000,
+2026-11-07,Phước,B8,Dummy stratified random,,v2,val,0.3298,0.3000-0.3587,,0.4390,0.3254,0.2250,
+2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR class_weight=balanced (text),"Cấu hình tốt nhất theo CV (n-gram (1,2), C=1, class_weight=balanced; Macro F1 CV 0,6336 ± 0,0157) sẽ đạt Macro F1 trên val trong khoảng 0,60–0,66. Lý do: khoảng này bằng CV ± 2 độ lệch chuẩn giữa các fold. SEEDING và WARNING hay bị đoán thành CLEAN, như phân tích lỗi của ViReCAX.",v2,val,0.6548,0.6246-0.6846,,0.7239,0.6239,0.6166,best of 12 by CV Macro F1 (0.6336 +/- 0.0157)
