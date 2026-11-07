@@ -85,15 +85,15 @@ if __name__ == "__main__":
     import pandas as pd
 
     from src.data.clean import normalize_p0
-    from src.data.split import load_v1
+    from src.data.split import VERSION, load_data
     from src.data.text import DEFAULT_ORDER, build_texts
 
-    df = pd.concat([load_v1(s) for s in ("train", "val", "test")])   # tự kiểm checksum của v1
-    built = build_texts(df, sep=SEP).map(normalize_p0)               # dựng văn bản theo docs/data_card.md
+    df = pd.concat([load_data(s) for s in ("train", "val", "test")])   # tự kiểm checksum của bản hiện hành
+    built = build_texts(df, sep=SEP).map(normalize_p0)                 # dựng văn bản theo docs/data_card.md
     texts = built.map(protect_sep)
 
     todo = [t for t in dict.fromkeys(texts) if not cache_path(t).exists()]
-    print(f"{len(texts)} tin, {texts.nunique()} văn bản khác nhau, {len(todo)} chưa có cache", flush=True)
+    print(f"{VERSION}: {len(texts)} posts, {texts.nunique()} unique texts, {len(todo)} not cached", flush=True)
 
     failed = []
     start = time.time()
@@ -105,15 +105,14 @@ if __name__ == "__main__":
         if i % 500 == 0 or i == len(todo):
             elapsed = time.time() - start
             rate = i / elapsed
-            print(f"  {i}/{len(todo)} | {rate:.1f} tin/giây | đã chạy {elapsed / 60:.1f} phút"
-                  f" | còn khoảng {(len(todo) - i) / rate / 60:.1f} phút", flush=True)
+            print(f"  {i}/{len(todo)} | {rate:.1f} posts/s | elapsed {elapsed / 60:.1f} min"
+                  f" | about {(len(todo) - i) / rate / 60:.1f} min left", flush=True)
 
-    print(f"\nXong trong {(time.time() - start) / 60:.1f} phút, {len(failed)} tin lỗi")
+    print(f"\nDone in {(time.time() - start) / 60:.1f} min, {len(failed)} failed")
     for i, err in failed:
-        print(f"  tin thứ {i}: {err}")
+        print(f"  post {i}: {err}")
 
     out = built.map(segmented_fields)
     n_sep = len(DEFAULT_ORDER) - 1   # 19 trường thì có 18 dấu phân cách
     n_ok = (out.str.count("</s>") == n_sep).sum()
-    print(f"{n_ok}/{len(out)} tin có đủ {n_sep} dấu phân cách sau khi tách từ")
-
+    print(f"{n_ok}/{len(out)} posts keep all {n_sep} separators after segmentation")
