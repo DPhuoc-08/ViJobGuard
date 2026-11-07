@@ -6,16 +6,23 @@ triệu đồng/tháng, NaN nếu không đọc được (ví dụ "thỏa thu�
     empty        cả min_salary và max_salary đều trống
     negotiable   không có số, có chữ kiểu "thỏa thuận", "thương lượng", "cạnh tranh"; hoặc chỉ có số 0
     unparsed     có chữ nhưng không đọc ra số
-    out_of_range đọc ra số nhưng sau khi quy đổi nằm ngoài PLAUSIBLE_RANGE
+    out_of_range đọc ra số nhưng sau khi quy đổi nằm ngoài PLAUSIBLE_RANGE, hoặc chỉ có số trần
+                 100–999 theo tháng (không rõ nghìn hay triệu)
 
 Quy tắc đọc một trường:
 - Số "15.000.000", "15,000,000" (nhóm 3 chữ số) là số nguyên; "7,5", "7.5" là số thập phân.
 - Đơn vị: tr/triệu/củ (×1e6), k/nghìn/ngàn (×1e3), đ/vnđ/đồng (×1), $/usd/đô (× USD_VND).
   "8tr5", "8 triệu 5" là 8,5 triệu. Khoảng "15–20 triệu": số thiếu đơn vị lấy đơn vị của số kế bên.
 - Số trần (không đơn vị): ≥ 10.000 là đồng. Nhỏ hơn thì đoán theo kỳ trả: theo giờ/ngày → nghìn
-  ("25" theo giờ là 25k/giờ); theo tháng/tuần/năm → dưới 1.000 là triệu ("8"), từ 1.000 là nghìn ("8000").
+  ("25" theo giờ là 25k/giờ); theo tuần/năm → dưới 1.000 là triệu, từ 1.000 là nghìn. Theo tháng:
+  dưới 100 là triệu ("8"), từ 1.000 là nghìn ("8000"); từ 100 đến 999 ("500", "300–500") không biết là
+  nghìn hay triệu nên mức đó là NaN (cả hai mức NaN thì trạng thái out_of_range).
 - Kỳ trả: lấy từ chữ ngay sau số ("500k/ngày", "20k/1h", "120 triệu/năm"), nếu không có thì từ
   salary_type ("Theo giờ"...), mặc định là tháng.
+- Kỳ trả không ghi ngay sau số mà lấy từ salary_type (hoặc chữ "theo giờ" trong trường) thì kiểm tra lại:
+  theo giờ mà có mức ≥ MAX_HOURLY_VND, theo ngày mà có mức ≥ MAX_DAILY_VND, thì đó là lương tháng ghi
+  nhầm loại ("9.000.000–15.000.000" với "Theo ngày") → đọc lại theo tháng, salary_period = month.
+  "500k/ngày" (kỳ trả ghi ngay sau số) thì không đổi.
 - Chỉ có một số và có chữ "lên đến/tới/dưới/tối đa" thì là cận trên, còn lại là cận dưới.
   Trường max_salary trống thì hi = NaN (trừ khi min_salary tự ghi một khoảng). lo > hi thì đổi chỗ.
 
@@ -41,6 +48,11 @@ WEEKS_PER_MONTH = 52 / 12         # ≈ 4,33 tuần/tháng
 MONTHS_PER_YEAR = 12
 USD_VND = 23_500                  # đồng/USD, mức trung bình 05/2022–07/2023 (thời gian đăng tin của ViReCAX)
 PLAUSIBLE_RANGE = (0.5, 500.0)    # triệu đồng/tháng; ngoài khoảng này coi là nhập sai, trả NaN
+# Lương theo giờ/ngày lấy từ salary_type mà đạt mức này (đồng) thì là lương tháng bị chọn nhầm loại
+MAX_HOURLY_VND = 500_000
+MAX_DAILY_VND = 1_000_000
+# Số trần theo tháng trong khoảng này không xác định được đơn vị ("500": 500 nghìn hay 500 triệu?)
+AMBIGUOUS_MONTH_BARE = (100, 1000)
 
 STATUSES = ("ok", "empty", "negotiable", "unparsed", "out_of_range")
 UNIT_SCALE = {"million": 1e6, "thousand": 1e3, "vnd": 1.0, "usd": float(USD_VND)}
@@ -103,30 +115,34 @@ def _unit_kind(token: str | None) -> str | None:
     return "usd"
 
 
-def _period(text: str, salary_type: str) -> str:
+def _period(text: str, salary_type: str) -> tuple[str, bool]:
+    """(kỳ trả, có ghi ngay sau số hay không). Ghi ngay sau số ("500k/ngày") thì tin chắc chắn hơn salary_type."""
     for period, pattern in PER_RE.items():
         if pattern.search(text):
-            return period
+            return period, True
     for source in (salary_type, text):              # "Theo giờ" trong salary_type, rồi "25k theo giờ" trong trường
         for period, pattern in TYPE_RE.items():
             if pattern.search(source):
-                return period
-    return "month"
+                return period, False
+    return "month", False
 
 
 def _infer_scale(value: float, period: str) -> float:
-    """Hệ số cho số không có đơn vị."""
+    """Hệ số cho số không có đơn vị; NaN nếu không xác định được (số 100–999 theo tháng)."""
     if value >= 10_000:
         return 1.0
     if period in ("hour", "day"):
         return 1e3
+    if period == "month" and AMBIGUOUS_MONTH_BARE[0] <= value < AMBIGUOUS_MONTH_BARE[1]:
+        return math.nan
     return 1e6 if value < 1000 else 1e3
 
 
-def parse_field(text, period: str = "month") -> tuple[list[float], bool, bool]:
+def parse_field(text, period: str = "month") -> tuple[list[float], bool, bool, bool]:
     """Đọc một trường thành danh sách mức lương theo đồng (theo kỳ trả `period`, chưa quy về tháng).
 
-    Trả về (các mức > 0, có chữ cận trên, có số 0). Số 0 bị bỏ vì thường là "không ghi".
+    Trả về (các mức > 0, có chữ cận trên, có số 0, có số trần không rõ đơn vị). Số 0 bị bỏ vì
+    thường là "không ghi"; số trần không rõ đơn vị (100–999 theo tháng) cũng bị bỏ.
     """
     text = PER_STRIP_RE.sub(" ", _norm(text))       # bỏ "/1h", "/ngày" để số 1 trong "/1h" không bị đọc thành lương
     text = MILLION_FRACTION_RE.sub(lambda m: f"{int(m[1]) + int(m[2]) / 10 ** len(m[2])} triệu", text)
@@ -140,23 +156,34 @@ def parse_field(text, period: str = "month") -> tuple[list[float], bool, bool]:
             later = [u for _, u in found[i + 1:] if u]
             earlier = [u for _, u in found[:i] if u]
             item[1] = later[0] if later else (earlier[-1] if earlier else None)
-    values, saw_zero = [], False
+    values, saw_zero, saw_ambiguous = [], False, False
     for num, unit in found:
         v = _to_number(num, unit)
         if v == 0:
             saw_zero = True
         if math.isnan(v) or v <= 0:
             continue
-        values.append(v * (UNIT_SCALE[unit] if unit else _infer_scale(v, period)))
-    return values, bool(UP_TO_RE.search(text)), saw_zero
+        scale = UNIT_SCALE[unit] if unit else _infer_scale(v, period)
+        if math.isnan(scale):
+            saw_ambiguous = True
+            continue
+        values.append(v * scale)
+    return values, bool(UP_TO_RE.search(text)), saw_zero, saw_ambiguous
 
 
 def parse_salary(min_salary, max_salary, salary_type="") -> Salary:
     """Ba trường lương → Salary(lo, hi, status, period); lo, hi theo triệu đồng/tháng."""
     lo_text, hi_text, type_text = _norm(min_salary), _norm(max_salary), _norm(salary_type)
-    period = _period(f"{lo_text} {hi_text}", type_text)
-    lo_vals, lo_up_to, lo_zero = parse_field(lo_text, period)
-    hi_vals, _, hi_zero = parse_field(hi_text, period)
+    period, explicit = _period(f"{lo_text} {hi_text}", type_text)
+    lo_vals, lo_up_to, lo_zero, lo_amb = parse_field(lo_text, period)
+    hi_vals, _, hi_zero, hi_amb = parse_field(hi_text, period)
+
+    # Lương tháng ghi dưới salary_type "Theo giờ"/"Theo ngày": đọc lại theo tháng
+    cap = {"hour": MAX_HOURLY_VND, "day": MAX_DAILY_VND}.get(period)
+    if cap is not None and not explicit and max(lo_vals + hi_vals, default=0) >= cap:
+        period = "month"
+        lo_vals, lo_up_to, lo_zero, lo_amb = parse_field(lo_text, period)
+        hi_vals, _, hi_zero, hi_amb = parse_field(hi_text, period)
 
     lo = hi = math.nan
     if lo_vals and hi_vals:
@@ -175,6 +202,8 @@ def parse_salary(min_salary, max_salary, salary_type="") -> Salary:
     if not (lo_vals or hi_vals):
         if not (lo_text or hi_text) and not NEGOTIABLE_RE.search(type_text):
             return Salary(math.nan, math.nan, "empty", period)
+        if lo_amb or hi_amb:                            # chỉ có số trần 100–999 theo tháng
+            return Salary(math.nan, math.nan, "out_of_range", period)
         if NEGOTIABLE_RE.search(f"{lo_text} {hi_text} {type_text}") or lo_zero or hi_zero:
             return Salary(math.nan, math.nan, "negotiable", period)
         return Salary(math.nan, math.nan, "unparsed", period)
@@ -254,12 +283,17 @@ if __name__ == "__main__":
         print("== period used:", df["salary_period"].value_counts().to_dict())
         print("== salary_mid (million VND/month) by label")
         print(df.groupby("label")["salary_mid"].describe().reindex(list(LABELS)).round(2).to_string(), "\n")
+        q = df["salary_mid"].quantile([0.5, 0.9, 0.99])
+        print(f"== salary_mid quantiles: median {q[0.5]:.1f}, p90 {q[0.9]:.1f}, p99 {q[0.99]:.1f} "
+              "million VND/month (p99 above 100 suggests a conversion bug)\n")
 
     table = status_by_label(df)
     text = ("# H4: salary status by label (train, v2)\n\n"
             f"`src/features/salary.py`. Assumptions: {WORK_DAYS_PER_MONTH} work days/month, "
             f"{HOURS_PER_DAY} hours/day, {WEEKS_PER_MONTH:.2f} weeks/month, 1 USD = {USD_VND:,} VND, "
-            f"plausible range {PLAUSIBLE_RANGE[0]}–{PLAUSIBLE_RANGE[1]} million VND/month.\n"
+            f"plausible range {PLAUSIBLE_RANGE[0]}–{PLAUSIBLE_RANGE[1]} million VND/month. "
+            f"Hourly/daily pay taken from salary_type but >= {MAX_HOURLY_VND:,} / {MAX_DAILY_VND:,} VND "
+            "is read as monthly; bare numbers 100–999 under a monthly type are ambiguous (NaN).\n"
             "unreadable = every status other than ok.\n\n" + md_table(table))
     print(text)
     if not args.no_write:

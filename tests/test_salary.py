@@ -43,6 +43,18 @@ CASES = [
     (("", "", "Theo tháng"), (NAN, NAN, "empty")),
     (("theo doanh số", "", ""), (NAN, NAN, "unparsed")),
     (("5.000.000.000", "", ""), (NAN, NAN, "out_of_range")),
+    # review #17: lương tháng chọn nhầm salary_type "Theo ngày"/"Theo giờ" → đọc theo tháng
+    (("9.000.000", "15.000.000", "Theo ngày"), (9, 15, "ok")),
+    (("5.000.000", "7.000.000", "Theo giờ"), (5, 7, "ok")),
+    (("300.000", "500.000", "Theo ngày"), (300 * WORK_DAYS_PER_MONTH / 1000, 13, "ok")),   # dưới ngưỡng: vẫn theo ngày
+    (("1.500.000/ngày", "", "Theo ngày"), (1.5 * WORK_DAYS_PER_MONTH, NAN, "ok")),         # kỳ trả ghi sau số: giữ
+    # review #17: số trần 100–999 theo tháng không rõ nghìn hay triệu → NaN
+    (("500", "", "Theo tháng"), (NAN, NAN, "out_of_range")),
+    (("300", "500", "Theo tháng"), (NAN, NAN, "out_of_range")),
+    (("300-500", "", ""), (NAN, NAN, "out_of_range")),
+    (("900", "7.800.000", "Theo tháng"), (NAN, 7.8, "ok")),                               # giữ mức đọc được
+    (("99", "", "Theo tháng"), (99, NAN, "ok")),                                            # dưới 100 vẫn là triệu
+    (("100", "", "Theo năm"), (100 / 12, NAN, "ok")),                                       # quy tắc chỉ cho kỳ tháng
 ]
 
 
@@ -54,6 +66,14 @@ def test_parse_salary(fields, expected):
     assert got.lo == pytest.approx(lo, nan_ok=True)
     assert got.hi == pytest.approx(hi, nan_ok=True)
     assert normalize_salary(*fields) == pytest.approx((lo, hi), nan_ok=True)
+
+
+def test_salary_period_records_monthly_reread():
+    assert parse_salary("9.000.000", "15.000.000", "Theo ngày").period == "month"
+    assert parse_salary("5.000.000", "7.000.000", "Theo giờ").period == "month"
+    assert parse_salary("25", "30", "Theo giờ").period == "hour"                  # 25k/giờ: dưới ngưỡng
+    assert parse_salary("500k/ngày", "", "").period == "day"
+    assert parse_salary("1.500.000/ngày", "", "Theo ngày").period == "day"
 
 
 def test_handles_nan_and_unicode_variants():
