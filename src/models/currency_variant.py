@@ -28,7 +28,7 @@ from src.eval.evaluate import N_BOOT, RESULTS_CSV, SEED, macro_f1, paired_bootst
 from src.models.run_baseline import TEXT_COL, describe, log_result, run_cv
 from src.prep.currency import normalize_currency
 
-MA = "P0-currency"
+MA = "P0_currency"
 
 
 def compare(train: pd.DataFrame, text_col: str = TEXT_COL, n: int = N_BOOT, seed: int = SEED) -> dict:

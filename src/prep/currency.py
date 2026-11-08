@@ -10,6 +10,9 @@ nên dùng trong CV không gây rò rỉ (luật 1 ở #4).
 
 Các dạng được đổi:
 - số + đơn vị: "15tr", "15 triệu", "7tr5", "500k", "2 tỷ", "1.500k" (đơn vị: tr, triệu, k, nghìn, ngàn, tỷ, tỉ);
+  số chia nhóm ≥ 100.000 kèm tr/triệu/k/nghìn/ngàn là đã tính bằng đồng, đơn vị thừa không nhân thêm
+  ("7.500.000 tr" → "7,5 triệu", "4.500.000k" → "4,5 triệu"); với tr/triệu, số chia nhóm < 100.000 là số
+  thập phân ("8.500tr" → "8,5 triệu", giống salary.py), còn với k thì vẫn là nhóm nghìn ("1.500k" → "1,5 triệu");
 - khoảng có đơn vị ở cuối: "8-10tr", "8 - 10 triệu", "8 đến 10 triệu" → "8 triệu - 10 triệu"
   (số đầu lớn hơn số sau, như "500-1tr", thì số đầu giữ nguyên vì đơn vị của nó không rõ);
 - số chia nhóm nghìn ≥ 100.000: "15.000.000", "500.000", "15,000,000" (có hoặc không có "đ");
@@ -27,6 +30,9 @@ UNITS = {"tr": 10**6, "triệu": 10**6, "k": 10**3, "nghìn": 10**3, "ngàn": 10
 OUT_UNITS = ((10**9, "tỷ"), (10**6, "triệu"), (10**3, "nghìn"))
 MIN_GROUPED = 100_000        # số chia nhóm không có chữ tiền tệ: từ mức này mới coi là tiền
 MIN_PLAIN_DIGITS = 5         # số liền (không chia nhóm) phải có chữ tiền tệ và ít nhất 5 chữ số
+MILLION_UNITS = ("tr", "triệu")
+REDUNDANT_UNITS = MILLION_UNITS + ("k", "nghìn", "ngàn")   # số chia nhóm ≥ MIN_GROUPED kèm các đơn vị này: đơn vị thừa
+_GROUPED_RE = re.compile(r"[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{0,2}(?:,\d{3})+")
 
 _NUM = r"\d+(?:[.,]\d+)*"
 _UNIT = r"triệu|tr|tỷ|tỉ|nghìn|ngàn|k"
@@ -71,6 +77,14 @@ def _with_unit(num: str, unit: str, frac: str = "") -> Decimal | None:
     n = parse_number(num)
     if n is None:
         return None
+    if unit in REDUNDANT_UNITS and _GROUPED_RE.fullmatch(num):
+        if frac:                # "8.500tr5": không rõ nghĩa → không đổi
+            return None
+        if n >= MIN_GROUPED:    # "7.500.000 tr", "4.500.000k": số đã tính bằng đồng, đơn vị thừa → không nhân thêm
+            return n
+        if unit in MILLION_UNITS:
+            # "8.500tr" (một nhóm, < 100.000): dấu chia là dấu thập phân → 8,5 triệu, giống salary.py
+            return Decimal(num.replace(",", ".")) * UNITS[unit]
     if frac:
         n += Decimal("0." + frac)
     return n * UNITS[unit]
@@ -106,7 +120,11 @@ def _replace(m: re.Match) -> str:
 
 
 def normalize_currency(text: str) -> str:
-    """Văn bản P0 → cùng văn bản với mọi số tiền VND viết theo dạng chuẩn. Áp hai lần cho kết quả như một lần."""
+    """Văn bản P0 → cùng văn bản với mọi số tiền VND viết theo dạng chuẩn.
+
+    Chỉ áp một lần (CV áp một lần). Áp lần hai không chắc cho kết quả như một lần: dạng chuẩn có ba chữ số
+    thập phân ("123,456 nghìn") trùng với cách chia nhóm nghìn nên bị đọc lại thành số khác.
+    """
     return MONEY_RE.sub(_replace, text)
 
 

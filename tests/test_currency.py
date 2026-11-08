@@ -27,6 +27,13 @@ CASES = [
     ("8 đến 10 triệu", "8 triệu đến 10 triệu"),
     ("2.500.000 - 3.000.000 vnđ", "2,5 triệu - 3 triệu"),
     ("500-1tr", "500 - 1 triệu"),                      # số đầu không rõ đơn vị → giữ nguyên
+    # số đủ chữ số kèm đơn vị thừa: không nhân thêm (review #23)
+    ("7.500.000 tr", "7,5 triệu"),
+    ("8.000.000 triệu", "8 triệu"),
+    ("8.500tr", "8,5 triệu"),                          # một nhóm < 100.000 kèm tr: số thập phân
+    ("7.000.000 - 9.000.000 tr", "7 triệu - 9 triệu"),
+    ("4.500.000k", "4,5 triệu"),
+    ("12.500 triệu", "12,5 triệu"),
     ("15.000.000.", "15 triệu."),                      # dấu chấm hết câu không bị nuốt
     ("lương tối thiểu: 9.000.000 | lương tối đa: 12.000.000", "lương tối thiểu: 9 triệu | lương tối đa: 12 triệu"),
     # không phải tiền → giữ nguyên
