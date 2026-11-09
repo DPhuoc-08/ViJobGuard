@@ -1,7 +1,8 @@
 import pandas as pd
 import pytest
 
-from src.data.review import band_table, repeat_agreement, wilson
+from src.data.review import (band_table, loose_hash_stats, neighbor_agreement, parse_f1_table, precision_at,
+                             repeat_agreement, wilson)
 
 
 def test_wilson_matches_known_values():
@@ -32,3 +33,32 @@ def test_repeat_agreement_ignores_pair_order():
     df = make_reviews()
     df.loc[5, ["id_a", "id_b"]] = ["9", "1"]
     assert repeat_agreement(df) == (1, 1)
+
+
+def test_parse_f1_table_reads_only_the_threshold_section():
+    md = ("## 1. Before\n| Before | 1,205 | 0.1 [0.0, 0.2] |\n## 2. Kept\n| Threshold | n_val | Macro F1 |\n|---|---|---|\n"
+          "| none (original val) | 1,205 | 0.6574 [0.6291, 0.6839] | 0.7 |\n"
+          "| >= 0.7 (frozen, = after) | 1,000 | 0.6548 [0.6246, 0.6846] | 0.7 |\n## 3. Removed\n| >= 0.9 | 5 | 0.9 [0.8, 1.0] |\n")
+    assert parse_f1_table(md) == {"none": (1205, "0.6574 [0.6291, 0.6839]"),
+                                  ">= 0.7": (1000, "0.6548 [0.6246, 0.6846]")}
+
+
+def test_precision_at_skips_repeats_and_reports_unsampled():
+    df = make_reviews()
+    assert precision_at(df, 0.7).startswith("3/3")
+    assert precision_at(df, 0.95) == "not sampled"
+
+
+def test_loose_hash_stats_counts_leak_and_label_mismatch():
+    out = pd.DataFrame({"split": ["train", "val", "test", "train"], "loose_hash": ["a", "a", "b", "c"],
+                        "label": ["clean", "warning", "clean", "clean"]})
+    r = loose_hash_stats(out)
+    assert (r["val"], r["test"], r["pairs"]) == (1, 0, 1)
+    assert r["mismatch"] == 1.0
+
+
+def test_neighbor_agreement_uses_the_nearest_train_post():
+    out = pd.DataFrame({"split": ["train", "train", "val", "val"], "label": ["clean", "warning", "warning", "clean"],
+                        "drop_reason": ["", "", "train_neighbor", ""]})
+    pairs = pd.DataFrame({"i": [0, 1, 0], "j": [2, 2, 3], "sim": [0.75, 0.95, 0.8]})
+    assert neighbor_agreement(out, pairs) == (1, 1)

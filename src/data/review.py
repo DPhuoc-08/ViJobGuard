@@ -5,14 +5,16 @@
 - blind_results.csv: vòng mù, 15 cặp mới trong [0,5; 0,8) + 3 cặp lặp lại từ vòng 1, ẩn cosine khi chấm.
 - blind_results_<rater>.csv (nếu có): người chấm thứ hai chấm lại 15 cặp mới, để tính kappa.
 
-Ghi ra reports/progress1/figures/B9_manual_review.md và B9_thresholds.md. Chỉ có số đếm,
-không có văn bản tin.
+Ghi ra reports/progress1/figures/B9_manual_review.md, B9_thresholds.md và B9_dedup_thresholds.md
+(bảng B9 cuối cùng của #9, lấy Macro F1 từ B9_dedup_f1.md do #21 tạo, không chạy lại val).
+Chỉ có số đếm, không có văn bản tin.
 
-    python -m src.data.review                 # cả hai bảng (chạy dedup, khoảng 1 phút)
+    python -m src.data.review                 # cả ba bảng (chạy dedup, khoảng 1 phút)
     python -m src.data.review --manual-only   # chỉ bảng đọc tay
 """
 import argparse
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +27,9 @@ from src.data.dedup import INTERIM_DIR, THRESHOLDS
 from src.data.split import FIGURES_DIR
 
 BANDS = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
+F1_SOURCE = "B9_dedup_f1.md"
+F1_ROW_RE = re.compile(r"^\|\s*(none|>= [\d.]+)[^|]*\|\s*([\d,]+)\s*\|\s*([\d.]+ \[[\d., ]+\])\s*\|", re.M)
+NOTES_HEADING = "## Nhận xét"
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -131,6 +136,80 @@ def removed_labels(out: pd.DataFrame) -> pd.DataFrame:
     return t
 
 
+def parse_f1_table(md: str) -> dict[str, tuple[int, str]]:
+    """Mục 2 của B9_dedup_f1.md → {"none" hoặc ">= 0.7": (số tin val, "Macro F1 [KTC]")}."""
+    section = md.split("## 2.", 1)[1].split("## 3.", 1)[0]
+    return {key: (int(n.replace(",", "")), f1) for key, n, f1 in F1_ROW_RE.findall(section)}
+
+
+def precision_at(reviews: pd.DataFrame, threshold: float) -> str:
+    """Tỷ lệ cặp đọc tay là "cùng một tin" trong các cặp có cosine ≥ threshold. Cặp lặp lại tính một lần."""
+    df = reviews[(reviews["repeat"] == 0) & (reviews["sim"] >= threshold)]
+    if df.empty:
+        return "not sampled"
+    k, n = int(df["same"].sum()), len(df)
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} [{lo:.2f}-{hi:.2f}]"
+
+
+def loose_hash_stats(out: pd.DataFrame) -> dict:
+    """Quy tắc hash lỏng (bỏ SĐT, URL, số): số tin val/test trùng hash với train, số cặp, tỷ lệ lệch nhãn."""
+    train = set(out.loc[out["split"] == "train", "loose_hash"])
+    leak = {s: out.loc[out["split"] == s, "loose_hash"].isin(train) for s in ("val", "test")}
+    groups = out[out.duplicated("loose_hash", keep=False)].groupby("loose_hash")["label"]
+    pairs = sum(len(g) * (len(g) - 1) // 2 for _, g in groups)
+    differ = sum((len(g) ** 2 - (g.value_counts() ** 2).sum()) // 2 for _, g in groups)
+    return {"val": int(leak["val"].sum()), "test": int(leak["test"].sum()),
+            "val_rate": float(leak["val"].mean()), "test_rate": float(leak["test"].mean()),
+            "pairs": pairs, "mismatch": differ / pairs if pairs else None}
+
+
+def final_table(out: pd.DataFrame, pairs: pd.DataFrame, reviews: pd.DataFrame,
+                f1: dict[str, tuple[int, str]]) -> pd.DataFrame:
+    """Bảng B9 (#9): mỗi dòng một quy tắc khử trùng. Macro F1 là của cùng một mô hình và một lần dự đoán."""
+    thr = threshold_table(out, pairs)
+    n_val, n_test = int((out["split"] == "val").sum()), int((out["split"] == "test").sum())
+    if f1["none"][0] != n_val:
+        raise ValueError(f"{F1_SOURCE}: original val has {f1['none'][0]} posts, expected {n_val}")
+    rows = [{"rule": "none (original ViReCAX)", "val_removed": 0, "test_removed": 0, "val_leak": "-", "test_leak": "-",
+             "manual_precision": "-", "label_mismatch": "-", "macro_f1_val": f1["none"][1]}]
+    for t in THRESHOLDS:
+        key, r = f">= {t}", thr.loc[f">= {t}"]
+        if f1[key][0] != r["val_kept"]:
+            raise ValueError(f"{F1_SOURCE}: {key} has {f1[key][0]} val posts, expected {r['val_kept']}")
+        rows.append({"rule": f"cosine {key}", "val_removed": n_val - int(r["val_kept"]),
+                     "test_removed": n_test - int(r["test_kept"]), "val_leak": f"{r['val_leak']:.1%}",
+                     "test_leak": f"{r['test_leak']:.1%}", "manual_precision": precision_at(reviews, t),
+                     "label_mismatch": f"{r['label_mismatch']:.1%}", "macro_f1_val": f1[key][1]})
+    loose = loose_hash_stats(out)
+    rows.append({"rule": "loose hash (no phone, URL, digits)", "val_removed": loose["val"], "test_removed": loose["test"],
+                 "val_leak": f"{loose['val_rate']:.1%}", "test_leak": f"{loose['test_rate']:.1%}",
+                 "manual_precision": "no pairs",
+                 "label_mismatch": f"{loose['mismatch']:.1%}" if loose["pairs"] else "no pairs",
+                 "macro_f1_val": f1["none"][1] if loose["val"] == 0 else "not measured"})
+    return pd.DataFrame(rows).set_index("rule")
+
+
+def neighbor_agreement(out: pd.DataFrame, pairs: pd.DataFrame, split: str = "val") -> tuple[int, int]:
+    """Trong các tin `split` bị loại vì trùng với train: số tin cùng nhãn với tin train giống nó nhất / tổng số tin."""
+    sp, lab = out["split"].to_numpy(), out["label"].to_numpy()
+    i, j, sim = pairs["i"].to_numpy(), pairs["j"].to_numpy(), pairs["sim"].to_numpy()
+    a, b = (sp[i] == split) & (sp[j] == "train"), (sp[j] == split) & (sp[i] == "train")
+    links = pd.DataFrame({"held": np.concatenate([i[a], j[b]]), "train": np.concatenate([j[a], i[b]]),
+                          "sim": np.concatenate([sim[a], sim[b]])})
+    dropped = np.flatnonzero((sp == split) & (out["drop_reason"].to_numpy() == "train_neighbor"))
+    links = links[links["held"].isin(dropped)]
+    nearest = links.loc[links.groupby("held")["sim"].idxmax()]
+    return int((lab[nearest["held"]] == lab[nearest["train"]]).sum()), len(nearest)
+
+
+def kept_notes(path: Path) -> str:
+    """Giữ phần nhận xét viết tay khi tạo lại bảng."""
+    if path.exists() and NOTES_HEADING in path.read_text():
+        return NOTES_HEADING + path.read_text().split(NOTES_HEADING, 1)[1]
+    return f"{NOTES_HEADING}\n\n_(to be written)_\n"
+
+
 def md_table(df: pd.DataFrame) -> str:
     cols = [df.index.name or "", *map(str, df.columns)]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
@@ -178,7 +257,26 @@ if __name__ == "__main__":
                 + md_table(thr)
                 + "\nLabel distribution of removed val/test posts (current threshold) vs all val/test:\n\n"
                 + md_table(rem)
-                + "\nMacro F1 before/after dedup: pending baseline runs (#21).\n")
+                + "\nMacro F1 before/after dedup: see B9_dedup_f1.md and B9_dedup_thresholds.md.\n")
         (FIGURES_DIR / "B9_thresholds.md").write_text(text)
+        print(text)
+
+        f1_md = (FIGURES_DIR / F1_SOURCE).read_text()
+        delta = re.search(r"Before - after = .*?\[[^\]]+\]", f1_md).group(0)
+        final = final_table(out, pairs, load_reviews(), parse_f1_table(f1_md))
+        same, n = neighbor_agreement(out, pairs)
+        path = FIGURES_DIR / "B9_dedup_thresholds.md"
+        text = ("# B9: dedup rules compared (#9)\n\n"
+                "Removed = val/test posts dropped by the rule. Leak = their share of the original split. "
+                "Manual precision = pairs at or above the threshold read as the same post, with 95% Wilson CI; "
+                "strata were sampled by band and none above 0.95. Label mismatch = pairs at or above the threshold "
+                "with different labels. Macro F1 = baseline B8 fitted once on train, one prediction on the original val, "
+                f"scored on the posts each rule keeps (from {F1_SOURCE}; val was not re-run). "
+                "The frozen rule is cosine >= 0.7; it was chosen by leakage and manual reading, not by F1.\n\n"
+                + md_table(final)
+                + f"\n{delta} (original val minus val kept at 0.7, paired bootstrap).\n"
+                + f"\nRemoved val posts with the same label as their nearest train post: {same}/{n} ({same / n:.1%}).\n\n"
+                + kept_notes(path))
+        path.write_text(text)
         print(text)
     print(f"Wrote B9 tables to {FIGURES_DIR}")
