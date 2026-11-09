@@ -23,9 +23,11 @@ TOP_JOBS = 10
 LOG_TICKS = (0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500)
 NOTES = (
     "- Mức lương gần như không tách được ba nhãn: trung vị lương trung điểm là 8,3 (CLEAN), 9,0 (WARNING) và "
-    "8,7 (SEEDING) triệu đồng/tháng, chỉ có WARNING trải rộng hơn (Q1–Q3 7,75–12,5) và có nhiều tin lương rất cao. "
+    "8,7 (SEEDING) triệu đồng/tháng, WARNING trải rộng hơn (Q1–Q3 7,75–12,5); WARNING và SEEDING đều có nhiều "
+    "tin lương rất cao hơn CLEAN (trung điểm từ 30 triệu: 4,7% và 3,3% so với 1,1% tin có lương). "
     "Tín hiệu mạnh là việc không có lương: 26,9% tin WARNING so với 4,2% CLEAN và 3,8% SEEDING.\n"
-    "- Tỷ lệ nhãn khác rõ theo ngành: \"Lái xe, phụ xe\" (58% WARNING) và \"Kế toán, thu ngân\" (48%) cao hơn "
+    "- Tỷ lệ nhãn khác rõ theo ngành: \"Lái xe, phụ xe\" (58% WARNING; 52,6% nếu mỗi cụm tin gần trùng chỉ tính "
+    "một tin, so với 31,6% của toàn train cũng tính theo cụm) và \"Kế toán, thu ngân\" (48%) cao hơn "
     "nhiều so với tỷ lệ WARNING chung 32,8%; \"Nhân viên Nhà hàng, khách sạn, quán\" có 64% CLEAN (chung 43,3%); "
     "SEEDING cao nhất ở \"Lao động phổ thông khác\" (35%) và \"Kinh doanh\" (33%), so với chung 23,9%.\n"
     "- Không ngành nào gần như thuần một nhãn, nên ngành chỉ là tín hiệu phụ; vì lương khác nhau theo ngành, "
