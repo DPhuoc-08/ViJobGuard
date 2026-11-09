@@ -2,7 +2,7 @@
 
 Salary = `salary_mid` (million VND/month) from `src/features/salary.py` (#17); posts without salary are never flagged. Job type = `job_type` as written (as in H4). Medians, Q1, Q3 are computed on **train** posts with salary. A job type needs at least 20 such posts to get its own median; smaller or empty job types use the overall train median (8.6, Q1 7.25, Q3 11).
 
-**Chosen threshold (fixed before looking at label rates):** salary_mid > 2 x the job-type median. A ratio does not depend on the salary scale of the job type, and the median is robust to outliers. The other rows are shown for comparison only.
+**Chosen threshold (the example given in #22, not selected by comparing label rates):** salary_mid > 2 x the job-type median. A ratio does not depend on the salary scale of the job type, and the median is robust to outliers. The other rows are shown for comparison only.
 
 ## Cell for the B10 table
 
@@ -87,5 +87,5 @@ Sensitivity: the chosen flag without the job type with the most flagged posts.
 ## Nhận xét
 
 - Trong các tin có lương, tỷ lệ lương lớn hơn 2 lần trung vị của ngành là 9,6% ở WARNING (KTC 95% 8,4–11,0) và 6,1% ở SEEDING (5,1–7,2), so với 2,4% ở CLEAN (2,0–3,0): KTC không chồng nhau, WARNING gấp khoảng 4 lần CLEAN. Lệch thấp (dưới một nửa trung vị) hiếm ở mọi nhãn (1,3–4,4%), nên tín hiệu nằm ở phía lương cao.
-- So với ngưỡng 2 lần trung vị chung (không gom ngành), gom theo ngành gắn cờ ít tin hơn (5,3% so với 7,9%) nhưng tách nhãn rõ hơn (WARNING/CLEAN 9,6/2,4 ≈ 4,0 so với 12,8/4,3 ≈ 3,0). "Kinh doanh" chiếm 118/397 tin bị gắn cờ (khoảng lương hoa hồng rất rộng, như "5–50 triệu"); bỏ ngành này thì WARNING vẫn 8,1% so với CLEAN 1,9%, còn SEEDING giảm từ 6,1% xuống 3,9%.
-- Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN (B8: warning → clean 27,0%, seeding → clean 23,2%), và mô hình văn bản chỉ thấy lương như các token "000", không biết mức đó cao so với ngành. Vì vậy Tuần 7 sẽ thêm đặc trưng số `salary_ratio` (lương / trung vị ngành, fit lại trong từng fold) và cờ lệch nhiều cạnh TF-IDF, rồi đo ΔMacro F1 so với P0 và xem lỗi WARNING → CLEAN có giảm không.
+- So với ngưỡng 2 lần trung vị chung (không gom ngành), gom theo ngành gắn cờ ít tin hơn (5,3% so với 7,9%) nhưng tách nhãn rõ hơn (WARNING/CLEAN 9,6/2,4 ≈ 4,0 so với 12,8/4,3 ≈ 3,0). "Kinh doanh" chiếm 118/397 tin bị gắn cờ (khoảng lương hoa hồng rất rộng, như "5–50 triệu"); bỏ ngành này thì WARNING vẫn 8,1% so với CLEAN 1,9%, còn SEEDING giảm từ 6,1% xuống 3,9%. Độ rộng khoảng lương cũng góp phần: trong các tin bị gắn cờ, tỷ lệ có lương cao gấp từ 5 lần lương thấp trở lên là 38% ở CLEAN, 35% ở WARNING và 56% ở SEEDING (lương trung điểm của "7–50 triệu" là 28,5 nên dễ bị gắn cờ), vậy một phần tín hiệu ở SEEDING đến từ khoảng lương rộng.
+- Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN; baseline B8 của nhóm cũng vậy (warning → clean 27,0%, seeding → clean 23,2%), và mô hình văn bản chỉ thấy lương như các token "000", không biết mức đó cao so với ngành. Vì vậy Tuần 7 sẽ thêm đặc trưng số `salary_ratio` (lương / trung vị ngành, fit lại trong từng fold) và cờ lệch nhiều cạnh TF-IDF, rồi đo ΔMacro F1 so với P0 và xem lỗi WARNING → CLEAN có giảm không.

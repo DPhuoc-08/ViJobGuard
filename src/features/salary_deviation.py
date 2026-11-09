@@ -4,7 +4,8 @@
 2. Gom tin theo `job_type` (nguyên văn, như H4 #19). Trung vị salary_mid của mỗi ngành tính **trên train**.
    Ngành có ít hơn MIN_POSTS tin có lương (kể cả `job_type` trống) dùng trung vị chung của train,
    vì trung vị của nhóm nhỏ không ổn định.
-3. "Lệch nhiều" (ngưỡng chọn TRƯỚC khi xem tỷ lệ theo nhãn): salary_mid > HIGH_RATIO × trung vị ngành.
+3. "Lệch nhiều" (ngưỡng theo ví dụ trong B10 (c): Tin có lương lệch nhiều so với trung vị của ngành #22,
+   không chọn bằng cách so tỷ lệ theo nhãn): salary_mid > HIGH_RATIO × trung vị ngành.
    Tỷ số không phụ thuộc thang lương của ngành và trung vị bền với ngoại lai.
    Để đối chiếu (không dùng để chọn): (i) salary_mid > Q3 + 1,5·IQR của ngành; (ii) salary_mid < 1/HIGH_RATIO
    trung vị ngành (lệch thấp); (iii) salary_mid > HIGH_RATIO × trung vị chung, không gom ngành.
@@ -160,9 +161,11 @@ NOTES = (
     "- So với ngưỡng 2 lần trung vị chung (không gom ngành), gom theo ngành gắn cờ ít tin hơn (5,3% so với 7,9%) "
     "nhưng tách nhãn rõ hơn (WARNING/CLEAN 9,6/2,4 ≈ 4,0 so với 12,8/4,3 ≈ 3,0). \"Kinh doanh\" chiếm 118/397 tin bị "
     "gắn cờ (khoảng lương hoa hồng rất rộng, như \"5–50 triệu\"); bỏ ngành này thì WARNING vẫn 8,1% so với CLEAN 1,9%, "
-    "còn SEEDING giảm từ 6,1% xuống 3,9%.\n"
-    "- Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN (B8: warning → clean 27,0%, seeding → clean 23,2%), "
-    "và mô hình văn bản chỉ thấy lương như các token \"000\", không biết mức đó cao so với ngành. Vì vậy Tuần 7 sẽ thêm "
+    "còn SEEDING giảm từ 6,1% xuống 3,9%. Độ rộng khoảng lương cũng góp phần: trong các tin bị gắn cờ, tỷ lệ có lương "
+    "cao gấp từ 5 lần lương thấp trở lên là 38% ở CLEAN, 35% ở WARNING và 56% ở SEEDING (lương trung điểm của "
+    "\"7–50 triệu\" là 28,5 nên dễ bị gắn cờ), vậy một phần tín hiệu ở SEEDING đến từ khoảng lương rộng.\n"
+    "- Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN; baseline B8 của nhóm cũng vậy (warning → clean "
+    "27,0%, seeding → clean 23,2%), và mô hình văn bản chỉ thấy lương như các token \"000\", không biết mức đó cao so với ngành. Vì vậy Tuần 7 sẽ thêm "
     "đặc trưng số `salary_ratio` (lương / trung vị ngành, fit lại trong từng fold) và cờ lệch nhiều cạnh TF-IDF, rồi đo "
     "ΔMacro F1 so với P0 và xem lỗi WARNING → CLEAN có giảm không.\n"
 )
@@ -194,7 +197,7 @@ def report(train: pd.DataFrame, version: str) -> str:
         "never flagged. Job type = `job_type` as written (as in H4). Medians, Q1, Q3 are computed on **train** "
         f"posts with salary. A job type needs at least {MIN_POSTS} such posts to get its own median; smaller or "
         f"empty job types use the overall train median ({o['median']:g}, Q1 {o['q1']:g}, Q3 {o['q3']:g}).\n\n",
-        f"**Chosen threshold (fixed before looking at label rates):** salary_mid > {HIGH_RATIO:g} x the job-type "
+        f"**Chosen threshold (the example given in #22, not selected by comparing label rates):** salary_mid > {HIGH_RATIO:g} x the job-type "
         "median. A ratio does not depend on the salary scale of the job type, and the median is robust to "
         "outliers. The other rows are shown for comparison only.\n\n",
         "## Cell for the B10 table\n\n", md_table(chosen_table(flags, labels)), "\n",

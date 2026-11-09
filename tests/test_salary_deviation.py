@@ -91,5 +91,5 @@ def test_report_has_b10_cell_threshold_and_sensitivity():
     })
     text = report(df, "v2")
     assert "## Cell for the B10 table" in text and "| warning | 5 / 25 | 20.0 |" in text
-    assert "fixed before looking at label rates" in text
+    assert "the example given in #22, not selected by comparing label rates" in text
     assert 'without "B"' in text and "## Nhận xét" in text
