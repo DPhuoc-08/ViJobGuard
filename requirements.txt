@@ -20,3 +20,4 @@ setuptools<81
 jiwer>=3,<5
 opencv-python
 Pillow
+fonttools

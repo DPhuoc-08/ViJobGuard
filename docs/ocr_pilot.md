@@ -1,5 +1,11 @@
 # OCR pilot on 10 real Facebook screenshots
 
+This document records the historical pilot and its original rendering settings.
+The renderer was subsequently updated for issue #42; current input options,
+three UI layouts, pagination, font fallback and PNG outputs are documented in
+[ocr_render.md](ocr_render.md). Historical CER figures below do not evaluate
+the updated renderer or its self-created verification images.
+
 Original filenames real_001.png through real_010.png are unchanged. Dataset
 manifest: data/ocr_pairs/real/manifest.json. Body crops are in crops/ and
 visually checked reference texts in ground_truth/. The previous draft texts
@@ -16,6 +22,13 @@ UYỂN; the missing initial character is not reconstructed. real_003 excludes
 the comment thread. Poster/collage text is outside this pilot's scoring scope.
 
 ## Comparison protocol
+
+The recognizers do not have equivalent Vietnamese character coverage: the
+downloaded Latin PP-OCRv3 dictionary lacks 50 of 67 accented lowercase letters.
+Sharing detected regions does not remove this difference. Current dictionary
+evidence, accent-error analysis and the bounded engine choice are documented in
+[ocr_notes.md](ocr_notes.md); historical CER is not a language-equivalent model
+benchmark.
 
 - Paddle TextDetection: PP-OCRv5_mobile_det, CPU, default detection thresholds.
 - Identical perspective-rectified line crops and reading order for both models.
@@ -47,7 +60,7 @@ Do not tune settings on this pilot and describe it as an independent test.
 
 ```powershell
 uv pip install --python .venv/Scripts/python.exe -r requirements-ocr.txt
-.venv/Scripts/python.exe -X utf8 -m src.ocr.prepare_real
+.venv/Scripts/python.exe -X utf8 -m src.ocr.prepare_real  # (script removed with the pilot; historical)
 .venv/Scripts/python.exe -X utf8 -m src.ocr.pilot
 ```
 

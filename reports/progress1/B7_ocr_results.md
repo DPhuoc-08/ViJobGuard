@@ -1,5 +1,10 @@
 # B7 — Kết quả OCR thử nghiệm
 
+> **Kết quả pilot lịch sử ngày 31/10/2026.** Thư mục lượt chạy và 10 ảnh/đáp án
+> gốc không có trong checkout hiện tại; chưa chạy lại các số này. Không áp dụng
+> bảng này cho bộ 30 ảnh thật hiện hành. So sánh phát triển mới, lỗi dấu và quyết
+> định chọn công cụ nằm tại `docs/ocr_notes.md`.
+
 | Loại ảnh | Pipeline | Số ảnh | CER |
 |---|---|---:|---:|
 | real | paddle | 10 | 20.66% |

@@ -1,5 +1,12 @@
 # B7 — OCR pilot status
 
+> Historical snapshot of the 31 October 2026 pilot. The original ten-image
+> dataset and run directory are absent from this checkout; the scores below
+> have not been reproduced here. They do not describe the current 30-image
+> collection. The old test-derived synthetic set must not be used for engine
+> or threshold selection. Current model comparison and data-source decisions
+> are documented in `docs/ocr_notes.md`.
+
 The real-image pilot completed successfully on all 10 images using identical
 detected regions for both recognizers. Corpus CER: PaddleOCR 20.66%; PaddleOCR
 + VietOCR 7.67%. See B7_ocr_results.md and B7_ocr_results.csv for measured data.

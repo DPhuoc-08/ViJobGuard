@@ -17,6 +17,7 @@ checkpoints/
 
 # Nhật ký cá nhân
 BUILD_LOG.md
+/instructions
 
 # Môi trường
 .venv/

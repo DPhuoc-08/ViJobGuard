@@ -19,7 +19,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_ROOT = ROOT / "data/ocr_pairs/models"
-PADDLE_MODELS = ("PP-OCRv5_mobile_det", "latin_PP-OCRv3_mobile_rec")
+DET_MODEL = "PP-OCRv5_mobile_det"
+# Recognizers compared in docs/ocr_notes.md: the pilot's PP-OCRv3 Latin model and
+# the two models PaddleOCR 3.7 maps lang="vi" to (PP-OCRv5 and PP-OCRv6).
+REC_MODELS = ("latin_PP-OCRv3_mobile_rec", "latin_PP-OCRv5_mobile_rec", "PP-OCRv6_medium_rec")
+PADDLE_MODELS = (DET_MODEL, *REC_MODELS)
 BOS_BASE = "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0"
 VIET_BASE = "https://vocr.vn/data/vietocr"
 
@@ -63,11 +67,11 @@ def extract_model(archive, destination):
         shutil.copytree(configs[0].parent, destination, dirs_exist_ok=True)
 
 
-def missing_assets(root=MODEL_ROOT):
-    required = [root / model / "inference.yml" for model in PADDLE_MODELS]
+def missing_assets(root=MODEL_ROOT, models=PADDLE_MODELS):
+    required = [root / model / "inference.yml" for model in models]
     required += [root / "vietocr/config.yml", root / "vietocr/vgg_transformer.pth"]
     missing = [str(path) for path in required if not path.is_file() or not path.stat().st_size]
-    for model in PADDLE_MODELS:
+    for model in models:
         directory = root / model
         if not any(directory.glob("*.pdiparams")):
             missing.append(str(directory / "*.pdiparams"))

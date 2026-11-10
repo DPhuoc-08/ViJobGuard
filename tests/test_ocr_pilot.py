@@ -7,11 +7,13 @@ import pytest
 from PIL import Image
 
 from src.ocr.cer import character_errors, normalize_for_cer
-from src.ocr.prepare_real import ROOT
+from src.ocr.prepare_models import ROOT as REPO_ROOT
 from src.ocr.run_ocr import order_regions
 from src.ocr.render import wrap_pixels, add_noise
 from PIL import ImageFont
 import random
+
+ROOT = REPO_ROOT / "data/ocr_pairs/real"
 
 
 def test_scoring_preserves_accents_case_numbers_and_negation():
