@@ -8,6 +8,7 @@ pytest
 py_vncorenlp
 torch
 transformers
+accelerate
 
 # Separate OCR dependencies; inference versions are recorded in each run.
 paddlepaddle>=3.0,<4
