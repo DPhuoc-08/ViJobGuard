@@ -1,14 +1,18 @@
 """Kiểm tra chất lượng dữ liệu: ngoại lệ, giá trị không hợp lệ và không đồng nhất (#73, bảng B13, mục 3.4).
 
-Chỉ dùng train. Module chỉ **đánh dấu và đếm**, không xóa hay sửa tin nào trong dữ liệu v2; lỗi cần sửa thì
-báo người giữ dữ liệu (Phước) kèm danh sách `recruitment_id` ở cuối file .md. Trùng lặp đã có ở B9 (#9).
+Chỉ dùng train. Module chỉ **đánh dấu và đếm**, không xóa hay sửa tin nào trong dữ liệu v2 (nhóm đã quyết giữ
+v2 khớp bản gốc ViReCAX, giá trị lỗi xử lý ở bước làm đặc trưng). Trùng lặp đã có ở B9 (#9).
+
+File .md chỉ có số đếm. Mã tin (`recruitment_id`) là một phần dữ liệu ViReCAX, thỏa thuận sử dụng không cho
+phát tán, nên danh sách mã của các tin không hợp lệ chỉ ghi ra data/interim/b13_flagged_ids.csv (không lên repo).
+Mỗi dòng B13 có thêm số cụm tin gần trùng (`cluster_id`): nhóm chỉ gồm vài cụm thì chưa đủ để kết luận.
 
 1. Ngoại lệ: quy tắc IQR, ngoại lệ nếu x < Q1 − 1,5·IQR hoặc x > Q3 + 1,5·IQR, cho `vacancy`, `min_age`,
    `max_age` (ép số bằng `to_numeric`) và lương thấp / cao (`salary_lo` / `salary_hi` của `salary.py`, triệu
    đồng/tháng). Tỉ lệ theo nhãn = số tin bị đánh dấu / số tin có giá trị của nhãn đó. Thêm bảng giá trị cực đại.
 2. Không hợp lệ:
    - tuổi ngoài AGE_RANGE = [15, 65]: 15 là tuổi lao động tối thiểu (Bộ luật Lao động 2019, người lao động từ
-     đủ 15 tuổi); 65 là tuổi nghỉ hưu cao nhất (62, áp dụng từ 2028) cộng một khoảng. Tuổi 15–17 hợp lệ nhưng
+     đủ 15 tuổi); 65 là tuổi nghỉ hưu cao nhất (nam 62 từ 2028, nữ 60 từ 2035) cộng một khoảng. Tuổi 15–17 hợp lệ nhưng
      là lao động chưa thành niên nên ghi riêng để chú ý;
    - tuổi tối thiểu > tối đa; lương tối thiểu > tối đa sau chuẩn hóa: đọc riêng từng trường bằng `salary.py`
      (vì `parse_salary` tự đổi chỗ lo > hi), so mức nhỏ nhất của `min_salary` với mức lớn nhất của `max_salary`;
@@ -16,20 +20,23 @@ báo người giữ dữ liệu (Phước) kèm danh sách `recruitment_id` ở 
    - `vacancy` có điền nhưng không ép được số, hoặc bằng giá trị giữ chỗ 999.
 3. Không đồng nhất:
    - `job_type`: tách theo ";" để xem số nhóm ngành thật; tin chọn nhiều nhóm, chọn gần hết, lặp nhóm;
-   - `location`: cùng địa điểm viết nhiều kiểu (hoa/thường, "TP." / "Thành phố"), tên quận cũ trước khi
-     lập TP. Thủ Đức, tin không còn tỉnh/thành do bị che;
+   - `location`: cùng địa điểm viết nhiều kiểu (hoa/thường, "TP." / "Thành phố"; chỉ xét chuỗi không bị che,
+     vì tên đã che "<XXX>" không cho biết hai chuỗi có cùng một nơi không), tên quận cũ trước khi lập
+     TP. Thủ Đức, tin không còn tỉnh/thành do bị che;
    - lương: đơn vị của số trong `min_salary` đổi theo `salary_type`, và tin có `salary_type` theo giờ/ngày
      nhưng mức lương là lương tháng (`salary.py` đã đọc lại theo tháng).
 
-    python -m src.eda.quality      # ghi B13_outliers_invalid.md
+    python -m src.eda.quality      # ghi B13_outliers_invalid.md và data/interim/b13_flagged_ids.csv
 """
 import re
 from collections.abc import Callable
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
 
+from src.data.dedup import INTERIM_DIR
 from src.eda.missing import md_table
 from src.features.salary import add_salary_columns, parse_field, parse_salary
 from src.viz.style import FIGURES_DIR, LABEL_ORDER
@@ -43,6 +50,8 @@ VACANCY_PLACEHOLDER = 999
 MANY_GROUPS = 20          # tin chọn từ chừng này nhóm ngành trở lên coi như "chọn gần hết"
 TOP_EXTREMES = 5
 OLD_DISTRICT_RE = re.compile(r"^Quận (2|9), TP\.HCM$")      # Quận 2, 9 đã nhập vào TP. Thủ Đức (2021)
+MASK = "<XXX>"
+FLAGGED_IDS_CSV = INTERIM_DIR / "b13_flagged_ids.csv"
 LABEL_SHORT = "clean / warning / seeding"
 
 
@@ -158,17 +167,30 @@ def location_key(s: str) -> str:
     return re.sub(r"(^|, |- )thành phố ", r"\1tp. ", s)
 
 
+def _most_common(s: pd.Series):
+    """Giá trị nhiều tin nhất; bằng nhau thì lấy giá trị đứng trước theo tên (kết quả như nhau trên mọi máy)."""
+    counts = s.value_counts()
+    return min(counts.index, key=lambda v: (-counts[v], v))
+
+
+def is_masked(df: pd.DataFrame) -> pd.Series:
+    """location có phần đã bị ViReCAX che (<XXX>)."""
+    return df["location"].fillna("").str.contains(MASK, regex=False)
+
+
 def location_canonical(df: pd.DataFrame) -> pd.Series:
-    """Cách viết phổ biến nhất trong nhóm cùng khóa location_key, cho từng tin."""
+    """Cách viết phổ biến nhất trong nhóm cùng khóa location_key, cho từng tin không bị che (tin bị che: NaN).
+    Chuỗi có <XXX> không được gộp: tên đã che nên không biết "TP. <XXX>" và "Thành phố <XXX>" có cùng nơi không."""
     loc = df["location"].fillna("")
-    key = loc.map(location_key)
-    return key.map(loc.groupby(key).agg(lambda s: s.value_counts().index[0]))
+    clear = (loc != "") & ~is_masked(df)
+    key = loc[clear].map(location_key)
+    return key.map(loc[clear].groupby(key).agg(_most_common)).reindex(df.index)
 
 
 def location_variant(df: pd.DataFrame) -> pd.Series:
-    """True nếu location khác cách viết phổ biến nhất của cùng địa điểm."""
-    loc = df["location"].fillna("")
-    return (loc != location_canonical(df)) & (loc != "")
+    """True nếu location (không bị che) khác cách viết phổ biến nhất của cùng địa điểm."""
+    canonical = location_canonical(df)
+    return canonical.notna() & (df["location"] != canonical)
 
 
 def no_province(df: pd.DataFrame) -> pd.Series:
@@ -199,12 +221,11 @@ def _value_pair(rows: pd.DataFrame) -> str:
 
 
 def _variant_example(canonical: pd.Series) -> Callable[[pd.DataFrame], str]:
-    """Ví dụ "cách viết khác" -> "cách viết phổ biến", ưu tiên địa điểm không bị che."""
+    """Ví dụ "cách viết khác" vs "cách viết phổ biến" (chỉ chuỗi không bị che mới được đánh dấu)."""
     def show(rows: pd.DataFrame) -> str:
         if rows.empty:
             return "-"
-        clear = rows[~rows["location"].str.contains("<XXX>", regex=False)]
-        r = (clear if len(clear) else rows).iloc[0]
+        r = rows.iloc[0]
         return f'"{r["location"]}" vs "{canonical[r.name]}"'
     return show
 
@@ -222,19 +243,30 @@ def checks(df: pd.DataFrame) -> dict[str, Check]:
                 .eq("bare 100-999"))
     unreadable = ~df["salary_status"].isin(["ok", "empty"])
     keep = "Keep (descriptive check, not a deletion rule)"
+    # lương ngược: số trần nhỏ (< 100) ở min_salary, theo tháng, cạnh max_salary vài triệu -> sau khi salary.py đổi
+    # chỗ, số trần thành LƯƠNG CAO (ví dụ "25" -> 25 triệu), nên mức đáng ngờ là cận trên
+    inverted = salary_inverted(df)
+    bare_low = inverted & df["min_salary"].map(salary_format).eq("bare < 100") & df["salary_period"].eq("month")
+    bare_vals = pd.to_numeric(df.loc[bare_low, "min_salary"].str.replace(",", "."), errors="coerce")
+    bare_range = f"{bare_vals.min():g}-{bare_vals.max():g}" if bare_low.any() else "-"
+    inverted_plan = (f"In {int(bare_low.sum())} of {int(inverted.sum())} posts a bare number ({bare_range}) in "
+                     "min_salary sits next to a max_salary of a few million (monthly); salary.py swaps the bounds, "
+                     f"so the bare number becomes a high salary of {bare_range} million: the doubtful value is the "
+                     "high bound. Plan: drop the bare number instead of swapping (salary.py change in a separate "
+                     "issue after the report)")
     raw = {"vacancy": ("vacancy",), "min_age": ("min_age",), "max_age": ("max_age",),
            "salary_lo": ("min_salary", "salary_type"), "salary_hi": ("max_salary", "salary_type")}
     return {
         **{f"IQR outlier: {c}": Check("outlier", lambda d, c=c: out[c], _first(raw[c]), keep) for c in NUMERIC},
         "vacancy is not a number": Check(
             "invalid", lambda d: vac_filled & num["vacancy"].isna(), _first(("vacancy",)),
-            "Already NaN via to_numeric (looks like a salary typed into vacancy); reported to the data owner"),
+            "Looks like a salary typed into vacancy; NaN via to_numeric, kept as missing at the feature step"),
         f"vacancy = {VACANCY_PLACEHOLDER} (placeholder)": Check(
             "invalid", lambda d: num["vacancy"] == VACANCY_PLACEHOLDER, _first(("vacancy", "job_type")),
-            "Treat as missing if vacancy becomes a feature; reported to the data owner"),
+            "Set to missing at the feature step (a placeholder, not a head count)"),
         f"age outside [{age_lo}, {age_hi}]": Check(
             "invalid", lambda d: ((ages < age_lo) | (ages > age_hi)).any(axis=1), _first(("min_age", "max_age")),
-            f"Keep; clip to {age_hi} or set missing if age becomes a feature"),
+            f"Clip to {age_hi} at the feature step"),
         f"min_age {age_lo}-{ADULT_AGE - 1} (minor worker)": Check(
             "note", lambda d: num["min_age"].between(age_lo, ADULT_AGE - 1), _first(("min_age", "max_age", "job_type")),
             "Valid by law (restricted work); keep"),
@@ -243,9 +275,7 @@ def checks(df: pd.DataFrame) -> dict[str, Check]:
         "min_age = max_age": Check(
             "note", lambda d: num["min_age"] == num["max_age"], _first(("min_age", "max_age")), "Valid (one exact age); keep"),
         "salary min > max after normalization": Check(
-            "invalid", salary_inverted, _first(salary_cols),
-            "salary.py swaps the bounds; most cases are a small bare number in min_salary, so the low bound is "
-            "doubtful; reported to the data owner"),
+            "invalid", lambda d: inverted, _first(salary_cols), inverted_plan),
         "salary = 0": Check("invalid", salary_zero, _first(salary_cols), "salary.py treats 0 as not given"),
         "salary unreadable: bare 100-999 per month (unit unknown)": Check(
             "invalid", lambda d: unreadable & bare_mid, _first(salary_cols),
@@ -263,9 +293,9 @@ def checks(df: pd.DataFrame) -> dict[str, Check]:
             "inconsistent", lambda d: groups.map(lambda g: len(g) != len(set(g))), lambda r: "-" if r.empty else
             ", ".join(g for g in pd.Series(job_groups(r.iloc[[0]]).iloc[0]).value_counts().loc[lambda s: s > 1].index)
             + " (twice)", "Deduplicate after splitting"),
-        "location: other spelling of the same place": Check(
+        "location: other spelling of the same place (unmasked strings only)": Check(
             "inconsistent", location_variant, _variant_example(location_canonical(df)),
-            "Normalize case and 'Thành phố' -> 'TP.' before grouping"),
+            "Normalize case and 'Thành phố' -> 'TP.' before grouping; masked strings are not merged"),
         "location: old district name (Quận 2 / Quận 9 without TP. Thủ Đức)": Check(
             "inconsistent", lambda d: d["location"].str.match(OLD_DISTRICT_RE), _value_pair,
             "Map to 'TP. Thủ Đức - Quận 2/9, TP.HCM'"),
@@ -279,14 +309,15 @@ def checks(df: pd.DataFrame) -> dict[str, Check]:
 
 
 def run_checks(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, pd.Series]]:
-    """Bảng B13 (mỗi dòng một loại vấn đề) và cờ của từng kiểm tra."""
+    """Bảng B13 (mỗi dòng một loại vấn đề) và cờ của từng kiểm tra. "clusters" = số cụm tin gần trùng
+    (`cluster_id`) trong các tin bị đánh dấu: 5 tin thuộc 1 cụm là một tin đăng lại, không phải 5 bằng chứng."""
     rows, flags = [], {}
     for name, chk in checks(df).items():
         flag = chk.flag(df).fillna(False).astype(bool)
         flags[name] = flag
-        rows.append((name, chk.kind, int(flag.sum()), round(flag.mean() * 100, 2), _by_label(flag, df["label"]),
-                     chk.example(df[flag]), chk.handling))
-    table = pd.DataFrame(rows, columns=["problem", "type", "posts", "% of train", LABEL_SHORT,
+        rows.append((name, chk.kind, int(flag.sum()), int(df.loc[flag, "cluster_id"].nunique()),
+                     round(flag.mean() * 100, 2), _by_label(flag, df["label"]), chk.example(df[flag]), chk.handling))
+    table = pd.DataFrame(rows, columns=["problem", "type", "posts", "clusters", "% of train", LABEL_SHORT,
                                        "example (fields only, no personal data)", "handling / plan"])
     return table.set_index("problem").rename_axis("problem (train)"), flags
 
@@ -308,12 +339,49 @@ def salary_format_table(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def summary_counts(df: pd.DataFrame) -> dict[str, int]:
-    """Các con số dẫn chứng trong phần mô tả (số giá trị khác nhau trước/sau gộp)."""
+    """Các con số dẫn chứng trong phần mô tả."""
     jt, loc = df["job_type"].fillna(""), df["location"].fillna("")
+    masked = is_masked(df)
     return {"job_type values": jt.nunique(), "job_type values (non-empty)": jt[jt != ""].nunique(),
             "job groups": job_groups(df).explode().dropna().nunique(),
             "location values": loc[loc != ""].nunique(),
-            "location values after case + TP. normalization": loc[loc != ""].map(location_key).nunique()}
+            "masked location values": loc[masked].nunique(),
+            "% posts with <XXX> in location": round(masked.mean() * 100, 1),
+            "% posts with unknown province": round(no_province(df).mean() * 100, 1)}
+
+
+def iqr_one_per_cluster(num: pd.DataFrame, flags: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """% ngoại lệ IQR theo nhãn khi giữ một tin mỗi cụm tin gần trùng (tin đầu tiên của mỗi cluster_id theo thứ
+    tự trong file). Rào IQR vẫn tính trên toàn train; chỉ mẫu số và tử số đổi."""
+    first = ~df["cluster_id"].duplicated()
+    rows = {}
+    for c in num:
+        row = {}
+        for lab in LABEL_ORDER:
+            m = first & num[c].notna() & (df["label"] == lab)
+            row[f"% {lab}"] = round(flags.loc[m, c].mean() * 100, 1) if m.any() else np.nan
+        rows[c] = row
+    table = pd.DataFrame(rows).T
+    table.index.name = "variable (one post per cluster)"
+    return table.astype(object).map(_fmt)
+
+
+def flagged_ids(df: pd.DataFrame, flags: dict[str, pd.Series] | None = None) -> pd.DataFrame:
+    """Mã tin của các tin bị đánh dấu "invalid": hai cột check, recruitment_id. Chỉ ghi ra data/interim/
+    (không lên repo, vì mã tin là dữ liệu ViReCAX)."""
+    if flags is None:
+        _, flags = run_checks(df)
+    kinds = {name: chk.kind for name, chk in checks(df).items()}
+    rows = [(name, rid) for name, flag in flags.items() if kinds[name] == "invalid"
+            for rid in df.loc[flag, "recruitment_id"]]
+    return pd.DataFrame(rows, columns=["check", "recruitment_id"])
+
+
+def write_flagged_ids(df: pd.DataFrame, path: Path = FLAGGED_IDS_CSV) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flagged_ids(df).to_csv(path, index=False, encoding="utf-8")
+    return path
 
 
 def _by_label(flag: pd.Series, labels: pd.Series) -> str:
@@ -334,65 +402,84 @@ NOTES = (
     "- Quy tắc IQR chỉ dùng để sàng lọc, không để xóa: `min_age` dồn ở 18–20 (IQR = 2) nên mọi tuổi từ 24 trở lên "
     "bị đánh dấu (764 tin), dù đó là tuổi hợp lệ (ví dụ việc giúp việc nhận người 50–57 tuổi); ngược lại `max_age` "
     "trải rộng nên không có ngoại lệ nào. Ngoại lệ thật nằm ở `vacancy` (999 là giá trị giữ chỗ, 3 ô là số tiền) và "
-    "ở hai đầu của lương. Tỉ lệ ngoại lệ cao hơn ở WARNING: 12,4% tin có `vacancy` và 19,0% tin có lương thấp, so "
-    "với 4,9% và 5,5% ở CLEAN.\n"
-    "- Giá trị không hợp lệ rất ít (không có tuổi tối thiểu > tối đa, không có lương bằng 0; 4 tin tuổi tối đa 70, "
-    "11 tin lương tối thiểu > tối đa, 43 tin lương không đọc được) nhưng dồn vào WARNING: 35/43 tin lương không "
-    "đọc được, 8/11 tin lương ngược, 6/6 tin nhận người 16–17 tuổi. Vì WARNING được gán cho tin thiếu hoặc mập "
-    "mờ thông tin, các lỗi nhập này chính là một phần tín hiệu, nên chỉ đánh dấu, không sửa hay bỏ tin.\n"
+    "ở hai đầu của lương. Tỉ lệ ngoại lệ có vẻ cao hơn ở WARNING: 12,4% tin có `vacancy` và 19,0% tin có lương "
+    "thấp, so với 4,9% và 5,5% ở CLEAN; lấy một tin mỗi cụm tin gần trùng thì còn 9,3% so với 5,1% và 17,6% so "
+    "với 5,7%, chiều chênh lệch vẫn giữ.\n"
+    "- Giá trị không hợp lệ rất ít: không có tuổi tối thiểu > tối đa, không có lương bằng 0; 4 tin tuổi tối đa 70, "
+    "11 tin lương tối thiểu > tối đa, 43 tin lương không đọc được. Trong 11 tin lương ngược, 6 tin có số trần "
+    "18–32 ở `min_salary` cạnh `max_salary` vài triệu, sau khi `salary.py` đổi chỗ thành lương cao 18–32 triệu, "
+    "nên mức đáng ngờ là lương cao. Phần lớn các tin này là WARNING (35/43 tin lương không đọc được, thuộc 38 cụm; "
+    "8/11 tin lương ngược), gợi ý rằng lỗi nhập có thể đi kèm tin mập mờ thông tin, nhưng chưa đủ để kết luận: "
+    "nhiều nhóm chỉ gồm vài cụm tin gần trùng, ví dụ 5 tin `vacancy` = 999 là một tin đăng lại (1 cụm, 4 tin "
+    "WARNING và 1 tin SEEDING), 6 tin nhận người 16–17 tuổi thuộc 4 cụm. Vì vậy chỉ đánh dấu, không sửa hay bỏ "
+    "tin (v2 giữ khớp bản gốc ViReCAX); giá trị lỗi xử lý ở bước làm đặc trưng.\n"
     "- `job_type` có 120 giá trị (kể cả trống) vì một tin chọn được nhiều ngành và mỗi tổ hợp thành một chuỗi mới; "
-    "tách theo \";\" thì còn đúng 27 nhóm như thẻ dữ liệu. 7 tin chọn cả 27 nhóm và 15/16 tin lặp nhóm đều là "
-    "WARNING. `location` có 393 cách viết, còn 382 sau khi gộp hoa/thường và \"Thành phố\"/\"TP.\"; 626 tin (7,4%) "
-    "không còn tỉnh/thành do bị che. Đơn vị lương đổi theo `salary_type` (\"25\" theo giờ là 25 nghìn, "
-    "\"7.000.000\" theo tháng là đồng), và 138 tin ghi theo giờ/ngày nhưng mức lương là lương tháng.\n"
+    "tách theo \";\" thì còn đúng 27 nhóm như thẻ dữ liệu. Tin chọn cả 27 nhóm (7 tin, 3 cụm) và tin lặp nhóm "
+    "(16 tin, 11 cụm, 15 là WARNING) cũng chỉ đến từ ít tin gốc. `location` gần như đồng nhất: trong các chuỗi "
+    "không bị che chỉ 2 tin viết khác (chữ thường, \"quận Hoàng Mai, Hà Nội\") và 5 tin dùng tên quận cũ; vấn đề "
+    "chính là 626 tin (7,4%) mất tỉnh/thành do bị che. Đơn vị lương đổi theo `salary_type` (\"25\" theo giờ là 25 "
+    "nghìn, \"7.000.000\" theo tháng là đồng), và 138 tin ghi theo giờ/ngày nhưng mức lương là lương tháng.\n"
 )
 
 
 def report(df: pd.DataFrame, version: str) -> str:
-    """Nội dung B13_outliers_invalid.md."""
+    """Nội dung B13_outliers_invalid.md. Chỉ có số đếm, không có mã tin (mã tin: write_flagged_ids)."""
     df = prepare(df)
     num = numeric_values(df)
-    iqr_table, _ = iqr_outliers(num, df["label"])
+    iqr_table, iqr_flags = iqr_outliers(num, df["label"])
     table, flags = run_checks(df)
     counts = summary_counts(df)
-    to_check = {name: df.loc[flags[name], "recruitment_id"].tolist() for name in (
-        "vacancy is not a number", f"vacancy = {VACANCY_PLACEHOLDER} (placeholder)",
-        f"age outside [{AGE_RANGE[0]}, {AGE_RANGE[1]}]", "salary min > max after normalization")}
-    lines = "".join(f"- {name} ({len(ids)}): {', '.join(map(str, ids)) if ids else '-'}\n" for name, ids in to_check.items())
+    kinds = {name: chk.kind for name, chk in checks(df).items()}
+    kept = "".join(f"- {name}: {int(flag.sum())}\n" for name, flag in flags.items() if kinds[name] == "invalid")
+    n = len(df)
     return "".join([
         f"# B13: outliers, invalid and inconsistent values (train, {version})\n\n",
-        "Checks only: no post in the v2 data is deleted or changed. Duplicates are covered by B9 (#9). "
+        "Checks only: no post in the v2 data is deleted or changed (v2 stays identical to the ViReCAX source; "
+        "flagged values are handled at the feature step). Duplicates are covered by B9 (#9). "
         "`vacancy`, `min_age`, `max_age` via `pd.to_numeric`; low / high salary = `salary_lo` / `salary_hi` from "
         "`src/features/salary.py` (#17), million VND/month. Examples show only the checked fields (no title, body, "
-        "name or phone).\n\n",
+        "name or phone). This file holds counts only: post ids are part of the ViReCAX data, which may not be "
+        "redistributed.\n\n",
         "## B13 table\n\n",
-        f"One row per problem. `{LABEL_SHORT}` = number of flagged posts in each label "
-        f"(train: {_by_label(pd.Series(True, index=df.index), df['label'])}).\n\n",
+        f"One row per problem. `posts` = flagged posts; `clusters` = distinct near-duplicate clusters (`cluster_id`) "
+        "among them, so a problem seen in few clusters comes from few distinct posts (e.g. one post re-posted 5 "
+        f"times). `% of train` = flagged posts / all {n} train posts (the IQR table below uses posts with a value "
+        f"of that variable instead, so the same outlier rate differs). `{LABEL_SHORT}` = flagged posts in each "
+        f"label (train: {_by_label(pd.Series(True, index=df.index), df['label'])}).\n\n",
         md_table(table), "\n",
         f"## 1. Outliers (IQR rule, k = {IQR_K})\n\n",
-        f"Outlier = value < Q1 - {IQR_K} x IQR or > Q3 + {IQR_K} x IQR, on posts with a value. `% <label>` = "
-        "flagged / posts of that label with a value.\n\n",
+        f"Outlier = value < Q1 - {IQR_K} x IQR or > Q3 + {IQR_K} x IQR, on posts with a value. `% of values` and "
+        "`% <label>` = flagged / posts (of that label) with a value.\n\n",
         md_table(iqr_table), "\n",
+        "Same rates with one post per near-duplicate cluster (the first post of each `cluster_id`; fences "
+        "unchanged):\n\n", md_table(iqr_one_per_cluster(num, iqr_flags, df)), "\n",
         f"Largest {TOP_EXTREMES} distinct values (and smallest for salary):\n\n", md_table(extremes(num, df)), "\n",
         "## 2. Invalid values\n\n",
         f"Age range [{AGE_RANGE[0]}, {AGE_RANGE[1]}]: {AGE_RANGE[0]} = minimum working age (Labour Code 2019); "
-        f"{AGE_RANGE[1]} = the highest retirement age (62 from 2028) plus a margin. Inverted salary: each salary "
-        "field is read on its own with `salary.py`, and the smallest amount in `min_salary` is compared with the "
-        "largest in `max_salary` (`parse_salary` swaps inverted bounds, so the check must come before it). Counts "
-        "are in the B13 table.\n\n",
+        f"{AGE_RANGE[1]} = above the highest retirement age (62 for men from 2028, 60 for women from 2035) by a "
+        "margin. Inverted salary: each salary field is read on its own with `salary.py`, and the smallest amount "
+        "in `min_salary` is compared with the largest in `max_salary` (`parse_salary` swaps inverted bounds, so "
+        "the check must come before it). Counts are in the B13 table.\n\n",
         "## 3. Inconsistent values\n\n",
         f"`job_type`: {counts['job_type values']} distinct strings including the empty one "
         f"({counts['job_type values (non-empty)']} non-empty), but only {counts['job groups']} job groups once the "
         "strings are split on \";\": a post can select several groups, and each combination becomes a new string. "
         "Posts containing each group:\n\n",
         md_table(job_group_table(df)), "\n",
-        f"`location`: {counts['location values']} distinct strings, "
-        f"{counts['location values after case + TP. normalization']} after lower-casing and treating "
-        "\"Thành phố\" as \"TP.\".\n\n",
+        f"`location`: {counts['location values']} distinct strings, nearly consistent once masking is set aside. "
+        "Spellings are compared on unmasked strings only: a masked name (\"TP. <XXX>\", \"Thành phố <XXX>\") does "
+        f"not tell whether two strings are the same place, so the {counts['masked location values']} masked "
+        "strings are not merged. The main problem is masking: "
+        f"{counts['% posts with unknown province']}% of posts have no readable province (no comma, or the part "
+        f"after the last comma is masked). This differs from the {counts['% posts with <XXX> in location']}% in "
+        "B11, which counts posts with `<XXX>` anywhere in `location` (a masked district with a readable province "
+        "counts there but not here).\n\n",
         "Salary units depend on `salary_type`: the same field holds full VND for monthly pay, but bare thousands "
         "for hourly or daily pay (\"25\" per hour = 25 thousand VND). Format of `min_salary` by `salary_type`:\n\n",
         md_table(salary_format_table(df)), "\n",
-        "## Posts to report to the data owner (recruitment_id)\n\n", lines, "\n",
+        "## Flagged posts kept as is\n\n",
+        "Invalid values found, by check (posts). None is changed in v2; the post ids are written only to "
+        "`data/interim/b13_flagged_ids.csv` (not in the repository).\n\n", kept, "\n",
         "## Nhận xét\n\n", NOTES,
     ])
 
@@ -403,8 +490,10 @@ if __name__ == "__main__":
     from src.data.split import VERSION, load_data
 
     sys.stdout.reconfigure(encoding="utf-8")    # giá trị là chữ tiếng Việt; console Windows cp1252 sẽ lỗi
-    text = report(load_data("train"), VERSION)
+    train = prepare(load_data("train"))
+    text = report(train, VERSION)
     out = FIGURES_DIR / "B13_outliers_invalid.md"
     out.write_text(text, encoding="utf-8")
+    ids = write_flagged_ids(train)
     print(text)
-    print(f"Saved {out.name} to {FIGURES_DIR}")
+    print(f"Saved {out.name} to {FIGURES_DIR} and the flagged post ids to {ids} (not tracked by git)")
