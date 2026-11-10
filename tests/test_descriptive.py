@@ -10,9 +10,9 @@ import pytest
 
 from src.data.load import EXPECTED_COLS
 from src.data.text import DEFAULT_ORDER
-from src.eda.descriptive import (EMPTY, FIELD_KIND, NUMERIC, category_counts, describe, missing_overview,
-                                 numeric_by_label, numeric_frame, numeric_table, plot_attribute_dist,
-                                 read_funnel, report, split_sizes)
+from src.eda.descriptive import (EMPTY, FIELD_KIND, NUMERIC, category_counts, describe, field_summary,
+                                 missing_overview, numeric_by_label, numeric_frame, numeric_table,
+                                 plot_attribute_dist, read_funnel, report, split_sizes, top_tie_note)
 
 FUNNEL = """| step | train | val | test | total |
 |---|---|---|---|---|
@@ -95,6 +95,27 @@ def test_category_counts_order_empty_last_and_top_k():
     jobs = category_counts(df["job_type"], k=2)
     assert jobs.to_dict() == {"Bán hàng": 3, "Kinh doanh": 1} and EMPTY not in jobs.index
     assert EMPTY not in category_counts(pd.Series(["a", "b", "a"])).index
+
+
+def test_equal_counts_are_ordered_by_name_and_tie_at_rank_k_is_noted():
+    s = pd.Series(["Quận 7", "Quận 10", "Quận 7", "Quận 10", "Quận 1", "Quận 1", "Quận 1", "Quận 2"])
+    # Quận 7 và Quận 10 cùng 2 tin: xếp theo tên ("Quận 10" < "Quận 7" theo Unicode), bất kể thứ tự xuất hiện
+    assert category_counts(s, k=2).index.tolist() == ["Quận 1", "Quận 10"]
+    assert category_counts(s[::-1], k=2).index.tolist() == ["Quận 1", "Quận 10"]
+    note = top_tie_note(s, k=2)
+    assert '"Quận 10", "Quận 7" each have 2 posts' in note and 'so "Quận 10" is shown' in note
+    assert top_tie_note(s, k=3) is None                       # hạng 3 (2 tin) khác hạng 4 (1 tin)
+
+
+def test_job_type_is_multi_select_in_summary_and_notes(tmp_path):
+    df = make_df()
+    df["job_type"] = ["Bán hàng", "Bán hàng; Thợ in", "Thợ in", "", "Bán hàng", "Y dược"]
+    assert field_summary(df).loc["job_type", "kind"] == "multi-select, 3 groups (B13)"
+    path = tmp_path / "B2.md"
+    path.write_text(FUNNEL, encoding="utf-8")
+    text = report(df, "v2", read_funnel(path))
+    assert '1 posts join several of the 3 job groups' in text
+    assert '"Bán hàng" has 2 posts as a string but 3 once the strings are split' in text
 
 
 def test_read_funnel_and_split_sizes(tmp_path):

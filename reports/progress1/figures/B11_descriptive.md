@@ -24,7 +24,7 @@ Missing = empty cell after base cleaning, as in H2 (`H2_missing.md` has the rate
 | input field (train) | kind | % empty | distinct values |
 |---|---|---|---|
 | title | free text (#75, #76) | 0.0 | 8326 |
-| job_type | categorical (many values) | 0.6 | 119 |
+| job_type | multi-select, 27 groups (B13) | 0.6 | 119 |
 | body | free text (#75, #76) | 0.0 | 8424 |
 | experience | categorical (few values) | 20.6 | 7 |
 | education | categorical (few values) | 25.1 | 6 |
@@ -45,7 +45,7 @@ Missing = empty cell after base cleaning, as in H2 (`H2_missing.md` has the rate
 
 ## Numeric variables
 
-`vacancy`, `min_age`, `max_age`: `pd.to_numeric` (a value that cannot be converted counts as missing). Low / high salary: `salary_lo` / `salary_hi` from `src/features/salary.py` (#17), million VND/month; a bound that cannot be read (e.g. "thỏa thuận") is missing. `% empty` = the raw field is empty (`min_salary`, `max_salary` for salary), as in H2; `% missing` = no numeric value. Variance is the sample variance (n - 1); Q1, Q3 use linear interpolation; IQR = Q3 - Q1.
+`vacancy`, `min_age`, `max_age`: `pd.to_numeric` (a value that cannot be converted counts as missing). Low / high salary: `salary_lo` / `salary_hi` from `src/features/salary.py` (#17), million VND/month; a bound that cannot be read is missing (salary status out_of_range, mostly a bare 100-999 monthly amount whose unit is unknown; or a bare number such as "900" next to a high bound of a few million, so only the high bound is read; train has no "thỏa thuận" post). `% empty` = the raw field is empty (`min_salary`, `max_salary` for salary), as in H2; `% missing` = no numeric value. Variance is the sample variance (n - 1); Q1, Q3 use linear interpolation; IQR = Q3 - Q1.
 
 | variable (train) | values | % empty | % missing | mean | median | variance | min | max | Q1 | Q3 | IQR |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -114,7 +114,7 @@ By label:
 | experience | > 10 năm | 175 | 2.1 |
 | experience | (trống) | 1739 | 20.6 |
 
-Top 10 `job_type` and `location` values (as written, as in H4):
+Top 10 `job_type` and `location` values (as written, as in H4; equal counts ordered by name):
 
 | field (train) | value | posts | % |
 |---|---|---|---|
@@ -137,10 +137,13 @@ Top 10 `job_type` and `location` values (as written, as in H4):
 | location | TP. Thủ Đức - Quận Thủ Đức, TP.HCM | 331 | 3.9 |
 | location | Quận 1, TP.HCM | 291 | 3.4 |
 | location | Quận <XXX> | 286 | 3.4 |
-| location | Quận 7, TP.HCM | 268 | 3.2 |
+| location | Quận 10, TP.HCM | 268 | 3.2 |
+
+- `job_type` is counted by the full string as written. The field is multi-select: 423 posts join several of the 27 job groups with ";", and each combination is its own string, so "Bán hàng" has 1591 posts as a string but 1625 once the strings are split. Counts per group: B13 (`B13_outliers_invalid.md`, #73).
+- `location`: rank 10 is tied: "Quận 10, TP.HCM", "Quận 7, TP.HCM" each have 268 posts; ties are broken by name, so "Quận 10, TP.HCM" is shown.
 
 ## Nhận xét
 
-- Dữ liệu thiếu nhiều nhưng không đều: 18,2% ô của 19 trường đầu vào trống và 90,0% tin trống ít nhất một trường, chủ yếu ở `certification` (74,2%), `benefit` (67,7%) và `vacancy` (56,4%); 6 cột nhãn không trống ô nào. Với lương, "% missing" cao hơn "% empty" một chút (14,2% so với 13,5% ở lương thấp) vì có tin ghi "thỏa thuận" hoặc không đọc được.
-- Các biến số lệch phải và có giá trị nhập sai, nên trung vị và IQR đáng tin hơn mean và variance: `vacancy` có trung vị 4 nhưng mean 9,43 và variance 1.850,6, do 147 tin ghi trên 30 người, trong đó 5 tin ghi 999 (bỏ 5 tin này thì variance còn 515,7), và 3 ô `vacancy` thực ra là số tiền ("7.500.000"); lương cao có trung vị 10 nhưng mean 14,32, max 500 triệu. Tuổi được ghi theo số tròn: 52,4% tin có tuổi tối thiểu đúng 18 và 75,1% tuổi tối đa là bội của 5.
-- Các trường phân loại dồn vào một giá trị: 88,0% lương theo tháng, 73,5% toàn thời gian, 62,2% không yêu cầu giới tính; `education` có 43,0% "Khác" và 25,1% trống, nên hơn hai phần ba số tin không cho biết trình độ (WARNING 76,1% so với CLEAN 64,6%). 10 ngành nhiều nhất chiếm 75,7% số tin; `location` là quận/huyện, 63,4% tin ở TP.HCM và 14,2% đã bị ViReCAX che tên ("Quận <XXX>").
+- Dữ liệu thiếu nhiều nhưng không đều: 18,2% ô của 19 trường đầu vào trống và 90,0% tin trống ít nhất một trường, chủ yếu ở `certification` (74,2%), `benefit` (67,7%) và `vacancy` (56,4%); 6 cột nhãn không trống ô nào. Với lương, "% missing" cao hơn "% empty" một chút (14,2% so với 13,5% ở lương thấp): 63 tin có điền `min_salary` nhưng không có lương thấp, gồm 41 tin không đọc được lương (trạng thái out_of_range, chủ yếu số trần 100–999 theo tháng, không rõ nghìn hay triệu) và 22 tin ghi số trần kiểu "900" cạnh lương cao vài triệu nên chỉ đọc được mức cao. Train không có tin nào ghi "thỏa thuận".
+- Các biến số lệch phải và có giá trị nhập sai, nên trung vị và IQR đáng tin hơn mean và variance: `vacancy` có trung vị 4 nhưng mean 9,43 và variance 1.850,6, do 147 tin ghi trên 30 người, trong đó 5 tin ghi 999 (bỏ 5 tin này thì variance còn 515,7), và 3 ô `vacancy` thực ra là số tiền ("7.500.000"); lương cao có trung vị 10 nhưng mean 14,32, max 500 triệu. Tuổi được ghi theo số tròn: trong số tin có ghi tuổi, 52,4% có tuổi tối thiểu đúng 18 (41,1% trên toàn train) và 75,1% có tuổi tối đa là bội của 5.
+- Các trường phân loại dồn vào một giá trị: 88,0% lương theo tháng, 73,5% toàn thời gian, 62,2% không yêu cầu giới tính; `education` có 43,0% "Khác" và 25,1% trống, nên hơn hai phần ba số tin không cho biết trình độ (WARNING 76,1% so với CLEAN 64,6%). 10 chuỗi `job_type` nhiều nhất chiếm 75,7% số tin, đếm theo chuỗi nguyên văn; `job_type` là trường đa lựa chọn (27 nhóm ngành nối bằng ";", xem B13), tách ra thì "Bán hàng" tăng từ 1.591 lên 1.625 tin. `location` là quận/huyện, 63,4% tin ở TP.HCM và 14,2% đã bị ViReCAX che tên ("Quận <XXX>").

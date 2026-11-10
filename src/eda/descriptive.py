@@ -8,7 +8,8 @@ B11 biến số: `vacancy`, `min_age`, `max_age` ép sang số (`to_numeric`, kh
 lương cao là `salary_lo` / `salary_hi` của `salary.py` (#17), triệu đồng/tháng. Không dùng `to_numeric` cho
 lương: chỉ khoảng 6% ô `min_salary` có điền là số trần, còn lại là "8 triệu", "8.000.000 - 10.000.000"...
 Mỗi biến có hai tỉ lệ thiếu: "% empty" = ô gốc trống (như H2), "% missing" = không có giá trị số (trống,
-không ép được số, hoặc lương không đọc được như "thỏa thuận"). Phương sai là phương sai mẫu (chia n − 1);
+không ép được số, hoặc lương không đọc được: số trần 100–999 theo tháng không rõ nghìn hay triệu, hay chỉ đọc
+được một cận). Phương sai là phương sai mẫu (chia n − 1);
 Q1, Q3 theo nội suy tuyến tính của pandas; IQR = Q3 − Q1.
 
 H7: histogram 5 biến số (lương theo thang log), biểu đồ cột cho 5 trường phân loại và 10 giá trị nhiều nhất
@@ -61,7 +62,8 @@ FIELD_KIND = {
     **{f: "numeric (to_numeric)" for f in TO_NUMERIC},
     "min_salary": "salary text (salary.py)", "max_salary": "salary text (salary.py)",
     **{f: "categorical (few values)" for f in CATEGORICAL},
-    **{f: "categorical (many values)" for f in TOP_FIELDS},
+    "job_type": "multi-select",             # nhiều nhóm ngành nối bằng ";" (B13, #73); field_summary ghi số nhóm
+    "location": "categorical (many values)",
     **{f: "free text (#75, #76)" for f in FREE_TEXT},
     "company_name": "name (free text)", "phone": "masked by ViReCAX", "contact_name": "masked by ViReCAX",
 }
@@ -107,12 +109,18 @@ def missing_overview(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def field_summary(df: pd.DataFrame) -> pd.DataFrame:
-    """19 trường đầu vào: loại, % trống, số giá trị khác nhau (không tính ô trống)."""
+    """19 trường đầu vào: loại, % trống, số giá trị khác nhau (không tính ô trống). job_type ghi thêm số nhóm ngành."""
     rows = {f: {"kind": FIELD_KIND[f], "% empty": round(df[f].eq("").mean() * 100, 1),
                 "distinct values": df.loc[df[f] != "", f].nunique()} for f in DEFAULT_ORDER}
+    rows["job_type"]["kind"] = f"multi-select, {job_groups(df['job_type']).explode().dropna().nunique()} groups (B13)"
     table = pd.DataFrame(rows).T
     table.index.name = "input field (train)"
     return table
+
+
+def job_groups(series: pd.Series) -> pd.Series:
+    """job_type là trường đa lựa chọn: danh sách nhóm ngành của mỗi tin (tách theo ";"), tin trống → []."""
+    return series.fillna("").astype(str).map(lambda s: [g.strip() for g in s.split(";") if g.strip()])
 
 
 # --- B11 biến số --------------------------------------------------------------------------------
@@ -172,9 +180,11 @@ def _fmt(x) -> str:
 # --- H7 ---------------------------------------------------------------------------------------
 def category_counts(series: pd.Series, field: str | None = None, k: int | None = None) -> pd.Series:
     """Số tin mỗi giá trị. k = None: mọi giá trị, ô trống thành "(trống)" và luôn xếp cuối; trường trong ORDINAL
-    theo thứ tự tự nhiên, còn lại theo số tin giảm dần. k = số: chỉ k giá trị có điền nhiều nhất."""
+    theo thứ tự tự nhiên, còn lại theo số tin giảm dần. k = số: chỉ k giá trị có điền nhiều nhất.
+    Bằng số tin thì xếp theo tên (thứ tự Unicode), để kết quả như nhau trên mọi máy (value_counts không cố định
+    thứ tự các giá trị bằng nhau)."""
     s = series.fillna("").astype(str).str.strip()
-    filled = s[s != ""].value_counts()
+    filled = _ranked(s[s != ""])
     if k is not None:
         return filled.head(k)
     if field in ORDINAL:
@@ -182,6 +192,27 @@ def category_counts(series: pd.Series, field: str | None = None, k: int | None =
         filled = filled.reindex(order + [v for v in filled.index if v not in order])
     n_empty = int((s == "").sum())
     return pd.concat([filled, pd.Series({EMPTY: n_empty})]) if n_empty else filled
+
+
+def _ranked(s: pd.Series) -> pd.Series:
+    """Số tin mỗi giá trị, xếp theo số tin giảm dần rồi theo tên."""
+    counts = s.value_counts()
+    return counts.reindex(sorted(counts.index, key=lambda v: (-counts[v], v)))
+
+
+def top_tie_note(series: pd.Series, k: int = TOP_K) -> str | None:
+    """Câu ghi chú nếu hạng k bằng số tin với giá trị ngay sau nó (nên top-k phải phá hòa theo tên)."""
+    s = series.fillna("").astype(str).str.strip()
+    counts = _ranked(s[s != ""])
+    if len(counts) <= k or counts.iloc[k - 1] != counts.iloc[k]:
+        return None
+    n = counts.iloc[k - 1]
+    tied = [v for v, c in counts.items() if c == n]
+    shown = [v for v in tied if v in counts.index[:k]]
+    names = ", ".join(f'"{v}"' for v in tied)
+    shown_names = ", ".join(f'"{v}"' for v in shown)
+    verb = "is" if len(shown) == 1 else "are"
+    return f"rank {k} is tied: {names} each have {n} posts; ties are broken by name, so {shown_names} {verb} shown."
 
 
 def _int_hist(ax, v: pd.Series, cap: int | None = None) -> None:
@@ -266,16 +297,20 @@ def plot_attribute_dist(df: pd.DataFrame, num: pd.DataFrame | None = None, k: in
 NOTES = (
     "- Dữ liệu thiếu nhiều nhưng không đều: 18,2% ô của 19 trường đầu vào trống và 90,0% tin trống ít nhất một "
     "trường, chủ yếu ở `certification` (74,2%), `benefit` (67,7%) và `vacancy` (56,4%); 6 cột nhãn không trống ô "
-    "nào. Với lương, \"% missing\" cao hơn \"% empty\" một chút (14,2% so với 13,5% ở lương thấp) vì có tin ghi "
-    "\"thỏa thuận\" hoặc không đọc được.\n"
+    "nào. Với lương, \"% missing\" cao hơn \"% empty\" một chút (14,2% so với 13,5% ở lương thấp): 63 tin có điền "
+    "`min_salary` nhưng không có lương thấp, gồm 41 tin không đọc được lương (trạng thái out_of_range, chủ yếu số "
+    "trần 100–999 theo tháng, không rõ nghìn hay triệu) và 22 tin ghi số trần kiểu \"900\" cạnh lương cao vài "
+    "triệu nên chỉ đọc được mức cao. Train không có tin nào ghi \"thỏa thuận\".\n"
     "- Các biến số lệch phải và có giá trị nhập sai, nên trung vị và IQR đáng tin hơn mean và variance: `vacancy` "
     "có trung vị 4 nhưng mean 9,43 và variance 1.850,6, do 147 tin ghi trên 30 người, trong đó 5 tin ghi 999 "
     "(bỏ 5 tin này thì variance còn 515,7), và 3 ô `vacancy` thực ra là số tiền (\"7.500.000\"); lương cao có "
-    "trung vị 10 nhưng mean 14,32, max 500 triệu. Tuổi được ghi theo số tròn: 52,4% tin có tuổi tối thiểu "
-    "đúng 18 và 75,1% tuổi tối đa là bội của 5.\n"
+    "trung vị 10 nhưng mean 14,32, max 500 triệu. Tuổi được ghi theo số tròn: trong số tin có ghi tuổi, "
+    "52,4% có tuổi tối thiểu đúng 18 (41,1% trên toàn train) và 75,1% có tuổi tối đa là bội của 5.\n"
     "- Các trường phân loại dồn vào một giá trị: 88,0% lương theo tháng, 73,5% toàn thời gian, 62,2% không yêu "
     "cầu giới tính; `education` có 43,0% \"Khác\" và 25,1% trống, nên hơn hai phần ba số tin không cho biết trình "
-    "độ (WARNING 76,1% so với CLEAN 64,6%). 10 ngành nhiều nhất chiếm 75,7% số tin; `location` là quận/huyện, "
+    "độ (WARNING 76,1% so với CLEAN 64,6%). 10 chuỗi `job_type` nhiều nhất chiếm 75,7% số tin, đếm theo chuỗi "
+    "nguyên văn; `job_type` là trường đa lựa chọn (27 nhóm ngành nối bằng \";\", xem B13), tách ra thì \"Bán hàng\" "
+    "tăng từ 1.591 lên 1.625 tin. `location` là quận/huyện, "
     "63,4% tin ở TP.HCM và 14,2% đã bị ViReCAX che tên (\"Quận <XXX>\").\n"
 )
 
@@ -299,14 +334,16 @@ def report(df: pd.DataFrame, version: str, funnel: pd.DataFrame, num: pd.DataFra
         "## Numeric variables\n\n",
         "`vacancy`, `min_age`, `max_age`: `pd.to_numeric` (a value that cannot be converted counts as missing). "
         "Low / high salary: `salary_lo` / `salary_hi` from `src/features/salary.py` (#17), million VND/month; "
-        "a bound that cannot be read (e.g. \"thỏa thuận\") is missing. `% empty` = the raw field is empty "
+        "a bound that cannot be read is missing (salary status out_of_range, mostly a bare 100-999 monthly "
+        "amount whose unit is unknown; or a bare number such as \"900\" next to a high bound of a few million, so "
+        "only the high bound is read; train has no \"thỏa thuận\" post). `% empty` = the raw field is empty "
         "(`min_salary`, `max_salary` for salary), as in H2; `% missing` = no numeric value. "
         "Variance is the sample variance (n - 1); Q1, Q3 use linear interpolation; IQR = Q3 - Q1.\n\n",
         md_table(numeric_table(df, num)), "\n", "By label:\n\n", md_table(numeric_by_label(df, num)), "\n",
         "## Categorical attributes (figure `H7_attribute_dist.png`)\n\n",
         md_table(_long_counts(df)), "\n",
-        f"Top {TOP_K} `job_type` and `location` values (as written, as in H4):\n\n",
-        md_table(_top_table(df)), "\n",
+        f"Top {TOP_K} `job_type` and `location` values (as written, as in H4; equal counts ordered by name):\n\n",
+        md_table(_top_table(df)), "\n", _top_notes(df), "\n",
         "## Nhận xét\n\n", NOTES,
     ])
 
@@ -320,6 +357,25 @@ def _long_counts(df: pd.DataFrame) -> pd.DataFrame:
     table = pd.DataFrame(rows, columns=["field", "value", "posts", "%"]).set_index("field")
     table.index.name = "field (train)"
     return table
+
+
+def _top_notes(df: pd.DataFrame, k: int = TOP_K) -> str:
+    """Ghi chú dưới bảng top-k: cách đếm job_type (đa lựa chọn) và hạng k bằng nhau (nếu có)."""
+    groups = job_groups(df["job_type"])
+    jt = df["job_type"].fillna("").astype(str).str.strip()
+    top = category_counts(jt, k=1).index[0]
+    n_split = int(groups.map(lambda g: top in g).sum())
+    notes = [
+        f"- `job_type` is counted by the full string as written. The field is multi-select: "
+        f"{int((groups.map(len) > 1).sum())} posts join several of the {groups.explode().dropna().nunique()} job "
+        f"groups with \";\", and each combination is its own string, so \"{top}\" has {int((jt == top).sum())} posts "
+        f"as a string but {n_split} once the strings are split. Counts per group: B13 (`B13_outliers_invalid.md`, "
+        "#73).\n"]
+    for f in TOP_FIELDS:
+        note = top_tie_note(df[f], k)
+        if note:
+            notes.append(f"- `{f}`: {note}\n")
+    return "".join(notes)
 
 
 def _top_table(df: pd.DataFrame, k: int = TOP_K) -> pd.DataFrame:
