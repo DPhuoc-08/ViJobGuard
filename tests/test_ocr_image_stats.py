@@ -103,3 +103,43 @@ def test_command_writes_the_table_and_the_figure_for_the_groups_that_exist(tmp_p
     assert (figures/"H11_image_stats.png").stat().st_size > 1000
     with (tmp_path/"private"/"stats.csv").open(encoding="utf-8") as handle:
         assert len(list(csv.DictReader(handle))) == 3
+
+
+def test_real_diversity_reports_font_styles_and_missing_metadata(tmp_path):
+    meta = tmp_path / "real_meta.csv"
+    with meta.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["source_type", "source_url", "has_emoji",
+                                                    "has_obfuscated_text", "font_style"])
+        writer.writeheader()
+        for style in ["Sans-serif body", "Sans-serif body", "Serif title", ""]:
+            writer.writerow(dict(source_type="recruitment_website", source_url="https://jobs.example/a",
+                                 has_emoji="no", has_obfuscated_text="no", font_style=style))
+    counts = real_diversity(meta)["count"]
+    assert counts["font style: Sans-serif body"] == 2
+    assert counts["font style: Serif title"] == 1
+    assert counts["font style: unknown"] == 1
+
+
+def test_synthetic_obfuscation_counts_visible_pages_and_source_posts_once(tmp_path):
+    # p1 has two pages, but only its second page has obfuscated text. Noise shares the same reference.
+    texts = ["Việc rõ ràng. Liên hệ 09XXXXXX08. Lương 10.000.000đ.",
+             "T.U.Y.Ể.N qua z.a.l.o", "Chữ kiểu 𝐊 hoặc ký tự а giả dạng."]
+    rows = []
+    for index, (post, text) in enumerate(zip(["p1", "p1", "p2"], texts)):
+        ref = f"page{index}.txt"
+        (tmp_path / ref).write_text(text, encoding="utf-8")
+        for quality in ["clean", "noisy"]:
+            rows.append(dict(quality=quality, source_group_id=post, template="notes", font_family="Sans",
+                             font_size=20, dark_background=False, fonts_used=["A.ttf"], ground_truth_path=ref))
+    (tmp_path / "manifest.json").write_text(json.dumps(rows))
+    counts = synthetic_diversity(tmp_path / "manifest.json")["value"]
+    assert counts["pages with obfuscated text (heuristic)"] == 2
+    assert counts["source posts with obfuscated text (heuristic)"] == 2
+
+
+def test_obfuscation_heuristic_ignores_masks_and_standard_numbers():
+    from src.ocr.image_stats import has_obfuscated_text
+    for text in ["z.a.l.o", "Z@lo", "za lo", "T.U.Y.Ể.N", "0 9 1 2 3 4 5 6 7 8", "không chín một", "𝐊", "а"]:
+        assert has_obfuscated_text(text), text
+    for text in ["09XXXXXX08", "8.000.000đ", "0908.123.456", "TP.HCM", "đào tạo 2 tháng"]:
+        assert not has_obfuscated_text(text), text

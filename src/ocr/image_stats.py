@@ -11,6 +11,8 @@ có trung vị mức xám dưới 128. Ba nhóm: ảnh thật (#43), ảnh dựn
 import argparse
 import csv
 import json
+import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
@@ -46,7 +48,8 @@ NOTES = (
     "một chút do xoay). Bộ ảnh thật chưa có ảnh chụp từ điện thoại, nên kết quả OCR trên ảnh thật chưa nói "
     "được gì về loại ảnh đó.\n"
     "- Hạn chế về độ đa dạng: ảnh thật chỉ có 30 ảnh từ 18 nguồn, 23 ảnh là trang web nền sáng, chữ che "
-    "giấu chỉ có 2 ảnh; ảnh dựng chỉ có 3 mẫu giao diện và 3 font, và chưa đếm chữ che giấu trên nhóm này.\n"
+    "giấu chỉ có 2 ảnh; ảnh dựng chỉ có 3 mẫu giao diện và 3 font. Số trang có dấu hiệu chữ che giấu "
+    "được đếm bằng luật mô tả bên dưới, chưa phải kết quả gán nhãn người hay ước lượng precision.\n"
 )
 
 
@@ -132,15 +135,37 @@ def real_diversity(meta_path: Path) -> pd.DataFrame:
     with Path(meta_path).open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     kinds = Counter(row["source_type"] for row in rows)
+    fonts = Counter((row.get("font_style") or "").strip() or "unknown" for row in rows)
     # Mỗi nhóm/trang Facebook là một nguồn (source_title); website tính theo tên miền.
     sources = {row.get("source_title") or row["source_url"] if "facebook" in row["source_type"]
                else urlparse(row["source_url"]).hostname for row in rows}
     items = [("images", len(rows)), *[(f"source type: {k}", v) for k, v in sorted(kinds.items())],
              ("distinct sources (website domain or Facebook group/page)", len(sources)),
              ("with emoji", sum(r["has_emoji"] == "yes" for r in rows)),
-             ("with obfuscated text", sum(r["has_obfuscated_text"] == "yes" for r in rows))]
+             ("with obfuscated text", sum(r["has_obfuscated_text"] == "yes" for r in rows)),
+             *[(f"font style: {style}", count) for style, count in sorted(fonts.items())]]
     table = pd.DataFrame(items, columns=["real images", "count"]).set_index("real images")
     return table
+
+
+def has_obfuscated_text(text: str) -> bool:
+    """EDA heuristic for #48's visible patterns, not a trained detector or fraud label.
+
+    It does not count masked phones or ordinary grouped phone/salary numbers.
+    Styled/Cyrillic letters are flagged as patterns, without inferring intent.
+    """
+    text = unicodedata.normalize("NFC", text)
+    letter = r"[^\W\d_]"
+    digits = r"(?:không|một|hai|ba|bốn|năm|sáu|bảy|tám|chín)"
+    patterns = [rf"(?<!\w)(?:{letter}[.\-_]){{2,}}{letter}(?!\w)",
+                r"\b(?:z@lo|za\s+lo)\b",
+                r"(?<!\w)0(?:\s+\d){7,10}(?!\w)",
+                rf"\b{digits}(?:\s+{digits}){{2,}}\b"]
+    if any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns):
+        return True
+    return any(unicodedata.category(c).startswith("L") and
+               ("CYRILLIC" in unicodedata.name(c, "") or
+                unicodedata.name(c, "").startswith("MATHEMATICAL")) for c in text)
 
 
 def synthetic_diversity(manifest_path: Path) -> pd.DataFrame:
@@ -150,11 +175,20 @@ def synthetic_diversity(manifest_path: Path) -> pd.DataFrame:
         return ", ".join(f"{name} {count}" for name, count in sorted(Counter(str(r[key]) for r in rows).items()))
     emoji = sum(any("Emoji" in font or "emj" in font for font in r["fonts_used"]) for r in rows)
     styled = sum(any("Math" in font for font in r["fonts_used"]) for r in rows)
+    if all("ground_truth_path" in row for row in rows):
+        flagged = [row for row in rows if has_obfuscated_text(
+            (Path(manifest_path).parent / row["ground_truth_path"]).read_text(encoding="utf-8"))]
+        obfuscated_pages = len(flagged)
+        obfuscated_posts = len({row["source_group_id"] for row in flagged})
+    else:
+        obfuscated_pages = obfuscated_posts = "unknown (reference paths missing)"
     items = [("source posts", len({r["source_group_id"] for r in rows})), ("pages (one clean + one noisy image each)", len(rows)),
              ("layout", counts("template")), ("font family", counts("font_family")),
              ("font size (px)", counts("font_size")),
              ("dark background pages", sum(bool(r["dark_background"]) for r in rows)),
-             ("pages with emoji", emoji), ("pages with styled Unicode letters", styled)]
+             ("pages with emoji", emoji), ("pages with styled Unicode letters", styled),
+             ("pages with obfuscated text (heuristic)", obfuscated_pages),
+             ("source posts with obfuscated text (heuristic)", obfuscated_posts)]
     return pd.DataFrame(items, columns=["rendered images", "value"]).set_index("rendered images")
 
 
@@ -215,7 +249,14 @@ def build_report(stats: pd.DataFrame, real_meta: Path | None, manifest: Path | N
     if real_meta is not None:
         text += ["## Diversity\n\n", md_table(real_diversity(real_meta)), "\n"]
     if manifest is not None:
-        text += [md_table(synthetic_diversity(manifest)), "\n"]
+        text += [md_table(synthetic_diversity(manifest)), "\n",
+                 "Real font styles are recorded descriptions in real_meta.csv, not verified font families. "
+                 "Synthetic obfuscation counts read each clean page's displayed reference text once; "
+                 "the noisy partner shares that reference. Heuristics flag dotted/interleaved letters, "
+                 "z@lo/za lo, 8–11 spaced phone digits starting at 0, three or more number words, "
+                 "and styled mathematical/Cyrillic letters. Masked phones and ordinary grouped "
+                 "phone/salary numbers are excluded. Patterns indicate text form, not author intent; "
+                 "these counts are not the validated detector/precision required by #48.\n\n"]
     text += ["## Nhận xét\n\n", NOTES]
     return "".join(text)
 
