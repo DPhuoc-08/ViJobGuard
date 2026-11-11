@@ -36,6 +36,35 @@ Phiên bản của các lượt chạy dưới đây: paddlepaddle 3.3.1, paddle
 0.3.13, torch 2.15.0+cpu, jiwer 4.0.0, Python 3.12.16, Linux, CPU, Paddle chạy với
 `enable_mkldnn=False`. Mỗi lượt chạy ghi phiên bản và cấu hình vào `run_status.json`.
 
+## Định nghĩa CER sử dụng trong #44 và B7 (#47)
+
+**Chủ ý:** chỉ số hiện hành là CER sau chuẩn hóa nội dung, không phải CER chỉ NFC.
+`src/ocr/cer.py::normalize_for_cer` áp dụng cùng một hàm cho đáp án và dự đoán:
+
+1. Chuẩn hóa Unicode NFC.
+2. Bỏ toàn bộ ký tự thuộc nhóm Unicode `So`, cùng variation selectors, ký tự nối
+   emoji và dấu keycap. Đây là phạm vi rộng hơn emoji: ký hiệu ©/® cũng bị bỏ.
+3. Bỏ marker đầu dòng (`•`, `·`, `*`, `=>`, gạch đầu dòng có khoảng trắng).
+4. Đổi gạch `–`, `—`, `−` thành `-`.
+5. Gộp mọi khoảng trắng và xuống dòng thành một khoảng trắng, bỏ khoảng trắng đầu/cuối.
+
+Không đổi chữ hoa/thường, chữ số, dấu tiếng Việt hoặc dấu câu còn lại.
+Ví dụ `📌 Tuyển dụng\n- Lương 8–10 triệu` và `Tuyển dụng Lương 8-10 triệu`
+cho CER = 0 theo định nghĩa này; nếu chỉ NFC thì chúng khác nhau. Quy ước bỏ emoji
+của văn bản chuẩn #46 và việc renderer xuống dòng theo khung là lý do giữ các bước
+trên. B7 phải ghi **“CER sau chuẩn hóa nội dung (NFC + bỏ ký hiệu/marker + chuẩn hóa
+gạch và khoảng trắng)”**, không ghi “chỉ NFC”. Không thay đổi hàm sau khi nhìn điểm test.
+
+`character_errors` dùng jiwer tính số thay thế + xóa + chèn, chia cho số ký tự đáp
+án sau chuẩn hóa. CER có thể lớn hơn 100% khi có nhiều ký tự chèn. CER bỏ dấu chạy
+lại phép căn chỉnh sau NFD, bỏ dấu tổ hợp, ánh xạ `đ/Đ` thành `d/D` rồi NFC, vẫn giữ
+hoa/thường và số. Chuẩn hóa này có thể làm CER thấp hơn phép chấm chỉ NFC và không
+thể so trực tiếp với kết quả dùng quy tắc khác.
+
+`[?]` không tự bị loại hoặc coi là wildcard trong hàm hiện tại; đây là giới hạn
+cần ghi nếu bộ tham chiếu còn phần không đọc được. Thứ tự chữ của các cột vẫn ảnh
+hưởng CER vì chỉ gộp khoảng trắng, không sắp xếp lại nội dung.
+
 ## Từ điển ký tự của từng bộ nhận dạng
 
 Một bộ nhận dạng chỉ xuất ra được ký tự có trong từ điển của nó. Lệnh
@@ -64,7 +93,7 @@ dạng đọc cùng các dòng chữ do `PP-OCRv5_mobile_det` phát hiện và c
 đọc, nên chênh lệch nằm ở bước nhận dạng.
 
 CER = tổng số phép sửa / tổng số ký tự đáp án của cả nhóm ảnh, tính bằng jiwer sau khi
-chuẩn hóa NFC hai phía. "CER bỏ dấu" tính lại sau khi bỏ dấu ở cả hai phía. "Mất dấu"
+chuẩn hóa nội dung hai phía theo định nghĩa #44 ở trên (gồm NFC). "CER bỏ dấu" tính lại sau khi bỏ dấu ở cả hai phía. "Mất dấu"
 là số chữ có dấu bị đọc thành đúng chữ gốc không dấu; "sai dấu" là đọc thành chữ gốc
 đó với dấu khác. Mỗi loại ảnh có 4.200 ký tự đáp án, trong đó 862 chữ có dấu.
 
