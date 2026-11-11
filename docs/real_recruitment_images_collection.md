@@ -1,10 +1,10 @@
 # Bộ 30 ảnh chụp tin tuyển dụng thật (#43)
 
 Tài liệu mô tả bộ ảnh thật dùng để tính CER trên ảnh thật, theo yêu cầu của
-[#43](https://github.com/DPhuoc-08/ViJobGuard/issues/43) và
-[review PR #79](https://github.com/DPhuoc-08/ViJobGuard/issues/43#issuecomment-6759433993).
-Ảnh gốc và `real_meta.csv` **không nằm trong repo**; repo chỉ chứa tài liệu, công cụ
-kiểm tra và test.
+[#43](https://github.com/DPhuoc-08/ViJobGuard/issues/43) và hai lượt review trong
+issue đó (PR #79 và PR #83). Ảnh gốc và `real_meta.csv` **không nằm trong repo**; repo
+chỉ chứa tài liệu, công cụ kiểm tra và test. Quy trình chụp:
+[real_recruitment_capture_protocol.md](real_recruitment_capture_protocol.md).
 
 ## Tóm tắt
 
@@ -15,7 +15,8 @@ kiểm tra và test.
     trên máy tính ở chế độ tối.
 - Mỗi ảnh có URL tin, thời điểm chụp có múi giờ, phương thức chụp, SHA-256 và một
   record JSON (`provenance/real_XXX.json`). Ảnh từ website có thêm bản HTML của trang
-  lúc chụp.
+  lúc chụp. Link của 7 ảnh Facebook nằm trong `links.txt` và đã được mở để đối chiếu
+  với ảnh (xem mục Nguồn của 7 ảnh Facebook).
 - Ngày đăng / hạn nộp của tin được ghi **riêng** với ngày chụp
   (`source_date_value`, `source_date_kind`).
 - **Không ảnh nào thuộc bộ pilot 10 ảnh Facebook cũ** (xem mục Pilot cũ).
@@ -25,10 +26,10 @@ kiểm tra và test.
 
 | # | Yêu cầu | Trạng thái | Bằng chứng / việc còn lại |
 |---|---|---|---|
-| 1 | ~30 ảnh chụp tin tuyển dụng thật, từ nhóm Facebook tuyển dụng hoặc trang tuyển dụng | Đạt | 23 trang tuyển dụng + 7 Facebook; 30/30 là ảnh chụp màn hình, không có bài báo, trang trường hay ảnh tải lại |
-| 2 | Đa dạng nền, font; có emoji; có chữ bị che giấu | Đạt | Nền sáng và nền tối (8 ảnh), 10 ảnh có emoji, 2 ảnh có chữ che giấu. Xem các bảng bên dưới |
-| 3 | Lưu `data/ocr_pairs/real/` trên Drive, chỉ 5 thành viên truy cập | **Chưa** | Chưa tải lên; cần kiểm tra quyền trực tiếp trên Drive |
-| 4 | Nguồn và ngày chụp từng ảnh trong `real_meta.csv` | Đạt | 30/30 có `source_url`, `captured_at`, `capture_date = 2026-11-10` |
+| 1 | ~30 ảnh chụp tin tuyển dụng thật, từ nhóm Facebook tuyển dụng hoặc trang tuyển dụng | Đạt | 23 trang tuyển dụng + 7 Facebook; 30/30 là ảnh chụp màn hình, không có bài báo, trang trường hay ảnh tải lại. Review PR #83 chấp nhận cả mục tuyển dụng trên website công ty |
+| 2 | Đa dạng nền, font; có emoji; có chữ bị che giấu | Đạt | Nền sáng và nền tối (8 ảnh), 10 ảnh có emoji, 2 ảnh có chữ che giấu (review PR #83: 2 ảnh là đủ). Xem các bảng bên dưới |
+| 3 | Lưu `data/ocr_pairs/real/` trên Drive, chỉ 5 thành viên truy cập | **Chưa** | Tính đến 11/11/2026 chưa tải lên Drive nhóm; hai ô Drive trên issue chỉ tick sau khi tải xong và một thành viên khác mở được |
+| 4 | Nguồn và ngày chụp từng ảnh trong `real_meta.csv` | Đạt | 30/30 có `source_url`, `captured_at`, `capture_date = 2026-11-10`; 7 link Facebook đã mở và khớp với ảnh |
 | 5 | Đánh số 1–30 | Đạt | ID liên tục `real_001`–`real_030` |
 | 6 | Quan hệ với 10 ảnh pilot | Đạt | `pilot_relation.json`: cả 30 là ảnh chụp mới |
 | 7 | Tài liệu cho nhóm; code chạy được trên máy khác, đã merge | **Chưa merge** | Công cụ `src/ocr/real_dataset.py`, test `tests/test_real_dataset.py` |
@@ -57,7 +58,7 @@ kiểm tra và test.
 
 Chỉ tính emoji nằm trong nội dung tin, không tính icon giao diện của website hay
 Facebook. Che tên / số điện thoại vì quyền riêng tư không được tính là chữ che giấu.
-Số điện thoại viết theo nhóm (`0348.590.035`) là cách viết thông thường, không tính
+Số điện thoại viết theo nhóm (`09xx.xxx.xxx`) là cách viết thông thường, không tính
 là chữ che giấu.
 
 ## Danh sách 30 ảnh
@@ -101,6 +102,27 @@ Ngày đăng trên Facebook không ghi năm khi bài đăng trong năm hiện t�
 của `real_010`–`real_018` được hiểu là năm 2026; `real_012` chỉ có ngày tương đối nên
 ngày đăng là ước lượng.
 
+## Nguồn của 7 ảnh Facebook
+
+Link của từng ảnh do người chụp ghi trong `links.txt` (mã ảnh, tên file ảnh chụp
+gốc, link chia sẻ `/share/p/…`). Ngày 11/11/2026 đã mở cả 7 link và so tên nhóm/trang
+cùng dòng đầu bài đăng mà link trả về với nội dung trong ảnh: **7/7 khớp, không dòng
+nào trong `real_meta.csv` phải sửa**.
+
+| ID | Link mở ra nhóm / trang | Dòng đầu bài đăng | Khớp ảnh |
+|---|---|---|---|
+| real_010 | Trang "Thiều Hoa - Tuyển Dụng" | THIỀU HOA TUYỂN DỤNG THỜI VỤ TẾT \| VIỆC LÀM LINH HOẠT – LƯƠNG THEO GIỜ | ✓ |
+| real_011 | Nhóm "Tìm việc làm thêm Part-time và Full-time Hà Nội" | TUYỂN DỤNG LỄ TÂN ( part time sáng hoặc chiều tối)– LÁ PILATES | ✓ |
+| real_012 | Nhóm "Tuyển Dụng - Việc Làm TPHCM" | CHÍNH CHỦ TUYỂN THẲNG | ✓ |
+| real_013 | Nhóm "Tuyển dụng, việc làm NIGHT LIFE" | QUÁN MỚI SẮP KHAI TRƯƠNG – TUYỂN DỤNG NHÂN SỰ | ✓ |
+| real_016 | Nhóm "Tuyển dụng - Tìm việc nhân viên bán hàng ở TPHCM" | [QUẬN TÂN PHÚ] GUVIA TUYỂN DỤNG NHÂN VIÊN KHO PART-TIME | ✓ |
+| real_017 | Trang "Tuyển Dụng Việc Làm TP. Bắc Giang" | Do nhu cầu công việc cần tuyển dụng thêm nhân sự gắn bó cho các vị trí | ✓ |
+| real_018 | Nhóm "TUYỂN DỤNG VIỆC LÀM QUẬN 10" | BALABALA … cần 2 đồng đội PART TIME - 30k/1h | ✓ |
+
+Link chia sẻ được giữ ở cột `source_url`; đường dẫn cố định của bài (permalink) mà
+link chia sẻ chuyển tới được ghi ở cột `source_permalink`, ngày đối chiếu ở cột
+`source_url_checked_on`. Xem bài trên Facebook bằng trình duyệt có thể cần đăng nhập.
+
 ## Thay đổi so với v1
 
 Vòng chụp đầu (v1) đạt kiểm tra nhưng có 23/30 ảnh từ bốn mẫu giao diện lặp
@@ -121,10 +143,9 @@ thay đã được xóa, bộ ảnh tải về trước đây (bị review từ 
 - **Chữ che giấu chỉ có 2 ảnh**, đều là kiểu chèn dấu chấm (`z.a.l.o`,
   `L.ư.ơ.n.g`). Chưa có kiểu số điện thoại chèn khoảng trắng (`0 9 1 2…`) hay chữ in
   hoa chèn dấu (`T.U.Y.Ể.N`). Khi rà khoảng 260 tin trên bốn trang tuyển dụng lớn,
-  không tin nào có kiểu này.
+  không tin nào có kiểu này. Review PR #83 chốt 2 ảnh hiện có là đủ, nhưng kết quả
+  OCR trên chữ che giấu của bộ này chỉ dựa trên 2 ảnh.
 - Vẫn còn mẫu lặp: 4 ảnh TTH Group, 4 ảnh Joboko, 4 ảnh vieclam.net, 3 ảnh Kim Oanh.
-- Liên kết Facebook là liên kết chia sẻ (`/share/p/…`) do người chụp cung cấp và được
-  ghép với ảnh theo thứ tự chụp. Mở liên kết cần đăng nhập Facebook.
 - `real_013` và `real_018` có nhãn "AI content" của Facebook trên bài đăng.
 
 ## Pilot cũ
@@ -141,12 +162,26 @@ cũ**, dù trùng dải ID `real_001`–`real_010`. Vì vậy:
 
 | Nơi | Nội dung |
 |---|---|
-| Drive nhóm `data/ocr_pairs/real/` | Vị trí bàn giao: `originals/`, `provenance/`, `real_meta.csv`, `pilot_relation.json`, `replacements_v2.json`, `validation.json`. **Chưa tải lên** |
-| Máy local `data/ocr_pairs/real/` | Bộ hiện hành (v2), kèm `SHA256SUMS` và `UPLOAD_CHECKLIST.md`; chính là thư mục cần tải lên Drive |
+| Drive nhóm `data/ocr_pairs/real/` | Vị trí bàn giao. **Tính đến 11/11/2026 chưa tải lên**; kết quả tải lên và kiểm tra quyền được ghi ở #43 |
+| Máy của người thu thập, `data/ocr_pairs/real/` | Bộ hiện hành (v2), 117 file, khoảng 19 MB; chính là thư mục cần tải lên Drive |
 
-Khi tải lên Drive, giữ tên `data/ocr_pairs/real/`, chỉ chia sẻ cho
-5 thành viên, nhờ một thành viên khác mở thử và đối chiếu SHA-256 với
-`real_meta.csv`.
+Nội dung thư mục:
+
+| File / thư mục | Nội dung |
+|---|---|
+| `originals/` | 30 ảnh gốc `real_001`–`real_030` |
+| `redacted/` | 30 ảnh đã che thông tin cá nhân, cùng tên ID |
+| `real_meta.csv` | Metadata 30 dòng: nguồn, thời điểm chụp, nền/font, emoji, chữ che giấu |
+| `links.txt` | Link bài đăng của 7 ảnh Facebook |
+| `provenance/` | Record chụp của từng ảnh; bản HTML của trang với ảnh từ website |
+| `pilot_relation.json`, `replacements_v2.json` | Quan hệ với pilot cũ; danh sách ảnh thay giữa v1 và v2 |
+| `redaction_log.json` | Vị trí các ô che trong `redacted/` |
+| `validation.json`, `SHA256SUMS` | Kết quả công cụ kiểm tra; checksum của mọi file |
+| `README.md`, `UPLOAD_CHECKLIST.md` | Ghi chú thư mục; các bước tải lên Drive |
+
+Các bước tải lên và kiểm tra quyền (chỉ 5 thành viên, một thành viên khác mở thử và
+đối chiếu `SHA256SUMS`) nằm ở mục 6 của
+[quy trình chụp](real_recruitment_capture_protocol.md).
 
 ## Kiểm tra
 

@@ -1,6 +1,6 @@
 """Validate a private, freshly captured recruitment screenshot dataset (#43).
 
-python -m src.ocr.real_dataset --dataset data/ocr_pairs/real_captures
+python -m src.ocr.real_dataset --dataset data/ocr_pairs/real
 This checks recorded evidence and file integrity, not vacancy authenticity or
 cloud access. It never opens project splits or contacts any website.
 """
