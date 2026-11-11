@@ -9,3 +9,7 @@ py_vncorenlp
 torch
 transformers
 accelerate
+
+# OCR screenshot renderer (#42)
+Pillow
+fonttools
