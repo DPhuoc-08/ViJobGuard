@@ -1,0 +1,194 @@
+# Ghi chú OCR: chọn công cụ, quyết định 5 và 6 (#41)
+
+## Kết luận
+
+- **Công cụ:** `PP-OCRv5_mobile_det` (PaddleOCR) phát hiện dòng chữ, **VietOCR
+  `vgg_transformer`** nhận dạng. Cấu hình này được đặt làm mặc định của
+  `src/ocr/run_ocr.py` ở #44.
+- **Quyết định 5 (nguồn tập cặp):** dùng cả ảnh chụp tin tuyển dụng thật (#43) và ảnh
+  dựng từ văn bản test v2 (#45); báo cáo CER **riêng** cho ảnh thật, ảnh dựng sạch và ảnh
+  dựng nhiễu, không gộp thành một số.
+- **Quyết định 6 (dữ liệu chọn ngưỡng rà soát OCR):** tách 20% theo **nhóm tin nguồn**,
+  seed 42. Phần "20% của tập nào" còn cần nhóm chốt vì đụng luật test ở #4 (xem mục
+  Quyết định 6). Chưa chia và chưa chọn ngưỡng ở tiến độ 1.
+
+Lý do chọn VietOCR: ba bộ nhận dạng của Paddle đã thử đều thiếu 44–50 trong 67 chữ
+thường có dấu của tiếng Việt, còn VietOCR có đủ; trên 24 ảnh dựng từ 12 tin tự viết,
+VietOCR có CER thấp nhất ở cả 24 ảnh (2,55% ảnh sạch, 7,24% ảnh nhiễu).
+
+**Lưu ý khi đọc kết quả:** đây không phải so sánh hai mô hình trong cùng điều kiện.
+Các mô hình Paddle đã thử không thể xuất ra phần lớn chữ có dấu, nên khoảng cách CER
+chủ yếu đến từ từ điển ký tự. Kết luận chỉ áp dụng cho các mô hình và cấu hình liệt
+kê dưới đây, không phải cho PaddleOCR nói chung.
+
+## Môi trường
+
+Thư viện OCR nằm ở `requirements-ocr.txt`, cài vào môi trường riêng vì VietOCR cần
+`setuptools<81`:
+
+```bash
+python3.12 -m venv .runtime/ocr-venv
+.runtime/ocr-venv/bin/python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+.runtime/ocr-venv/bin/python -m pip install -r requirements-ocr.txt
+.runtime/ocr-venv/bin/python -X utf8 -m src.ocr.prepare_models   # tải mô hình vào data/ocr_pairs/models (khoảng 334 MB)
+```
+
+Phiên bản của các lượt chạy dưới đây: paddlepaddle 3.3.1, paddleocr 3.7.0, vietocr
+0.3.13, torch 2.15.0+cpu, jiwer 4.0.0, Python 3.12.16, Linux, CPU, Paddle chạy với
+`enable_mkldnn=False`. Mỗi lượt chạy ghi phiên bản và cấu hình vào `run_status.json`.
+
+## Từ điển ký tự của từng bộ nhận dạng
+
+Một bộ nhận dạng chỉ xuất ra được ký tự có trong từ điển của nó. Lệnh
+`python -m src.ocr.charset` đọc từ điển kèm mô hình đã tải (`inference.yml` của Paddle,
+`vocab` trong config VietOCR). Không từ điển Paddle nào có dấu tổ hợp, nên chữ thiếu
+cũng không ghép được từ chữ gốc và dấu.
+
+| Bộ nhận dạng | Cỡ từ điển | Thiếu chữ thường có dấu (trên 67) | Thiếu chữ hoa có dấu (trên 67) |
+|---|---:|---:|---:|
+| `latin_PP-OCRv3_mobile_rec` (dùng trong pilot 31/10) | 185 | 50 | 52 |
+| `latin_PP-OCRv5_mobile_rec` | 836 | 45 | 45 |
+| `PP-OCRv6_medium_rec` (mặc định của PaddleOCR 3.7 cho `lang="vi"`) | 18.708 | 44 | 44 |
+| VietOCR `vgg_transformer` | 229 | 0 | 0 |
+
+Kết quả này khớp với nhận xét của Phước ở #41 về `latin_dict.txt`: mô hình Paddle của
+pilot không thể xuất ra 50/67 chữ thường có dấu (ơ, ư, ế, ộ…). Hai mô hình Paddle mới
+hơn cũng không khắc phục.
+
+## So sánh trên ảnh dựng từ 12 tin tự viết
+
+Dữ liệu: 12 tin tuyển dụng tự viết (`src/ocr/trial_posts.py`, không lấy từ ViReCAX,
+không có công ty, người hay số điện thoại thật), dùng đủ 67 chữ thường có dấu, có chữ
+in hoa, số, emoji và chữ che giấu. Mỗi tin dựng một ảnh sạch và một ảnh nhiễu bằng
+`render.py` (seed 42, đủ 3 mẫu giao diện và 3 font): **24 ảnh từ 12 tin**. Bốn bộ nhận
+dạng đọc cùng các dòng chữ do `PP-OCRv5_mobile_det` phát hiện và cắt, theo cùng thứ tự
+đọc, nên chênh lệch nằm ở bước nhận dạng.
+
+CER = tổng số phép sửa / tổng số ký tự đáp án của cả nhóm ảnh, tính bằng jiwer sau khi
+chuẩn hóa NFC hai phía. "CER bỏ dấu" tính lại sau khi bỏ dấu ở cả hai phía. "Mất dấu"
+là số chữ có dấu bị đọc thành đúng chữ gốc không dấu; "sai dấu" là đọc thành chữ gốc
+đó với dấu khác. Mỗi loại ảnh có 4.200 ký tự đáp án, trong đó 862 chữ có dấu.
+
+| Loại ảnh | Bộ nhận dạng | CER | Trung vị CER từng ảnh | CER bỏ dấu | Mất dấu | Sai dấu |
+|---|---|---:|---:|---:|---:|---:|
+| sạch | latin_PP-OCRv3 | 20,93% | 21,24% | 3,38% | 443 | 256 |
+| sạch | latin_PP-OCRv5 | 12,29% | 12,02% | 11,71% | 9 | 15 |
+| sạch | PP-OCRv6_medium | 11,69% | 11,27% | 10,33% | 27 | 30 |
+| sạch | VietOCR | **2,55%** | **2,52%** | **2,21%** | 3 | 11 |
+| nhiễu | latin_PP-OCRv3 | 25,26% | 23,64% | 7,76% | 579 | 135 |
+| nhiễu | latin_PP-OCRv5 | 15,55% | 12,90% | 13,93% | 21 | 47 |
+| nhiễu | PP-OCRv6_medium | 16,10% | 13,62% | 12,74% | 65 | 75 |
+| nhiễu | VietOCR | **7,24%** | **3,59%** | **6,57%** | 6 | 22 |
+
+### Lỗi mất dấu
+
+- **PP-OCRv3 mất dấu nhưng giữ chữ gốc.** Trên ảnh sạch, 699/862 chữ có dấu bị đọc
+  thành chữ không dấu hoặc sai dấu; bỏ dấu ở hai phía thì CER giảm từ 20,93% còn 3,38%.
+- **PP-OCRv5 và PP-OCRv6 bỏ mất cả chữ.** Hai mô hình này xoá 478 và 430 ký tự trên ảnh
+  sạch (568 và 512 trên ảnh nhiễu), nên CER sau khi bỏ dấu vẫn trên 10%. Cột mất dấu /
+  sai dấu của chúng thấp vì chữ bị xoá không được đếm ở hai cột đó.
+- **VietOCR hầu như không mất dấu:** 3 chữ mất dấu và 11 chữ sai dấu trên 862 chữ có
+  dấu (ảnh sạch). Lỗi còn lại chủ yếu không liên quan đến dấu (CER bỏ dấu 2,21%).
+- Số chữ có dấu khác nhau mà mỗi bộ viết ra được trên ảnh sạch (trên 134 chữ hoa và
+  thường): PP-OCRv3 6, PP-OCRv5 28, PP-OCRv6 32, VietOCR 84.
+
+Ví dụ từ ảnh `synth_001_p001_clean` (văn bản tự viết):
+
+| Đáp án | Kết quả | Nhận xét |
+|---|---|---|
+| `TUYỂN DỤNG` | PP-OCRv3: `TUYEN DUNG` | Mất dấu, còn chữ gốc |
+| `TUYỂN DỤNG` | PP-OCRv5: `TUYN DNG` | Mất cả ký tự; bỏ dấu cũng không khớp |
+| `cao đẳng` | VietOCR: `cao đảng` | Sai dấu dù từ điển có đủ ký tự |
+
+### Dự đoán ghi trước khi chạy và kết quả
+
+Ba dự đoán được ghi ngày 10/11/2026, sau khi kiểm tra từ điển ký tự nhưng trước khi
+chạy so sánh; kết quả trái dự đoán được giữ nguyên.
+
+| Dự đoán | Kết quả |
+|---|---|
+| G1: VietOCR có CER thấp hơn cả ba mô hình Paddle trên ảnh sạch và ảnh nhiễu | Đúng (12/12 ảnh sạch, 12/12 ảnh nhiễu) |
+| G2: sau khi bỏ dấu, khoảng cách CER thu hẹp mạnh | Đúng với PP-OCRv3; sai với PP-OCRv5 và PP-OCRv6 vì hai mô hình này xoá cả chữ |
+| G3: CER của Paddle giảm dần theo đời v3 ≥ v5 ≥ v6 | Đúng trên ảnh sạch; sai trên ảnh nhiễu (v6 16,10% cao hơn v5 15,55%) |
+
+### Giới hạn của lượt so sánh
+
+- 24 ảnh là 12 tin, mỗi tin hai biến thể; không phải 24 mẫu độc lập và không đủ để
+  kiểm định thống kê.
+- Tin tự viết để phủ đủ ký tự, không phải mẫu ngẫu nhiên của tin tuyển dụng thật. Ảnh
+  dựng "sạch" hơn ảnh chụp thật, nên các CER này không dự báo CER trên ảnh thật.
+- Một dòng VietOCR trả về chuỗi rỗng kèm độ tin cậy không phải số; CER vẫn tính dòng
+  đó là lỗi xoá. Cách ghi độ tin cậy bị thiếu trong đầu ra được xử lý ở #44.
+- Thời gian nhận dạng 24 ảnh trên CPU (không gồm tải mô hình, chạy một lượt): v3 24,0
+  giây, v5 56,8 giây, v6 96,3 giây, VietOCR 52,2 giây. Độ tin cậy của hai họ mô hình
+  không cùng thang nên không so trực tiếp được.
+
+## Các lượt chạy khác
+
+**Bộ demo của `render.py`** (28 ảnh, văn bản tự tạo): cùng xu hướng. CER sạch / nhiễu:
+PP-OCRv3 20,10% / 22,68%, PP-OCRv5 12,23% / 12,53%, PP-OCRv6 11,45% / 12,07%, VietOCR
+3,30% / 4,96%. Bộ này chỉ có hai văn bản khác nhau nên không dùng làm căn cứ chính.
+
+**Pilot 31/10/2026 trên 10 ảnh Facebook thật:** CER 20,66% (PP-OCRv3) và 7,67%
+(VietOCR), cùng vùng phát hiện, 7.291 ký tự đáp án. Kết quả này cùng chiều với lượt so
+sánh trên, nhưng chỉ nên xem là số tham khảo: đáp án của pilot chưa được người gõ hoặc
+rà lại, ảnh và đáp án không còn trong bộ dữ liệu hiện hành, và 10 ảnh đó **không**
+thuộc bộ 30 ảnh thật của #43 (xem
+[real_recruitment_images_collection.md](real_recruitment_images_collection.md)).
+Chưa tính CER sau khi bỏ dấu cho pilot này.
+
+**30 ảnh thật hiện hành** chưa có văn bản chuẩn (#46), nên chưa tính được CER hay tỉ
+lệ mất dấu trên ảnh thật; việc đó thuộc #47.
+
+## Quyết định 5: nguồn tập cặp
+
+- Tập cặp ảnh–văn bản gồm hai nguồn: 30 ảnh chụp tin tuyển dụng thật (#43, văn bản
+  chuẩn do người gõ ở #46) và ảnh dựng từ 100 tin test v2 (#45, mỗi tin một bản sạch và
+  một bản nhiễu, văn bản chuẩn là phần `text_base` hiển thị trong ảnh).
+- Bảng B7 (#47) báo cáo riêng ba loại: ảnh thật, ảnh dựng sạch, ảnh dựng nhiễu. CER trên
+  ảnh dựng là **cận dưới** của lỗi trên ảnh thật.
+- Các trang và các biến thể sạch/nhiễu của cùng một tin giữ chung `source_group_id`, để
+  khi chia tập hay tính khoảng tin cậy không bị coi là các tin độc lập.
+- Ảnh dựng từ test chỉ dùng để đánh giá sau khi đã chốt công cụ và cấu hình; không dùng
+  để chọn công cụ, tham số hay ngưỡng (luật 5 ở #4). Việc chọn công cụ ở trên chỉ dùng
+  tin tự viết.
+
+## Quyết định 6: dữ liệu để chọn ngưỡng rà soát OCR
+
+Đã chốt cách chia: 20% để chọn ngưỡng, 80% để đánh giá ngưỡng đã chọn; chia theo **tin
+nguồn** (`source_group_id`) với seed 42, mọi trang và biến thể của một tin nằm cùng
+một phía.
+
+**Còn cần nhóm chốt:** #41 ghi "tách riêng 20% tập cặp", nhưng phần lớn tập cặp là ảnh
+dựng từ test, mà luật 5 ở #4 không cho dùng test để chọn ngưỡng. Hai phương án:
+
+| Phương án | Tập lấy 20% | Ảnh hưởng |
+|---|---|---|
+| A (đề xuất) | Chỉ các nguồn không lấy từ test: ảnh thật và ảnh dựng từ tin tự viết hoặc từ train | Giữ đúng luật test; tập chọn ngưỡng nhỏ (20% của 30 ảnh thật là 6 ảnh), cần dựng thêm ảnh từ train |
+| B | Toàn bộ tập cặp, gồm ảnh dựng từ test | Đủ ảnh hơn, nhưng phải sửa luật 5 ở #4 trước; 20% tin test đã dùng chọn ngưỡng không được báo cáo như kết quả đánh giá |
+
+Việc chia và chọn giá trị ngưỡng thực hiện ở tiến độ 2, sau khi nhóm chọn phương án
+và có văn bản chuẩn của ảnh thật (#46).
+
+## Tái lập
+
+```bash
+# 1. Tin tự viết -> ảnh sạch/nhiễu (môi trường .venv thường; render.py thuộc #42)
+.venv/bin/python -m src.ocr.trial_posts data/ocr_pairs/trial_posts.csv
+.venv/bin/python -m src.ocr.render --input data/ocr_pairs/trial_posts.csv --output data/ocr_pairs/engine_trial --seed 42
+
+# 2. Chạy bốn bộ nhận dạng trên cùng các dòng chữ (môi trường OCR)
+.runtime/ocr-venv/bin/python -m src.ocr.run_ocr --dataset data/ocr_pairs/engine_trial \
+  --rec-model latin_PP-OCRv3_mobile_rec latin_PP-OCRv5_mobile_rec PP-OCRv6_medium_rec
+
+# 3. Bảng CER, lỗi dấu và bảng từ điển
+.runtime/ocr-venv/bin/python -m src.ocr.compare_engines data/ocr_pairs/runs/<thư mục lượt chạy>
+.runtime/ocr-venv/bin/python -m src.ocr.charset
+
+# 4. Test
+.runtime/ocr-venv/bin/python -m pytest tests/test_cer.py tests/test_ocr_compare.py tests/test_ocr_model_assets.py -q
+```
+
+Ảnh dựng giống từng byte khi cùng văn bản, seed, font và phiên bản Pillow; trên máy có
+font khác thì ảnh và CER có thể lệch nhẹ. Ảnh, kết quả chạy và mô hình nằm trong
+`data/ocr_pairs/` và không đưa lên repo.
