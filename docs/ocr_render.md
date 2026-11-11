@@ -57,16 +57,48 @@ CSV requires `recruitment_id` and `text_base`. Only those fields are selected;
 column order does not matter. IDs must be non-empty and unique. `--count` samples
 only the explicit CSV, without replacement, using the supplied seed. With no
 `--count`, all supplied rows are used. A direct string/file is one source group.
-This generic input option does not validate frozen-split checksums or run the
-100-test-post task in #45; that integration must use the project's verified data
-workflow when explicitly requested. The current #42 verification used only demo
-and test fixtures, never the frozen v2 splits.
+This generic input option does not validate frozen-split checksums; the
+100-test-post task of #45 has its own command, described below.
 
 Without `--template`, source rows cycle over the three layouts, font families,
 sizes 18/20/22, and light/dark backgrounds; widths are 640 or 720 pixels selected
 by seed. `--template` fixes the layout. `--height` sets clean-page height (default
 960 px); frame dimensions must be at least 360 px. No real user identity or
 contact information is inserted by the UI chrome.
+
+## Rendering the 100 test posts (#45)
+
+```bash
+.venv/bin/python -m src.ocr.render_test_set --output data/ocr_pairs/synthetic_test_v2 \
+  --fallback-font /usr/share/fonts/truetype/noto/NotoSansMath-Regular.ttf \
+  --fallback-font /usr/share/fonts/truetype/noto/NotoSerifTibetan-Regular.ttf
+```
+
+`src/ocr/render_test_set.py` reads the current test split with
+`load_data("test")`, so the frozen file's checksum is verified, keeps only
+`recruitment_id` and `text_base`, samples 100 posts with seed 42 and renders
+every page as one clean and one noisy PNG. Labels are never used and are not
+written anywhere. `provenance.json` records the split checksum, sample size and
+seed; `reference_check.json` confirms, per post, that the page references joined
+together give back its `text_base` (whitespace aside), i.e. nothing was cut.
+
+The run of 11/11/2026 on data v2 produced 100 posts → 141 pages → 282 images
+(61 posts on one page, 37 on two, 2 on three), 100/100 posts fully displayed.
+Thirty-nine pages contain emoji. Three pages of two posts contain styled Unicode
+letters (bold or italic maths letters used as decorative text, some carrying
+Vietnamese combining marks) and one post contains a Tibetan mark used as an
+ornament; these need the two fallback fonts above. Without them the command stops
+and lists the missing code points.
+
+A styled letter with Vietnamese marks has no single font covering the whole
+cluster. The renderer then draws the letter from the fallback font and places
+each mark from a text font above, below or on the upper right of the letter's
+ink box. The reference text keeps the original characters.
+
+These images are for the final OCR evaluation only (rule 5 in #4): do not choose
+an engine, a setting or a threshold on them. Keep all pages and both variants of
+a post together through `source_group_id`. The folder stays outside Git; upload
+it to the team Drive next to the real screenshots.
 
 ## Pagination, reference text and noise
 

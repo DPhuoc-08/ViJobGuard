@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from src.ocr.render import (FONT_SIZES, TEMPLATES, GlyphFont, add_noise, codepoints,
+from src.ocr.render import (FONT_DIRS, FONT_SIZES, TEMPLATES, GlyphFont, add_noise, codepoints,
                             demo_items, discover_fallbacks, discover_fonts, main,
                             render_dataset, render_pages, wrap_pixels)
 
@@ -76,6 +76,22 @@ def test_wrapping_preserves_combining_graphemes(fonts):
 def test_missing_glyph_fails_rather_than_disappearing(fonts):
     with pytest.raises(ValueError, match="No supplied font covers"):
         render_pages("A\U0010ffffB", fonts[0])
+
+
+def test_styled_letter_with_vietnamese_marks_combines_two_faces(fonts):
+    # "Chữ kiểu" trong tin thật: chữ toán học đậm + dấu tiếng Việt dạng tổ hợp.
+    math = [p for root in FONT_DIRS if root.is_dir() for p in sorted(root.rglob("NotoSansMath-Regular.ttf"))]
+    if not math:
+        pytest.skip("Noto Sans Math is not installed")
+    text = "\U0001d41e\u0323\u0302 \U0001d404\u0301 \U0001d42e\u031b"
+    page = render_pages(text, fonts[0], fallback_fonts=math[:1])[0]
+    assert page.reference == text
+    assert math[0].name in page.fonts_used and len(page.fonts_used) >= 2
+    bare = render_pages("\U0001d41e \U0001d404 \U0001d42e", fonts[0], fallback_fonts=math[:1])[0]
+    assert page.image.size == bare.image.size
+    assert page.image.tobytes() != bare.image.tobytes()
+    font = GlyphFont(fonts[0], 20, math[:1])
+    assert font.getlength("\U0001d41e\u0323\u0302") == font.getlength("\U0001d41e")
 
 
 def test_noise_has_nonzero_required_rotation_and_jpeg_compression():
