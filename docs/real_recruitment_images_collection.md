@@ -28,7 +28,7 @@ chỉ chứa tài liệu, công cụ kiểm tra và test. Quy trình chụp:
 |---|---|---|---|
 | 1 | ~30 ảnh chụp tin tuyển dụng thật, từ nhóm Facebook tuyển dụng hoặc trang tuyển dụng | Đạt | 23 trang tuyển dụng + 7 Facebook; 30/30 là ảnh chụp màn hình, không có bài báo, trang trường hay ảnh tải lại. Review PR #83 chấp nhận cả mục tuyển dụng trên website công ty |
 | 2 | Đa dạng nền, font; có emoji; có chữ bị che giấu | Đạt | Nền sáng và nền tối (8 ảnh), 10 ảnh có emoji, 2 ảnh có chữ che giấu (review PR #83: 2 ảnh là đủ). Xem các bảng bên dưới |
-| 3 | Lưu `data/ocr_pairs/real/` trên Drive, chỉ 5 thành viên truy cập | **Đã tải, còn sửa vị trí/checksum** | Review ngày 11/11 xác nhận bộ ảnh ở `30_images_data_collection/real/`, 5 thành viên truy cập đúng. Cần chuyển sang đường dẫn yêu cầu và kiểm tra lại SHA256SUMS bản cuối; hai ô Drive vẫn để mở |
+| 3 | Lưu `data/ocr_pairs/real/` trên Drive nhóm | **Đã kiểm tra bản Drive** | Đã chuyển vào `images_data/data/ocr_pairs/real/`; tải về kiểm tra 116 checksum đều khớp. Quyền Restricted giữ nguyên 4 tài khoản hiện có theo quyết định người phụ trách; không thêm người hoặc mở công khai |
 | 4 | Nguồn và ngày chụp từng ảnh trong `real_meta.csv` | Đạt | 30/30 có `source_url`, `captured_at`, `capture_date = 2026-11-10`; 7 link Facebook đã mở và khớp với ảnh |
 | 5 | Đánh số 1–30 | Đạt | ID liên tục `real_001`–`real_030` |
 | 6 | Quan hệ với 10 ảnh pilot | Đạt | `pilot_relation.json`: cả 30 là ảnh chụp mới |
@@ -162,7 +162,7 @@ cũ**, dù trùng dải ID `real_001`–`real_010`. Vì vậy:
 
 | Nơi | Nội dung |
 |---|---|
-| Drive nhóm: hiện `30_images_data_collection/real/`; đích `data/ocr_pairs/real/` | Phước đã kiểm tra 30 ảnh và metadata, xác nhận quyền đúng 5 thành viên ngày 11/11. Chưa xác nhận đã chuyển về đường dẫn đích hoặc checksum bản cuối đã khớp |
+| Drive nhóm `images_data/data/ocr_pairs/real/` | Đã chuyển đúng cây `data/ocr_pairs/real/` trong thư mục nhóm. Bản tải về ngày 11/11 có 116 checksum khớp, gồm README/checklist/links. Quyền Restricted với 4 tài khoản, giữ nguyên theo quyết định người phụ trách |
 | Máy của người thu thập, `data/ocr_pairs/real/` | Bộ hiện hành (v2), 117 file, khoảng 19 MB; chính là thư mục cần tải lên Drive |
 
 Nội dung thư mục:
@@ -185,21 +185,24 @@ Các bước tải lên và kiểm tra quyền (chỉ 5 thành viên, một thà
 
 ## Trạng thái bàn giao và checksum ngày 11/11/2026
 
-Theo [review bộ Drive của Phước](https://github.com/DPhuoc-08/ViJobGuard/issues/43#issuecomment-6792065205),
-30 ảnh gốc, 30 ảnh đã che và metadata đã tải lên, validator đạt 30/30, quyền truy
-cập đúng 5 thành viên. Như vậy ghi "chưa tải lên" không còn đúng.
+[Review bản Drive trước](https://github.com/DPhuoc-08/ViJobGuard/issues/43#issuecomment-6792065205)
+ghi nhận bộ ảnh đã tải, validator 30/30 và cần sửa vị trí cùng checksum README/checklist.
+Đợt kiểm tra lại đã tải **bản Drive hiện hành** về: 116/116 mục SHA-256 khớp,
+không còn file FAILED. Nội dung 116 file khớp bộ local; manifest chỉ khác cách
+viết đường dẫn/thứ tự dòng, không khác hash nội dung. Không chỉ dựa vào kiểm tra local.
 
-Hai việc còn lại: chuyển `30_images_data_collection/real/` sang
-`data/ocr_pairs/real/`, và thay `SHA256SUMS` của **đúng bản cuối trên Drive**.
-Reviewer ghi 113 mục khớp, `README.md` và `UPLOAD_CHECKLIST.md` không khớp vì đã
-sửa sau khi tạo hash. Không thể dùng kết quả checksum local để khẳng định bản
-Drive đã được sửa; danh sách file của hai bản cũng phải khớp, gồm `links.txt`.
+Đã chuyển cùng thư mục `real/` (giữ nguyên ID thư mục) vào
+`images_data/data/ocr_pairs/real/`. Không thay ảnh, metadata hoặc link trong khi
+di chuyển. Bộ ảnh dựng đặt cạnh tại `synthetic_test_v2/` và đã tải về kiểm tra riêng.
 
-Quy trình chốt bản cuối: sửa xong README/checklist và mọi file khác, tạo danh sách
-SHA-256 mới cho tất cả file trừ chính `SHA256SUMS`, chạy kiểm tra không còn FAILED,
-rồi tải đúng bản đó lên đích và nhờ thành viên tải lại đối chiếu. Sau đó mới tick
-hai ô Drive và đổi `Refs #43` thành `Closes #43`. Không đổi quyền chia sẻ trong khi
-di chuyển, và kiểm tra thư mục cha không cấp quyền ngoài 5 thành viên.
+**Quyền truy cập thực tế:** Restricted, 4 tài khoản hiện có. Người phụ trách yêu
+cầu giữ nguyên danh sách này ngày 11/11; không thêm tài khoản để đủ số lượng 5 và
+không bật liên kết công khai. Sau di chuyển, danh sách quyền của `real/` và bộ
+ảnh dựng khớp danh sách trước đó. Đây là cập nhật so với mô tả quyền 5 thành viên
+trong review cũ; ghi rõ để người duyệt đối chiếu, không báo sai là đã thấy 5 tài khoản.
+
+Mời người duyệt mở lại cây thư mục mới và kiểm tra; issue chỉ đóng khi PR được
+chấp thuận và merge theo #4.
 
 ## Kiểm tra
 
