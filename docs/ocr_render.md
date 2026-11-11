@@ -189,3 +189,16 @@ placeholders instead of personal contact data.
 The checks use self-created input and available Vietnamese fonts. The optional
 color-emoji test skips explicitly if no suitable emoji font is installed. The
 local run passed it using Noto Color Emoji.
+
+## Verified Drive hand-over (11 November 2026)
+
+The exact `synthetic_test_v2/` set is available under
+`images_data/data/ocr_pairs/synthetic_test_v2/` on the team Drive, alongside `real/`.
+A downloaded copy contains 427 matching SHA-256 entries and matches every local
+file: 100 test-v2 source posts, 141 page pairs, 282 PNGs, complete reference texts,
+metadata, manifest and provenance. `reference_check.json` confirms all 100 posts
+without missing text. This is the test set, not the nine-post self-created demo.
+
+Access remains Restricted with the same four currently listed accounts, as
+instructed by the data owner; no account was added or removed. The earlier
+five-member wording is not reported as an observed five-account access list.
