@@ -3,8 +3,7 @@
 ## Kết luận
 
 - **Công cụ:** `PP-OCRv5_mobile_det` (PaddleOCR) phát hiện dòng chữ, **VietOCR
-  `vgg_transformer`** nhận dạng. Cấu hình này được đặt làm mặc định của
-  `src/ocr/run_ocr.py` ở #44.
+  `vgg_transformer`** nhận dạng. Đây là cấu hình mặc định của `src/ocr/run_ocr.py` (#44).
 - **Quyết định 5 (nguồn tập cặp):** dùng cả ảnh chụp tin tuyển dụng thật (#43) và ảnh
   dựng từ văn bản test v2 (#45); báo cáo CER **riêng** cho ảnh thật, ảnh dựng sạch và ảnh
   dựng nhiễu, không gộp thành một số.
@@ -118,7 +117,7 @@ chạy so sánh; kết quả trái dự đoán được giữ nguyên.
 - Tin tự viết để phủ đủ ký tự, không phải mẫu ngẫu nhiên của tin tuyển dụng thật. Ảnh
   dựng "sạch" hơn ảnh chụp thật, nên các CER này không dự báo CER trên ảnh thật.
 - Một dòng VietOCR trả về chuỗi rỗng kèm độ tin cậy không phải số; CER vẫn tính dòng
-  đó là lỗi xoá. Cách ghi độ tin cậy bị thiếu trong đầu ra được xử lý ở #44.
+  đó là lỗi xoá, và `run_ocr.py` ghi độ tin cậy của dòng đó là giá trị thiếu.
 - Thời gian nhận dạng 24 ảnh trên CPU (không gồm tải mô hình, chạy một lượt): v3 24,0
   giây, v5 56,8 giây, v6 96,3 giây, VietOCR 52,2 giây. Độ tin cậy của hai họ mô hình
   không cùng thang nên không so trực tiếp được.
@@ -173,7 +172,7 @@ và có văn bản chuẩn của ảnh thật (#46).
 ## Tái lập
 
 ```bash
-# 1. Tin tự viết -> ảnh sạch/nhiễu (môi trường .venv thường; render.py thuộc #42)
+# 1. Tin tự viết -> ảnh sạch/nhiễu (môi trường .venv thường)
 .venv/bin/python -m src.ocr.trial_posts data/ocr_pairs/trial_posts.csv
 .venv/bin/python -m src.ocr.render --input data/ocr_pairs/trial_posts.csv --output data/ocr_pairs/engine_trial --seed 42
 
@@ -186,7 +185,7 @@ và có văn bản chuẩn của ảnh thật (#46).
 .runtime/ocr-venv/bin/python -m src.ocr.charset
 
 # 4. Test
-.runtime/ocr-venv/bin/python -m pytest tests/test_cer.py tests/test_ocr_compare.py tests/test_ocr_model_assets.py -q
+.runtime/ocr-venv/bin/python -m pytest tests/test_cer.py tests/test_run_ocr.py tests/test_ocr_compare.py tests/test_ocr_model_assets.py -q
 ```
 
 Ảnh dựng giống từng byte khi cùng văn bản, seed, font và phiên bản Pillow; trên máy có
