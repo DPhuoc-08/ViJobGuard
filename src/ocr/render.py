@@ -28,11 +28,13 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ("facebook", "recruitment", "notes")
 FONT_SIZES = (18, 20, 22)
 VIETNAMESE = "ẮẰẲẴẶẤẦẨẪẬẾỀỂỄỆỐỒỔỖỘỚỜỞỠỢỨỪỬỮỰĐđắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữựỹ"
-FONT_FILES = ("DejaVuSans.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Regular.ttf",
-              "Lato-Regular.ttf", "arial.ttf", "tahoma.ttf", "verdana.ttf", "Arial.ttf")
+# Tên file so khớp không phân biệt hoa thường: Windows có tahoma.ttf, macOS có Tahoma.ttf.
+FONT_FILES = ("dejavusans.ttf", "liberationsans-regular.ttf", "liberationserif-regular.ttf",
+              "lato-regular.ttf", "arial.ttf", "tahoma.ttf", "verdana.ttf")
 FONT_DIRS = (Path("/usr/share/fonts/truetype"), Path("/usr/local/share/fonts"),
              Path.home() / ".local/share/fonts", Path("C:/Windows/Fonts"),
-             Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental"))
+             Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental"),
+             Path.home() / "Library/Fonts")
 
 
 def sha256(path: Path) -> str:
@@ -52,8 +54,8 @@ def discover_fonts(font_dir: Path | None = None) -> list[Path]:
     for root in roots:
         if root.is_dir():
             for path in sorted(root.rglob("*")):
-                if path.is_file() and path.name in FONT_FILES:
-                    found.setdefault(path.name, path)
+                if path.is_file() and path.name.lower() in FONT_FILES:
+                    found.setdefault(path.name.lower(), path)
     fonts = [found[name] for name in FONT_FILES if name in found
              and all(ord(c) in codepoints(str(found[name])) for c in VIETNAMESE)]
     # Aliased filenames must not count as different font families.
@@ -67,8 +69,10 @@ def discover_fonts(font_dir: Path | None = None) -> list[Path]:
         if len(unique) == 3:
             break
     if len(unique) < 2:
+        searched = ", ".join(str(root) for root in roots)
         raise FileNotFoundError("Provide --font-dir with at least two Vietnamese-capable fonts: "
-                                "DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma or Verdana")
+                                "DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma or Verdana "
+                                f"(found {len(unique)} in: {searched})")
     return unique
 
 

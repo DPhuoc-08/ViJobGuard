@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import random
+import shutil
 import unicodedata
 from pathlib import Path
 
@@ -37,6 +38,22 @@ def test_all_discovered_fonts_cover_vietnamese_accents(fonts):
     assert 2 <= len(fonts) <= 3
     for path in fonts:
         assert {ord(c) for c in "ẮằĐđỄễỨựỴỵ"} <= codepoints(str(path))
+
+
+def test_font_discovery_ignores_filename_case(fonts, tmp_path):
+    # macOS ships Tahoma.ttf / Verdana.ttf while Windows uses tahoma.ttf / verdana.ttf.
+    for index, path in enumerate(fonts):
+        name = path.name.upper() if index % 2 == 0 else path.name.lower()
+        shutil.copyfile(path, tmp_path/name)
+    found = discover_fonts(tmp_path)
+    assert len(found) == len(fonts)
+    assert [p.name.lower() for p in found] == [p.name.lower() for p in fonts]
+
+
+def test_font_discovery_reports_searched_folders(tmp_path):
+    with pytest.raises(FileNotFoundError, match="--font-dir") as error:
+        discover_fonts(tmp_path)
+    assert str(tmp_path) in str(error.value)
 
 
 def test_templates_have_different_pixels_and_supported_sizes(fonts):

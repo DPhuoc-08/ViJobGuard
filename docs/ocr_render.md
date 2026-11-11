@@ -10,15 +10,26 @@ Use the existing Python 3.12 `.venv`. Direct renderer dependencies are Pillow,
 fonttools and pandas, all listed in `requirements.txt`. No inference engine or
 model weights are needed. The validated environment used Pillow 13.0.0.
 
-The default font discovery checks standard Linux, Windows and macOS font folders.
-It selects two or three distinct families with verified Vietnamese coverage from
-DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma or Verdana. No fonts are
+The default font discovery checks standard Linux, Windows and macOS font folders
+(`/usr/share/fonts/truetype`, `/usr/local/share/fonts`, `~/.local/share/fonts`,
+`C:/Windows/Fonts`, `/Library/Fonts`, `/System/Library/Fonts/Supplemental`,
+`~/Library/Fonts`). It selects two or three distinct families with verified
+Vietnamese coverage from DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma
+or Verdana. File names are matched case-insensitively, so `tahoma.ttf` (Windows)
+and `Tahoma.ttf` (macOS) are both found without `--font-dir`. No fonts are
 bundled or downloaded by the renderer. On Linux/Colab, install suitable system
-fonts if discovery fails, or provide `--font-dir` with their existing TTF files.
-The validated Linux run selected DejaVu Sans and Liberation Sans/Serif.
+fonts if discovery fails, or provide `--font-dir` with their existing TTF files;
+the error message lists the folders that were searched.
+The validated Linux run selected DejaVu Sans and Liberation Sans/Serif. On macOS
+the expected selection is Arial, Tahoma and Verdana; images rendered there differ
+from the Linux ones because the fonts differ (see the reproducibility section).
 
-Optional emoji fallback discovers Noto Color Emoji or Segoe UI Emoji. Other
-fallback TTFs can be supplied with repeated `--fallback-font /path/to/font.ttf`.
+Emoji need a colour-emoji fallback font. Discovery looks for Noto Color Emoji
+(Linux) or Segoe UI Emoji (Windows). macOS has neither under those names, so text
+containing emoji stops with an explicit error there unless a fallback is supplied
+with `--fallback-font`.
+
+Other fallback TTFs can be supplied with repeated `--fallback-font /path/to/font.ttf`.
 Noto's bitmap emoji are rendered at their fixed strike then scaled to text size.
 An unsupported character causes an error, rather than silent removal. The primary
 font and every available fallback font hash are recorded in `provenance.json`;
