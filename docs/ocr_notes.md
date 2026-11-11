@@ -8,8 +8,8 @@
   dựng từ văn bản test v2 (#45); báo cáo CER **riêng** cho ảnh thật, ảnh dựng sạch và ảnh
   dựng nhiễu, không gộp thành một số.
 - **Quyết định 6 (dữ liệu chọn ngưỡng rà soát OCR):** tách 20% theo **nhóm tin nguồn**,
-  seed 42. Phần "20% của tập nào" còn cần nhóm chốt vì đụng luật test ở #4 (xem mục
-  Quyết định 6). Chưa chia và chưa chọn ngưỡng ở tiến độ 1.
+  seed 42, **chọn phương án A**: chỉ nguồn không bắt nguồn từ test. Ảnh dựng từ
+  test v2 giữ riêng cho đánh giá cuối; chưa chia và chưa chọn ngưỡng ở tiến độ 1.
 
 Lý do chọn VietOCR: ba bộ nhận dạng của Paddle đã thử đều thiếu 44–50 trong 67 chữ
 thường có dấu của tiếng Việt, còn VietOCR có đủ; trên 24 ảnh dựng từ 12 tin tự viết,
@@ -128,16 +128,41 @@ chạy so sánh; kết quả trái dự đoán được giữ nguyên.
 PP-OCRv3 20,10% / 22,68%, PP-OCRv5 12,23% / 12,53%, PP-OCRv6 11,45% / 12,07%, VietOCR
 3,30% / 4,96%. Bộ này chỉ có hai văn bản khác nhau nên không dùng làm căn cứ chính.
 
-**Pilot 31/10/2026 trên 10 ảnh Facebook thật:** CER 20,66% (PP-OCRv3) và 7,67%
-(VietOCR), cùng vùng phát hiện, 7.291 ký tự đáp án. Kết quả này cùng chiều với lượt so
-sánh trên, nhưng chỉ nên xem là số tham khảo: đáp án của pilot chưa được người gõ hoặc
-rà lại, ảnh và đáp án không còn trong bộ dữ liệu hiện hành, và 10 ảnh đó **không**
-thuộc bộ 30 ảnh thật của #43 (xem
-[real_recruitment_images_collection.md](real_recruitment_images_collection.md)).
-Chưa tính CER sau khi bỏ dấu cho pilot này.
+**Pilot 31/10/2026 trên 10 ảnh Facebook thật:** số CER 20,66% / 7,67% là
+kết quả lịch sử chưa thể tái lập vì ảnh và đáp án không còn; không dùng lượt này
+làm bằng chứng nghiệm thu ô 3 của #41, cũng không dùng làm kết quả của 30 ảnh thật
+hiện hành. Không khôi phục dữ liệu bằng cách đổi ID bộ mới.
 
-**30 ảnh thật hiện hành** chưa có văn bản chuẩn (#46), nên chưa tính được CER hay tỉ
-lệ mất dấu trên ảnh thật; việc đó thuộc #47.
+### Bằng chứng thay thế để tái lập ô 3 của #41
+
+Dùng **toàn bộ 24 ảnh từ 12 tin tự viết** của mục so sánh ở trên, thay cho bộ 10 ảnh
+pilot đã mất. Số ảnh lớn hơn yêu cầu 10; không chọn lại ảnh dựa trên điểm. Hai
+cấu hình bắt buộc là `PP-OCRv5_mobile_det + latin_PP-OCRv3_mobile_rec` và cùng bộ
+phát hiện đó + `VietOCR vgg_transformer`. Hai bộ nhận dạng Paddle mới hơn là các
+so sánh bổ sung được giữ đầy đủ.
+
+Văn bản đầu vào có sẵn trong `src/ocr/trial_posts.py`, nên máy khác không cần lấy
+ảnh/đáp án pilot hay truy cập ViReCAX. Mục Tái lập tạo CSV, dựng 24 PNG kèm đáp án,
+tải mô hình và chạy lại hai cấu hình trên cùng vùng chữ. Giữ nguyên thư mục lượt
+chạy với `run_status.json`, `ocr_outputs.csv`, `predictions.json` và `lines/` để
+kiểm tra cấu hình, phiên bản và phép chấm. Dự đoán trước lượt so sánh đã ghi ở mục
+trên; kiểm tra hiện tại chỉ tái lập dữ liệu và tổng hợp lượt chạy đã lưu, không
+mở kết quả test v2 hay chọn lại công cụ.
+
+Bộ gốc dùng seed 42, Pillow 13.0.0 và font có hash ghi trong `provenance.json`.
+SHA-256 CSV đầu vào: `a3af8b0e180c42b9980ef501b2af31b90ee37556f25f315caeac1336bcb85cbe`.
+Kiểm tra tái lập ngày 11/11/2026: tạo lại CSV bằng `trial_posts.py`, dựng lại với
+seed 42; **24/24 PNG và 12/12 file đáp án giống từng byte** với bộ đã chạy ngày
+10/11. Lượt lưu có 96 dòng chấm điểm = 24 ảnh × 4 bộ nhận dạng; đủ cả hai cấu
+hình bắt buộc. Tổng hợp lại lượt đã lưu cho đúng bảng CER ở trên. Không lấy
+số liệu pilot 10 ảnh bị mất để thay cho bằng chứng này.
+
+Khi font hoặc phiên bản Pillow khác, báo đúng môi trường và kết quả mới; không
+cam kết số CER phải giống tuyệt đối giữa mọi máy.
+
+**30 ảnh thật hiện hành:** đã có 30 bản chép có trợ lý hỗ trợ được chuẩn bị local,
+nhưng chưa ghi nhận người rà độc lập; không coi đó là CER ảnh thật đã hoàn thành.
+Việc rà tham chiếu và lập B7 thuộc #46/#47.
 
 ## Quyết định 5: nguồn tập cặp
 
@@ -158,16 +183,17 @@ lệ mất dấu trên ảnh thật; việc đó thuộc #47.
 nguồn** (`source_group_id`) với seed 42, mọi trang và biến thể của một tin nằm cùng
 một phía.
 
-**Còn cần nhóm chốt:** #41 ghi "tách riêng 20% tập cặp", nhưng phần lớn tập cặp là ảnh
-dựng từ test, mà luật 5 ở #4 không cho dùng test để chọn ngưỡng. Hai phương án:
+**Chốt phương án A:** tập lấy 20% chỉ gồm ảnh thật và ảnh dựng từ tin tự viết
+hoặc từ train. Không đưa bất kỳ tin test v2, trang hoặc biến thể nào của tin đó vào
+tập chọn ngưỡng. Trong nhóm nguồn hợp lệ này, 20% nhóm dùng chọn ngưỡng và 80%
+nhóm còn lại đánh giá ngưỡng; bộ ảnh dựng từ test là tập đánh giá cuối tách biệt.
+Chia theo `source_group_id`, seed 42, không chia từng ảnh rời nhau.
 
-| Phương án | Tập lấy 20% | Ảnh hưởng |
-|---|---|---|
-| A (đề xuất) | Chỉ các nguồn không lấy từ test: ảnh thật và ảnh dựng từ tin tự viết hoặc từ train | Giữ đúng luật test; tập chọn ngưỡng nhỏ (20% của 30 ảnh thật là 6 ảnh), cần dựng thêm ảnh từ train |
-| B | Toàn bộ tập cặp, gồm ảnh dựng từ test | Đủ ảnh hơn, nhưng phải sửa luật 5 ở #4 trước; 20% tin test đã dùng chọn ngưỡng không được báo cáo như kết quả đánh giá |
-
-Việc chia và chọn giá trị ngưỡng thực hiện ở tiến độ 2, sau khi nhóm chọn phương án
-và có văn bản chuẩn của ảnh thật (#46).
+Phương án B (lấy 20% cả ảnh từ test) không được dùng vì trái luật test của #4.
+Nếu chỉ có 30 ảnh thật, 20% mới có 6 nhóm: cần bổ sung tin tự viết hoặc train trước
+khi chọn ngưỡng ở tiến độ 2. Không học đặc trưng hay tham số từ val/test, không
+báo cáo ảnh từng dùng chọn ngưỡng như kết quả cuối. Quyết định nguồn được chốt ở
+đây; việc chia tập thực tế và chọn giá trị ngưỡng vẫn thuộc tiến độ 2.
 
 ## Tái lập
 
