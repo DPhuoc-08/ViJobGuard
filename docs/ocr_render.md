@@ -100,6 +100,30 @@ an engine, a setting or a threshold on them. Keep all pages and both variants of
 a post together through `source_group_id`. The folder stays outside Git; upload
 it to the team Drive next to the real screenshots.
 
+## How a multi-page post meets the clean/noisy pair requirement (#45)
+
+The unit of the requirement is a source post. Each of the 100 posts has two
+complete **versions**: a clean version and a noisy version. A long version spans
+several PNG pages; there are exactly two image files for each page, not exactly
+two files for every post. No post is dropped or truncated to force a two-file limit.
+
+For example, a two-page post has `p001_clean`, `p002_clean` as its clean version
+and `p001_noisy`, `p002_noisy` as its noisy version. Clean/noisy partners share
+the same `source_group_id`, `page_index` and reference text/hash; noise changes
+only pixels. Joining the ordered page references reconstructs all of `text_base`
+(up to whitespace); `reference_check.json` checks this for all 100 source posts.
+
+The current set has 61 one-page, 37 two-page and 2 three-page posts:
+`61 + 37*2 + 2*3 = 141` pages, hence **141 complete clean/noisy page pairs**
+(**282 PNGs**) representing 100 posts. Report both post and page counts; pages
+and noise variants of one post must stay in one source group for analysis/splits.
+
+Drive delivery must contain `synthetic_test_v2/`, including `clean/`, `noisy/`,
+`ground_truth/`, metadata, manifest, provenance and the reference check. The
+9-post `render_real_images_demo/` is a self-created demo and cannot substitute
+for these 100 sampled test-v2 posts. Keep the issue's Drive checkbox open until
+the exact final set is available to the five team members and checked by another member.
+
 ## Pagination, reference text and noise
 
 Text is normalized to NFC. Line endings become LF and whitespace inside a line
