@@ -1,7 +1,12 @@
-"""Fixed normalization for the real-image pilot; retain case and Vietnamese marks.
+"""Character error rate for OCR output (issue #44).
 
-CER uses jiwer's minimum character edit alignment. Corpus CER must be calculated
-as total edits / total reference characters, not the mean of per-image CER.
+Both sides are normalized the same way before scoring: Unicode NFC, emoji and other
+decorative symbols removed, leading bullets removed, dash variants mapped to "-",
+whitespace and line breaks collapsed. Case, digits and Vietnamese marks are kept.
+CER uses jiwer's minimum character edit alignment. character_errors() also scores
+both sides after removing diacritics, to separate lost or wrong marks from other
+errors. For a group of images, corpus CER is total edits / total reference
+characters; the mean of per-image CER is a different number.
 """
 
 import re
@@ -40,7 +45,7 @@ def character_errors(reference: str, prediction: str) -> dict:
 
     ref, hyp = normalize_for_cer(reference), normalize_for_cer(prediction)
     if not ref:
-        raise ValueError("Pilot references must contain scored characters")
+        raise ValueError("The reference text has no scored characters")
     result = process_characters(ref, hyp)
     edits = result.substitutions + result.deletions + result.insertions
     bare_ref = strip_diacritics(ref)

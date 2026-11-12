@@ -4,13 +4,14 @@ import hashlib
 import io
 import json
 import random
+import shutil
 import unicodedata
 from pathlib import Path
 
 import pytest
 from PIL import Image
 
-from src.ocr.render import (FONT_SIZES, TEMPLATES, GlyphFont, add_noise, codepoints,
+from src.ocr.render import (FONT_DIRS, FONT_SIZES, TEMPLATES, GlyphFont, add_noise, codepoints,
                             demo_items, discover_fallbacks, discover_fonts, main,
                             render_dataset, render_pages, wrap_pixels)
 
@@ -39,6 +40,22 @@ def test_all_discovered_fonts_cover_vietnamese_accents(fonts):
         assert {ord(c) for c in "ẮằĐđỄễỨựỴỵ"} <= codepoints(str(path))
 
 
+def test_font_discovery_ignores_filename_case(fonts, tmp_path):
+    # macOS ships Tahoma.ttf / Verdana.ttf while Windows uses tahoma.ttf / verdana.ttf.
+    for index, path in enumerate(fonts):
+        name = path.name.upper() if index % 2 == 0 else path.name.lower()
+        shutil.copyfile(path, tmp_path/name)
+    found = discover_fonts(tmp_path)
+    assert len(found) == len(fonts)
+    assert [p.name.lower() for p in found] == [p.name.lower() for p in fonts]
+
+
+def test_font_discovery_reports_searched_folders(tmp_path):
+    with pytest.raises(FileNotFoundError, match="--font-dir") as error:
+        discover_fonts(tmp_path)
+    assert str(tmp_path) in str(error.value)
+
+
 def test_templates_have_different_pixels_and_supported_sizes(fonts):
     images = [render_pages("Ứng tuyển: Không thu phí.", fonts[0], template=t)[0].image
               for t in TEMPLATES]
@@ -59,6 +76,22 @@ def test_wrapping_preserves_combining_graphemes(fonts):
 def test_missing_glyph_fails_rather_than_disappearing(fonts):
     with pytest.raises(ValueError, match="No supplied font covers"):
         render_pages("A\U0010ffffB", fonts[0])
+
+
+def test_styled_letter_with_vietnamese_marks_combines_two_faces(fonts):
+    # "Chữ kiểu" trong tin thật: chữ toán học đậm + dấu tiếng Việt dạng tổ hợp.
+    math = [p for root in FONT_DIRS if root.is_dir() for p in sorted(root.rglob("NotoSansMath-Regular.ttf"))]
+    if not math:
+        pytest.skip("Noto Sans Math is not installed")
+    text = "\U0001d41e\u0323\u0302 \U0001d404\u0301 \U0001d42e\u031b"
+    page = render_pages(text, fonts[0], fallback_fonts=math[:1])[0]
+    assert page.reference == text
+    assert math[0].name in page.fonts_used and len(page.fonts_used) >= 2
+    bare = render_pages("\U0001d41e \U0001d404 \U0001d42e", fonts[0], fallback_fonts=math[:1])[0]
+    assert page.image.size == bare.image.size
+    assert page.image.tobytes() != bare.image.tobytes()
+    font = GlyphFont(fonts[0], 20, math[:1])
+    assert font.getlength("\U0001d41e\u0323\u0302") == font.getlength("\U0001d41e")
 
 
 def test_noise_has_nonzero_required_rotation_and_jpeg_compression():

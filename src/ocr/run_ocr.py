@@ -1,12 +1,20 @@
-"""Run several recognizers on identical Paddle detection crops, with real model calls.
+"""Run OCR on a folder of images and write ocr_outputs.csv (issue #44).
 
-python -m src.ocr.run_ocr --dataset data/ocr_pairs/render_real_images_demo
-python -m src.ocr.run_ocr --dataset data/ocr_pairs/real/originals
---dataset is either a folder with a manifest.json (images + reference texts, as
-written by render.py) or a plain folder of images. Without references the run
-still stores every recognized line; CER columns are then absent.
-Model loading/download time is excluded; this is a first-pass run, not a
-warmed-up latency benchmark. No fabricated fallback predictions are used.
+python -m src.ocr.run_ocr --dataset data/ocr_pairs/real/originals --image-type real
+python -m src.ocr.run_ocr --dataset data/ocr_pairs/synthetic_test_v2
+The engine is the one chosen in docs/ocr_notes.md: PP-OCRv5_mobile_det finds the
+text lines and VietOCR vgg_transformer reads them. --rec-model adds Paddle
+recognizers that read the same line crops, for comparison.
+
+--dataset is a plain folder of images, or a folder with a manifest.json as written
+by render.py. A reference text is used when it exists: the file named in the
+manifest, or <image name>.txt next to the image (or in --references). Without a
+reference the CER columns are absent.
+
+A new folder under --output receives: ocr_outputs.csv (one row per image and
+pipeline: image_id, recognized text, confidence of every line, run time),
+predictions.json (every line with its polygon), run_status.json (versions,
+settings), lines/ (line crops). Model loading time is excluded from the timings.
 """
 
 import argparse
@@ -15,6 +23,7 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 import platform
 import sys
@@ -36,15 +45,46 @@ PACKAGES = {"paddlepaddle": "paddle", "paddleocr": "paddleocr",
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
-def load_samples(dataset: Path) -> list:
-    """Manifest rows, or one reference-free row per image when there is no manifest."""
+def load_samples(dataset: Path, references: Path | None = None, image_type: str | None = None) -> list:
+    """Manifest rows, or one row per image of a plain folder.
+
+    In a plain folder an image gets a reference when <image name>.txt exists next to it
+    or in `references`; ground_truth_path is then relative to the dataset folder.
+    """
+    dataset = Path(dataset)
     manifest = dataset / "manifest.json"
     if manifest.is_file():
         return json.loads(manifest.read_text(encoding="utf-8"))
     images = sorted(p for p in dataset.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
     if not images:
         raise ValueError(f"No manifest.json and no images in {dataset}")
-    return [dict(image_id=p.stem, crop_path=p.name, image_type=dataset.name) for p in images]
+    samples = []
+    for image in images:
+        sample = dict(image_id=image.stem, crop_path=image.name, image_type=image_type or dataset.name)
+        text = Path(references or dataset) / f"{image.stem}.txt"
+        if text.is_file():
+            sample["ground_truth_path"] = os.path.relpath(text, dataset)
+        samples.append(sample)
+    return samples
+
+
+def clean_confidence(value):
+    """A recognizer can return NaN for an empty line; store that as missing, not as a number."""
+    value = float(value)
+    return value if math.isfinite(value) else None
+
+
+def output_row(image_id, pipeline, image_type, lines, detection_s, shared_crop_s, recognition_s,
+               reference=None) -> dict:
+    """One ocr_outputs.csv row: recognized text, per-line confidence, run time, CER if scored."""
+    text = "\n".join(line["text"] for line in lines)
+    row = dict(image_id=image_id, pipeline=pipeline, image_type=image_type, text=text,
+               line_confidences=json.dumps([line["confidence"] for line in lines]),
+               detected_regions=len(lines), detection_s=detection_s, shared_crop_s=shared_crop_s,
+               recognition_s=recognition_s, runtime_s=detection_s + shared_crop_s + recognition_s)
+    if reference is not None:
+        row.update(character_errors(reference, text))
+    return row
 
 
 def payload(result):
@@ -88,8 +128,10 @@ def write_json(path, value):
 
 
 def write_csv(path, rows):
+    # Images without a reference have no CER columns; keep one header for all rows.
+    fields = list(dict.fromkeys(key for row in rows for key in row))
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=fields, restval="")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -98,10 +140,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", type=Path, required=True)
+    parser.add_argument("--references", type=Path,
+                        help="Folder with <image name>.txt transcripts when they are not next to the images")
+    parser.add_argument("--image-type", help="Label for images of a plain folder, e.g. real; default: folder name")
     parser.add_argument("--output", type=Path, default=ROOT / "data/ocr_pairs/runs")
     parser.add_argument("--det-model", default=DET_MODEL)
-    parser.add_argument("--rec-model", nargs="+", default=list(REC_MODELS),
-                        help="Paddle recognition models; each one is a pipeline")
+    parser.add_argument("--rec-model", nargs="*", default=[], choices=REC_MODELS, metavar="MODEL",
+                        help="Extra Paddle recognizers to compare on the same line crops: "
+                             + ", ".join(REC_MODELS))
     parser.add_argument("--viet-model", default="vgg_transformer")
     parser.add_argument("--models-dir", type=Path, default=MODEL_ROOT)
     parser.add_argument("--torch-threads", type=int, default=1)
@@ -158,12 +204,13 @@ def main() -> int:
             raise ValueError("Thread counts and --batch-size must be positive")
         torch.set_num_threads(args.torch_threads)
 
-        samples = load_samples(args.dataset)
+        samples = load_samples(args.dataset, args.references, args.image_type)
         if (args.dataset / "manifest.json").is_file():
             status["manifest_sha256"] = hashlib.sha256(
                 (args.dataset / "manifest.json").read_bytes()).hexdigest()
-        status["reference_status"] = sorted({s.get("ground_truth_status", "no_reference")
-                                             for s in samples})
+        status["reference_status"] = sorted({
+            s.get("ground_truth_status", "transcript_file" if "ground_truth_path" in s else "no_reference")
+            for s in samples})
         print("Loading local detector and recognizers", flush=True)
         detector = TextDetection(model_name=args.det_model,
                                  model_dir=str(args.models_dir / args.det_model), device="cpu",
@@ -185,7 +232,7 @@ def main() -> int:
             if "ground_truth_path" in sample:
                 reference_path = args.dataset / sample["ground_truth_path"]
                 for path, key in [(reference_path, "ground_truth_sha256"), (crop_path, "crop_sha256")]:
-                    if hashlib.sha256(path.read_bytes()).hexdigest() != sample[key]:
+                    if key in sample and hashlib.sha256(path.read_bytes()).hexdigest() != sample[key]:
                         raise ValueError(f"Dataset changed after review: {path.name}")
                 reference = reference_path.read_text(encoding="utf-8")
             rgb = np.array(Image.open(crop_path).convert("RGB"))
@@ -216,14 +263,14 @@ def main() -> int:
                         line_paths[offset:offset + args.batch_size], batch_size=args.batch_size)]
                     rec_s[pipeline] += perf_counter() - start
                     texts[pipeline].extend(p["rec_text"] for p in predictions)
-                    confidences[pipeline].extend(float(p["rec_score"]) for p in predictions)
+                    confidences[pipeline].extend(clean_confidence(p["rec_score"]) for p in predictions)
                 start = perf_counter()
                 viet_texts, probabilities = vietocr.predict_batch(
                     [Image.fromarray(c) for c in crops[offset:offset + args.batch_size]],
                     return_prob=True)
                 rec_s[viet_pipeline] += perf_counter() - start
                 texts[viet_pipeline].extend(viet_texts)
-                confidences[viet_pipeline].extend(float(p) for p in probabilities)
+                confidences[viet_pipeline].extend(clean_confidence(p) for p in probabilities)
             if any(len(texts[pipeline]) != len(boxes) for pipeline in pipelines):
                 raise ValueError("Recognizer outputs do not match shared detected regions")
             for pipeline in pipelines:
@@ -231,12 +278,10 @@ def main() -> int:
                               detection_confidence=scores[tuple(box.ravel())],
                               text=texts[pipeline][index], confidence=confidences[pipeline][index])
                          for index, box in enumerate(boxes)]
-                prediction = "\n".join(line["text"] for line in lines)
-                errors = character_errors(reference, prediction) if reference is not None else {}
-                metrics.append(dict(image_id=image_id, pipeline=pipeline, image_type=sample["image_type"],
-                                    detected_regions=len(boxes), detection_s=detection_s,
-                                    shared_crop_s=crop_s, recognition_s=rec_s[pipeline], **errors))
-                records.append(dict(image_id=image_id, pipeline=pipeline, text=prediction, lines=lines))
+                row = output_row(image_id, pipeline, sample["image_type"], lines, detection_s,
+                                 crop_s, rec_s[pipeline], reference)
+                metrics.append(row)
+                records.append(dict(image_id=image_id, pipeline=pipeline, text=row["text"], lines=lines))
             # Checkpoint raw predictions and metrics after each complete image.
             write_json(output / "predictions.json", records)
             status["completed_images"] = len(metrics) // len(pipelines)

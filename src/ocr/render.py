@@ -28,11 +28,13 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ("facebook", "recruitment", "notes")
 FONT_SIZES = (18, 20, 22)
 VIETNAMESE = "ẮẰẲẴẶẤẦẨẪẬẾỀỂỄỆỐỒỔỖỘỚỜỞỠỢỨỪỬỮỰĐđắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữựỹ"
-FONT_FILES = ("DejaVuSans.ttf", "LiberationSans-Regular.ttf", "LiberationSerif-Regular.ttf",
-              "Lato-Regular.ttf", "arial.ttf", "tahoma.ttf", "verdana.ttf", "Arial.ttf")
+# Tên file so khớp không phân biệt hoa thường: Windows có tahoma.ttf, macOS có Tahoma.ttf.
+FONT_FILES = ("dejavusans.ttf", "liberationsans-regular.ttf", "liberationserif-regular.ttf",
+              "lato-regular.ttf", "arial.ttf", "tahoma.ttf", "verdana.ttf")
 FONT_DIRS = (Path("/usr/share/fonts/truetype"), Path("/usr/local/share/fonts"),
              Path.home() / ".local/share/fonts", Path("C:/Windows/Fonts"),
-             Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental"))
+             Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental"),
+             Path.home() / "Library/Fonts")
 
 
 def sha256(path: Path) -> str:
@@ -52,8 +54,8 @@ def discover_fonts(font_dir: Path | None = None) -> list[Path]:
     for root in roots:
         if root.is_dir():
             for path in sorted(root.rglob("*")):
-                if path.is_file() and path.name in FONT_FILES:
-                    found.setdefault(path.name, path)
+                if path.is_file() and path.name.lower() in FONT_FILES:
+                    found.setdefault(path.name.lower(), path)
     fonts = [found[name] for name in FONT_FILES if name in found
              and all(ord(c) in codepoints(str(found[name])) for c in VIETNAMESE)]
     # Aliased filenames must not count as different font families.
@@ -67,8 +69,10 @@ def discover_fonts(font_dir: Path | None = None) -> list[Path]:
         if len(unique) == 3:
             break
     if len(unique) < 2:
+        searched = ", ".join(str(root) for root in roots)
         raise FileNotFoundError("Provide --font-dir with at least two Vietnamese-capable fonts: "
-                                "DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma or Verdana")
+                                "DejaVu Sans, Liberation Sans/Serif, Lato, Arial, Tahoma or Verdana "
+                                f"(found {len(unique)} in: {searched})")
     return unique
 
 
@@ -117,36 +121,98 @@ class GlyphFont:
             raise ValueError("Primary font could not be loaded")
         self.ascent, self.descent = self.faces[0][1].getmetrics()
 
-    @lru_cache(maxsize=4096)
-    def choose(self, cluster):
-        required = {ord(c) for c in cluster if c != "\u200d" and c not in "\ufe0e\ufe0f"}
+    def _face_for(self, chars):
+        required = {ord(c) for c in chars if c != "\u200d" and c not in "\ufe0e\ufe0f"}
         for path, face, scale, cmap in self.faces:
             if required <= cmap:
                 return path, face, scale
-        missing = " ".join(f"U+{ord(c):04X}" for c in cluster)
-        raise ValueError(f"No supplied font covers {missing}; add a suitable fallback font")
+        return None
+
+    @lru_cache(maxsize=4096)
+    def choose(self, cluster):
+        """Return ((text, path, face, scale), marks) for one grapheme.
+
+        Normally one face covers the whole cluster and marks is empty. A styled letter with
+        Vietnamese marks (bold maths letter + combining accents) has no single covering face:
+        the letter then comes from one face and each mark, listed in marks as (char, path),
+        from another; draw() places those marks on the letter itself.
+        """
+        whole = self._face_for(cluster)
+        if whole:
+            return (cluster, *whole), ()
+        base = "".join(c for c in cluster if not unicodedata.combining(c))
+        found = self._face_for(base) if base else None
+        marks = [(c, self._face_for(c)) for c in cluster if unicodedata.combining(c)]
+        if not found or any(face is None or face[2] != 1 for _, face in marks):
+            missing = " ".join(f"U+{ord(c):04X}" for c in cluster)
+            raise ValueError(f"No supplied font covers {missing}; add a suitable fallback font")
+        return (base, *found), tuple((char, face[0]) for char, face in marks)
+
+    @lru_cache(maxsize=8)
+    def _mark_face(self, path):
+        # Basic layout keeps a lone combining mark as drawn in the font: no dotted circle.
+        return ImageFont.truetype(str(path), self.size, layout_engine=ImageFont.Layout.BASIC)
+
+    @lru_cache(maxsize=256)
+    def _mark_ink(self, path, char):
+        """Ink box of a mark relative to its pen origin; getbbox() also spans the origin."""
+        pad = self.size * 3
+        canvas = Image.new("L", (pad * 2, pad * 2), 0)
+        ImageDraw.Draw(canvas).text((pad, pad), char, font=self._mark_face(path), fill=255, anchor="ls")
+        box = canvas.getbbox() or (pad, pad, pad, pad)
+        return tuple(value - pad for value in box)
 
     def getlength(self, text):
-        return sum(self.choose(g)[1].getlength(g) * self.choose(g)[2] for g in graphemes(text))
+        # Marks placed on a letter add no width.
+        total = 0
+        for cluster in graphemes(text):
+            run, _, face, scale = self.choose(cluster)[0]
+            total += face.getlength(run) * scale
+        return total
 
     def draw(self, image, xy, text, fill):
         x, baseline = xy
         for cluster in graphemes(text):
-            path, face, scale = self.choose(cluster)
+            (run, path, face, scale), marks = self.choose(cluster)
             self.used.add(path.name)
             if scale == 1:
-                ImageDraw.Draw(image).text((x, baseline), cluster, font=face, fill=fill,
+                ImageDraw.Draw(image).text((x, baseline), run, font=face, fill=fill,
                                            anchor="ls", embedded_color=True)
             else:
-                box = face.getbbox(cluster, anchor="ls")
+                box = face.getbbox(run, anchor="ls")
                 if box[2] > box[0] and box[3] > box[1]:
                     glyph = Image.new("RGBA", (box[2]-box[0], box[3]-box[1]))
-                    ImageDraw.Draw(glyph).text((-box[0], -box[1]), cluster, font=face,
+                    ImageDraw.Draw(glyph).text((-box[0], -box[1]), run, font=face,
                                                anchor="ls", embedded_color=True, fill=fill)
                     glyph = glyph.resize((max(1, round(glyph.width*scale)),
                                           max(1, round(glyph.height*scale))), Image.Resampling.LANCZOS)
                     image.paste(glyph, (round(x+box[0]*scale), round(baseline+box[1]*scale)), glyph)
-            x += face.getlength(cluster)*scale
+            if marks:
+                self._draw_marks(image, x, baseline, face.getbbox(run, anchor="ls"), scale, marks, fill)
+            x += face.getlength(run)*scale
+
+    def _draw_marks(self, image, x, baseline, box, scale, marks, fill):
+        """Stack marks around the ink box of the letter: above, below, or hooked on its top right."""
+        left, top, right, bottom = (x + box[0]*scale, baseline + box[1]*scale,
+                                    x + box[2]*scale, baseline + box[3]*scale)
+        gap = max(1, self.size // 12)
+        for char, path in marks:
+            self.used.add(path.name)
+            face = self._mark_face(path)
+            ink = self._mark_ink(path, char)
+            height = ink[3] - ink[1]
+            origin_x = (left + right) / 2 - (ink[0] + ink[2]) / 2
+            position = unicodedata.combining(char)
+            if position == 230:      # above the letter
+                origin_y = top - gap - ink[3]
+                top -= gap + height
+            elif position == 220:    # below the letter
+                origin_y = bottom + gap - ink[1]
+                bottom += gap + height
+            else:                    # horn and other attached marks
+                origin_x = right - 1 - ink[0]
+                origin_y = top + height * 0.4 - ink[3]
+            ImageDraw.Draw(image).text((origin_x, origin_y), char, font=face, fill=fill, anchor="ls")
 
 
 def wrap_pixels(text, font, width):
@@ -350,7 +416,8 @@ def render_dataset(items, output, fonts, seed=42, height=960, template=None, fal
         (stage/"provenance.json").write_text(json.dumps(dict(
             seed=seed, source_kind=source_kind, source_info=source_info or {},
             unique_posts=len(items), image_pairs=len(records), clean_pages=len(records)//2,
-            input_columns_read=["recruitment_id", "text_base"] if source_kind=="provided_csv" else [],
+            input_columns_read=(["recruitment_id", "text_base"]
+                                if source_kind in ("provided_csv", "frozen_test_split") else []),
             long_text_policy="paginate_all_lines_no_truncation", output_format="PNG",
             noise_pipeline="Gaussian blur -> expanded rotation (absolute 1-3 degrees) -> JPEG encode/decode -> lossless PNG",
             reference_scope="All rendered text; chrome uses shapes only", pillow_version=PIL.__version__,

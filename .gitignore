@@ -13,16 +13,13 @@ checkpoints/
 *.pt
 *.bin
 *.safetensors
-/vncorenlp
+vncorenlp/
 
 # Nhật ký cá nhân
 BUILD_LOG.md
-/instructions
 
 # Môi trường
 .venv/
-/.runtime/
-/.tools/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

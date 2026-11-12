@@ -43,7 +43,7 @@ Precision on 20 randomly sampled flagged train posts (seed 42) read by hand: 20/
 
 ## Nhận xét
 
-- Che giấu hiếm nhưng tách nhãn: tính mọi mẫu, WARNING 4,12% và SEEDING 3,82% so với CLEAN 2,30%; không tính chữ kiểu, WARNING 1,37% so với CLEAN 0,41% (KTC Wilson không chồng nhau). Chữ kiểu chiếm 217/275 tin bị gắn cờ và thường chỉ để làm nổi tiêu đề, nên dùng dòng không tính chữ kiểu khi nói về cố ý lách bộ lọc.
+- Che giấu hiếm nhưng tách nhãn: tính mọi mẫu, WARNING 4,12% và SEEDING 3,82% so với CLEAN 2,30%; không tính chữ kiểu, WARNING 1,37% so với CLEAN 0,41% (KTC Wilson không chồng nhau). Chữ kiểu chiếm 217/275 tin bị gắn cờ và thường chỉ để làm nổi tiêu đề, nên báo cáo riêng dòng không tính chữ kiểu; không suy ra ý định lách bộ lọc từ các cờ này.
 - Số điện thoại viết bằng emoji keycap là mẫu phổ biến nhất ngoài chữ kiểu (37 tin; cả loại số tách chữ số là 38 tin, WARNING 0,90%); các số này không bị tác giả che như `09XXXXXX08`, nên ví dụ công bố phải che lại.
 - Precision 20/20 trên mẫu ngẫu nhiên chủ yếu đo loại chữ kiểu (17/20 tin); các loại hiếm có quá ít tin để đo riêng. Số tách từng chữ số bằng dấu cách hay dấu chấm (`0 9 1 2…`) chỉ có 1 tin trên train; 37 tin còn lại của loại này là keycap.
 - Pipeline P0 làm theo cách tiền xử lý của ViReCAX (chữ thường, bỏ emoji) giữ nguyên chữ kiểu (`𝐓𝐔𝐘𝐄̂̉𝐍` khác `tuyển`) và chữ Cyrillic (`gấр`), nên mô hình văn bản coi các từ này là token lạ; vì vậy Tuần 7 sẽ thử chuẩn hóa chữ kiểu và chữ giả về chữ Latin trước TF-IDF, thêm cờ `any_except_styled` làm đặc trưng, rồi đo ΔMacro F1 so với P0 bằng 5-fold CV (giả thuyết ghi vào registry trước khi chạy).
