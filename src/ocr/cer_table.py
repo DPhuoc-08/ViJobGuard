@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import mean, median
 
+import numpy as np
 import pandas as pd
 
 from src.eda.missing import md_table
@@ -27,9 +28,12 @@ from src.viz.style import FIGURES_DIR
 
 ORDER = ("synthetic_clean", "synthetic_noisy", "real")
 ANGLE_BINS = ((1.0, 1.5), (1.5, 2.0), (2.0, 2.5), (2.5, 3.0))
+# Hai so sánh đã ghi giả thuyết trong tab registry trước khi chạy (B7-a, B7-b).
+COMPARISONS = (("B7-a", "synthetic_clean", "synthetic_noisy"), ("B7-b", "synthetic_clean", "real"))
 NOTES = (
     "- Hai giả thuyết đăng ký trước trong tab `registry` đều đúng: CER tăng từ ảnh dựng sạch (7,48%) sang ảnh "
-    "dựng nhiễu (16,99%), và ảnh thật (24,81%) cao hơn ảnh dựng sạch. Ảnh dựng \"sạch\" hơn ảnh chụp thật (font "
+    "dựng nhiễu (16,99%; hiệu +9,51 điểm, KTC 95% [+6,11; +13,24]), và ảnh thật (24,81%) cao hơn ảnh dựng sạch "
+    "(hiệu +17,33 điểm, KTC 95% [+11,24; +23,82]); cả hai KTC không chứa 0. Ảnh dựng \"sạch\" hơn ảnh chụp thật (font "
     "chuẩn, không có giao diện xung quanh, một cột chữ), nên CER trên ảnh dựng chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
     "- Phần lớn CER của ảnh thật đến từ **thứ tự đọc**, không phải từ đọc sai chữ: nếu bỏ qua thứ tự ký tự, sai số "
     "chỉ còn 6,10% (ảnh dựng sạch 6,32%). `run_ocr.py` ghép các dòng theo hàng ngang trên cả trang, còn văn bản chuẩn "
@@ -104,11 +108,11 @@ def order_free_error(reference: str, prediction: str) -> float:
     return (max(total, sum(hyp.values())) - common) / total
 
 
-def load_references(status: dict) -> tuple[dict, dict]:
-    """({image_id: văn bản chuẩn}, {image_id: |góc nghiêng|}) của tập dữ liệu ghi trong run_status."""
+def load_references(status: dict) -> tuple[dict, dict, dict]:
+    """({image_id: văn bản chuẩn}, {image_id: |góc nghiêng|}, {image_id: tin nguồn}) của tập trong run_status."""
     dataset = status.get("config", {}).get("dataset")
     if not dataset or not Path(dataset).is_dir():
-        return {}, {}
+        return {}, {}, {}
     dataset = Path(dataset)
     manifest = dataset / "manifest.json"
     if manifest.is_file():
@@ -116,9 +120,61 @@ def load_references(status: dict) -> tuple[dict, dict]:
         references = {row["image_id"]: (dataset / row["ground_truth_path"]).read_text(encoding="utf-8")
                       for row in rows if row.get("ground_truth_path")}
         angles = {row["image_id"]: abs(float(row["noise"]["angle"])) for row in rows if row.get("noise")}
-        return references, angles
+        groups = {row["image_id"]: row["source_group_id"] for row in rows if row.get("source_group_id")}
+        return references, angles, groups
     folder = Path(status["config"].get("references") or dataset)
-    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.txt"))}, {}
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.txt"))}, {}, {}
+
+
+def difference_ci(rows, kind_a, kind_b, groups=None, n_resamples=1000, seed=42):
+    """CER cả nhóm của kind_b trừ kind_a, kèm KTC 95% bootstrap: (hiệu, cận dưới, cận trên, có ghép cặp).
+
+    Mỗi lần lấy mẫu lại theo tin nguồn (`groups`; ảnh không có nhóm là một nhóm riêng), nên mọi trang
+    của một tin đi cùng nhau. Hai loại ảnh dùng chung đúng một tập tin nguồn (ảnh sạch và nhiễu) thì
+    được lấy mẫu ghép cặp; nếu không thì mỗi loại được lấy mẫu độc lập.
+    """
+    groups = groups or {}
+
+    def per_group(kind):
+        edits, chars = {}, {}
+        for row in rows:
+            if row["image_type"] == kind and row.get("reference_chars"):
+                key = groups.get(row["image_id"], row["image_id"])
+                edits[key] = edits.get(key, 0) + int(row["edits"])
+                chars[key] = chars.get(key, 0) + int(row["reference_chars"])
+        keys = sorted(edits)
+        return keys, np.array([edits[k] for k in keys]), np.array([chars[k] for k in keys])
+
+    keys_a, edits_a, chars_a = per_group(kind_a)
+    keys_b, edits_b, chars_b = per_group(kind_b)
+    if not keys_a or not keys_b:
+        raise ValueError("Both image types need scored images")
+    paired = keys_a == keys_b
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_resamples):
+        index_a = rng.integers(0, len(keys_a), len(keys_a))
+        index_b = index_a if paired else rng.integers(0, len(keys_b), len(keys_b))
+        diffs.append(edits_b[index_b].sum() / chars_b[index_b].sum() - edits_a[index_a].sum() / chars_a[index_a].sum())
+    low, high = np.percentile(diffs, [2.5, 97.5])
+    diff = edits_b.sum() / chars_b.sum() - edits_a.sum() / chars_a.sum()
+    return float(diff), float(low), float(high), paired
+
+
+def difference_table(rows, groups) -> pd.DataFrame:
+    """Hai so sánh đã đăng ký: hiệu CER cả nhóm (điểm %) và KTC 95% bootstrap 1.000 lần."""
+    kinds = {row["image_type"] for row in rows if row.get("reference_chars")}
+    table = {}
+    for code, kind_a, kind_b in COMPARISONS:
+        if {kind_a, kind_b} <= kinds:
+            diff, low, high, paired = difference_ci(rows, kind_a, kind_b, groups)
+            table[code] = {"comparison": f"{kind_b} − {kind_a}", "difference (CER points)": round(diff * 100, 2),
+                           "95% CI": f"[{low * 100:+.2f}; {high * 100:+.2f}]",
+                           "resampling": "paired by source post" if paired else "independent, by source post / image"}
+    frame = pd.DataFrame(table).T
+    if not frame.empty:
+        frame.index.name = "registry code"
+    return frame
 
 
 def angle_table(rows, angles) -> pd.DataFrame:
@@ -144,9 +200,9 @@ def angle_table(rows, angles) -> pd.DataFrame:
     return frame
 
 
-def load_runs(runs) -> tuple[list, list, dict, dict]:
-    """Gộp các lượt chạy đã hoàn tất: (dòng, mô tả từng lượt, văn bản chuẩn, góc nghiêng)."""
-    rows, sources, references, angles = [], [], {}, {}
+def load_runs(runs) -> tuple[list, list, dict, dict, dict]:
+    """Gộp các lượt chạy đã hoàn tất: (dòng, mô tả từng lượt, văn bản chuẩn, góc nghiêng, tin nguồn)."""
+    rows, sources, references, angles, groups = [], [], {}, {}, {}
     for run in map(Path, runs):
         status = json.loads((run / "run_status.json").read_text(encoding="utf-8"))
         if status["status"] != "completed":
@@ -154,16 +210,17 @@ def load_runs(runs) -> tuple[list, list, dict, dict]:
         with (run / "ocr_outputs.csv").open(encoding="utf-8", newline="") as handle:
             part = list(csv.DictReader(handle))
         rows.extend(part)
-        run_refs, run_angles = load_references(status)
+        run_refs, run_angles, run_groups = load_references(status)
         references.update(run_refs)
         angles.update(run_angles)
+        groups.update(run_groups)
         unscored = len({row["image_id"] for row in part if not row.get("reference_chars")})
         sources.append(f"- `{run.name}`: {status['image_count']} images, {unscored} without reference text; "
                        f"paddleocr {status['versions'].get('paddleocr')}, vietocr {status['versions'].get('vietocr')}")
-    return rows, sources, references, angles
+    return rows, sources, references, angles, groups
 
 
-def build_report(rows, sources, references=None, angles=None, notes=None) -> str:
+def build_report(rows, sources, references=None, angles=None, notes=None, groups=None) -> str:
     table = cer_by_image_type(rows, references)
     if table.empty:
         raise ValueError("No image with a reference text in the given runs")
@@ -173,6 +230,10 @@ def build_report(rows, sources, references=None, angles=None, notes=None) -> str
              "corpus CER is total edits / total reference characters of the group. Order-free char error "
              "compares the multisets of characters (spaces ignored), so line or column order does not count.\n\n",
              md_table(table)]
+    differences = difference_table(rows, groups or {})
+    if not differences.empty:
+        parts += ["\nRegistered comparisons, corpus CER difference with a 95% bootstrap CI (1,000 resamples, "
+                  "seed 42; all pages of a source post are resampled together):\n\n", md_table(differences)]
     by_angle = angle_table(rows, angles or {})
     if not by_angle.empty:
         parts += ["\n", md_table(by_angle)]
@@ -193,8 +254,8 @@ def main(argv=None) -> int:
     parser.add_argument("--with-notes", action="store_true",
                         help="Add the written commentary and error examples of the 12/11/2026 B7 runs")
     args = parser.parse_args(argv)
-    rows, sources, references, angles = load_runs(args.runs)
-    text = build_report(rows, sources, references, angles, notes=args.with_notes)
+    rows, sources, references, angles, groups = load_runs(args.runs)
+    text = build_report(rows, sources, references, angles, notes=args.with_notes, groups=groups)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")
     print(text)

@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from src.ocr.cer_table import angle_table, cer_by_image_type, load_references, main, order_free_error
+from src.ocr.cer_table import (angle_table, cer_by_image_type, difference_ci, load_references, main,
+                                order_free_error)
 
 
 def row(image_id, kind, chars, edits, bare, pipeline="vietocr:vgg_transformer"):
@@ -67,15 +68,16 @@ def test_references_come_from_the_manifest_or_from_text_files_next_to_images(tmp
     (rendered/"ground_truth").mkdir(parents=True)
     (rendered/"ground_truth"/"p1.txt").write_text("Tuyển dụng", encoding="utf-8")
     (rendered/"manifest.json").write_text(json.dumps([dict(
-        image_id="p1_noisy", ground_truth_path="ground_truth/p1.txt", noise=dict(angle=-2.7))]), encoding="utf-8")
-    refs, angles = load_references(dict(config=dict(dataset=str(rendered))))
-    assert refs == {"p1_noisy": "Tuyển dụng"} and angles == {"p1_noisy": 2.7}
+        image_id="p1_noisy", ground_truth_path="ground_truth/p1.txt", noise=dict(angle=-2.7),
+        source_group_id="post1")]), encoding="utf-8")
+    refs, angles, groups = load_references(dict(config=dict(dataset=str(rendered))))
+    assert refs == {"p1_noisy": "Tuyển dụng"} and angles == {"p1_noisy": 2.7} and groups == {"p1_noisy": "post1"}
     plain = tmp_path/"plain"
     plain.mkdir()
     (plain/"real_001.png").write_bytes(b"x")
     (plain/"real_001.txt").write_text("Lương 8 triệu", encoding="utf-8")
-    assert load_references(dict(config=dict(dataset=str(plain)))) == ({"real_001": "Lương 8 triệu"}, {})
-    assert load_references(dict()) == ({}, {})
+    assert load_references(dict(config=dict(dataset=str(plain)))) == ({"real_001": "Lương 8 triệu"}, {}, {})
+    assert load_references(dict()) == ({}, {}, {})
 
 
 def test_noisy_pages_are_grouped_by_absolute_rotation_angle():
@@ -86,3 +88,15 @@ def test_noisy_pages_are_grouped_by_absolute_rotation_angle():
     assert table.loc["1.0–1.5°", "pages"] == 2 and table.loc["1.0–1.5°", "corpus CER %"] == 10.0
     assert table.loc["2.5–3.0°", "pages with CER > 30%"] == 1
     assert "|" not in table.index.name      # a pipe would break the Markdown table
+
+
+def test_difference_ci_resamples_shared_posts_together_and_other_sets_independently():
+    rows = [row(f"p{i}_{q}", f"synthetic_{q}", 100, e, e) for i in range(20)
+            for q, e in (("clean", 5), ("noisy", 15 if i % 2 else 5))]
+    rows += [row(f"r{i}", "real", 100, 30, 30) for i in range(10)]
+    groups = {f"p{i}_{q}": f"post{i}" for i in range(20) for q in ("clean", "noisy")}
+    diff, low, high, paired = difference_ci(rows, "synthetic_clean", "synthetic_noisy", groups, seed=42)
+    assert paired and diff == pytest.approx(0.05) and 0 < low < 0.05 < high
+    assert difference_ci(rows, "synthetic_clean", "synthetic_noisy", groups, seed=42) == (diff, low, high, paired)
+    diff, low, high, paired = difference_ci(rows, "synthetic_clean", "real", groups, seed=42)
+    assert not paired and diff == pytest.approx(0.25) and low == pytest.approx(0.25) and high == pytest.approx(0.25)
