@@ -1,10 +1,10 @@
 # Nội dung để ghép báo cáo — mục 2.1, 2.2 và 3.5.2 (#49)
 
-Bản soạn ngày 12/11/2026. Chưa chèn vào Prism vì phiên truy cập chưa đăng nhập.
-Nguồn kiểm tra: `docs/data_card.md`, `docs/real_recruitment_images_collection.md`,
-`docs/ocr_render.md`, B16 và H11 trên `origin/main`; quy trình gán nhãn tham khảo
-bản tóm tắt paper ViReCAX do Đạt cung cấp (mục 3.5–3.6). Cần đối chiếu văn phong,
-khóa trích dẫn và số mục của báo cáo chung trước khi ghép.
+Bản soạn ngày 12/11/2026, đã chèn vào báo cáo chung (Prism ML-Progress) cùng ngày:
+`latex/sections/2_1_nguon_du_lieu.tex`, `2_2_phuong_phap_thu_thap.tex`, `3_5_2_eda_anh.tex`
+(bản LaTeX giống hệt ở `reports/progress1/sections/latex/`). Nguồn kiểm tra: `docs/data_card.md`,
+`docs/real_recruitment_images_collection.md`, `docs/ocr_render.md`, B16 và H11 trên `origin/main`;
+quy trình gán nhãn lấy từ bản tóm tắt paper ViReCAX do Đạt cung cấp (mục 3.5–3.6), trích dẫn paper [1].
 
 ## 2.1 Nguồn dữ liệu
 
@@ -44,7 +44,7 @@ mục tiền xử lý; người sử dụng đọc qua `load_data()` để kiể
 sửa trực tiếp bộ đã đóng băng.
 
 Nhãn ViReCAX do nhóm tác giả xây dựng, không phải nhãn do ViJobGuard tự gán lại.
-Theo mô tả quy trình gán nhãn trong bản tóm tắt [1], ba người gán nhãn chuẩn thực
+Theo mô tả quy trình gán nhãn của ViReCAX [1], ba người gán nhãn chuẩn thực
 hiện năm vòng thử, mỗi vòng 50 mẫu, để chỉnh hướng dẫn; sau đó đào tạo thêm năm
 người bản ngữ. Mỗi mẫu chính thức được một người khác rà chéo và người gán ban
 đầu sửa theo phản hồi. Ba mức của bài toán phân loại tin là CLEAN (rõ ràng, đầy
@@ -65,7 +65,7 @@ tham chiếu được chép có AI hỗ trợ và Đạt rà theo ảnh: giữ h
 xuống dòng, bỏ emoji, dùng `[?]` cho chỗ không đọc chắc; không nhận nhãn CLEAN,
 WARNING hay SEEDING chỉ từ việc chép chữ.
 
-Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung, chỉ sử dụng
+Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung; script chỉ đọc hai cột
 `recruitment_id` và `text_base`, không dùng cột nhãn. Pillow dựng ba mẫu giao diện,
 ba họ font và ba cỡ chữ; tin dài chia thành nhiều trang, mỗi trang có cặp sạch và
 nhiễu với cùng văn bản tham chiếu. Nhiễu gồm mờ, xoay và nén, được cố định bằng
@@ -136,6 +136,9 @@ DOI: 10.1007/s00521-026-12153-5.
 
 ## Trạng thái bàn giao
 
-Đã soạn nội dung, chưa ghi vào báo cáo chung và chưa biên dịch trong template
-Prism. #49 chưa Done cho tới khi chèn đúng mục, kiểm tra bảng/hình và xác nhận
-bản lưu của báo cáo. Không tự đánh dấu hoàn thành trên GitHub từ bản soạn này.
+Ngày 12/11/2026 đã chèn ba mục vào báo cáo chung trên Prism, đúng số mục 2.1, 2.2, 3.5.2 của khung
+ở #4, kèm hình `latex/figures/H11_image_stats.png` và mục `nguyen2026virecax` trong `references.bib`.
+Biên dịch bằng XeLaTeX trên Prism: chỉ còn cảnh báo thay cỡ font của template; đã xem từng trang PDF
+(số mục, trích dẫn [1], Bảng 1 có tiêu đề ở trên, Hình 1 có tiêu đề ở dưới, không tràn lề). Tải lại
+Prism xác nhận các thay đổi đã lưu. Tên mục 2, 3 và 3.5 trong `main.tex` cần Phước đối chiếu với khung
+của thầy (ml-data.pdf); `fit_hcmus.sty` thêm font mono dự phòng vì Prism không có Consolas.

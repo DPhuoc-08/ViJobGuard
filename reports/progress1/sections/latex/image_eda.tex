@@ -1,4 +1,4 @@
-% Fragment for 3.5.2 EDA ảnh; requires graphicx and a Vietnamese-capable template.
+% Bản đã chèn vào báo cáo chung (Prism ML-Progress, latex/sections/3_5_2_eda_anh.tex), biên dịch 12/11/2026. Cần \usepackage{graphicx,booktabs} và mục references.bib nguyen2026virecax; hình ở latex/figures/.
 \subsubsection{EDA ảnh}
 Phân tích tách ba nhóm: 30 ảnh thật, 141 ảnh dựng sạch và 141 ảnh dựng nhiễu. Độ sáng là trung bình mức xám trong khoảng 0–255; độ tương phản là độ lệch chuẩn mức xám; độ nét là phương sai Laplacian bốn láng giềng. Quy tắc nền tối dùng trung vị mức xám dưới 128, không đồng nhất với mô tả nền bằng mắt trong metadata.
 
@@ -7,8 +7,9 @@ Phân tích tách ba nhóm: 30 ảnh thật, 141 ảnh dựng sạch và 141 ả
 \centering\small
 \caption{Thống kê chất lượng ảnh (B16): trung bình / trung vị.}
 \label{tab:b16-image-statistics}
-\resizebox{\linewidth}{!}{\begin{tabular}{lrrr}\hline
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrr}\toprule
 Chỉ số & Ảnh thật & Dựng sạch & Dựng nhiễu \\
+\midrule
 Số ảnh & 30 & 141 & 141 \\
 Chiều rộng (px) & 1029 / 1086 & 679 / 640 & 714 / 690 \\
 Chiều cao (px) & 890 / 919 & 960 / 960 & 985 / 984 \\
@@ -20,13 +21,13 @@ Dung lượng (KB) & 130,4 / 110,8 & 70,2 / 75,5 & 308,5 / 312,3 \\
 Nền tối (\%) & 23,3 & 47,5 & 47,5 \\
 Rộng × cao, khoảng (px) & 817–1101 × 743–937 & 640–720 × 960 & 660–770 × 974–998 \\
 Định dạng & 20 JPEG, 10 PNG & 141 PNG & 141 PNG \\
-\hline\end{tabular}}
+\bottomrule\end{tabular}}
 \end{table}
 Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 ở ảnh nhiễu, trong khi ảnh thật đạt 1.593,8; ảnh nhiễu vì thế không mặc nhiên dễ hơn ảnh thật. Trung bình độ sáng khác nhau còn do tỷ lệ nền tối, nên khi phân tích OCR cần cân nhắc đồng thời nguồn ảnh, nền và chất lượng, không quy toàn bộ chênh lệch cho bộ nhận dạng.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{reports/progress1/figures/H11_image_stats.png}
+\includegraphics[width=\linewidth]{figures/H11_image_stats.png}
 \caption{Phân bố độ sáng, độ nét và độ phân giải theo nhóm ảnh (H11).}
 \label{fig:h11-image-statistics}
 \end{figure}
