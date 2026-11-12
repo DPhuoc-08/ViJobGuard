@@ -1,0 +1,29 @@
+# B10: signals for the direction new compared with ViReCAX (v2, train)
+
+Each cell: % of posts with the signal [95% Wilson CI] (posts with the signal / posts in the denominator). Only train is used; the vocabulary of (a) and the job-type medians of (c) are fitted on train. Sources: (a) `B10a_obfuscation.md` (#48), (c) `B10c_salary_deviation.md` (#22). (b) #38 and (d) #29 have no numbers yet and are left out, as #50 asks.
+
+| signal (train) | clean | warning | seeding | all |
+|---|---|---|---|---|
+| (a) obfuscated text, any pattern: % of posts | 2,3 [1,9–2,8] (84/3654) | 4,1 [3,4–4,9] (114/2767) | 3,8 [3,1–4,7] (77/2016) | 3,3 [2,9–3,7] (275/8437) |
+| (a) obfuscated text, except styled letters: % of posts | 0,4 [0,2–0,7] (15/3654) | 1,4 [1,0–1,9] (38/2767) | 0,5 [0,3–1,0] (11/2016) | 0,8 [0,6–1,0] (64/8437) |
+| (b) pressure words (#38) | no numbers yet | no numbers yet | no numbers yet | no numbers yet |
+| (c) salary > 2 x job-type median: % of posts with salary | 2,4 [2,0–3,0] (85/3499) | 9,6 [8,4–11,0] (194/2023) | 6,1 [5,1–7,2] (118/1939) | 5,3 [4,8–5,9] (397/7461) |
+| (c) salary > 2 x job-type median: % of all posts | 2,3 [1,9–2,9] (85/3654) | 7,0 [6,1–8,0] (194/2767) | 5,9 [4,9–7,0] (118/2016) | 4,7 [4,3–5,2] (397/8437) |
+| (d) risk sentence after token 256 (#29) | no numbers yet | no numbers yet | no numbers yet | no numbers yet |
+
+## Nhận xét
+
+- (a) Chữ bị che giấu hiếm nhưng tách nhãn. Không tính chữ kiểu (thường chỉ để làm nổi tiêu đề), WARNING 1,4% so với CLEAN 0,4%, KTC Wilson không chồng nhau, còn SEEDING 0,5% gần CLEAN; tính cả chữ kiểu thì WARNING 4,1% và SEEDING 3,8% so với CLEAN 2,3%. Pipeline P0 làm theo cách tiền xử lý của ViReCAX (chữ thường, bỏ emoji) giữ nguyên chữ kiểu và chữ Cyrillic, nên mô hình văn bản coi `𝐓𝐔𝐘𝐄̂̉𝐍` hay `gấр` là token lạ; vì vậy Tuần 7 sẽ thử chuẩn hóa chữ kiểu và chữ giả về chữ Latin trước TF-IDF, thêm cờ `any_except_styled` làm đặc trưng, rồi đo ΔMacro F1 so với P0 bằng 5-fold CV.
+- (c) Trong các tin có lương, tỷ lệ lương lớn hơn 2 lần trung vị ngành là 9,6% ở WARNING và 6,1% ở SEEDING, so với 2,4% ở CLEAN; KTC không chồng nhau. Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN (baseline B8 của nhóm: warning → clean 27,0%, seeding → clean 23,2%), và mô hình văn bản chỉ thấy lương như các token "000", không biết mức đó cao so với ngành; vì vậy Tuần 7 sẽ thêm đặc trưng số `salary_ratio` (lương / trung vị ngành, fit lại trong từng fold) và cờ lệch nhiều cạnh TF-IDF, rồi đo ΔMacro F1 so với P0 và xem lỗi WARNING → CLEAN có giảm không (câu của Hiệp, #22).
+- (b) và (d) chưa có số (#38 và #29 còn mở) nên chưa đưa vào bảng, theo #50.
+- Các tỷ lệ trên là mô tả trên train; chưa có tín hiệu nào được kiểm chứng là làm tăng Macro F1. Mỗi so sánh ở Tuần 7 cần ghi giả thuyết vào registry trước khi chạy và báo KTC của chênh lệch F1 bằng paired bootstrap.
+
+## Nháp mục 4.7: tín hiệu cho hướng mới so với ViReCAX
+
+Hướng **mới so với ViReCAX** của nhóm là thêm, bên cạnh mô hình văn bản, các tín hiệu đo bằng luật hoặc thống kê trên train, nhắm vào lỗi mà paper ViReCAX đã nêu: WARNING và SEEDING hay bị đoán thành CLEAN. Nhóm chỉ nói mới so với ViReCAX, không nói mới so với mọi nghiên cứu trước. Mọi tỷ lệ tính trên train v2 (bảng B10); chưa có tín hiệu nào được kiểm chứng là làm tăng Macro F1.
+
+**Chữ bị che giấu (a).** Có người đăng tin viết số điện thoại bằng emoji keycap, chèn dấu giữa các chữ cái hay dùng chữ Cyrillic giống chữ Latin để lọt qua bộ lọc. Bộ luật trong `obfuscation.py` (đọc tay 20 tin ngẫu nhiên bị gắn cờ: 20/20 đúng mẫu, phần lớn là chữ kiểu) gắn cờ 1,4% tin WARNING so với 0,4% tin CLEAN khi không tính chữ kiểu. Pipeline theo cách tiền xử lý của ViReCAX giữ nguyên các ký tự này, nên mô hình coi chúng là token lạ. Tuần 7 sẽ chuẩn hóa chữ kiểu và chữ giả về chữ Latin và thêm cờ che giấu làm đặc trưng.
+
+**Lương lệch so với ngành (c).** Trong các tin có lương, 9,6% tin WARNING và 6,1% tin SEEDING có lương lớn hơn 2 lần trung vị của ngành, so với 2,4% tin CLEAN. Paper ViReCAX báo WARNING và SEEDING hay bị đoán thành CLEAN, và baseline của nhóm cũng vậy (warning → clean 27,0%). Mô hình văn bản không biết một mức lương cao hay thấp so với ngành, nên Tuần 7 sẽ thêm đặc trưng `salary_ratio` cạnh TF-IDF.
+
+Hai tín hiệu còn lại, từ thúc ép (b, #38) và câu rủi ro nằm sau token thứ 256 mà PhoBERT bỏ qua (d, #29), sẽ bổ sung khi có số. Với mỗi tín hiệu, Tuần 7 ghi giả thuyết vào registry trước, chọn cấu hình bằng 5-fold CV (mọi bước học fit lại trong từng fold), rồi báo ΔMacro F1 so với P0 kèm KTC 95% paired bootstrap; nếu KTC chứa 0 thì ghi là chưa có bằng chứng khác biệt.

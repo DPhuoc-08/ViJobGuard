@@ -1,0 +1,156 @@
+"""B10 (#50): bảng tín hiệu × nhãn cho hướng "mới so với ViReCAX". Chỉ dùng train.
+
+Gom các tín hiệu đã có số:
+- (a) chữ bị che giấu, luật trong `src/features/obfuscation.py` (#48): mọi mẫu, và mọi mẫu trừ chữ kiểu.
+- (c) lương lệch so với ngành, `src/features/salary_deviation.py` (#22): salary_mid > 2 × trung vị ngành.
+  Mẫu số chính là tin có lương (như bảng B10c); thêm dòng tính trên mọi tin (tin không lương là không lệch).
+(b) từ thúc ép (#38) và (d) câu rủi ro sau token 256 (#29) chưa có số nên để trống, theo #50
+("ý nào chưa có số thì bỏ, không đợi"). Mọi bước học (từ vựng của (a), trung vị ngành của (c)) fit trên train.
+
+    python -m src.eda.b10_signals     # ghi reports/progress1/figures/B10_novelty_signals.md
+"""
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+from src.data.load import LABELS
+from src.eda.missing import md_table
+from src.features.obfuscation import fit_vocabulary, flag_frame
+from src.features.salary_deviation import HIGH_RATIO, JobStats, deviation_flags, fit_job_stats, wilson_ci
+
+SIGNALS = {
+    "a_any": "(a) obfuscated text, any pattern: % of posts",
+    "a_except_styled": "(a) obfuscated text, except styled letters: % of posts",
+    "c_salary_high": f"(c) salary > {HIGH_RATIO:g} x job-type median: % of posts with salary",
+    "c_salary_high_all": f"(c) salary > {HIGH_RATIO:g} x job-type median: % of all posts",
+}
+DENOMINATOR = {"c_salary_high": "has_salary"}      # tín hiệu không có ở đây dùng mọi tin làm mẫu số
+PENDING = {
+    "b": "(b) pressure words (#38)",
+    "d": "(d) risk sentence after token 256 (#29)",
+}
+PENDING_TEXT = "no numbers yet"
+ROWS = ("a_any", "a_except_styled", "b", "c_salary_high", "c_salary_high_all", "d")
+
+
+def _comma(x: float, digits: int = 1) -> str:
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
+def rate_cell(flag: pd.Series) -> str:
+    """'% [KTC 95% Wilson] (k/n)' theo cách viết số của báo cáo (dấu phẩy thập phân)."""
+    n = len(flag)
+    if n == 0:
+        return "–"
+    k = int(flag.sum())
+    low, high = wilson_ci(k, n)          # wilson_ci đã trả về %
+    return f"{_comma(100 * k / n)} [{_comma(low)}–{_comma(high)}] ({k}/{n})"
+
+
+def signal_flags(train: pd.DataFrame, vocab, stats: JobStats) -> pd.DataFrame:
+    """Cờ bool cho từng tín hiệu có số, cùng index với train, và cột has_salary làm mẫu số của (c)."""
+    obf = flag_frame(train["text_base"], vocab)
+    sal = deviation_flags(train, stats)
+    out = pd.DataFrame(index=train.index)
+    out["a_any"] = obf["any"].to_numpy()
+    out["a_except_styled"] = obf["any_except_styled"].to_numpy()
+    out["c_salary_high"] = sal["high"].astype(bool)
+    out["c_salary_high_all"] = sal["high"].astype(bool)
+    out["has_salary"] = sal["has_salary"].astype(bool)
+    return out
+
+
+def signal_table(flags: pd.DataFrame, labels) -> pd.DataFrame:
+    """Bảng B10: dòng = tín hiệu theo thứ tự (a)–(d), cột = nhãn và "all"; tín hiệu chưa có số ghi PENDING_TEXT."""
+    unknown = set(flags.columns) - set(SIGNALS) - set(DENOMINATOR.values())
+    if unknown:
+        raise KeyError(f"Unknown signal columns: {sorted(unknown)}")
+    labels = pd.Series(list(labels), index=flags.index)
+    rows = {}
+    for key in ROWS:
+        if key in PENDING:
+            rows[PENDING[key]] = [PENDING_TEXT] * (len(LABELS) + 1)
+            continue
+        if key not in flags:
+            continue
+        base = flags[DENOMINATOR[key]] if key in DENOMINATOR else pd.Series(True, index=flags.index)
+        cells = [rate_cell(flags.loc[base & (labels == lab), key]) for lab in LABELS]
+        rows[SIGNALS[key]] = [*cells, rate_cell(flags.loc[base, key])]
+    table = pd.DataFrame(rows, index=[*LABELS, "all"]).T
+    table.index.name = "signal (train)"
+    return table
+
+
+NOTES = (
+    "- (a) Chữ bị che giấu hiếm nhưng tách nhãn. Không tính chữ kiểu (thường chỉ để làm nổi tiêu đề), WARNING "
+    "1,4% so với CLEAN 0,4%, KTC Wilson không chồng nhau, còn SEEDING 0,5% gần CLEAN; tính cả chữ kiểu thì "
+    "WARNING 4,1% và SEEDING 3,8% so với CLEAN 2,3%. Pipeline P0 làm theo cách tiền xử lý của ViReCAX (chữ thường, bỏ emoji) giữ nguyên chữ kiểu "
+    "và chữ Cyrillic, nên mô hình văn bản coi `𝐓𝐔𝐘𝐄̂̉𝐍` hay `gấр` là token lạ; vì vậy Tuần 7 sẽ thử chuẩn hóa chữ "
+    "kiểu và chữ giả về chữ Latin trước TF-IDF, thêm cờ `any_except_styled` làm đặc trưng, rồi đo ΔMacro F1 so "
+    "với P0 bằng 5-fold CV.\n"
+    "- (c) Trong các tin có lương, tỷ lệ lương lớn hơn 2 lần trung vị ngành là 9,6% ở WARNING và 6,1% ở SEEDING, "
+    "so với 2,4% ở CLEAN; KTC không chồng nhau. Paper ViReCAX báo SEEDING và WARNING hay bị đoán thành CLEAN "
+    "(baseline B8 của nhóm: warning → clean 27,0%, seeding → clean 23,2%), và mô hình văn bản chỉ thấy lương như "
+    "các token \"000\", không biết mức đó cao so với ngành; vì vậy Tuần 7 sẽ thêm đặc trưng số `salary_ratio` "
+    "(lương / trung vị ngành, fit lại trong từng fold) và cờ lệch nhiều cạnh TF-IDF, rồi đo ΔMacro F1 so với P0 "
+    "và xem lỗi WARNING → CLEAN có giảm không (câu của Hiệp, #22).\n"
+    "- (b) và (d) chưa có số (#38 và #29 còn mở) nên chưa đưa vào bảng, theo #50.\n"
+    "- Các tỷ lệ trên là mô tả trên train; chưa có tín hiệu nào được kiểm chứng là làm tăng Macro F1. Mỗi so "
+    "sánh ở Tuần 7 cần ghi giả thuyết vào registry trước khi chạy và báo KTC của chênh lệch F1 bằng paired "
+    "bootstrap.\n"
+)
+
+SECTION_47 = (
+    "Hướng **mới so với ViReCAX** của nhóm là thêm, bên cạnh mô hình văn bản, các tín hiệu đo bằng luật hoặc "
+    "thống kê trên train, nhắm vào lỗi mà paper ViReCAX đã nêu: WARNING và SEEDING hay bị đoán thành CLEAN. "
+    "Nhóm chỉ nói mới so với ViReCAX, không nói mới so với mọi nghiên cứu trước. Mọi tỷ lệ tính trên train v2 (bảng B10); chưa có tín hiệu nào được kiểm chứng là làm tăng Macro F1.\n\n"
+    "**Chữ bị che giấu (a).** Có người đăng tin viết số điện thoại bằng emoji keycap, chèn dấu giữa các chữ cái hay "
+    "dùng chữ Cyrillic giống chữ Latin để lọt qua bộ lọc. Bộ luật trong `obfuscation.py` (đọc tay 20 tin ngẫu "
+    "nhiên bị gắn cờ: 20/20 đúng mẫu, phần lớn là chữ kiểu) gắn cờ 1,4% tin WARNING so với 0,4% tin CLEAN khi không tính chữ kiểu. Pipeline theo cách tiền xử lý "
+    "của ViReCAX giữ nguyên các ký tự này, nên mô hình coi chúng là token lạ. Tuần 7 sẽ chuẩn hóa chữ kiểu và chữ "
+    "giả về chữ Latin và thêm cờ che giấu làm đặc trưng.\n\n"
+    "**Lương lệch so với ngành (c).** Trong các tin có lương, 9,6% tin WARNING và 6,1% tin SEEDING có lương lớn "
+    "hơn 2 lần trung vị của ngành, so với 2,4% tin CLEAN. Paper ViReCAX báo WARNING và SEEDING hay bị đoán thành "
+    "CLEAN, và baseline của nhóm cũng vậy (warning → clean 27,0%). Mô hình văn bản không biết một mức lương cao "
+    "hay thấp so với ngành, nên Tuần 7 sẽ thêm đặc trưng `salary_ratio` cạnh TF-IDF.\n\n"
+    "Hai tín hiệu còn lại, từ thúc ép (b, #38) và câu rủi ro nằm sau token thứ 256 mà PhoBERT bỏ qua (d, #29), "
+    "sẽ bổ sung khi có số. Với mỗi tín hiệu, Tuần 7 ghi giả thuyết vào registry trước, chọn cấu hình bằng 5-fold "
+    "CV (mọi bước học fit lại trong từng fold), rồi báo ΔMacro F1 so với P0 kèm KTC 95% paired bootstrap; nếu KTC "
+    "chứa 0 thì ghi là chưa có bằng chứng khác biệt.\n"
+)
+
+
+def report(train: pd.DataFrame, version: str) -> str:
+    """Nội dung B10_novelty_signals.md."""
+    vocab = fit_vocabulary(train["text_base"])
+    stats = fit_job_stats(train)
+    table = signal_table(signal_flags(train, vocab, stats), train["label"])
+    return "".join([
+        f"# B10: signals for the direction new compared with ViReCAX ({version}, train)\n\n",
+        "Each cell: % of posts with the signal [95% Wilson CI] (posts with the signal / posts in the denominator). "
+        "Only train is used; the vocabulary of (a) and the job-type medians of (c) are fitted on train. "
+        "Sources: (a) `B10a_obfuscation.md` (#48), (c) `B10c_salary_deviation.md` (#22). "
+        "(b) #38 and (d) #29 have no numbers yet and are left out, as #50 asks.\n\n",
+        md_table(table),
+        "\n## Nhận xét\n\n", NOTES,
+        "\n## Nháp mục 4.7: tín hiệu cho hướng mới so với ViReCAX\n\n", SECTION_47,
+    ])
+
+
+def main(argv=None) -> int:
+    from src.data.split import VERSION, load_data
+    from src.viz.style import FIGURES_DIR
+
+    parser = argparse.ArgumentParser(description="B10 table: signals by label on train.")
+    parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
+    args = parser.parse_args(argv)
+    text = report(load_data("train"), VERSION)
+    args.figures_dir.mkdir(parents=True, exist_ok=True)
+    (args.figures_dir / "B10_novelty_signals.md").write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
