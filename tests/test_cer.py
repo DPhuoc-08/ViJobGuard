@@ -2,7 +2,29 @@ import unicodedata
 
 import pytest
 
-from src.ocr.cer import character_errors, strip_diacritics
+from src.ocr.cer import character_errors, normalize_for_cer, strip_diacritics
+
+
+def test_normalization_keeps_accents_case_digits_and_negation():
+    value = "Không thu phí 30.000đ"
+    assert normalize_for_cer(unicodedata.normalize("NFD", value)) == value
+    assert normalize_for_cer(value) != normalize_for_cer("khong thu phi 30.000đ")
+
+
+def test_normalization_drops_emoji_bullets_and_line_wraps_on_both_sides():
+    assert normalize_for_cer("📌 Địa điểm:\n* A\n- B\n=> C") == "Địa điểm: A B C"
+    assert normalize_for_cer("Ca 8h–12h") == "Ca 8h-12h"
+    assert normalize_for_cer("Lương 20–40 triệu + 5%") == "Lương 20-40 triệu + 5%"
+
+
+def test_cer_counts_substitutions_deletions_and_insertions():
+    pytest.importorskip("jiwer")
+    assert character_errors("phí", "phi")["substitutions"] == 1
+    missing = character_errors("Không thu phí", "")
+    assert missing["deletions"] == len("Không thu phí") and missing["cer"] == 1.0
+    assert character_errors("a", "aaa")["cer"] == 2.0
+    with pytest.raises(ValueError, match="reference"):
+        character_errors("📌", "abc")
 
 
 def test_strip_diacritics_keeps_case_digits_and_maps_d_with_stroke():
