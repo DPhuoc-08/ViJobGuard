@@ -1,0 +1,18 @@
+# OCR inference and scoring (issues #41, #44, #47). Kept apart from requirements.txt:
+# VietOCR needs setuptools<81, and Paddle/VietOCR pull many packages the rest of
+# the project does not use. Install into its own environment, see docs/ocr_notes.md.
+# Exact versions of every run are written to run_status.json.
+paddlepaddle>=3.0,<4
+paddleocr>=3.0,<4
+vietocr==0.3.13
+torch
+torchvision
+# VietOCR's gdown dependency imports pkg_resources, removed in setuptools 81.
+setuptools<81
+jiwer>=3,<5
+opencv-python
+Pillow
+PyYAML
+requests
+numpy
+pytest
