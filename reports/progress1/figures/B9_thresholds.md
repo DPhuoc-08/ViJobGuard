@@ -17,4 +17,4 @@ Label distribution of removed val/test posts (current threshold) vs all val/test
 | seeding | 0.281 | 0.249 |
 | warning | 0.412 | 0.327 |
 
-Macro F1 before/after dedup: pending baseline runs (#21).
+Macro F1 before/after dedup: see B9_dedup_f1.md and B9_dedup_thresholds.md.
