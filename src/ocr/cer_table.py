@@ -1,6 +1,7 @@
 """Bảng B7: CER theo loại ảnh (#47, mục 4.6 của báo cáo).
 
     python -m src.ocr.cer_table data/ocr_pairs/b7_runs/<run ảnh dựng> data/ocr_pairs/b7_runs/<run ảnh thật>
+    python -m src.ocr.cer_table <hai run> --data-root <thư mục chứa synthetic_test_v2/ và real/>
 
 Đọc ocr_outputs.csv của các lượt run_ocr.py đã hoàn tất và ghi B7_cer.md: mỗi loại ảnh
 một dòng gồm số ảnh, CER trung bình và trung vị của từng ảnh, CER tính trên cả nhóm
@@ -11,9 +12,15 @@ Khi đọc được văn bản chuẩn của lượt chạy (manifest.json của
 cạnh ảnh thật), bảng có thêm hai phần chẩn đoán: sai số ký tự không tính thứ tự (để
 tách lỗi do thứ tự đọc khỏi lỗi đọc sai chữ) và CER ảnh nhiễu theo góc nghiêng.
 Các chẩn đoán này chỉ để mô tả kết quả; không dùng để chọn công cụ hay tham số (#4).
+
+run_status.json ghi đường dẫn tập ảnh trên máy đã chạy. Trên máy khác, tập ảnh được tìm theo phần
+đường dẫn sau `ocr_pairs/` bên trong --data-root (mặc định `data/ocr_pairs` của repo). Không tìm thấy
+văn bản chuẩn, hoặc văn bản chuẩn khác bản đã dùng lúc chạy (số ký tự đã chấm, SHA-256 của manifest),
+thì dừng và báo lỗi, không in ra một bảng thiếu cột.
 """
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -26,6 +33,7 @@ from src.eda.missing import md_table
 from src.ocr.cer import normalize_for_cer
 from src.viz.style import FIGURES_DIR
 
+DATA_ROOT = Path(__file__).resolve().parents[2] / "data" / "ocr_pairs"
 ORDER = ("synthetic_clean", "synthetic_noisy", "real")
 ANGLE_BINS = ((1.0, 1.5), (1.5, 2.0), (2.0, 2.5), (2.5, 3.0))
 # Hai so sánh đã ghi giả thuyết trong tab registry trước khi chạy (B7-a, B7-b).
@@ -108,22 +116,56 @@ def order_free_error(reference: str, prediction: str) -> float:
     return (max(total, sum(hyp.values())) - common) / total
 
 
-def load_references(status: dict) -> tuple[dict, dict, dict]:
-    """({image_id: văn bản chuẩn}, {image_id: |góc nghiêng|}, {image_id: tin nguồn}) của tập trong run_status."""
-    dataset = status.get("config", {}).get("dataset")
-    if not dataset or not Path(dataset).is_dir():
-        return {}, {}, {}
-    dataset = Path(dataset)
+def resolve_dataset(recorded: str, data_root=DATA_ROOT) -> Path:
+    """Thư mục tập ảnh của một lượt chạy trên máy hiện tại.
+
+    Thử `data_root / <phần sau ocr_pairs/>` trước (cùng cấu trúc thư mục của repo), rồi đến đường dẫn đã ghi.
+    """
+    path = Path(recorded)
+    parts = path.parts
+    tail = Path(*parts[parts.index("ocr_pairs") + 1:]) if "ocr_pairs" in parts[:-1] else Path(path.name)
+    for candidate in (Path(data_root) / tail, path):
+        if candidate.is_dir():
+            return candidate
+    raise FileNotFoundError(
+        f"Reference data of this run not found: {recorded} (also looked for {Path(data_root) / tail}). "
+        "Download data/ocr_pairs/ (synthetic_test_v2/, real/) and pass --data-root <that folder>.")
+
+
+def read_references(dataset: Path, references=None) -> tuple[dict, dict, dict]:
+    """({image_id: văn bản chuẩn}, {image_id: |góc nghiêng|}, {image_id: tin nguồn}) đọc từ một tập ảnh."""
     manifest = dataset / "manifest.json"
     if manifest.is_file():
         rows = json.loads(manifest.read_text(encoding="utf-8"))
-        references = {row["image_id"]: (dataset / row["ground_truth_path"]).read_text(encoding="utf-8")
-                      for row in rows if row.get("ground_truth_path")}
+        texts = {row["image_id"]: (dataset / row["ground_truth_path"]).read_text(encoding="utf-8")
+                 for row in rows if row.get("ground_truth_path")}
         angles = {row["image_id"]: abs(float(row["noise"]["angle"])) for row in rows if row.get("noise")}
         groups = {row["image_id"]: row["source_group_id"] for row in rows if row.get("source_group_id")}
-        return references, angles, groups
-    folder = Path(status["config"].get("references") or dataset)
+        return texts, angles, groups
+    folder = Path(references) if references else dataset
     return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.txt"))}, {}, {}
+
+
+def load_references(status: dict, data_root=DATA_ROOT) -> tuple[dict, dict, dict]:
+    """Văn bản chuẩn, góc nghiêng và tin nguồn của tập ghi trong run_status (xem resolve_dataset)."""
+    config = status.get("config", {})
+    if not config.get("dataset"):
+        raise ValueError("run_status.json has no config.dataset, so the reference texts are unknown")
+    return read_references(resolve_dataset(config["dataset"], data_root), config.get("references"))
+
+
+def check_references(run_name: str, status: dict, rows, references: dict, data_root=DATA_ROOT) -> None:
+    """Dừng nếu văn bản chuẩn đọc được không phải bản đã dùng để chấm lượt chạy này."""
+    expected = status.get("manifest_sha256")
+    manifest = resolve_dataset(status["config"]["dataset"], data_root) / "manifest.json"
+    if expected and manifest.is_file() and hashlib.sha256(manifest.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"{run_name}: manifest.json differs from the one used for this run (SHA-256)")
+    differ = [row["image_id"] for row in rows if row.get("reference_chars") and (
+        row["image_id"] not in references
+        or len(normalize_for_cer(references[row["image_id"]])) != int(row["reference_chars"]))]
+    if differ:
+        raise ValueError(f"{run_name}: reference text missing or different from the scored run for "
+                         f"{len(differ)} image(s): {', '.join(differ[:5])}")
 
 
 def difference_ci(rows, kind_a, kind_b, groups=None, n_resamples=1000, seed=42):
@@ -200,7 +242,7 @@ def angle_table(rows, angles) -> pd.DataFrame:
     return frame
 
 
-def load_runs(runs) -> tuple[list, list, dict, dict, dict]:
+def load_runs(runs, data_root=DATA_ROOT) -> tuple[list, list, dict, dict, dict]:
     """Gộp các lượt chạy đã hoàn tất: (dòng, mô tả từng lượt, văn bản chuẩn, góc nghiêng, tin nguồn)."""
     rows, sources, references, angles, groups = [], [], {}, {}, {}
     for run in map(Path, runs):
@@ -210,7 +252,8 @@ def load_runs(runs) -> tuple[list, list, dict, dict, dict]:
         with (run / "ocr_outputs.csv").open(encoding="utf-8", newline="") as handle:
             part = list(csv.DictReader(handle))
         rows.extend(part)
-        run_refs, run_angles, run_groups = load_references(status)
+        run_refs, run_angles, run_groups = load_references(status, data_root)
+        check_references(run.name, status, part, run_refs, data_root)
         references.update(run_refs)
         angles.update(run_angles)
         groups.update(run_groups)
@@ -253,8 +296,10 @@ def main(argv=None) -> int:
     parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
     parser.add_argument("--with-notes", action="store_true",
                         help="Add the written commentary and error examples of the 12/11/2026 B7 runs")
+    parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
+                        help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
     args = parser.parse_args(argv)
-    rows, sources, references, angles, groups = load_runs(args.runs)
+    rows, sources, references, angles, groups = load_runs(args.runs, args.data_root)
     text = build_report(rows, sources, references, angles, notes=args.with_notes, groups=groups)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")

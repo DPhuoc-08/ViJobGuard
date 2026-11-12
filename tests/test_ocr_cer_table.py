@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from src.ocr.cer_table import (angle_table, cer_by_image_type, difference_ci, load_references, main,
-                                order_free_error)
+from src.ocr.cer_table import (angle_table, cer_by_image_type, difference_ci, load_references, load_runs, main,
+                                order_free_error, resolve_dataset)
 
 
 def row(image_id, kind, chars, edits, bare, pipeline="vietocr:vgg_transformer"):
@@ -28,12 +28,22 @@ def test_mean_and_median_are_per_image_while_corpus_cer_pools_characters():
     assert table.loc["real", "images"] == 1          # the image without a transcript is not scored
 
 
-def write_run(folder, rows, status="completed"):
+def write_references(folder, rows):
+    """Văn bản chuẩn tự tạo có đúng số ký tự đã chấm (reference_chars) của từng dòng."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for r in rows:
+        if r.get("reference_chars"):
+            (folder/f"{r['image_id']}.txt").write_text("x" * int(r["reference_chars"]), encoding="utf-8")
+    return folder
+
+
+def write_run(folder, rows, status="completed", dataset=None, **extra):
     folder.mkdir()
+    dataset = write_references(folder.parent/f"{folder.name}_refs", rows) if dataset is None else dataset
     (folder/"run_status.json").write_text(json.dumps(dict(
-        status=status, image_count=len({r["image_id"] for r in rows}),
-        versions=dict(paddleocr="3.7.0", vietocr="0.3.13"))), encoding="utf-8")
-    fields = list(dict.fromkeys(key for r in rows for key in r))
+        status=status, image_count=len({r["image_id"] for r in rows}), config=dict(dataset=str(dataset)),
+        versions=dict(paddleocr="3.7.0", vietocr="0.3.13"), **extra)), encoding="utf-8")
+    fields = list(dict.fromkeys([*(key for r in rows for key in r), "text"]))   # run_ocr luôn ghi cột text
     with (folder/"ocr_outputs.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, restval="")
         writer.writeheader()
@@ -77,7 +87,41 @@ def test_references_come_from_the_manifest_or_from_text_files_next_to_images(tmp
     (plain/"real_001.png").write_bytes(b"x")
     (plain/"real_001.txt").write_text("Lương 8 triệu", encoding="utf-8")
     assert load_references(dict(config=dict(dataset=str(plain)))) == ({"real_001": "Lương 8 triệu"}, {}, {})
-    assert load_references(dict()) == ({}, {}, {})
+
+
+def test_dataset_recorded_on_another_machine_is_found_under_the_local_data_root(tmp_path):
+    local = tmp_path/"repo"/"data"/"ocr_pairs"
+    (local/"real"/"originals").mkdir(parents=True)
+    (local/"real"/"originals"/"real_001.txt").write_text("Lương 8 triệu", encoding="utf-8")
+    recorded = "/home/someone/ViJobGuard/data/ocr_pairs/real/originals"
+    assert resolve_dataset(recorded, local) == local/"real"/"originals"
+    refs, _, _ = load_references(dict(config=dict(dataset=recorded)), local)
+    assert refs == {"real_001": "Lương 8 triệu"}
+
+
+def test_missing_reference_data_stops_with_a_clear_error_instead_of_a_different_table(tmp_path):
+    with pytest.raises(FileNotFoundError, match="--data-root"):
+        load_references(dict(config=dict(dataset="/home/someone/data/ocr_pairs/real/originals")), tmp_path)
+    with pytest.raises(ValueError, match="config.dataset"):
+        load_references(dict(config={}), tmp_path)
+    write_run(tmp_path/"run", ROWS[3:], dataset=tmp_path/"missing")
+    with pytest.raises(FileNotFoundError, match="reference"):
+        main([str(tmp_path/"run"), "--figures-dir", str(tmp_path/"figures"), "--data-root", str(tmp_path)])
+    assert not (tmp_path/"figures"/"B7_cer.md").exists()
+
+
+def test_reference_text_or_manifest_that_differs_from_the_run_is_rejected(tmp_path):
+    refs = write_references(tmp_path/"refs", ROWS[3:])
+    (refs/"r1.txt").write_text("x" * 49, encoding="utf-8")          # 49 ký tự, lượt chạy đã chấm 50
+    write_run(tmp_path/"edited", ROWS[3:], dataset=refs)
+    with pytest.raises(ValueError, match="r1"):
+        load_runs([tmp_path/"edited"], tmp_path)
+    rendered = write_references(tmp_path/"rendered", ROWS[:1])
+    (rendered/"manifest.json").write_text(json.dumps([dict(image_id="a", ground_truth_path="a.txt")]),
+                                          encoding="utf-8")
+    write_run(tmp_path/"rerendered", ROWS[:1], dataset=rendered, manifest_sha256="0" * 64)
+    with pytest.raises(ValueError, match="manifest"):
+        load_runs([tmp_path/"rerendered"], tmp_path)
 
 
 def test_noisy_pages_are_grouped_by_absolute_rotation_angle():
