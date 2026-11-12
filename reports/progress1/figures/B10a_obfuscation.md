@@ -39,7 +39,7 @@ Rules in `src/features/obfuscation.py`. Vocabulary for inserted characters: 1727
 
 ## Precision
 
-Precision on 20 randomly sampled flagged train posts (seed 42) read by hand: 20/20 = 100%. Reader: assistant (pending confirmation by Đạt). Categories in the sample: {'styled': 17, 'split_digits': 2, 'homoglyph,styled': 1}. A yes means the flagged span really has a pattern listed in #48; it does not judge whether the poster meant to evade a filter.
+Precision on 20 randomly sampled flagged train posts (seed 42) read by hand: 20/20 = 100%. Reader: assistant proposed; Đạt reviewed and confirmed all 20 judgements on 12/11/2026. Categories in the sample: {'styled': 17, 'split_digits': 2, 'homoglyph,styled': 1}. A yes means the flagged span really has a pattern listed in #48; it does not judge whether the poster meant to evade a filter.
 
 ## Nhận xét
 
