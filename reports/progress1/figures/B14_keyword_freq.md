@@ -72,45 +72,45 @@ Fields: title, body, benefit. Words from VnCoreNLP segmentation after P0, counte
 | xin việc | 499 | 5.9 |
 | nơi làm_việc | 478 | 5.7 |
 
-## Top 15 unigrams per label (% of posts in that label)
+## Top 15 unigrams per label (posts and % of posts in that label)
 
-| # | clean | warning | seeding |
-|---|---|---|---|
-| 1 | tuyển (70,6%) | lương (63,8%) | lương (78,9%) |
-| 2 | lương (62,4%) | tuyển (61,3%) | tuyển (71,9%) |
-| 3 | làm_việc (57,8%) | làm_việc (56,6%) | tháng (68,1%) |
-| 4 | cần (55,5%) | cần (55,5%) | làm_việc (68,0%) |
-| 5 | yêu_cầu (54,6%) | làm (52,1%) | công_việc (65,6%) |
-| 6 | nhân_viên (53,2%) | công_việc (50,3%) | yêu_cầu (63,7%) |
-| 7 | công_việc (51,6%) | tháng (49,2%) | hàng (58,2%) |
-| 8 | tháng (48,0%) | hàng (48,6%) | nhân_viên (57,9%) |
-| 9 | làm (45,7%) | liên_hệ (47,9%) | cần (56,2%) |
-| 10 | thời_gian (44,8%) | nhân_viên (46,5%) | thời_gian (56,1%) |
-| 11 | hàng (44,2%) | yêu_cầu (45,8%) | thưởng (51,7%) |
-| 12 | liên_hệ (38,2%) | kinh_nghiệm (40,3%) | làm (49,9%) |
-| 13 | kinh_nghiệm (36,9%) | thời_gian (39,5%) | liên_hệ (49,2%) |
-| 14 | tuổi (35,6%) | ngày (38,7%) | ngày (48,5%) |
-| 15 | thưởng (35,0%) | việc (36,8%) | bhxh (47,2%) |
+| # | clean | clean posts | clean % | warning | warning posts | warning % | seeding | seeding posts | seeding % |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | tuyển | 2579 | 70.6 | lương | 1766 | 63.8 | lương | 1591 | 78.9 |
+| 2 | lương | 2279 | 62.4 | tuyển | 1697 | 61.3 | tuyển | 1450 | 71.9 |
+| 3 | làm_việc | 2111 | 57.8 | làm_việc | 1566 | 56.6 | tháng | 1372 | 68.1 |
+| 4 | cần | 2027 | 55.5 | cần | 1537 | 55.5 | làm_việc | 1370 | 68.0 |
+| 5 | yêu_cầu | 1995 | 54.6 | làm | 1442 | 52.1 | công_việc | 1323 | 65.6 |
+| 6 | nhân_viên | 1945 | 53.2 | công_việc | 1391 | 50.3 | yêu_cầu | 1284 | 63.7 |
+| 7 | công_việc | 1884 | 51.6 | tháng | 1362 | 49.2 | hàng | 1173 | 58.2 |
+| 8 | tháng | 1753 | 48.0 | hàng | 1344 | 48.6 | nhân_viên | 1168 | 57.9 |
+| 9 | làm | 1669 | 45.7 | liên_hệ | 1326 | 47.9 | cần | 1132 | 56.2 |
+| 10 | thời_gian | 1637 | 44.8 | nhân_viên | 1288 | 46.5 | thời_gian | 1131 | 56.1 |
+| 11 | hàng | 1614 | 44.2 | yêu_cầu | 1267 | 45.8 | thưởng | 1042 | 51.7 |
+| 12 | liên_hệ | 1397 | 38.2 | kinh_nghiệm | 1116 | 40.3 | làm | 1005 | 49.9 |
+| 13 | kinh_nghiệm | 1348 | 36.9 | thời_gian | 1093 | 39.5 | liên_hệ | 992 | 49.2 |
+| 14 | tuổi | 1302 | 35.6 | ngày | 1072 | 38.7 | ngày | 978 | 48.5 |
+| 15 | thưởng | 1279 | 35.0 | việc | 1017 | 36.8 | bhxh | 952 | 47.2 |
 
-## Top 15 bigrams per label (% of posts in that label)
+## Top 15 bigrams per label (posts and % of posts in that label)
 
-| # | clean | warning | seeding |
-|---|---|---|---|
-| 1 | cần tuyển (33,6%) | cần tuyển (29,8%) | cần tuyển (35,4%) |
-| 2 | bán hàng (24,3%) | bán hàng (23,5%) | thời_gian làm_việc (32,0%) |
-| 3 | thời_gian làm_việc (22,9%) | thời_gian làm_việc (19,7%) | bán hàng (31,0%) |
-| 4 | tuyển nhân_viên (22,4%) | đi làm (17,5%) | lương tháng (24,4%) |
-| 5 | mô_tả công_việc (12,9%) | tuyển nhân_viên (14,6%) | tuyển nhân_viên (19,9%) |
-| 6 | nhân_viên bán (11,5%) | nhận việc (14,6%) | tuyển gấp (18,1%) |
-| 7 | xoay ca (10,5%) | mức lương (13,0%) | mô_tả công_việc (17,0%) |
-| 8 | lương tháng (10,2%) | giao hàng (12,1%) | đi làm (15,6%) |
-| 9 | đi làm (9,1%) | tuyển gấp (11,7%) | tăng lương (15,5%) |
-| 10 | tăng lương (9,1%) | làm ngay (11,5%) | mức lương (14,3%) |
-| 11 | mức lương (8,2%) | lương tháng (11,1%) | sắp_xếp hàng_hoá (13,0%) |
-| 12 | độ tuổi (8,0%) | xoay ca (10,7%) | nhận việc (12,6%) |
-| 13 | yêu_cầu kinh_nghiệm (7,9%) | nhân_viên bán (9,9%) | nhân_viên bán (12,1%) |
-| 14 | môi_trường làm_việc (7,5%) | phụ kho (9,7%) | làm ngay (11,9%) |
-| 15 | thử việc (7,1%) | nơi làm_việc (9,4%) | liên_hệ trực_tiếp (11,9%) |
+| # | clean | clean posts | clean % | warning | warning posts | warning % | seeding | seeding posts | seeding % |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | cần tuyển | 1228 | 33.6 | cần tuyển | 825 | 29.8 | cần tuyển | 713 | 35.4 |
+| 2 | bán hàng | 889 | 24.3 | bán hàng | 650 | 23.5 | thời_gian làm_việc | 646 | 32.0 |
+| 3 | thời_gian làm_việc | 836 | 22.9 | thời_gian làm_việc | 545 | 19.7 | bán hàng | 625 | 31.0 |
+| 4 | tuyển nhân_viên | 817 | 22.4 | đi làm | 483 | 17.5 | lương tháng | 491 | 24.4 |
+| 5 | mô_tả công_việc | 471 | 12.9 | tuyển nhân_viên | 405 | 14.6 | tuyển nhân_viên | 401 | 19.9 |
+| 6 | nhân_viên bán | 422 | 11.5 | nhận việc | 403 | 14.6 | tuyển gấp | 364 | 18.1 |
+| 7 | xoay ca | 385 | 10.5 | mức lương | 360 | 13.0 | mô_tả công_việc | 342 | 17.0 |
+| 8 | lương tháng | 371 | 10.2 | giao hàng | 335 | 12.1 | đi làm | 315 | 15.6 |
+| 9 | đi làm | 334 | 9.1 | tuyển gấp | 325 | 11.7 | tăng lương | 312 | 15.5 |
+| 10 | tăng lương | 333 | 9.1 | làm ngay | 319 | 11.5 | mức lương | 288 | 14.3 |
+| 11 | mức lương | 301 | 8.2 | lương tháng | 308 | 11.1 | sắp_xếp hàng_hoá | 263 | 13.0 |
+| 12 | độ tuổi | 292 | 8.0 | xoay ca | 295 | 10.7 | nhận việc | 255 | 12.6 |
+| 13 | yêu_cầu kinh_nghiệm | 288 | 7.9 | nhân_viên bán | 274 | 9.9 | nhân_viên bán | 244 | 12.1 |
+| 14 | môi_trường làm_việc | 274 | 7.5 | phụ kho | 269 | 9.7 | làm ngay | 240 | 11.9 |
+| 15 | thử việc | 261 | 7.1 | nơi làm_việc | 261 | 9.4 | liên_hệ trực_tiếp | 240 | 11.9 |
 
 ## Nhận xét
 

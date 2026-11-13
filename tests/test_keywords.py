@@ -40,4 +40,17 @@ def test_top_tables_give_share_of_posts_in_each_group():
     assert top["term"].tolist() == ["lương", "tuyển"]
     assert top["%"].tolist() == [75.0, 25.0]
     side = side_by_side(table, n_docs, 1)
-    assert side.loc[1].tolist() == ["lương (100,0%)", "thưởng (100,0%)", "lương (100,0%)"]
+    assert list(side.columns) == ["clean", "clean posts", "clean %", "warning", "warning posts", "warning %",
+                                  "seeding", "seeding posts", "seeding %"]
+    assert side.loc[1].tolist() == ["lương", 2, 100.0, "thưởng", 1, 100.0, "lương", 1, 100.0]
+
+
+def test_side_by_side_counts_match_label_columns_of_df_table():
+    labels = pd.Series(["clean", "clean", "clean", "warning", "seeding"])
+    table = df_table([{"lương"}, {"lương", "tuyển"}, {"tuyển"}, {"tuyển"}, {"lương"}], labels)
+    n_docs = pd.Series({"all": 5, "clean": 3, "warning": 1, "seeding": 1})
+    side = side_by_side(table, n_docs, 2)
+    for lab in ("clean", "warning", "seeding"):
+        for _, row in side.iterrows():
+            assert row[f"{lab} posts"] == table.loc[row[lab], lab]
+            assert row[f"{lab} %"] == round(table.loc[row[lab], lab] / n_docs[lab] * 100, 1)

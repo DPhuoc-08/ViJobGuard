@@ -82,12 +82,14 @@ def top_table(table: pd.DataFrame, n_docs: pd.Series, column: str, k: int) -> pd
 
 
 def side_by_side(table: pd.DataFrame, n_docs: pd.Series, k: int) -> pd.DataFrame:
-    """Top k của từng nhãn, đặt cạnh nhau: ô dạng "từ (x%)"."""
-    cols = {}
+    """Top k của từng nhãn, đặt cạnh nhau; mỗi nhãn 3 cột: từ, số tin, % trên số tin của nhãn đó."""
+    parts = []
     for lab in LABEL_ORDER:
         t = top_table(table, n_docs, lab, k)
-        cols[lab] = [f"{w} ({p:.1f}%)".replace(".", ",") for w, p in zip(t["term"], t["%"])]
-    out = pd.DataFrame(cols, index=range(1, k + 1))
+        t.columns = [lab, f"{lab} posts", f"{lab} %"]
+        parts.append(t)
+    out = pd.concat(parts, axis=1)
+    out.index = range(1, k + 1)
     out.index.name = "#"
     return out
 
@@ -110,9 +112,9 @@ if __name__ == "__main__":
             md_table(top_table(uni, n_docs, "all", TOP_ALL).set_index("term")),
             f"\n## Top {TOP_ALL} bigrams, all labels\n\n",
             md_table(top_table(bi, n_docs, "all", TOP_ALL).set_index("term")),
-            f"\n## Top {TOP_LABEL} unigrams per label (% of posts in that label)\n\n",
+            f"\n## Top {TOP_LABEL} unigrams per label (posts and % of posts in that label)\n\n",
             md_table(side_by_side(uni, n_docs, TOP_LABEL)),
-            f"\n## Top {TOP_LABEL} bigrams per label (% of posts in that label)\n\n",
+            f"\n## Top {TOP_LABEL} bigrams per label (posts and % of posts in that label)\n\n",
             md_table(side_by_side(bi, n_docs, TOP_LABEL)),
             "\n## Nhận xét\n\n", NOTES]
     (FIGURES_DIR / "B14_keyword_freq.md").write_text("".join(text), encoding="utf-8")
