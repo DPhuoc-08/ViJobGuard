@@ -23,16 +23,18 @@ Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViR
 - **Đầu vào là ảnh (OCR):** văn bản OCR không có tên trường. App đưa toàn bộ văn bản OCR vào trường `body`, các trường
   khác để trống, rồi gọi cùng `build_text()` → `risk.py`. Các đặc trưng từ khóa (mục 4–9) vẫn dùng được. Riêng cờ
   thiếu trường (mục 3) **không áp dụng** cho tin từ ảnh, vì mọi trường ngoài `body` đều trống do cách nhập chứ không
-  phải do tin thiếu thông tin. `risk.py` nhận tham số `structured: bool` (mặc định `True`); khi `False` thì các cột
-  thiếu trường trả về `NaN`.
+  phải do tin thiếu thông tin. **Đề xuất (chưa chốt, Hiệp và Phúc thống nhất ở #35):** `risk.py` nhận tham số
+  `structured: bool` (mặc định `True`); khi `False` thì các cột thiếu trường trả về `NaN`.
 
 ## 2. Chuẩn hóa trước khi so khớp
 
 Từ khóa được so trên một bản **gấp** (fold) của `text_base`, tạo bằng cách xử lý **từng ký tự** của văn bản gốc:
 
 1. `đ`, `Đ` → `d`;
-2. viết thường, tách dấu (NFKD) và **bỏ mọi dấu ghép** (`ế` → `e`, `𝐊` → `k`, `𝐞̂̉` → `e`);
-3. ghi lại, với mỗi ký tự của bản gấp, vị trí của ký tự gốc sinh ra nó (bảng ánh xạ `pos`).
+2. tách dấu (NFKD) và **bỏ mọi dấu ghép** (`ế` → `e`, `𝐊` → `K`, `𝐞̂̉` → `e`);
+3. **sau đó** mới viết thường (`K` → `k`). Thứ tự này bắt buộc: chữ kiểu viết hoa như `𝐓` không có dạng chữ thường,
+   nên nếu viết thường trước thì NFKD trả về `T` hoa và `𝐓𝐮𝐲𝐞̂̉𝐧` không khớp `tuyen`;
+4. ghi lại, với mỗi ký tự của bản gấp, vị trí của ký tự gốc sinh ra nó (bảng ánh xạ `pos`).
 
 Bản gấp có thể ngắn hơn văn bản gốc (dấu ghép rời bị bỏ), nên vị trí một lần khớp được đổi về văn bản gốc qua `pos`:
 `start = pos[m.start()]`, `end = pos[m.end() - 1] + 1`, rồi nới `end` qua các dấu ghép đứng ngay sau. Vị trí này cần
@@ -40,6 +42,11 @@ cho `risk_sentences` (mục 10) và #29. Nhờ bước này, một mẫu bắt �
 `TUYỂN GẤP`, `tuyen gap`, `𝐓𝐮𝐲𝐞̂̉𝐧 𝐠𝐚̂́𝐩` đều thành `tuyen gap` (đã thử ngày 13/11). Mọi regex dưới đây viết ở **dạng
 gấp** (không dấu, chữ thường) và dùng ranh giới từ `\b`. Viết tắt được liệt kê trực tiếp trong mẫu (`cccd`, `cmnd`,
 `gplx`, `zl`, `ib`).
+
+**Cách đọc các regex nhiều dòng ở mục 4–9:** ghép các dòng bằng cách bỏ ký tự xuống dòng và khoảng trắng thụt lề ở
+đầu mỗi dòng; mọi khoảng trắng còn lại **bên trong** một cụm là một dấu cách thật (`tuyen gap` khớp "tuyen gap"). Không
+biên dịch nguyên văn bằng `re.X`/`re.VERBOSE`, vì cờ này bỏ cả dấu cách trong cụm (`tuyen gap` thành `tuyengap`).
+`risk.py` viết mẫu ở dạng `re.VERBOSE` nhưng thoát mọi dấu cách trong cụm (`tuyen\ gap`), nên cho cùng kết quả.
 
 Chữ bị che giấu cố ý (`z.a.l.o`, `0 9 1 2…`, `T.U.Y.Ể.N`) **không** thuộc `risk.py`; chúng do `obfuscation.py` (#48)
 đếm riêng (mục 11).
@@ -140,7 +147,7 @@ lách bộ lọc (`z.a.l.o`, `Z@lo`) thuộc `obfuscation.py`.
 | **Kiểu** | Số đếm |
 | **Khớp** | "**TUYỂN GẤP** 5 bạn, **đi làm ngay** trong tuần." (2 lần); "**Chỉ còn** 2 suất, **nhanh tay** đăng ký." (2 lần) |
 | **Không khớp** | "Công việc ổn định lâu dài, có lộ trình thăng tiến." |
-| **Nguồn gốc** | "tuyển nhanh", "đi làm ngay": **phần phân tích lỗi của ViReCAX** (mục 6 của paper; các dấu hiệu tinh tế mà mô hình bỏ sót, xem `B10_novelty_signals.md`). "hôm nay", "chỉ còn", "nhanh tay", "tuyển gấp": danh sách trong #35. "cần gấp", "vào làm ngay", "nhận việc ngay", "số lượng có hạn": nhóm tự đề xuất, cùng loại |
+| **Nguồn gốc** | "tuyển nhanh", "đi làm ngay": **phần phân tích lỗi của ViReCAX** (mục 6 của paper; các dấu hiệu tinh tế mà mô hình bỏ sót, xem `reports/progress1/figures/B10_novelty_signals.md` của #50, hiện chỉ có trên nhánh `feature/b10-signals`). "hôm nay", "chỉ còn", "nhanh tay", "tuyển gấp": danh sách trong #35. "cần gấp", "vào làm ngay", "nhận việc ngay", "số lượng có hạn": nhóm tự đề xuất, cùng loại |
 
 ```
 \b(?:tuyen gap|can gap|gap gap|tuyen nhanh|di lam ngay|vao lam ngay|nhan viec ngay|lam ngay
@@ -212,3 +219,4 @@ Mục đích: bắt mẫu khớp nhầm hàng loạt, **không** dùng để ch�
 |---|---|---|
 | v0 | 13/11/2026 | Bản đầu: 19 cờ thiếu trường + `n_missing`, 6 nhóm từ khóa, quy tắc phủ định cho `fee_request`, chuẩn hóa bỏ dấu kèm bảng ánh xạ vị trí, quyết định 1 |
 | v0 | 13/11/2026 | Khi cài đặt `risk.py` (#35): ghi rõ quy tắc tách câu ở mục 10 (dấu chấm giữa số, "TP.HCM" không cắt câu). Từ khóa không đổi |
+| v0 | 13/11/2026 | Sửa theo review #34: thứ tự chuẩn hóa ở mục 2 (NFKD, bỏ dấu ghép, rồi mới viết thường); cách ghép regex nhiều dòng; `structured=False` ghi là đề xuất; nguồn B10 ghi rõ nhánh. Từ khóa và số liệu mục 12 không đổi |
