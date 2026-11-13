@@ -170,7 +170,9 @@ Trả về danh sách các câu có ít nhất một tín hiệu từ khóa (m�
 vị trí ký tự bắt đầu và kết thúc trên `text_base` gốc, nội dung câu, và tên các đặc trưng khớp trong câu.
 
 - **Tách câu:** cắt tại `.`, `!`, `?`, xuống dòng, và tại dấu phân cách trường `" | "`. Một câu không bao giờ vượt qua
-  ranh giới hai trường.
+  ranh giới hai trường. `.`, `!`, `?` chỉ là ranh giới khi đứng trước khoảng trắng hoặc cuối văn bản, để
+  `15.000.000`, `TP.HCM`, `zalo.me` không bị cắt giữa chừng; dấu kết câu thuộc về câu đứng trước nó.
+- Một lần khớp thuộc câu chứa ký tự đầu của nó. Trên train v2, cả 6.401 lần khớp đều nằm trọn trong một câu.
 - Cờ thiếu trường không tạo câu (chúng không nằm trong một câu nội dung).
 - #29 đổi `(start, end)` sang vị trí token PhoBERT để biết câu có nằm sau token thứ 256 không.
 
@@ -209,3 +211,4 @@ Mục đích: bắt mẫu khớp nhầm hàng loạt, **không** dùng để ch�
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | v0 | 13/11/2026 | Bản đầu: 19 cờ thiếu trường + `n_missing`, 6 nhóm từ khóa, quy tắc phủ định cho `fee_request`, chuẩn hóa bỏ dấu kèm bảng ánh xạ vị trí, quyết định 1 |
+| v0 | 13/11/2026 | Khi cài đặt `risk.py` (#35): ghi rõ quy tắc tách câu ở mục 10 (dấu chấm giữa số, "TP.HCM" không cắt câu). Từ khóa không đổi |
