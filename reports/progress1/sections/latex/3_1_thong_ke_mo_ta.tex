@@ -1,0 +1,90 @@
+% Mục 3.1 cho báo cáo chung (Prism ML-Progress), bản LaTeX của reports/progress1/sections/3_1_and_3_4.md (commit dc26e04, đã qua review ở #24).
+% Cần \usepackage{graphicx,booktabs}; hình ở latex/figures/: H2_missing_heatmap.png, H7_attribute_dist.png, H4_salary_jobtype.png.
+% Số liệu: B11_descriptive.md, H2_missing.md, H4_salary_jobtype.md, H4_salary_status.md (reports/progress1/figures/).
+\subsection{Thống kê mô tả}
+
+\subsubsection{Số lượng mẫu, số thuộc tính và dữ liệu thiếu}
+Dữ liệu gốc ViReCAX có 12.054 tin; sau khi loại 629 tin val/test gần trùng với train (mục 2.3), bộ v2 còn 11.425 tin: train 8.437, val 1.000, test 1.988. Mọi thống kê trong mục 3 tính trên train; val và test không dùng cho phân tích. Mỗi tin có 26 thuộc tính gốc: mã tin \texttt{recruitment\_id}, 19 trường đầu vào và 6 cột nhãn (\texttt{label}, \texttt{explanation} và 4 nhãn khía cạnh). Bảng~\ref{tab:b11a-field-types} chia 19 trường đầu vào theo kiểu dữ liệu.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kiểu dữ liệu của 19 trường đầu vào (B11a).}
+\label{tab:b11a-field-types}
+\begin{tabular}{p{0.3\linewidth}p{0.62\linewidth}}\toprule
+Kiểu & Trường \\
+\midrule
+Văn bản tự do & \texttt{title}, \texttt{body}, \texttt{certification}, \texttt{benefit}, \texttt{company\_name} \\
+Phân loại, ít giá trị (4--8) & \texttt{experience}, \texttt{education}, \texttt{contact\_type}, \texttt{salary\_type}, \texttt{gender} \\
+Phân loại, nhiều giá trị & \texttt{location} (393 giá trị, mức quận/huyện), \texttt{job\_type} (đa lựa chọn, 27 nhóm ngành) \\
+Số & \texttt{vacancy}, \texttt{min\_age}, \texttt{max\_age} \\
+Lương dạng chuỗi & \texttt{min\_salary}, \texttt{max\_salary} (đổi về triệu đồng/tháng bằng \texttt{salary.py}) \\
+Đã được ViReCAX che & \texttt{phone}, \texttt{contact\_name} \\
+\bottomrule\end{tabular}
+\end{table}
+Chỉ 5 trong 19 trường là văn bản tự do; 14 trường còn lại có cấu trúc nhưng thuộc nhiều kiểu khác nhau, và lương được lưu dạng chuỗi chứ không phải số. Mô hình văn bản đọc cả 19 trường qua văn bản ghép, còn khi tách thành đặc trưng riêng thì mỗi kiểu cần một cách mã hóa: biến số đưa về thang đo phù hợp, trường phân loại mã hóa one-hot, \texttt{job\_type} tách thành 27 nhóm, lương đọc qua \texttt{salary.py}.
+
+Ở đây ``thiếu'' là ô trống sau khi làm sạch; các giá trị như ``Không yêu cầu'', ``Khác'' tính là có điền. 18,2\% ô của 19 trường đầu vào bị trống và 90,0\% tin trống ít nhất một trường; 6 cột nhãn không trống ô nào. Bốn trường không bao giờ trống: \texttt{title}, \texttt{body}, \texttt{location}, \texttt{phone}; \texttt{contact\_name} chỉ trống ở 1 tin. Hình~\ref{fig:h2-missing} cho tỉ lệ ô trống của từng trường theo nhãn. Hồi quy logistic chỉ dùng 19 cờ ``trường có trống không'' đạt Macro F1 0,478 (CV 5-fold), so với 0,201 của cách đoán lớp đa số.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/H2_missing_heatmap.png}
+\caption{Tỉ lệ ô trống (\%) của 19 trường theo nhãn, train (H2).}
+\label{fig:h2-missing}
+\end{figure}
+Hình cho thấy hai kiểu thiếu: \texttt{certification}, \texttt{benefit}, \texttt{vacancy} trống ở hơn một nửa số tin của cả ba nhãn, còn lương, tuổi, tên công ty và học vấn trống nhiều hơn hẳn ở WARNING (chênh 17--30 điểm phần trăm so với CLEAN), trong khi CLEAN và SEEDING gần bằng nhau. Vì việc thiếu trường mang tín hiệu của nhãn, nhóm không điền giá trị giả mà giữ dấu ``(trống)'' trong văn bản ghép để mô hình thấy được tín hiệu này. Ở Tuần 7, nhóm sẽ kiểm tra mô hình có dựa quá nhiều vào dấu này không, bằng cách điền thử một trường đang trống rồi xem dự đoán đổi ra sao.
+
+\subsubsection{Các biến số}
+Ba biến số đọc bằng \texttt{pd.to\_numeric}; lương thấp và lương cao do \texttt{salary.py} đổi về triệu đồng/tháng. Phương sai là phương sai mẫu (chia $n-1$); $Q_1$, $Q_3$ nội suy tuyến tính; IQR $= Q_3 - Q_1$.
+
+Bảng~\ref{tab:b11b-numeric} có hai cột tỉ lệ thiếu khác nhau: ``\% trống'' là ô trống, cùng định nghĩa với Hình~\ref{fig:h2-missing}; ``\% không có giá trị'' là ô trống \emph{hoặc} có điền nhưng không đọc ra được số. Hai cột chênh nhau vì: 3 ô \texttt{vacancy} ghi số tiền (``7.500.000'') chứ không phải số người; 63 tin có điền \texttt{min\_salary} nhưng không đọc được lương thấp, gồm 41 tin lương không đọc được (chủ yếu số trần 100--999 theo tháng, không rõ nghìn hay triệu) và 22 tin ghi số trần kiểu ``900'' cạnh lương cao vài triệu nên chỉ đọc được mức cao. Thống kê mô tả tính trên các tin có giá trị.
+
+Phân bố của các biến lệch về phía giá trị lớn. 147 tin ghi \texttt{vacancy} trên 30 người, trong đó 5 tin ghi 999; bỏ 5 tin này thì variance của \texttt{vacancy} giảm từ 1.850,6 xuống 515,7. Tuổi thường được ghi theo số tròn: trong số tin có ghi tuổi, 52,4\% có tuổi tối thiểu đúng 18 và 75,1\% có tuổi tối đa là bội của 5. Theo nhãn, khi có giá trị thì trung vị lương thấp gần như bằng nhau: 7 / 7,6 / 7,5 triệu cho CLEAN / WARNING / SEEDING.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Thống kê mô tả các biến số, train (B11b). Lương tính bằng triệu đồng/tháng.}
+\label{tab:b11b-numeric}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrrrrrr}\toprule
+Biến & Số giá trị & \% trống & \% không có giá trị & Mean & Median & Variance & Min & Max & $Q_1$ & $Q_3$ & IQR \\
+\midrule
+\texttt{vacancy} (người) & 3.672 & 56,4 & 56,5 & 9,43 & 4 & 1.850,59 & 1 & 999 & 2 & 6 & 4 \\
+\texttt{min\_age} (tuổi) & 6.618 & 21,6 & 21,6 & 19,97 & 18 & 13,17 & 16 & 57 & 18 & 20 & 2 \\
+\texttt{max\_age} (tuổi) & 6.097 & 27,7 & 27,7 & 42,51 & 40 & 131,87 & 18 & 70 & 34 & 55 & 21 \\
+Lương thấp & 7.236 & 13,5 & 14,2 & 7,82 & 7,5 & 19,20 & 0,52 & 70 & 6 & 8,2 & 2,2 \\
+Lương cao & 6.589 & 21,5 & 21,9 & 14,32 & 10 & 487,25 & 0,52 & 500 & 8 & 15 & 7 \\
+\bottomrule\end{tabular}}
+\end{table}
+Các biến số lệch phải và có giá trị nhập sai: \texttt{vacancy} có trung vị 4 nhưng mean 9,43 và max 999, lương cao có trung vị 10 triệu nhưng max 500 triệu, nên trung vị và IQR mô tả dữ liệu đúng hơn mean và variance. Vì vậy khi dùng các biến này làm đặc trưng, nhóm nên đưa về thang log hoặc cắt ngưỡng thay vì dùng giá trị thô.
+
+\subsubsection{Phân bố theo từng thuộc tính}
+Hình~\ref{fig:h7-attributes} vẽ phân bố của 12 thuộc tính: ba biến số (a--c), hai mức lương trên thang log (d--e), năm trường phân loại (f--j) và 10 giá trị nhiều nhất của \texttt{job\_type}, \texttt{location} (k--l). Ngoài các giá trị nêu trong nhận xét: 41,7\% tin yêu cầu kinh nghiệm dưới 1 năm; \texttt{location} là quận/huyện, 63,4\% tin ở TP.HCM và 14,2\% có phần tên bị ViReCAX che (``Quận \textless{}XXX\textgreater{}''). \texttt{job\_type} là trường đa lựa chọn nên được đếm theo chuỗi nguyên văn: 10 chuỗi nhiều nhất chiếm 75,7\% số tin, và tách theo ``;'' thì ``Bán hàng'' tăng từ 1.591 lên 1.625 tin (mục~3.4.4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/H7_attribute_dist.png}
+\caption{Phân bố theo từng thuộc tính, train, 8.437 tin (H7).}
+\label{fig:h7-attributes}
+\end{figure}
+Phần lớn trường phân loại dồn vào một giá trị (88,0\% lương theo tháng, 73,5\% toàn thời gian, 62,2\% không yêu cầu giới tính), và \texttt{education} có 43,0\% ``Khác'' cùng 25,1\% trống, nên hơn hai phần ba số tin không cho biết trình độ. Các giá trị hiếm như ``Thực tập'' (10 tin) quá ít để mô hình học riêng, và \texttt{job\_type} phải tách thành 27 nhóm trước khi dùng làm đặc trưng.
+
+Hình~\ref{fig:h4-salary-jobtype} so lương và ngành nghề giữa ba nhãn. Lương ở đây là lương trung điểm (trung bình hai mức đọc được), triệu đồng/tháng; ``không có lương'' là tin không đọc được mức lương nào. WARNING và SEEDING có nhiều tin lương rất cao hơn CLEAN: trung điểm từ 30 triệu chiếm 4,7\% và 3,3\% số tin có lương, so với 1,1\% ở CLEAN. Tỉ lệ nhãn khác nhau theo ngành: ``Lái xe, phụ xe'' có 58,2\% WARNING (52,6\% khi mỗi cụm tin gần trùng chỉ tính một tin, so với 31,6\% của toàn train tính cùng cách); ``Nhân viên Nhà hàng, khách sạn, quán'' có 64,1\% CLEAN (toàn train 43,3\%).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/H4_salary_jobtype.png}
+\caption{Lương và ngành nghề theo nhãn, train (H4).}
+\label{fig:h4-salary-jobtype}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Lương trung điểm theo nhãn, train (triệu đồng/tháng; số liệu của Hình~\ref{fig:h4-salary-jobtype}).}
+\label{tab:h4-salary}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+ & CLEAN & WARNING & SEEDING & Toàn train \\
+\midrule
+Không có lương (\% số tin) & 4,2 & 26,9 & 3,8 & 11,6 \\
+$Q_1$ -- trung vị -- $Q_3$ (tin có lương) & 6,5 -- 8,3 -- 10,5 & 7,75 -- 9,0 -- 12,5 & 8,0 -- 8,7 -- 11,0 & 7,25 -- 8,6 -- 11,0 \\
+\bottomrule\end{tabular}}
+\end{table}
+Mức lương gần như không tách được ba nhãn (trung vị 8,3 / 9,0 / 8,7 triệu), còn việc không có lương thì tách rõ: 26,9\% tin WARNING so với khoảng 4\% ở CLEAN và SEEDING. Vì vậy cờ ``không có lương'' và độ lệch của lương so với trung vị của ngành có thể có ích hơn mức lương thô; ngành chỉ là tín hiệu phụ, vì không ngành nào gần như thuần một nhãn.
