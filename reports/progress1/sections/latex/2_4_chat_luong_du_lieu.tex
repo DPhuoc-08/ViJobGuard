@@ -19,10 +19,10 @@ Nhất quán & Tin trùng, khác nhãn; giá trị ngoài khoảng hợp lệ (B
 Tái lập được & Checksum MD5, seed cố định, lệnh dựng lại bộ chia & \texttt{load\_data()} kiểm tra MD5; \texttt{python -m src.data.split --check} dựng lại v2 và đối chiếu checksum \\
 \bottomrule\end{tabular}
 \end{table}
-Bảng cho thấy bộ dữ liệu không có lỗi nặng ở hai tiêu chí kỹ thuật (rò rỉ và tái lập) sau khi nhóm xử lý, nhưng hai tiêu chí còn lại là giới hạn của dữ liệu: nhãn WARNING/SEEDING không nhất quán và dữ liệu thiếu nhiều. Vì vậy điểm Macro F1 có trần do nhiễu nhãn, và nhóm báo cáo kèm khoảng tin cậy thay vì chỉ một con số.
+Bảng cho thấy bộ dữ liệu không có lỗi nặng ở hai tiêu chí kỹ thuật (rò rỉ và tái lập) sau khi nhóm xử lý, nhưng ba tiêu chí còn lại là giới hạn của dữ liệu: nhãn chỉ đồng thuận ở mức kappa 0,60 (đúng nhãn), nhãn WARNING/SEEDING không nhất quán và dữ liệu thiếu nhiều (đủ thông tin). Vì vậy điểm Macro F1 có trần do nhiễu nhãn, và nhóm báo cáo kèm khoảng tin cậy thay vì chỉ một con số.
 
 \subsubsection{Kiểm tra thủ công: đọc tay các cặp gần trùng}
-Ngưỡng gần trùng không được chọn theo mặc định mà bằng đọc tay. Người chấm đọc từng cặp tin và trả lời ``có phải cùng một tin đăng lại không'', trong hai vòng: vòng 1 chấm 20 cặp có hiện cosine; vòng mù chấm 15 cặp mới ở khoảng $[0{,}5;\ 0{,}8)$ cùng 3 cặp lặp lại, ẩn cosine và mã tin, xáo thứ tự. Tiêu chí: cùng công việc, cùng bên tuyển, và sau khi bỏ phần ``nhãn dán'' (tỉnh, ngày, liên hệ, con số, thứ tự câu) thì là cùng một bài đăng.
+Ngưỡng gần trùng không được chọn theo mặc định mà bằng đọc tay. Người chấm đọc từng cặp tin và trả lời ``có phải cùng một tin đăng lại không'', trong hai vòng: vòng 1 chấm 20 cặp có hiện cosine, lấy ở khoảng $[0{,}8;\ 0{,}95)$, nên khoảng $[0{,}7;\ 0{,}8)$ chỉ có 8 cặp, đều từ vòng mù; vòng mù chấm 15 cặp mới ở khoảng $[0{,}5;\ 0{,}8)$ cùng 3 cặp lặp lại, ẩn cosine và mã tin, xáo thứ tự. Tiêu chí: cùng công việc, cùng bên tuyển, và sau khi bỏ phần ``nhãn dán'' (tỉnh, ngày, liên hệ, con số, thứ tự câu) thì là cùng một bài đăng.
 
 \begin{table}[htbp]
 \centering\small
@@ -46,7 +46,7 @@ Bốn lớp kiểm tra chạy không cần người:
 \begin{itemize}
 \item \textbf{Kiểm tra cấu trúc khi đọc} (\texttt{src/data/load.py}): đủ 26 cột gốc, nhãn chỉ nằm trong \{clean, warning, seeding\}, \texttt{recruitment\_id} không trùng trong một tập và giữa ba tập; vi phạm thì báo lỗi, không đọc tiếp.
 \item \textbf{Checksum} (\texttt{load\_data()} trong \texttt{src/data/split.py}): mỗi lần đọc bộ v2, file được so với \texttt{MD5SUMS}; sai checksum thì dừng, nên không ai vô tình dùng một file đã bị sửa.
-\item \textbf{Bộ test \texttt{pytest}}: các test trong thư mục \texttt{tests/}, gồm test cho đọc dữ liệu, làm sạch, khử trùng lặp, chia tập, dựng văn bản, đặc trưng và đánh giá; test dùng dữ liệu giả nên chạy được mà không cần dữ liệu thật.
+\item \textbf{Bộ test \texttt{pytest}}: các test trong thư mục \texttt{tests/}, gồm test cho đọc dữ liệu, làm sạch, khử trùng lặp, chia tập, dựng văn bản, đặc trưng và đánh giá; phần lớn test dùng dữ liệu giả, còn test đọc dữ liệu (\texttt{tests/test\_load.py}) chạy trên \texttt{data/raw/} và tự bỏ qua nếu máy không có dữ liệu.
 \item \textbf{Lệnh dựng lại dữ liệu} (\texttt{docs/data\_card.md}): \texttt{python -m src.data.split --check} dựng lại bộ chia từ \texttt{data/raw/} (khoảng 1 phút) và đối chiếu với checksum đã đóng băng; kết quả là ``Rebuilt v2 matches the frozen checksums'' hoặc danh sách file lệch.
 \end{itemize}
 Các kiểm tra này chặn ba loại lỗi: file sai cấu trúc hoặc nhãn lạ, file bị sửa sau khi đóng băng, và kết quả không dựng lại được. Chúng không phát hiện được lỗi nội dung như nhãn không nhất quán hay giá trị bất thường, nên phần đó được xử lý riêng bằng đọc tay (mục 2.4.2) và đánh dấu ở B13 (mục 3.4).
