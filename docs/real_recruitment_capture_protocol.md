@@ -1,7 +1,10 @@
 # Quy trình chụp và kiểm tra ảnh tuyển dụng thật
 
-Quy trình này dùng khi thêm hoặc thay ảnh trong bộ `real_001`–`real_030` của
-[#43](https://github.com/DPhuoc-08/ViJobGuard/issues/43). Mô tả bộ ảnh hiện hành nằm
+Quy trình này dùng khi thêm hoặc thay ảnh trong bộ `real_001`–`real_300` của
+[#43](https://github.com/DPhuoc-08/ViJobGuard/issues/43): 30 ảnh `real_001`–`real_030`
+đã duyệt ở PR #83 và 270 ảnh `real_031`–`real_300` bổ sung ngày 14/11/2026 theo
+[yêu cầu nâng lên 300 ảnh](https://github.com/DPhuoc-08/ViJobGuard/issues/43#issuecomment-6846363883).
+30 ảnh đầu được giữ nguyên ID, file và dòng metadata. Mô tả bộ ảnh hiện hành nằm
 ở [real_recruitment_images_collection.md](real_recruitment_images_collection.md).
 
 ## 1. Chọn tin và chụp
@@ -14,8 +17,16 @@ Quy trình này dùng khi thêm hoặc thay ảnh trong bộ `real_001`–`real_
 3. Giữ nguyên file ảnh chụp: không cắt, không chỉnh sửa, không đổi tên. Tên mặc định
    của công cụ chụp (ví dụ `Screenshot From 2026-11-10 18-45-01.png`) chính là bằng
    chứng về thời điểm chụp.
-4. Mỗi tin chụp một ảnh. Nếu một tin phải chụp nhiều khung thì các khung dùng chung
-   `source_group_id` để không bị đếm thành nhiều tin độc lập.
+4. Mỗi tin chụp một ảnh và 300 ảnh là 300 tin khác nhau: `source_url` không được trùng,
+   kể cả với 30 ảnh cũ. Một tin đăng lại ở nhiều nhóm/trang chỉ chụp một lần; trước khi
+   nhận ảnh, so cả tiêu đề tin để bỏ tin trùng dưới URL khác.
+5. Chụp bằng trình duyệt tự động cũng được tính là ảnh chụp màn hình mới
+   (`capture_method = browser_screenshot`), miễn là trình duyệt thật sự mở nguồn lúc chụp:
+   ghi thời điểm bắt đầu/kết thúc, công cụ và kích thước khung trong record JSON, lưu
+   kèm HTML của trang lúc chụp. Khi đó tên file gốc là mã chụp tạm (ví dụ `cap_017.png`),
+   ghi ở cột `source_original_filename`.
+6. Với bài Facebook, khung chụp dừng ngay trên phần bình luận (thu chiều cao cửa sổ),
+   để ảnh không chứa bình luận.
 
 ## 2. Ghi link ngay khi chụp
 
@@ -55,7 +66,7 @@ Các cột bắt buộc là hằng `REQUIRED` trong `src/ocr/real_dataset.py`:
 
 | Nhóm | Cột | Ghi chú |
 |---|---|---|
-| Ảnh | `image_id`, `image_path`, `image_sha256` | ID liên tục `real_001`–`real_030`; SHA-256 của file ảnh gốc |
+| Ảnh | `image_id`, `image_path`, `image_sha256` | ID liên tục `real_001`–`real_300`; SHA-256 của file ảnh gốc |
 | Nguồn | `source_url`, `source_type`, `source_public` | `source_type` là `public_facebook_recruitment_group`, `public_facebook_recruitment_page` hoặc `recruitment_website`; `source_public` là `yes` |
 | Chụp | `captured_at`, `capture_date`, `capture_method`, `capture_evidence_path` | `capture_method` là `browser_screenshot` hoặc `desktop_screenshot`; `capture_evidence_path` trỏ tới record JSON của ảnh |
 | Đa dạng | `background`, `font_style` | Nhận xét ngắn về nền và font nhìn thấy trong ảnh |
@@ -80,29 +91,41 @@ vì quyền riêng tư không tính.
 .venv/bin/python -m pytest tests/test_real_dataset.py -q
 ```
 
-Công cụ báo `valid: true` khi đủ 30 ID, URL và loại nguồn hợp lệ, thời điểm chụp có
-múi giờ, record chụp khớp CSV, SHA-256 đúng, ảnh đọc được và không trùng nhau, có ít
-nhất một ảnh emoji và một ảnh chữ che giấu. Công cụ chỉ kiểm tra những gì đã ghi và
+Mặc định công cụ kiểm tra đúng 300 ảnh `real_001`–`real_300`. Khi đang thêm ảnh theo
+đợt, truyền số ảnh hiện có, ví dụ `--expected-count 60`. Công cụ báo `valid: true` khi
+đủ ID liên tục, URL và loại nguồn hợp lệ, **không có `source_url` trùng** (so sau khi bỏ
+khoảng trắng, chữ hoa ở tên miền và dấu `/` cuối), thời điểm chụp có múi giờ, record
+chụp khớp CSV, SHA-256 đúng, ảnh đọc được và không trùng nhau, có ít nhất một ảnh emoji
+và một ảnh chữ che giấu. Báo cáo JSON có thêm `duplicate_source_urls`,
+`source_type_counts` và `captured_at_range` để điền vào comment review. Công cụ chỉ kiểm tra những gì đã ghi và
 tính toàn vẹn của file; việc tin có thật, link đúng bài và quyền trên Drive phải do
 người kiểm tra.
 
 Sau khi sửa bất kỳ file nào trong thư mục, tạo lại và kiểm tra checksum (trên macOS
-thay `sha256sum` bằng `shasum -a 256`):
+thay `sha256sum` bằng `shasum -a 256`). Văn bản chuẩn của #46 (`originals/real_XXX.txt`,
+`TRANSCRIPTS.md`) có checksum riêng trong `TRANSCRIPTS_SHA256SUMS`, nên không đưa vào
+`SHA256SUMS`; như vậy khi #46 thêm văn bản cho ảnh mới, `SHA256SUMS` vẫn đúng:
 
 ```bash
 cd data/ocr_pairs/real
-find . -type f ! -name SHA256SUMS | LC_ALL=C sort | while IFS= read -r f; do sha256sum "$f"; done > SHA256SUMS
-sha256sum -c SHA256SUMS --quiet && echo OK
+find . -type f ! -name SHA256SUMS ! -name TRANSCRIPTS.md ! -name TRANSCRIPTS_SHA256SUMS \
+  ! -path './originals/real_*.txt' | LC_ALL=C sort | while IFS= read -r f; do sha256sum "$f"; done > SHA256SUMS
+sha256sum -c SHA256SUMS --quiet && sha256sum -c TRANSCRIPTS_SHA256SUMS --quiet && echo OK
 ```
 
 ## 6. Lưu trên Drive nhóm
 
-1. Tải cả thư mục `real/` vào `data/ocr_pairs/` trên Drive nhóm, không nén ZIP. Nếu
-   đã có thư mục `real/` cũ thì đổi tên thư mục cũ thành `real_old_YYYYMMDD` trước.
-2. Đặt quyền **Restricted**, chỉ 5 thành viên của nhóm; kiểm tra cả quyền của các
-   thư mục cha `data/` và `data/ocr_pairs/`.
-3. Nhờ một thành viên khác mở ảnh, tải thư mục về và chạy `sha256sum -c SHA256SUMS`
-   (macOS: `shasum -a 256 -c SHA256SUMS`) hoặc công cụ ở mục 5.
+1. Thư mục trên Drive nhóm là `images_data/data/ocr_pairs/real/`. Khi bổ sung ảnh,
+   tải ảnh mới vào **chính thư mục hiện có** (giữ nguyên ID thư mục), không nén ZIP,
+   không tạo thư mục mới hay đổi tên thư mục cũ. File đã có (`real_meta.csv`,
+   `README.md`, `validation.json`, `SHA256SUMS`…) thì thay bằng **phiên bản mới**
+   (Quản lý phiên bản) để giữ ID file. Không sửa, không xóa file của #46
+   (`originals/real_XXX.txt`, `TRANSCRIPTS.md`, `TRANSCRIPTS_SHA256SUMS`).
+2. Quyền **Restricted**, giữ nguyên 4 tài khoản hiện có theo quyết định người phụ trách
+   ngày 11/11/2026; không thêm/bớt người hoặc mở công khai.
+3. Tải ngược cả thư mục từ Drive về một thư mục trống, chạy `sha256sum -c SHA256SUMS`
+   (macOS: `shasum -a 256 -c SHA256SUMS`) và công cụ ở mục 5 trên bản tải về. Nhờ một
+   thành viên khác mở ảnh và kiểm tra lại.
 4. Comment kết quả vào #43 (ai kiểm tra, checksum đạt hay không), rồi mới tick ô
    Drive trên issue. Không dán link chia sẻ công khai, ảnh gốc hay thông tin liên hệ
    vào issue.
