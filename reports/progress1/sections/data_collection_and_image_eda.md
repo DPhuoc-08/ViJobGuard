@@ -67,12 +67,10 @@ lộ phần bình luận. Hai trang có xác minh chống bot được bỏ qua.
 chụp. Mỗi ảnh có mã `real_001`–`real_300`, SHA-256 và record JSON khớp với
 `real_meta.csv`; công cụ kiểm tra bảo đảm đủ 300 mã liên tục và không có URL nguồn
 trùng; metadata còn ghi nền, mô tả kiểu chữ, emoji và dấu hiệu chữ che giấu. Nhóm
-chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Về văn bản tham chiếu, 30 file đầu (real_001–real_030) có AI hỗ trợ và đã được Đạt rà.
-90 file real_031–real_120 do AI hỗ trợ chép và trợ lý đối chiếu ảnh, chưa ghi nhận
-Đạt đã tự rà phiên bản cuối. Phần real_121–real_300 đang được hoàn thiện;
-bộ tham chiếu 300 ảnh chưa hoàn tất. Quy tắc chép là: giữ hoa/thường, dấu câu, xuống dòng, bỏ
-emoji, dùng `[?]` cho chỗ không đọc chắc; không nhận nhãn CLEAN, WARNING hay SEEDING
-chỉ từ việc chép chữ.
+chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Văn bản tham chiếu được chép với AI hỗ trợ và phải được người rà lại theo ảnh:
+giữ hoa/thường, dấu câu, xuống dòng, bỏ emoji, dùng `[?]` cho chỗ không đọc chắc;
+không suy ra nhãn CLEAN, WARNING hay SEEDING chỉ từ việc chép chữ.
+Phần đánh giá OCR trình bày ở báo cáo tiến độ 2.
 
 Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung; script chỉ đọc hai cột
 `recruitment_id` và `text_base`, không dùng cột nhãn. Pillow dựng ba mẫu giao diện,
