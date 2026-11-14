@@ -13,8 +13,9 @@ Không dùng `risk.py`; đầu vào là các trường có sẵn và `salary.py`
 - Thuộc tính phân loại với nhãn: chi² (bảng k × 3, không hiệu chỉnh Yates) và Cramér's V. V thường dương giả khi nhiều
   nhóm, nên ngoài V còn tính V hiệu chỉnh (Bergsma 2013) và dùng nó để xếp hạng. Mỗi V cũng được tính lại trên một tin
   mỗi cụm gần trùng (tin đầu tiên của mỗi `cluster_id` theo thứ tự file), vì tin đăng lại làm tăng chi². `job_type` là
-  trường đa lựa chọn (B11): dùng nguyên chuỗi, chuỗi có dưới MIN_GROUP tin gộp vào "(other)".
-  Cờ thiếu của từng trường (19 cờ, bảng 2 × 3); trường không tin nào trống thì bỏ qua (không có phương sai).
+  trường đa lựa chọn (B13): tách theo ";" thành các nhóm ngành, mỗi nhóm một cờ 0/1 `job:<nhóm>` (bảng 2 × 3), như
+  B13 đã chọn; nhóm lặp trong một tin chỉ tính một lần, tin chọn từ MAX_GROUPS nhóm trở lên coi là "không xác định"
+  (mọi cờ nhóm bằng 0). Cờ thiếu của từng trường (19 cờ, bảng 2 × 3); trường không tin nào trống thì bỏ qua (không có phương sai).
 - Biến số với nhãn: Kruskal-Wallis H, p, eta² = (H − k + 1) / (n − k) (k = 3 nhãn), cũng tính lại trên một tin mỗi cụm.
 - B12 xếp hạng mọi biến theo "độ mạnh" trên cùng thang 0-1: V hiệu chỉnh cho biến phân loại, sqrt(eta²) cho biến số
   (cả hai là hệ số tương quan kiểu nhóm-với-biến; so sánh giữa hai loại chỉ là xấp xỉ). Ngưỡng Bonferroni = 0,05 chia
@@ -37,10 +38,10 @@ from src.features.salary import add_salary_columns
 from src.viz.style import FIGURES_DIR, LABEL_ORDER, apply_style, save_fig
 
 NUM_VARS = ("min_age", "max_age", "vacancy", "salary_lo", "salary_hi", "body_words", "n_missing")
-CAT_VARS = ("salary_type", "contact_type", "gender", "education", "experience", "job_type")
+CAT_VARS = ("salary_type", "contact_type", "gender", "education", "experience")
 VIF_WARN = 5.0
-MIN_GROUP = 30          # job_type: chuỗi có ít tin hơn số này gộp vào OTHER
-OTHER = "(other)"
+MAX_GROUPS = 20        # job_type: tin chọn từ số nhóm này trở lên coi là không xác định (B13)
+JOB_PREFIX = "job:"
 EMPTY = "(trống)"
 ALPHA = 0.05
 NOTES_HEADING = "## Nhận xét"
@@ -56,15 +57,14 @@ def numeric_data(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def categorical_data(df: pd.DataFrame) -> dict[str, pd.Series]:
-    """Mỗi thuộc tính phân loại dưới dạng chuỗi (trống → EMPTY), cộng 19 cờ thiếu `missing_<field>` (0/1).
-    `job_type` gộp chuỗi hiếm vào OTHER."""
+    """Mỗi thuộc tính phân loại dưới dạng chuỗi (trống → EMPTY), cộng một cờ 0/1 cho mỗi nhóm ngành của `job_type`
+    (`job:<nhóm>`, tách theo ";", sắp theo tên) và 19 cờ thiếu `missing_<field>` (0/1)."""
     out = {}
     for f in CAT_VARS:
-        s = df[f].fillna("").astype(str).str.strip().replace("", EMPTY)
-        if f == "job_type":
-            counts = s.value_counts()
-            s = s.where(s.map(counts) >= MIN_GROUP, OTHER)
-        out[f] = s
+        out[f] = df[f].fillna("").astype(str).str.strip().replace("", EMPTY)
+    groups = job_groups(df["job_type"]).map(lambda g: set(g) if len(set(g)) < MAX_GROUPS else set())
+    for g in sorted(set().union(*groups)):
+        out[f"{JOB_PREFIX}{g}"] = groups.map(lambda x: g in x).astype(int).astype(str)
     for f in DEFAULT_ORDER:
         out[f"missing_{f}"] = df[f].fillna("").astype(str).str.strip().eq("").astype(int).astype(str)
     return out
@@ -154,7 +154,8 @@ def categorical_vs_label(df: pd.DataFrame) -> pd.DataFrame:
     for name, s in categorical_data(df).items():
         full = cramers_v(pd.crosstab(s, df["label"]).reindex(columns=list(LABEL_ORDER), fill_value=0))
         clu = cramers_v(pd.crosstab(s[keep], df.loc[keep, "label"]).reindex(columns=list(LABEL_ORDER), fill_value=0))
-        rows.append({"variable": name, "kind": "missing flag" if name.startswith("missing_") else "categorical",
+        rows.append({"variable": name, "kind": ("missing flag" if name.startswith("missing_") else
+                                  "job group" if name.startswith(JOB_PREFIX) else "categorical"),
                      "levels": int(s.nunique()), **full, "V_cluster": clu["V"], "V_adj_cluster": clu["V_adj"],
                      "clusters": len(keep)})
     return pd.DataFrame(rows)
@@ -256,8 +257,10 @@ def render(df: pd.DataFrame, num: pd.DataFrame, rho: pd.DataFrame, npairs: pd.Da
         lines.append(f"| {var} | " + " | ".join(cells) + " |")
     lines += [
         "",
-        "## B12c. Thuộc tính phân loại và cờ thiếu với nhãn (chi², Cramér's V)",
+        "## B12c. Thuộc tính phân loại, nhóm ngành và cờ thiếu với nhãn (chi², Cramér's V)",
         "",
+        "`job:<nhóm>` là cờ 0/1 cho từng nhóm ngành của `job_type` (trường đa lựa chọn, tách theo \";\" như B13; tin "
+        f"chọn từ {MAX_GROUPS} nhóm trở lên coi là không xác định).",
         "`V adj` = V hiệu chỉnh (Bergsma). `V cluster` = V hiệu chỉnh khi chỉ giữ một tin mỗi cụm gần trùng. "
         "`% cells E<5` = tỉ lệ ô có số kỳ vọng dưới 5 (trên 20% thì p không đáng tin).",
         "",
