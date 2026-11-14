@@ -8,11 +8,15 @@ from src.eda.extractor_accuracy import (
     SHEET_COLS,
     aspect_agreement,
     confusion,
+    draw_fresh_sample,
+    draw_rare_sample,
     draw_sample,
     phrase_precision,
+    rare_precision,
     read_sheet,
     render,
     sample_accuracy,
+    write_rare_sheet,
     write_sheet,
 )
 from src.features.risk import KEYWORD_FEATURES
@@ -29,7 +33,8 @@ def make_train(bodies, **extra):
     df = pd.DataFrame(rows)
     df["recruitment_id"] = [f"id{i}" for i in range(len(df))]
     df["text_base"] = [build_text(r) for r in df.to_dict("records")]
-    df["cluster_id"] = range(len(df))
+    if "cluster_id" not in df:
+        df["cluster_id"] = range(len(df))
     for col in ("company_aspect", "other_aspect"):
         if col not in df:
             df[col] = "positive"
@@ -114,11 +119,49 @@ def test_aspect_agreement():
     assert (r["tp"], r["fp"], r["fn"], r["not_mentioned"], r["flagged"]) == (1, 1, 1, 2, 2)
 
 
-def test_render_has_no_ids_and_keeps_notes():
+def test_render_has_no_ids_and_keeps_notes(tmp_path):
     train = make_train(["Tuyển gấp", "Bán hàng"])
     truth = annotated(train, {0: ["urgency"]})
-    md = render(sample_accuracy(train, truth), phrase_precision(train, truth), aspect_agreement(train),
-                (38, 38), len(train), notes="Ghi chú tay.")
+    part = {"acc": sample_accuracy(train, truth), "phrases": phrase_precision(train, truth), "n": len(train),
+            "flags_ok": (38, 38)}
+    rare_sheet = write_rare_sheet(draw_rare_sample(make_train(["Nộp CMND bản gốc. Thu phí hồ sơ. Thu nhập không giới hạn"] * 2)),
+                                  tmp_path / "rare.csv")
+    sheet = pd.read_csv(rare_sheet, dtype=str, keep_default_na=False)
+    sheet["correct"] = "1"
+    sheet.to_csv(rare_sheet, index=False)
+    md = render(part, part, rare_precision(rare_sheet), aspect_agreement(train), notes="Ghi chú tay.")
     assert "id0" not in md and "id1" not in md
     assert "## Nhận xét" in md and "Ghi chú tay." in md
     assert "| `urgency` | 1 | 1 | 1 | 0 | 0 |" in md
+    assert "## B6d" in md and "| `doc_original` | 2 | 2 | 2 |" in md and "| `fee_request` | 2 | 2 | 2 |" in md
+
+
+def test_fresh_sample_excludes_first_clusters_and_seed():
+    train = make_train([f"Bán hàng số {i}" for i in range(60)], cluster_id=[i // 2 for i in range(60)])
+    first = draw_sample(train, n=10)
+    fresh = draw_fresh_sample(train, first, n=10)
+    assert not set(fresh["cluster_id"]) & set(first["cluster_id"])
+    assert not set(fresh["recruitment_id"]) & set(first["recruitment_id"])
+    with pytest.raises(ValueError, match="seed"):
+        draw_fresh_sample(train, first, n=10, seed=42)
+
+
+def test_rare_sample_takes_only_matched_posts_and_caps_size():
+    train = make_train(["Nộp CMND bản gốc để nhận việc"] * 40 + ["Bán hàng"] * 10)
+    rare = draw_rare_sample(train, n=30)
+    docs = rare[rare["feature"] == "doc_original"]
+    assert len(docs) == 30 and (docs["total_hits"] == 40).all()
+    assert docs["context"].str.contains("gốc").all()
+    assert set(rare["feature"]) == {"doc_original"}  # nothing is matched for the other two features
+
+
+def test_rare_precision_validates(tmp_path):
+    rare = draw_rare_sample(make_train(["Nộp CMND bản gốc", "Thu phí hồ sơ", "Thu nhập không giới hạn"]))
+    path = write_rare_sheet(rare, tmp_path / "rare.csv")
+    with pytest.raises(ValueError, match="0/1"):
+        rare_precision(path)
+    sheet = pd.read_csv(path, dtype=str, keep_default_na=False)
+    sheet["correct"] = ["1", "0", "1"]
+    sheet.to_csv(path, index=False)
+    out = rare_precision(path).set_index("feature")
+    assert out["read"].tolist() == [1, 1, 1] and out["correct"].sum() == 2

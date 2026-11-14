@@ -18,8 +18,14 @@ chạy: trường trực tiếp nhất (`company_name`; cả `min_salary` và `m
 
 File .md chỉ có số đếm, không có mã tin hay nội dung tin (thỏa thuận ViReCAX).
 
-    python -m src.eda.extractor_accuracy --write-sheet            # bước 1
-    python -m src.eda.extractor_accuracy --sheet data/interim/b6_annotation.csv   # bước 3 → B6_extractor_accuracy.md
+Ô 6 và 7 của #37 (số chính thức của v1): sau khi chốt từ khóa, `--write-fresh` lấy 50 tin train mới (seed FRESH_SEED,
+bỏ mọi cụm gần trùng của mẫu đầu) và `--write-rare` lấy tối đa 30 tin mà risk.py bắt cho mỗi đặc trưng hiếm; hai bảng
+được gán/đọc tay trước khi chạy `--report`. Mẫu đầu (seed 42) giữ lại là "lần đo dùng để sửa từ khóa".
+
+    python -m src.eda.extractor_accuracy --write-sheet   # mẫu đầu (đã làm)
+    python -m src.eda.extractor_accuracy --write-fresh   # mẫu mới, ô 6
+    python -m src.eda.extractor_accuracy --write-rare    # đọc tay precision, ô 7
+    python -m src.eda.extractor_accuracy --report        # → B6_extractor_accuracy.md
 """
 import argparse
 import re
@@ -30,12 +36,19 @@ import pandas as pd
 from src.data.dedup import INTERIM_DIR
 from src.data.review import wilson
 from src.data.text import ASPECT_FIELDS
-from src.features.risk import KEYWORD_FEATURES, KEYWORD_RES, NEGATED_FEATURES, _negated, extract_risk, fold
+from src.features.risk import (KEYWORD_FEATURES, KEYWORD_RES, NEGATED_FEATURES, _negated, extract_risk, find_matches,
+                               fold)
 from src.viz.style import FIGURES_DIR
 
 SAMPLE_SIZE = 50
 SEED = 42
+FRESH_SEED = 7  # mẫu mới của ô 6 (#37): seed khác 42, bỏ mọi cụm gần trùng của mẫu đầu
+RARE_FEATURES = ("fee_request", "doc_original", "promise")  # ô 7 (#37): đo precision trên các tin risk.py bắt
+RARE_SIZE = 30
+CONTEXT_CHARS = 200
 SHEET_PATH = INTERIM_DIR / "b6_annotation.csv"
+FRESH_SHEET_PATH = INTERIM_DIR / "b6_annotation_fresh.csv"
+RARE_SHEET_PATH = INTERIM_DIR / "b6_rare_precision.csv"
 REPORT_PATH = FIGURES_DIR / "B6_extractor_accuracy.md"
 SHEET_COLS = ("row", "recruitment_id", "text_base") + KEYWORD_FEATURES + ("note",)
 
@@ -55,6 +68,59 @@ def draw_sample(train: pd.DataFrame, n: int = SAMPLE_SIZE, seed: int = SEED) -> 
     if len(train) < n:
         raise ValueError(f"train has {len(train)} rows, fewer than the sample size {n}")
     return train.sample(n=n, random_state=seed)
+
+
+def draw_fresh_sample(train: pd.DataFrame, first: pd.DataFrame, n: int = SAMPLE_SIZE, seed: int = FRESH_SEED) -> pd.DataFrame:
+    """Mẫu mới (ô 6): n tin train, seed khác SEED, bỏ mọi tin cùng `cluster_id` với mẫu đầu `first`.
+    Các tin của mẫu đầu cũng bị bỏ (chúng nằm trong cụm của chính chúng)."""
+    if seed == SEED:
+        raise ValueError(f"the fresh sample must use a seed other than {SEED}")
+    pool = train[~train["cluster_id"].isin(set(first["cluster_id"]))]
+    return draw_sample(pool, n=n, seed=seed)
+
+
+def draw_rare_sample(train: pd.DataFrame, n: int = RARE_SIZE, seed: int = SEED) -> pd.DataFrame:
+    """Ô 7: với mỗi đặc trưng hiếm, n tin train ngẫu nhiên trong số các tin risk.py v1 bắt (lấy hết nếu ít hơn n).
+    Cột: recruitment_id, feature, text_base, context (câu quanh lần khớp đầu tiên, CONTEXT_CHARS mỗi bên)."""
+    rows = []
+    for f in RARE_FEATURES:
+        hits = train[[any(m.feature == f for m in find_matches(t)) for t in train["text_base"]]]
+        pick = hits.sample(n=min(n, len(hits)), random_state=seed)
+        for rid, text in zip(pick["recruitment_id"], pick["text_base"]):
+            m = next(m for m in find_matches(text) if m.feature == f)
+            lo, hi = max(0, m.start - CONTEXT_CHARS), min(len(text), m.end + CONTEXT_CHARS)
+            rows.append({"recruitment_id": rid, "feature": f, "matched": text[m.start:m.end],
+                         "context": text[lo:hi], "total_hits": len(hits)})
+    return pd.DataFrame(rows)
+
+
+def write_rare_sheet(rare: pd.DataFrame, path: Path = RARE_SHEET_PATH) -> Path:
+    """Bảng đọc tay precision (ô 7): cột `correct` để trống, người đọc điền 0/1 (1 = đúng là tín hiệu của đặc trưng)."""
+    if path.exists():
+        raise FileExistsError(f"{path} exists; it may already be annotated, delete it by hand to start over")
+    out = rare.copy()
+    out["correct"] = ""
+    out["note"] = ""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False, encoding="utf-8")
+    return path
+
+
+def rare_precision(path: Path) -> pd.DataFrame:
+    """Precision của từng đặc trưng hiếm từ bảng đã đọc tay: TP / số tin đã đọc, kèm KTC Wilson 95%. Recall: chưa đo được."""
+    sheet = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
+    bad = sheet.loc[~sheet["correct"].str.strip().isin(["0", "1"]), "recruitment_id"].tolist()
+    if bad:
+        raise ValueError(f"{len(bad)} rows of the rare sheet have a `correct` that is not 0/1")
+    rows = []
+    for f in RARE_FEATURES:
+        part = sheet[sheet["feature"] == f]
+        if part.empty:
+            raise ValueError(f"rare sheet has no rows for {f}")
+        k, n = int((part["correct"].str.strip() == "1").sum()), len(part)
+        rows.append({"feature": f, "read": n, "total_hits": int(part["total_hits"].iloc[0]), "correct": k,
+                     "precision": k / n, "precision_ci": wilson(k, n)})
+    return pd.DataFrame(rows)
 
 
 def write_sheet(sample: pd.DataFrame, path: Path = SHEET_PATH) -> Path:
@@ -183,22 +249,8 @@ def _rate(k: int, n: int, x: float, ci: tuple[float, float]) -> str:
     return "–" if n == 0 else f"{k}/{n} = {_pct(x)} {_ci(ci)}"
 
 
-def render(acc: pd.DataFrame, phrases: pd.DataFrame, aspects: pd.DataFrame, flags_ok: tuple[int, int],
-           n: int, notes: str = "") -> str:
+def _acc_table(acc: pd.DataFrame) -> list[str]:
     lines = [
-        "# B6: Precision và recall của bộ trích xuất `risk.py` (#37)",
-        "",
-        f"Mẫu: {n} tin train v2, `train.sample(n={n}, random_state={SEED})`. Giá trị đúng được gán tay theo định nghĩa ở "
-        "`docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn "
-        "không có đầu ra của `risk.py` và không có nhãn tin. Một người gán. Bảng gán nằm ở "
-        "`data/interim/b6_annotation.csv` (không lên repo).",
-        "",
-        "Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), "
-        "recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, "
-        "của recall là số tin được gán 1.",
-        "",
-        "## B6a. Đặc trưng từ khóa trên 50 tin",
-        "",
         "| Đặc trưng | Gán 1 | `risk.py` bắt | TP | FP | FN | Precision (%) | Recall (%) |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -207,23 +259,42 @@ def render(acc: pd.DataFrame, phrases: pd.DataFrame, aspects: pd.DataFrame, flag
             f"| `{r.feature}` | {r.annotated} | {r.extracted} | {r.tp} | {r.fp} | {r.fn} | "
             f"{_rate(r.tp, r.tp + r.fp, r.precision, r.precision_ci)} | "
             f"{_rate(r.tp, r.tp + r.fn, r.recall, r.recall_ci)} |")
-    ok, total = flags_ok
-    lines += [
+    return lines
+
+
+def _phrase_table(phrases: pd.DataFrame) -> list[str]:
+    lines = ["| Đặc trưng | Cụm | Số tin có cụm | Gán 1 |", "|---|---|---|---|"]
+    for r in phrases.itertuples():
+        lines.append(f"| `{r.feature}` | `{r.phrase}` | {r.posts} | {r.annotated_1} |")
+    return lines
+
+
+def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, notes: str = "") -> str:
+    """fresh / first: {"acc", "phrases", "n", "flags_ok"}; fresh = mẫu mới (số chính thức), first = mẫu đầu."""
+    ok, total = first["flags_ok"]
+    lines = [
+        "# B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)",
         "",
-        f"Cờ thiếu trường trên mẫu: {ok}/{total} ô (50 tin × 19 trường) khớp với cột rỗng. Giá trị đúng của cờ này "
-        "là \"trường rỗng\", nên đây chỉ là kiểm tra cơ học; so sánh có ý nghĩa ở B6c.",
+        "Giá trị đúng được gán tay theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước "
+        "khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm "
+        "ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là "
+        "1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là "
+        "số tin `risk.py` bắt, của recall là số tin được gán 1.",
         "",
-        "## B6b. Precision theo từng cụm từ khớp (trên mẫu)",
+        f"## B6a. Số chính thức: `risk.py` v1 trên mẫu mới {fresh['n']} tin",
+        "",
+        f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
+        f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
+        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Một người gán (xem Nhận xét).",
+        "",
+        *_acc_table(fresh["acc"]),
+        "",
+        "## B6b. Precision theo từng cụm từ khớp (mẫu mới)",
         "",
         "Mỗi dòng: số tin mẫu có cụm đó (dạng gấp, không dấu) và trong số đó bao nhiêu tin được gán 1 cho đặc trưng "
         "của cụm. Một tin có thể có nhiều cụm.",
         "",
-        "| Đặc trưng | Cụm | Số tin có cụm | Gán 1 |",
-        "|---|---|---|---|",
-    ]
-    for r in phrases.itertuples():
-        lines.append(f"| `{r.feature}` | `{r.phrase}` | {r.posts} | {r.annotated_1} |")
-    lines += [
+        *_phrase_table(fresh["phrases"]),
         "",
         "## B6c. Cờ thiếu trường so với nhãn khía cạnh, toàn bộ train",
         "",
@@ -241,7 +312,37 @@ def render(acc: pd.DataFrame, phrases: pd.DataFrame, aspects: pd.DataFrame, flag
             f"{_int(r.fp)} ({_int(r.fp_clusters)}) | {_int(r.fn)} ({_int(r.fn_clusters)}) | "
             f"{_rate(r.tp, r.tp + r.fp, r.precision, r.precision_ci)} | "
             f"{_rate(r.tp, r.tp + r.fn, r.recall, r.recall_ci)} |")
-    lines += ["", NOTES_HEADING, "", notes.strip() or "(chưa viết)", ""]
+    lines += [
+        "",
+        "## B6d. Precision của đặc trưng hiếm (đọc tay các tin `risk.py` v1 bắt)",
+        "",
+        f"Với mỗi đặc trưng: {RARE_SIZE} tin train ngẫu nhiên (seed {SEED}) trong số các tin `risk.py` v1 bắt (lấy hết "
+        "nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. "
+        "Recall của ba đặc trưng này **chưa đo được**: tin thật sự có đặc trưng là rất ít (tỉ lệ khớp trên train từ "
+        "1,2% đến 2,7%), nên một mẫu 50 tin ngẫu nhiên chỉ chứa vài tin và đo recall cần đọc cả tập train.",
+        "",
+        "| Đặc trưng | Số tin train bị bắt | Số tin đã đọc | Đúng | Precision (%) |",
+        "|---|---|---|---|---|",
+    ]
+    for r in rare.itertuples():
+        lines.append(f"| `{r.feature}` | {_int(r.total_hits)} | {r.read} | {r.correct} | "
+                     f"{_rate(r.correct, r.read, r.precision, r.precision_ci)} |")
+    lines += [
+        "",
+        f"## B6e. Lần đo dùng để sửa từ khóa: mẫu đầu {first['n']} tin (v1 chạy lại, lạc quan)",
+        "",
+        f"Mẫu `train.sample(n={first['n']}, random_state={SEED})`. Từ khóa v1 được chọn từ chính các lỗi của mẫu này, "
+        "nên bảng dưới **không phải ước lượng độc lập**; chỉ giữ lại để so với số v0 ở phần Nhận xét.",
+        "",
+        *_acc_table(first["acc"]),
+        "",
+        f"Cờ thiếu trường trên mẫu: {ok}/{total} ô ({first['n']} tin × 19 trường) khớp với cột rỗng. Giá trị đúng của "
+        "cờ này là \"trường rỗng\", nên đây chỉ là kiểm tra cơ học; so sánh có ý nghĩa ở B6c.",
+        "",
+        *_phrase_table(first["phrases"]),
+        "",
+        NOTES_HEADING, "", notes.strip() or "(chưa viết)", "",
+    ]
     return "\n".join(lines)
 
 
@@ -256,32 +357,43 @@ def existing_notes(path: Path = REPORT_PATH) -> str:
 def main(argv=None) -> None:
     from src.data.split import load_data
 
-    ap = argparse.ArgumentParser(description="B6: precision and recall of risk.py on a hand-annotated sample.")
+    ap = argparse.ArgumentParser(description="B6: precision and recall of risk.py on hand-annotated samples.")
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--write-sheet", action="store_true", help=f"write the blank annotation sheet to {SHEET_PATH}")
-    g.add_argument("--sheet", type=Path, help="filled annotation sheet; writes B6_extractor_accuracy.md")
+    g.add_argument("--write-sheet", action="store_true", help=f"write the blank first-sample sheet to {SHEET_PATH}")
+    g.add_argument("--write-fresh", action="store_true", help=f"write the blank fresh-sample sheet to {FRESH_SHEET_PATH}")
+    g.add_argument("--write-rare", action="store_true", help=f"write the rare-feature reading sheet to {RARE_SHEET_PATH}")
+    g.add_argument("--report", action="store_true", help="read the three filled sheets; write B6_extractor_accuracy.md")
     args = ap.parse_args(argv)
 
     train = load_data("train")
-    sample = draw_sample(train)
+    first = draw_sample(train)
+    fresh = draw_fresh_sample(train, first)
     if args.write_sheet:
-        path = write_sheet(sample)
-        print(f"Wrote {len(sample)} posts to {path}. Fill 0/1 per feature before running --sheet.")
+        print(f"Wrote {len(first)} posts to {write_sheet(first)}. Fill 0/1 per feature before --report.")
+        return
+    if args.write_fresh:
+        print(f"Wrote {len(fresh)} posts to {write_sheet(fresh, FRESH_SHEET_PATH)}. Fill 0/1 per feature before --report.")
+        return
+    if args.write_rare:
+        rare = draw_rare_sample(train)
+        print(f"Wrote {len(rare)} rows to {write_rare_sheet(rare)}. Fill `correct` (0/1) before --report.")
         return
 
-    truth = read_sheet(args.sheet, sample)
-    acc = sample_accuracy(sample, truth)
-    phrases = phrase_precision(sample, truth)
+    parts = {}
+    for name, sample, path in (("fresh", fresh, FRESH_SHEET_PATH), ("first", first, SHEET_PATH)):
+        truth = read_sheet(path, sample)
+        parts[name] = {"acc": sample_accuracy(sample, truth), "phrases": phrase_precision(sample, truth),
+                       "n": len(sample), "flags_ok": missing_flags_match(sample)}
+    rare = rare_precision(RARE_SHEET_PATH)
     aspects = aspect_agreement(train)
-    flags_ok = missing_flags_match(sample)
-    REPORT_PATH.write_text(render(acc, phrases, aspects, flags_ok, len(sample), existing_notes()), encoding="utf-8")
+    REPORT_PATH.write_text(render(parts["fresh"], parts["first"], rare, aspects, existing_notes()), encoding="utf-8")
     cols = ["feature", "annotated", "extracted", "tp", "fp", "fn", "precision", "recall"]
-    print(acc[cols].round(3).to_string(index=False))
-    print()
-    print(aspects[["flag", "aspect", "not_mentioned", "flagged", "tp", "fp", "fn", "precision", "recall"]]
-          .round(3).to_string(index=False))
-    print(f"\nmissing flags vs empty columns on the sample: {flags_ok[0]}/{flags_ok[1]}")
-    print(f"Wrote {REPORT_PATH}")
+    for name in ("fresh", "first"):
+        print(f"[{name}]")
+        print(parts[name]["acc"][cols].round(3).to_string(index=False))
+    print("\n[rare]")
+    print(rare[["feature", "total_hits", "read", "correct", "precision"]].round(3).to_string(index=False))
+    print(f"\nWrote {REPORT_PATH}")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 Tài liệu này là "hợp đồng" cho `src/features/risk.py` (#35): mỗi đặc trưng có tên cột, định nghĩa, kiểu giá trị,
 regex hoặc từ khóa, ví dụ khớp và không khớp, và nguồn gốc. #35 cài đặt đúng theo đây. #37 (B6) đo precision và
 recall trên 50 tin train; #38 (H5) tính tỉ lệ theo nhãn. Từ khóa chỉ được bổ sung dựa trên train (#37), mỗi lần sửa
-thì tăng phiên bản và ghi ở mục 13. Bản hiện tại là **v1**: từ khóa bổ sung sau khi đo B6 (#37).
+thì tăng phiên bản và ghi ở mục 13. Bản hiện tại là **v1**: từ khóa bổ sung sau khi đo B6 (#37). Phiên bản của `risk.py` (`SPEC_VERSION`) trùng với phiên bản của spec mà nó cài đặt, nên "risk.py v0" luôn là bộ từ khóa của spec v0 và "risk.py v1" là bộ của spec v1.
 
 Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViReCAX (dữ liệu không được phát tán, `docs/data_card.md`).
 
@@ -23,8 +23,10 @@ Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViR
 - **Đầu vào là ảnh (OCR):** văn bản OCR không có tên trường. App đưa toàn bộ văn bản OCR vào trường `body`, các trường
   khác để trống, rồi gọi cùng `build_text()` → `risk.py`. Các đặc trưng từ khóa (mục 4–9) vẫn dùng được. Riêng cờ
   thiếu trường (mục 3) **không áp dụng** cho tin từ ảnh, vì mọi trường ngoài `body` đều trống do cách nhập chứ không
-  phải do tin thiếu thông tin. **Đề xuất (chưa chốt, Hiệp và Phúc thống nhất ở #35):** `risk.py` nhận tham số
-  `structured: bool` (mặc định `True`); khi `False` thì các cột thiếu trường trả về `NaN`.
+  phải do tin thiếu thông tin. **Quyết định (14/11/2026, theo review PR #104):** `risk.py` không có tham số riêng
+  cho tin từ ảnh; `extract_risk` luôn trả đủ 19 cờ thiếu trường và `n_missing`. Nơi dùng cho tin OCR (app, #29) tự
+  bỏ các cột này, chỉ lấy 6 cột từ khóa. Nếu sau này cần một giao diện riêng cho tin từ ảnh thì thêm khi có người
+  dùng và hai người phụ trách đã đồng ý, rồi ghi ở mục 13.
 
 ## 2. Chuẩn hóa trước khi so khớp
 
@@ -57,7 +59,7 @@ Chữ bị che giấu cố ý (`z.a.l.o`, `0 9 1 2…`, `T.U.Y.Ể.N`) **không*
 |---|---|
 | **Cột** | 19 cột `missing_<field>`, mỗi trường đầu vào một cột (ví dụ `missing_company_name`, `missing_min_salary`), và `n_missing` |
 | **Định nghĩa** | `missing_<field>` = 1 nếu `text_base` chứa đúng đoạn `<Tên trường>: (trống)` (tên trường lấy từ `MARKERS` trong `src/data/text.py`); `n_missing` = tổng 19 cờ |
-| **Kiểu** | `missing_<field>`: 0/1; `n_missing`: số đếm 0–19. Tin từ ảnh: `NaN` (mục 1) |
+| **Kiểu** | `missing_<field>`: 0/1; `n_missing`: số đếm 0–19. Tin từ ảnh: không dùng (mục 1) |
 | **Regex** (trên `text_base` gốc, không gấp) | `(?:^\| \\| )<Tên trường>: \(trống\)(?= \\| \|$)`, ví dụ `(?:^\| \\| )Công ty: \(trống\)(?= \\| \|$)` |
 | **Khớp** | `… \| Công ty: (trống) \| Địa điểm: Quận 3, TP.HCM \| …` → `missing_company_name = 1`; `… \| Tuổi tối đa: (trống)` (trường cuối) → `missing_max_age = 1` |
 | **Không khớp** | `… \| Mô tả: Ứng viên ghi (trống) nếu chưa có kinh nghiệm \| …` → `missing_body = 0` ("(trống)" nằm giữa nội dung, không đứng ngay sau tên trường) |
@@ -229,4 +231,5 @@ gấp gáp mới; bỏ `viec nhe` (`promise`).
 | v0 | 13/11/2026 | Bản đầu: 19 cờ thiếu trường + `n_missing`, 6 nhóm từ khóa, quy tắc phủ định cho `fee_request`, chuẩn hóa bỏ dấu kèm bảng ánh xạ vị trí, quyết định 1 |
 | v0 | 13/11/2026 | Khi cài đặt `risk.py` (#35): ghi rõ quy tắc tách câu ở mục 10 (dấu chấm giữa số, "TP.HCM" không cắt câu). Từ khóa không đổi |
 | v0 | 13/11/2026 | Sửa theo review #34: thứ tự chuẩn hóa ở mục 2 (NFKD, bỏ dấu ghép, rồi mới viết thường); cách ghép regex nhiều dòng; `structured=False` ghi là đề xuất; nguồn B10 ghi rõ nhánh. Từ khóa và số liệu mục 12 không đổi |
+| v0 | 14/11/2026 | Theo review PR #104: bỏ tham số `structured` (đề xuất chưa được hai người phụ trách đồng ý, chưa có nơi dùng); mục 1 và mục 3 ghi lại; đặt tên `risk.py` theo phiên bản spec. Từ khóa và số liệu không đổi |
 | v1 | 13/11/2026 | Sau B6 (#37), chỉ dựa trên train: `_` → dấu cách khi gấp; `doc_original` thêm "<giấy tờ> gốc"; `urgency` thêm "đi làm luôn", "vào làm luôn", "nhận việc luôn", "nhận gấp" (trừ "nhận gấp đôi"); `promise` bỏ `viec nhe`. Số liệu mục 12 cập nhật |

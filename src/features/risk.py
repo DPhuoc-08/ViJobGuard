@@ -1,4 +1,4 @@
-"""Đặc trưng rủi ro v1 (#35): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v0 (#34).
+"""Đặc trưng rủi ro v1 (#35, #37): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v1 (#34, #37).
 
 Đầu vào là văn bản đã ghép, cột `text_base` (quyết định 1 của spec): lúc huấn luyện đọc từ train.csv, lúc chạy app
 thì tin của người dùng đi qua clean.py → build_text() → hàm ở đây. Không học gì từ dữ liệu hay từ nhãn, nên không có
@@ -6,7 +6,7 @@ bước fit và dùng được nguyên trong mọi fold CV.
 
 Đầu ra của `extract_risk` (một dòng mỗi tin, giữ index):
 - 19 cột `missing_<field>` (0/1) và `n_missing` (0–19): trường được ghi `<Tên trường>: (trống)` (spec mục 3).
-  Với tin từ ảnh (`structured=False`) các cột này là NaN, vì mọi trường ngoài `body` trống do cách nhập (spec mục 1).
+  Không có chế độ riêng cho tin từ ảnh: nơi dùng cho tin OCR tự bỏ các cột này (spec mục 1).
 - 6 cột số đếm (số lần khớp): fee_request, doc_request, doc_original, offplatform_contact, urgency, promise
   (spec mục 4–9). fee_request không tính lần khớp bị phủ định ("không thu phí", "miễn phí hồ sơ").
 
@@ -155,14 +155,10 @@ def missing_flags(text: str) -> dict[str, int]:
     return {f"missing_{f}": int(MISSING_RES[f].search(text) is not None) for f in DEFAULT_ORDER}
 
 
-def risk_features(text: str, structured: bool = True) -> dict[str, float]:
+def risk_features(text: str) -> dict[str, int]:
     """Mọi đặc trưng rủi ro của một tin, theo thứ tự RISK_COLS."""
-    if structured:
-        row = missing_flags(text)
-        row["n_missing"] = sum(row.values())
-    else:
-        _check_text(text)
-        row = dict.fromkeys(MISSING_COLS + ("n_missing",), np.nan)
+    row = missing_flags(text)
+    row["n_missing"] = sum(row.values())
     counts = dict.fromkeys(KEYWORD_FEATURES, 0)
     for m in find_matches(text):
         counts[m.feature] += 1
@@ -170,17 +166,11 @@ def risk_features(text: str, structured: bool = True) -> dict[str, float]:
     return row
 
 
-def extract_risk(texts: pd.Series | Iterable[str], structured: bool = True) -> pd.DataFrame:
-    """Đặc trưng rủi ro cho nhiều tin (cột `text_base`). Một dòng mỗi tin, cùng index nếu đầu vào là Series.
-
-    structured=False: tin từ ảnh (OCR), các cột thiếu trường là NaN (spec mục 1)."""
+def extract_risk(texts: pd.Series | Iterable[str]) -> pd.DataFrame:
+    """Đặc trưng rủi ro cho nhiều tin (cột `text_base`). Một dòng mỗi tin, cùng index nếu đầu vào là Series."""
     index = texts.index if isinstance(texts, pd.Series) else None
-    rows = [risk_features(t, structured) for t in texts]
-    out = pd.DataFrame(rows, columns=list(RISK_COLS), index=index)
-    if structured:
-        return out.astype("int64")
-    out[list(KEYWORD_FEATURES)] = out[list(KEYWORD_FEATURES)].astype("int64")
-    return out
+    rows = [risk_features(t) for t in texts]
+    return pd.DataFrame(rows, columns=list(RISK_COLS), index=index).astype("int64")
 
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:
@@ -235,7 +225,7 @@ def summary(features: pd.DataFrame) -> pd.DataFrame:
 def main(argv=None) -> None:
     from src.data.split import load_data
 
-    ap = argparse.ArgumentParser(description="Extract risk features (risk.py v1, spec v0) on train.")
+    ap = argparse.ArgumentParser(description=f"Extract risk features (risk.py {SPEC_VERSION}, spec {SPEC_VERSION}) on train.")
     ap.add_argument("--split", default="train", choices=["train"],
                     help="only train: risk features are checked on train, never on val/test")
     ap.add_argument("--out", type=Path, default=None,
@@ -251,7 +241,7 @@ def main(argv=None) -> None:
                 for c in DEFAULT_ORDER}
     bad = {c: k for c, k in mismatch.items() if k}
 
-    print(f"risk.py v1 (spec {SPEC_VERSION}) on {args.split}: {len(df)} posts, {feats.shape[1]} columns")
+    print(f"risk.py {SPEC_VERSION} (spec {SPEC_VERSION}) on {args.split}: {len(df)} posts, {feats.shape[1]} columns")
     print(f"missing flags vs empty columns: {'all match' if not bad else f'MISMATCH {bad}'}")
     print(f"n_missing: mean {feats['n_missing'].mean():.2f}, max {feats['n_missing'].max()}")
     print(f"risk sentences: {n_sent} in total, "
