@@ -46,7 +46,7 @@ Bốn lớp kiểm tra chạy không cần người:
 \begin{itemize}
 \item \textbf{Kiểm tra cấu trúc khi đọc} (\texttt{src/data/load.py}): đủ 26 cột gốc, nhãn chỉ nằm trong \{clean, warning, seeding\}, \texttt{recruitment\_id} không trùng trong một tập và giữa ba tập; vi phạm thì báo lỗi, không đọc tiếp.
 \item \textbf{Checksum} (\texttt{load\_data()} trong \texttt{src/data/split.py}): mỗi lần đọc bộ v2, file được so với \texttt{MD5SUMS}; sai checksum thì dừng, nên không ai vô tình dùng một file đã bị sửa.
-\item \textbf{Bộ test \texttt{pytest}}: 363 test trong thư mục \texttt{tests/}, gồm test cho đọc dữ liệu, làm sạch, khử trùng lặp, chia tập, dựng văn bản, đặc trưng và đánh giá; test dùng dữ liệu giả nên chạy được mà không cần dữ liệu thật.
+\item \textbf{Bộ test \texttt{pytest}}: các test trong thư mục \texttt{tests/}, gồm test cho đọc dữ liệu, làm sạch, khử trùng lặp, chia tập, dựng văn bản, đặc trưng và đánh giá; test dùng dữ liệu giả nên chạy được mà không cần dữ liệu thật.
 \item \textbf{Lệnh dựng lại dữ liệu} (\texttt{docs/data\_card.md}): \texttt{python -m src.data.split --check} dựng lại bộ chia từ \texttt{data/raw/} (khoảng 1 phút) và đối chiếu với checksum đã đóng băng; kết quả là ``Rebuilt v2 matches the frozen checksums'' hoặc danh sách file lệch.
 \end{itemize}
 Các kiểm tra này chặn ba loại lỗi: file sai cấu trúc hoặc nhãn lạ, file bị sửa sau khi đóng băng, và kết quả không dựng lại được. Chúng không phát hiện được lỗi nội dung như nhãn không nhất quán hay giá trị bất thường, nên phần đó được xử lý riêng bằng đọc tay (mục 2.4.2) và đánh dấu ở B13 (mục 3.4).
