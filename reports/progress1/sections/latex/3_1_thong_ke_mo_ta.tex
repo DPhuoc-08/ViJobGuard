@@ -23,7 +23,7 @@ Lương dạng chuỗi & \texttt{min\_salary}, \texttt{max\_salary} (đổi về
 \end{table}
 Chỉ 5 trong 19 trường là văn bản tự do; 14 trường còn lại có cấu trúc nhưng thuộc nhiều kiểu khác nhau, và lương được lưu dạng chuỗi chứ không phải số. Mô hình văn bản đọc cả 19 trường qua văn bản ghép, còn khi tách thành đặc trưng riêng thì mỗi kiểu cần một cách mã hóa: biến số đưa về thang đo phù hợp, trường phân loại mã hóa one-hot, \texttt{job\_type} tách thành 27 nhóm, lương đọc qua \texttt{salary.py}.
 
-Ở đây ``thiếu'' là ô trống sau khi làm sạch; các giá trị như ``Không yêu cầu'', ``Khác'' tính là có điền. 18,2\% ô của 19 trường đầu vào bị trống và 90,0\% tin trống ít nhất một trường; 6 cột nhãn không trống ô nào. Năm trường không bao giờ trống: \texttt{title}, \texttt{body}, \texttt{location}, \texttt{phone}, \texttt{contact\_name}. Hình~\ref{fig:h2-missing} cho tỉ lệ ô trống của từng trường theo nhãn. Hồi quy logistic chỉ dùng 19 cờ ``trường có trống không'' đạt Macro F1 0,478 (CV 5-fold), so với 0,201 của cách đoán lớp đa số.
+Ở đây ``thiếu'' là ô trống sau khi làm sạch; các giá trị như ``Không yêu cầu'', ``Khác'' tính là có điền. 18,2\% ô của 19 trường đầu vào bị trống và 90,0\% tin trống ít nhất một trường; 6 cột nhãn không trống ô nào. Bốn trường không bao giờ trống: \texttt{title}, \texttt{body}, \texttt{location}, \texttt{phone}; \texttt{contact\_name} chỉ trống ở 1 tin. Hình~\ref{fig:h2-missing} cho tỉ lệ ô trống của từng trường theo nhãn. Hồi quy logistic chỉ dùng 19 cờ ``trường có trống không'' đạt Macro F1 0,478 (CV 5-fold), so với 0,201 của cách đoán lớp đa số.
 
 \begin{figure}[htbp]
 \centering
