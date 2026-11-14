@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 
 from PIL import Image
 
+EXPECTED_IMAGES = 300  # real_001–real_300 (#43, nâng từ 30 lên 300 ngày 13/11/2026)
 SOURCE_TYPES = {'public_facebook_recruitment_group', 'public_facebook_recruitment_page',
                 'recruitment_website'}
 REQUIRED = ('image_id', 'image_path', 'image_sha256', 'source_url', 'source_type',
@@ -47,11 +48,18 @@ def obfuscation_pattern(value: str) -> bool:
     return bool(re.search(r'(?:[^\W\d_]\.){2,}[^\W\d_]|(?<!\d)(?:\d[ .-]){3,}\d', value, re.UNICODE))
 
 
-def validate_dataset(root: Path, expected_count: int = 30) -> dict:
+def normalized_url(value: str) -> str:
+    """So sánh URL nguồn: bỏ khoảng trắng, chữ hoa ở host và dấu / cuối."""
+    parts = urlparse(value.strip())
+    return parts._replace(netloc=parts.netloc.lower(), path=parts.path.rstrip('/') or '/').geturl()
+
+
+def validate_dataset(root: Path, expected_count: int = EXPECTED_IMAGES) -> dict:
     root = Path(root)
     errors = []
     report = dict(valid=False, expected_images=expected_count, rows=0, image_ids=[],
-                  emoji_image_ids=[], obfuscation_image_ids=[], errors=errors,
+                  emoji_image_ids=[], obfuscation_image_ids=[], duplicate_source_urls=0,
+                  source_type_counts={}, captured_at_range=[], errors=errors,
                   source_review='Recorded manual review; not authenticated by this validator',
                   drive_verified=False)
     try:
@@ -71,7 +79,22 @@ def validate_dataset(root: Path, expected_count: int = 30) -> dict:
     expected = [f'real_{i:03}' for i in range(1, expected_count+1)]
     if len(rows) != expected_count or sorted(ids) != expected:
         errors.append(f'Final dataset must contain exactly real_001 through real_{expected_count:03}')
-    file_hashes, pixel_hashes, used_images = set(), set(), set()
+    # Mỗi ảnh là một tin khác nhau: URL nguồn không được trùng (kể cả khác dấu / cuối)
+    seen_urls, duplicate_ids = {}, []
+    for row in rows:
+        key = normalized_url(row['source_url'])
+        if key in seen_urls:
+            duplicate_ids.append(f"{row['image_id']} (same as {seen_urls[key]})")
+        else:
+            seen_urls[key] = row['image_id']
+    report['duplicate_source_urls'] = len(duplicate_ids)
+    if duplicate_ids:
+        errors.append('Duplicate source_url: '+', '.join(duplicate_ids))
+    counts = {}
+    for row in rows:
+        counts[row['source_type']] = counts.get(row['source_type'], 0)+1
+    report['source_type_counts'] = dict(sorted(counts.items()))
+    file_hashes, pixel_hashes, used_images, stamps = set(), set(), set(), []
     now = datetime.now(timezone.utc)
     for row in rows:
         ident = row['image_id']
@@ -94,6 +117,7 @@ def validate_dataset(root: Path, expected_count: int = 30) -> dict:
             fail('A reused pilot image needs its verified original pilot ID')
         try:
             timestamp = parse_capture_timestamp(row['captured_at'])
+            stamps.append((timestamp, row['captured_at']))
             if date.fromisoformat(row['capture_date']) != timestamp.date():
                 fail('capture_date differs from the local date of captured_at')
             if timestamp > now+timedelta(minutes=5):
@@ -144,6 +168,8 @@ def validate_dataset(root: Path, expected_count: int = 30) -> dict:
                     fail('Obfuscation evidence must show dotted letters or spaced/delimited digits')
         if not row['background'].strip() or not row['font_style'].strip():
             fail('Background and font observations are required')
+    if stamps:
+        report['captured_at_range'] = [min(stamps)[1], max(stamps)[1]]
     if not report['emoji_image_ids']:
         errors.append('No visually checked emoji example')
     if not report['obfuscation_image_ids']:
@@ -159,7 +185,7 @@ def validate_dataset(root: Path, expected_count: int = 30) -> dict:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, required=True)
-    parser.add_argument('--expected-count', type=int, default=30)
+    parser.add_argument('--expected-count', type=int, default=EXPECTED_IMAGES)
     parser.add_argument('--report', type=Path)
     args = parser.parse_args(argv)
     if args.expected_count <= 0:
