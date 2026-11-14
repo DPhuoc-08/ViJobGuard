@@ -9,17 +9,23 @@
 Đầu ra: `reports/progress1/figures/B16_image_stats.md` và `H11_image_stats.png`.
 Ảnh, metadata, văn bản tham chiếu và CSV từng ảnh giữ ngoài Git.
 
-## Bản dữ liệu đã đối chiếu ngày 11/11/2026
+## Bản dữ liệu đã đối chiếu ngày 14/11/2026 (bộ 300 ảnh thật)
 
-Hai bộ ảnh trên Drive nằm dưới `images_data/data/ocr_pairs/`. Đã tải từng bộ về
-và kiểm tra SHA-256: 116 mục của `real/`, 427 mục của `synthetic_test_v2/` đều khớp.
-Mọi file nội dung tải về khớp local; `SHA256SUMS` của ảnh thật chỉ khác local ở
-thứ tự/cách viết đường dẫn. Vì ảnh và metadata giống từng byte, chạy lại script
-trên bản local tương ứng cho đúng các chỉ số của bản Drive đã đối chiếu.
+Chạy lại ngày 14/11/2026 sau khi #43 nâng bộ ảnh thật lên 300 ảnh. Bộ `real/` lấy bằng cách
+tải cả thư mục `images_data/data/ocr_pairs/real/` từ Drive về thư mục trống, kiểm tra rồi chạy
+đúng lệnh ở trên với `--real` trỏ tới bản tải về:
 
-Bộ thật: 30 ảnh. Bộ dựng: 100 tin test v2, 141 trang, mỗi trang một cặp sạch/nhiễu.
-Không dùng bộ demo 9 tin để thay thế. Nếu dữ liệu thay đổi sau review, kiểm tra
-checksum và chạy lại cả script, bảng, hình và nhận xét.
+- `shasum -a 256 -c SHA256SUMS`: 926 OK, 0 FAILED; `TRANSCRIPTS_SHA256SUMS`: 30 OK, 0 FAILED.
+- `python -m src.ocr.real_dataset --expected-count 300`: `valid: true`, 300 dòng, 0 URL trùng.
+- Bộ dựng `synthetic_test_v2` không đổi so với ngày 11/11: `sha256sum -c SHA256SUMS` của bản
+  local đã đối chiếu với Drive vẫn khớp.
+
+Số ảnh: thật 300 (`real_001`–`real_300`), dựng sạch 141, dựng nhiễu 141 (100 tin test v2). Chạy
+lại lần hai cho `B16_image_stats.md` và `H11_image_stats.png` giống hệt từng byte. Trên máy không
+có màn hình (không có `$DISPLAY`), đặt `MPLBACKEND=Agg` trước lệnh để matplotlib không mở Tk.
+
+Bản 11/11 (30 ảnh thật, 116 checksum `real/`, 427 checksum `synthetic_test_v2/`) đã được thay
+bằng bản trên; số liệu cũ không còn dùng trong B16, H11.
 
 ## Phần độ đa dạng bổ sung theo review
 
