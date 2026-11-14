@@ -9,7 +9,7 @@ Mỗi người điền một CSV riêng (mẫu: `labels_independent_blank.csv`),
 file có cùng tập ảnh và nhãn hợp lệ, tính tỷ lệ đồng ý, Cohen's kappa (KTC 95% bootstrap theo ảnh),
 ma trận nhầm lẫn và liệt kê mọi ca bất đồng kèm lý do của từng người.
 
-    python -m src.eval.rater_agreement A.csv B.csv --names Dat Phuoc --out reports/progress1/figures/B11_label_kappa.md
+    python -m src.eval.rater_agreement A.csv B.csv --names Dat Phuoc --out reports/progress1/figures/B17_label_kappa.md
 
 File nhãn chứa nhận xét về tin thật nên giữ ngoài Git; bảng xuất ra chỉ có ID, nhãn và lý do.
 """

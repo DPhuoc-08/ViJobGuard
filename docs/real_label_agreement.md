@@ -23,7 +23,7 @@ thắt, phóng đại để thu hút).
 
    ```bash
    python -m src.eval.rater_agreement labels_dat.csv labels_phuoc.csv --names Dat Phuoc \
-       --out reports/progress1/figures/B11_label_kappa.md
+       --out reports/progress1/figures/B17_label_kappa.md
    ```
 
 ## Công cụ kiểm tra những gì
@@ -40,5 +40,5 @@ tên người. Test: `tests/test_rater_agreement.py`, dùng file nhãn tự tạ
 
 ## Trạng thái
 
-Đã có công cụ và hướng dẫn. **Chưa có hai bộ nhãn người**, nên chưa có số kappa. Bảng B11 chỉ được tạo
+Đã có công cụ và hướng dẫn. **Chưa có hai bộ nhãn người**, nên chưa có số kappa. Bảng B17 chỉ được tạo
 sau khi cả Đạt và Phước nộp file của mình.
