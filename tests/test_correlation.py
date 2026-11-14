@@ -10,7 +10,7 @@ import pytest
 
 from src.data.load import EXPECTED_COLS
 from src.data.text import DEFAULT_ORDER
-from src.eda.correlation import (MIN_GROUP, NOTES_HEADING, NUM_VARS, OTHER, categorical_data, categorical_vs_label,
+from src.eda.correlation import (JOB_PREFIX, MAX_GROUPS, NOTES_HEADING, NUM_VARS, categorical_data, categorical_vs_label,
                                  cramers_v, kruskal, numeric_data, numeric_vs_label, one_per_cluster, plot_heatmap,
                                  ranking, render, run, spearman_matrix, vif)
 
@@ -27,7 +27,7 @@ def make_df(n=60, seed=0) -> pd.DataFrame:
     df["max_salary"] = [f"{int(v)} triệu" for v in rng.integers(12, 20, n)]
     df["salary_type"] = "Theo tháng"
     df["body"] = ["một hai ba bốn năm"] * n
-    df["job_type"] = ["Bán hàng"] * (n // 2) + ["Kinh doanh"] * (n - n // 2 - 3) + ["Hiếm"] * 3
+    df["job_type"] = ["Bán hàng"] * (n // 2) + ["Bán hàng; Kinh doanh"] * (n - n // 2 - 3) + ["Hiếm"] * 3
     return df
 
 
@@ -108,12 +108,19 @@ def test_kruskal_eta2_and_degenerate_cases():
     assert kruskal(with_nan, labels)["n"] == 40
 
 
-def test_categorical_data_lumps_rare_job_types_and_makes_missing_flags():
+def test_categorical_data_splits_job_groups_and_makes_missing_flags():
     df = make_df(100)
     df.loc[0, "company_name"] = ""
+    df.loc[1, "job_type"] = "Kinh doanh; Kinh doanh"                      # nhóm lặp chỉ tính một lần
+    df.loc[2, "job_type"] = "; ".join(f"G{i}" for i in range(MAX_GROUPS))  # chọn quá nhiều nhóm → không xác định
+    df.loc[3, "job_type"] = ""
     cats = categorical_data(df)
-    assert set(cats["job_type"]) == {"Bán hàng", "Kinh doanh", OTHER}
-    assert MIN_GROUP > 3
+    assert "job_type" not in cats                                           # không còn kiểm định theo chuỗi gốc
+    assert {k for k in cats if k.startswith(JOB_PREFIX)} == {f"{JOB_PREFIX}{g}" for g in ("Bán hàng", "Kinh doanh", "Hiếm")}
+    assert cats[f"{JOB_PREFIX}Kinh doanh"].iloc[1] == "1" and cats[f"{JOB_PREFIX}Bán hàng"].iloc[1] == "0"
+    assert cats[f"{JOB_PREFIX}Bán hàng"].iloc[4] == "1"                    # tin 4: "Bán hàng"
+    assert all(cats[k].iloc[2] == "0" and cats[k].iloc[3] == "0" for k in cats if k.startswith(JOB_PREFIX))
+    assert set(cats[f"{JOB_PREFIX}Hiếm"]) == {"0", "1"}
     assert cats["missing_company_name"].iloc[0] == "1" and cats["missing_company_name"].iloc[1] == "0"
     assert f"missing_{DEFAULT_ORDER[0]}" in cats and len([k for k in cats if k.startswith("missing_")]) == 19
 

@@ -42,8 +42,9 @@ VIF tính trên các tin có đủ 7 giá trị. Ngưỡng cảnh báo VIF > 5 (
 | body_words | 1.11 | 1.22 |
 | n_missing | 1.01 | 1.02 |
 
-## B12c. Thuộc tính phân loại và cờ thiếu với nhãn (chi², Cramér's V)
+## B12c. Thuộc tính phân loại, nhóm ngành và cờ thiếu với nhãn (chi², Cramér's V)
 
+`job:<nhóm>` là cờ 0/1 cho từng nhóm ngành của `job_type` (trường đa lựa chọn, tách theo ";" như B13; tin chọn từ 20 nhóm trở lên coi là không xác định).
 `V adj` = V hiệu chỉnh (Bergsma). `V cluster` = V hiệu chỉnh khi chỉ giữ một tin mỗi cụm gần trùng. `% cells E<5` = tỉ lệ ô có số kỳ vọng dưới 5 (trên 20% thì p không đáng tin).
 
 | Variable | Levels | n | chi2 | dof | p | V | V adj | V cluster | % cells E<5 |
@@ -53,22 +54,48 @@ VIF tính trên các tin có đủ 7 giá trị. Ngưỡng cảnh báo VIF > 5 (
 | missing_min_age | 2 | 8437 | 845.2 | 2 | < 0.001 | 0.317 | 0.316 | 0.299 | 0.0 |
 | missing_min_salary | 2 | 8437 | 841.1 | 2 | < 0.001 | 0.316 | 0.315 | 0.308 | 0.0 |
 | missing_max_age | 2 | 8437 | 630.1 | 2 | < 0.001 | 0.273 | 0.273 | 0.259 | 0.0 |
-| job_type | 25 | 8437 | 845.3 | 48 | < 0.001 | 0.224 | 0.217 | 0.207 | 0.0 |
 | missing_education | 2 | 8437 | 394.0 | 2 | < 0.001 | 0.216 | 0.216 | 0.205 | 0.0 |
 | experience | 8 | 8437 | 741.3 | 14 | < 0.001 | 0.210 | 0.208 | 0.212 | 0.0 |
 | education | 7 | 8437 | 421.4 | 12 | < 0.001 | 0.158 | 0.156 | 0.148 | 14.3 |
 | missing_salary_type | 2 | 8437 | 201.6 | 2 | < 0.001 | 0.155 | 0.154 | 0.121 | 0.0 |
+| job:Lái xe, phụ xe | 2 | 8437 | 161.6 | 2 | < 0.001 | 0.138 | 0.138 | 0.098 | 0.0 |
 | salary_type | 5 | 8437 | 321.9 | 8 | < 0.001 | 0.138 | 0.136 | 0.121 | 0.0 |
 | missing_benefit | 2 | 8437 | 151.9 | 2 | < 0.001 | 0.134 | 0.133 | 0.128 | 0.0 |
 | contact_type | 9 | 8437 | 235.5 | 16 | < 0.001 | 0.118 | 0.114 | 0.114 | 11.1 |
+| job:Lao động phổ thông khác | 2 | 8437 | 94.7 | 2 | < 0.001 | 0.106 | 0.105 | 0.089 | 0.0 |
 | gender | 5 | 8437 | 190.1 | 8 | < 0.001 | 0.106 | 0.104 | 0.111 | 0.0 |
+| job:Nhân viên Nhà hàng, khách sạn, quán | 2 | 8437 | 79.6 | 2 | < 0.001 | 0.097 | 0.096 | 0.090 | 0.0 |
+| job:Kế toán, thu ngân | 2 | 8437 | 66.6 | 2 | < 0.001 | 0.089 | 0.088 | 0.099 | 0.0 |
 | missing_vacancy | 2 | 8437 | 65.3 | 2 | < 0.001 | 0.088 | 0.087 | 0.081 | 0.0 |
 | missing_gender | 2 | 8437 | 52.8 | 2 | < 0.001 | 0.079 | 0.078 | 0.083 | 0.0 |
 | missing_job_type | 2 | 8437 | 47.4 | 2 | < 0.001 | 0.075 | 0.073 | 0.078 | 0.0 |
 | missing_contact_type | 2 | 8437 | 46.4 | 2 | < 0.001 | 0.074 | 0.073 | 0.076 | 0.0 |
+| job:Ngành nghề khác | 2 | 8437 | 38.0 | 2 | < 0.001 | 0.067 | 0.065 | 0.074 | 0.0 |
+| job:Kinh doanh | 2 | 8437 | 36.0 | 2 | < 0.001 | 0.065 | 0.063 | 0.070 | 0.0 |
+| job:Giám đốc, Quản lý, Trưởng phòng | 2 | 8437 | 35.9 | 2 | < 0.001 | 0.065 | 0.063 | 0.067 | 0.0 |
+| job:Tư vấn, Chăm sóc khách hàng | 2 | 8437 | 35.6 | 2 | < 0.001 | 0.065 | 0.063 | 0.053 | 0.0 |
+| job:Bếp, pha chế | 2 | 8437 | 27.1 | 2 | < 0.001 | 0.057 | 0.055 | 0.049 | 0.0 |
 | missing_experience | 2 | 8437 | 24.8 | 2 | < 0.001 | 0.054 | 0.052 | 0.034 | 0.0 |
+| job:May mặc, giầy da | 2 | 8437 | 24.1 | 2 | < 0.001 | 0.053 | 0.051 | 0.057 | 0.0 |
+| job:Thợ in | 2 | 8437 | 20.9 | 2 | < 0.001 | 0.050 | 0.047 | 0.049 | 0.0 |
+| job:Bán hàng | 2 | 8437 | 20.3 | 2 | < 0.001 | 0.049 | 0.047 | 0.033 | 0.0 |
+| job:Cắt tóc, gội đầu, làm móng | 2 | 8437 | 17.0 | 2 | < 0.001 | 0.045 | 0.042 | 0.040 | 0.0 |
+| job:Giao chở hàng | 2 | 8437 | 16.4 | 2 | < 0.001 | 0.044 | 0.041 | 0.031 | 0.0 |
+| job:Giáo viên, gia sư | 2 | 8437 | 14.4 | 2 | < 0.001 | 0.041 | 0.038 | 0.032 | 0.0 |
+| job:Công nghệ thông tin | 2 | 8437 | 14.2 | 2 | < 0.001 | 0.041 | 0.038 | 0.040 | 0.0 |
 | missing_certification | 2 | 8437 | 12.7 | 2 | 0.002 | 0.039 | 0.036 | 0.038 | 0.0 |
+| job:Thợ mộc | 2 | 8437 | 11.7 | 2 | 0.003 | 0.037 | 0.034 | 0.034 | 0.0 |
+| job:Kỹ sư điện, điện tử | 2 | 8437 | 10.6 | 2 | 0.005 | 0.035 | 0.032 | 0.033 | 0.0 |
+| job:Kỹ sư xây dựng, cơ khí | 2 | 8437 | 10.2 | 2 | 0.006 | 0.035 | 0.031 | 0.035 | 0.0 |
+| job:Việc làm bán thời gian | 2 | 8437 | 9.9 | 2 | 0.007 | 0.034 | 0.031 | 0.036 | 0.0 |
+| job:Marketing, PR, quảng cáo | 2 | 8437 | 9.2 | 2 | 0.010 | 0.033 | 0.029 | 0.034 | 0.0 |
+| job:Massage, Thẩm mỹ | 2 | 8437 | 7.9 | 2 | 0.020 | 0.031 | 0.026 | 0.027 | 0.0 |
+| job:Người giúp việc, tạp vụ | 2 | 8437 | 6.4 | 2 | 0.041 | 0.028 | 0.023 | 0.008 | 0.0 |
+| job:Y dược | 2 | 8437 | 4.2 | 2 | 0.120 | 0.022 | 0.016 | 0.025 | 0.0 |
+| job:Công nhân | 2 | 8437 | 1.0 | 2 | 0.604 | 0.011 | 0.000 | 0.000 | 0.0 |
 | missing_contact_name | 2 | 8437 | 1.3 | 2 | 0.520 | 0.012 | 0.000 | 0.000 | 50.0 |
+| job:An ninh, bảo vệ | 2 | 8437 | 0.9 | 2 | 0.634 | 0.010 | 0.000 | 0.000 | 0.0 |
+| job:NV Văn phòng, hành chính, nhân sự | 2 | 8437 | 0.2 | 2 | 0.923 | 0.004 | 0.000 | 0.000 | 0.0 |
 | missing_title | 1 | 8437 | – | 0 | – | – | – | – | – |
 | missing_body | 1 | 8437 | – | 0 | – | – | – | – | – |
 | missing_location | 1 | 8437 | – | 0 | – | – | – | – | – |
@@ -90,7 +117,7 @@ VIF tính trên các tin có đủ 7 giá trị. Ngưỡng cảnh báo VIF > 5 (
 
 ## B12e. Xếp hạng độ mạnh quan hệ với nhãn
 
-Độ mạnh = V hiệu chỉnh (phân loại, cờ thiếu) hoặc sqrt(eta²) (biến số); so sánh giữa hai loại chỉ là xấp xỉ. Ngưỡng Bonferroni = 0.05/28 = 0.0018.
+Độ mạnh = V hiệu chỉnh (phân loại, cờ thiếu) hoặc sqrt(eta²) (biến số); so sánh giữa hai loại chỉ là xấp xỉ. Ngưỡng Bonferroni = 0.05/54 = 0.0009.
 
 | Rank | Variable | Kind | Strength | Strength (1 per cluster) | p | Significant (Bonferroni) |
 |---|---|---|---|---|---|---|
@@ -100,65 +127,100 @@ VIF tính trên các tin có đủ 7 giá trị. Ngưỡng cảnh báo VIF > 5 (
 | 4 | missing_min_salary | missing flag | 0.315 | 0.308 | < 0.001 | yes |
 | 5 | missing_max_age | missing flag | 0.273 | 0.259 | < 0.001 | yes |
 | 6 | n_missing | numeric | 0.267 | 0.260 | < 0.001 | yes |
-| 7 | job_type | categorical | 0.217 | 0.207 | < 0.001 | yes |
-| 8 | missing_education | missing flag | 0.216 | 0.205 | < 0.001 | yes |
-| 9 | body_words | numeric | 0.213 | 0.206 | < 0.001 | yes |
-| 10 | max_age | numeric | 0.208 | 0.194 | < 0.001 | yes |
-| 11 | experience | categorical | 0.208 | 0.212 | < 0.001 | yes |
-| 12 | salary_lo | numeric | 0.159 | 0.148 | < 0.001 | yes |
-| 13 | education | categorical | 0.156 | 0.148 | < 0.001 | yes |
-| 14 | missing_salary_type | missing flag | 0.154 | 0.121 | < 0.001 | yes |
-| 15 | vacancy | numeric | 0.152 | 0.111 | < 0.001 | yes |
+| 7 | missing_education | missing flag | 0.216 | 0.205 | < 0.001 | yes |
+| 8 | body_words | numeric | 0.213 | 0.206 | < 0.001 | yes |
+| 9 | max_age | numeric | 0.208 | 0.194 | < 0.001 | yes |
+| 10 | experience | categorical | 0.208 | 0.212 | < 0.001 | yes |
+| 11 | salary_lo | numeric | 0.159 | 0.148 | < 0.001 | yes |
+| 12 | education | categorical | 0.156 | 0.148 | < 0.001 | yes |
+| 13 | missing_salary_type | missing flag | 0.154 | 0.121 | < 0.001 | yes |
+| 14 | vacancy | numeric | 0.152 | 0.111 | < 0.001 | yes |
+| 15 | job:Lái xe, phụ xe | job group | 0.138 | 0.098 | < 0.001 | yes |
 | 16 | salary_type | categorical | 0.136 | 0.121 | < 0.001 | yes |
 | 17 | missing_benefit | missing flag | 0.133 | 0.128 | < 0.001 | yes |
 | 18 | salary_hi | numeric | 0.127 | 0.128 | < 0.001 | yes |
 | 19 | contact_type | categorical | 0.114 | 0.114 | < 0.001 | yes |
-| 20 | gender | categorical | 0.104 | 0.111 | < 0.001 | yes |
-| 21 | missing_vacancy | missing flag | 0.087 | 0.081 | < 0.001 | yes |
-| 22 | missing_gender | missing flag | 0.078 | 0.083 | < 0.001 | yes |
-| 23 | missing_job_type | missing flag | 0.073 | 0.078 | < 0.001 | yes |
-| 24 | missing_contact_type | missing flag | 0.073 | 0.076 | < 0.001 | yes |
-| 25 | min_age | numeric | 0.067 | 0.060 | < 0.001 | yes |
-| 26 | missing_experience | missing flag | 0.052 | 0.034 | < 0.001 | yes |
-| 27 | missing_certification | missing flag | 0.036 | 0.038 | 0.002 | yes |
-| 28 | missing_contact_name | missing flag | 0.000 | 0.000 | 0.520 | no |
-| 29 | missing_body | missing flag | – | – | – | no |
-| 30 | missing_location | missing flag | – | – | – | no |
-| 31 | missing_phone | missing flag | – | – | – | no |
-| 32 | missing_title | missing flag | – | – | – | no |
+| 20 | job:Lao động phổ thông khác | job group | 0.105 | 0.089 | < 0.001 | yes |
+| 21 | gender | categorical | 0.104 | 0.111 | < 0.001 | yes |
+| 22 | job:Nhân viên Nhà hàng, khách sạn, quán | job group | 0.096 | 0.090 | < 0.001 | yes |
+| 23 | job:Kế toán, thu ngân | job group | 0.088 | 0.099 | < 0.001 | yes |
+| 24 | missing_vacancy | missing flag | 0.087 | 0.081 | < 0.001 | yes |
+| 25 | missing_gender | missing flag | 0.078 | 0.083 | < 0.001 | yes |
+| 26 | missing_job_type | missing flag | 0.073 | 0.078 | < 0.001 | yes |
+| 27 | missing_contact_type | missing flag | 0.073 | 0.076 | < 0.001 | yes |
+| 28 | min_age | numeric | 0.067 | 0.060 | < 0.001 | yes |
+| 29 | job:Ngành nghề khác | job group | 0.065 | 0.074 | < 0.001 | yes |
+| 30 | job:Kinh doanh | job group | 0.063 | 0.070 | < 0.001 | yes |
+| 31 | job:Giám đốc, Quản lý, Trưởng phòng | job group | 0.063 | 0.067 | < 0.001 | yes |
+| 32 | job:Tư vấn, Chăm sóc khách hàng | job group | 0.063 | 0.053 | < 0.001 | yes |
+| 33 | job:Bếp, pha chế | job group | 0.055 | 0.049 | < 0.001 | yes |
+| 34 | missing_experience | missing flag | 0.052 | 0.034 | < 0.001 | yes |
+| 35 | job:May mặc, giầy da | job group | 0.051 | 0.057 | < 0.001 | yes |
+| 36 | job:Thợ in | job group | 0.047 | 0.049 | < 0.001 | yes |
+| 37 | job:Bán hàng | job group | 0.047 | 0.033 | < 0.001 | yes |
+| 38 | job:Cắt tóc, gội đầu, làm móng | job group | 0.042 | 0.040 | < 0.001 | yes |
+| 39 | job:Giao chở hàng | job group | 0.041 | 0.031 | < 0.001 | yes |
+| 40 | job:Giáo viên, gia sư | job group | 0.038 | 0.032 | < 0.001 | yes |
+| 41 | job:Công nghệ thông tin | job group | 0.038 | 0.040 | < 0.001 | yes |
+| 42 | missing_certification | missing flag | 0.036 | 0.038 | 0.002 | no |
+| 43 | job:Thợ mộc | job group | 0.034 | 0.034 | 0.003 | no |
+| 44 | job:Kỹ sư điện, điện tử | job group | 0.032 | 0.033 | 0.005 | no |
+| 45 | job:Kỹ sư xây dựng, cơ khí | job group | 0.031 | 0.035 | 0.006 | no |
+| 46 | job:Việc làm bán thời gian | job group | 0.031 | 0.036 | 0.007 | no |
+| 47 | job:Marketing, PR, quảng cáo | job group | 0.029 | 0.034 | 0.010 | no |
+| 48 | job:Massage, Thẩm mỹ | job group | 0.026 | 0.027 | 0.020 | no |
+| 49 | job:Người giúp việc, tạp vụ | job group | 0.023 | 0.008 | 0.041 | no |
+| 50 | job:Y dược | job group | 0.016 | 0.025 | 0.120 | no |
+| 51 | job:An ninh, bảo vệ | job group | 0.000 | 0.000 | 0.634 | no |
+| 52 | job:Công nhân | job group | 0.000 | 0.000 | 0.604 | no |
+| 53 | job:NV Văn phòng, hành chính, nhân sự | job group | 0.000 | 0.000 | 0.923 | no |
+| 54 | missing_contact_name | missing flag | 0.000 | 0.000 | 0.520 | no |
+
+Not ranked (constant, no post has the field empty): missing_body, missing_location, missing_phone, missing_title.
 
 ## Nhận xét
 
 - **B12 và H10 (2–3 câu cho báo cáo):** Giữa các biến số, chỉ lương thấp và lương cao có tương quan Spearman rõ (0,60
   trên 6.364 cặp); các cặp khác đều dưới 0,36, và VIF lớn nhất chỉ 1,70 (ngưỡng cảnh báo 5), nên không có
   multicollinearity cần xử lý. Biến liên quan nhất với nhãn là cờ thiếu trường: 5 hạng đầu đều là cờ thiếu (lương cao,
-  tên công ty, tuổi thấp, lương thấp, tuổi cao; V hiệu chỉnh 0,27–0,35), rồi đến số trường thiếu (0,27), `job_type`
-  (0,22) và `experience` (0,21). Vì WARNING được định nghĩa là tin thiếu thông tin, mô hình có thể học "đường tắt" này
-  thay vì học nội dung.
+  tên công ty, tuổi thấp, lương thấp, tuổi cao; V hiệu chỉnh 0,27–0,35), rồi đến số trường thiếu (0,27), cờ thiếu
+  `education` (0,22) và thuộc tính `experience` (0,21); nhóm ngành mạnh nhất chỉ là "Lái xe, phụ xe" (0,14). Vì WARNING được định
+  nghĩa là tin thiếu thông tin, mô hình có thể học "đường tắt" này thay vì học nội dung.
 - **Hai cặp được issue yêu cầu xem:** `min_age` với `max_age` có rho = 0,14 (6.058 cặp) và `salary_lo` với `salary_hi`
   có rho = 0,60 (6.364 cặp). VIF của cả bốn biến này dưới 1,8 trong cả hai cách tính (giá trị gốc và hạng), nên chưa có
   cặp nào cần gộp hay bỏ.
 - **VIF chỉ tính trên 2.564 tin (30,4% train)**, vì cần đủ cả 7 giá trị mà `vacancy` chỉ có ở 3.672 tin (43,5%) và
   lương, tuổi cũng thiếu. Đây là tập tin có điền đầy đủ thông tin, không đại diện cho toàn train; VIF của biến số
   trên toàn train chưa đo được.
-- **Đường tắt cờ thiếu trường đã có bằng chứng ở H2:** hồi quy logistic chỉ dùng 19 cờ thiếu trường (`results.csv`, mã
-  `H2-missing-lr`, CV 5 fold) đạt Macro F1 0,4775, so với 0,2015 của đoán lớp đa số và 0,6212 của TF-IDF (P0); F1 của
-  WARNING là 0,5383 (đoán lớp đa số: 0). Vì vậy các cờ này nên được xem là tín hiệu có sẵn trong dữ liệu chứ không phải
-  bằng chứng mô hình hiểu nội dung. Khi báo cáo #39 (TF-IDF cộng đặc trưng rủi ro), cần ghi rõ phần tăng đến từ cờ thiếu
-  trường hay từ từ khóa.
+- **Đường tắt cờ thiếu trường đã có bằng chứng ở H2** (`H2_missing.md`): hồi quy logistic chỉ dùng 19 cờ thiếu trường
+  (CV 5 fold có sẵn) đạt Macro F1 0,478, so với 0,201 của đoán lớp đa số; F1 của WARNING là 0,538. Vì vậy các cờ này
+  nên được xem là tín hiệu có sẵn trong dữ liệu chứ không phải bằng chứng mô hình hiểu nội dung.
 - **`n_missing` là tổng của 19 cờ thiếu**, nên hạng 6 của nó không độc lập với các cờ ở trên (số trường thiếu cao thì
   các cờ thiếu cũng bật). `body_words` (0,21) ngang `max_age` (0,21) và lớn hơn `salary_lo` (0,16).
-- **Thuộc tính phân loại:** `job_type` (V hiệu chỉnh 0,217; 25 mức sau khi gộp chuỗi có dưới 30 tin vào "(other)"),
-  `experience` (0,208), `education` (0,156), `salary_type` (0,136), `contact_type` (0,114), `gender` (0,104). Với
-  `education` và `contact_type`, lần lượt 14,3% và 11,1% ô có số kỳ vọng dưới 5, vẫn dưới ngưỡng 20% nên p dùng được.
-  V hiệu chỉnh gần V thô (ví dụ `job_type`: 0,217 so với 0,224), nên số mức không làm xếp hạng lệch đáng kể.
+- **`job_type` được kiểm định theo nhóm ngành, khớp với B13.** `job_type` là trường đa lựa chọn: 120 chuỗi thực ra là
+  tổ hợp của 27 nhóm ngành (B13). Mỗi nhóm thành một cờ 0/1 (`job:<nhóm>`), nhóm lặp trong một tin chỉ tính một lần và
+  7 tin chọn 20+ nhóm coi là không xác định (mọi cờ bằng 0), đúng như B13 đề xuất khi làm đặc trưng. Nhóm mạnh nhất là
+  "Lái xe, phụ xe" (V hiệu chỉnh 0,138; hạng 15), rồi "Lao động phổ thông khác" (0,105), "Nhân viên Nhà hàng, khách
+  sạn, quán" (0,096) và "Kế toán, thu ngân" (0,088); 4 nhóm đầu này đều yếu hơn cờ thiếu lương, tên công ty và tuổi.
+  Nhóm "Công nhân", "An ninh, bảo vệ" và "NV Văn phòng, hành chính, nhân sự" không liên quan đến nhãn (V hiệu chỉnh 0,
+  p ≥ 0,6). Cờ thiếu `job_type` (tin không chọn ngành nào) có V hiệu chỉnh 0,073.
+- **Các thuộc tính phân loại khác:** `experience` (V hiệu chỉnh 0,208), `education` (0,156), `salary_type` (0,136),
+  `contact_type` (0,114), `gender` (0,104). Với `education` và `contact_type`, lần lượt 14,3% và 11,1% ô có số kỳ vọng
+  dưới 5, vẫn dưới ngưỡng 20% nên p dùng được. V hiệu chỉnh gần V thô (ví dụ `experience`: 0,208 so với 0,210), nên số
+  mức không làm xếp hạng lệch đáng kể.
 - **Tin đăng lại có ảnh hưởng nhỏ đến thứ hạng:** khi chỉ giữ một tin mỗi cụm gần trùng (7.410 cụm), độ mạnh thay đổi
   không quá 0,05; phần lớn giảm (`missing_experience` 0,052 → 0,034, `missing_salary_type` 0,154 → 0,121, `vacancy`
-  0,152 → 0,111) và có biến tăng nhẹ (`missing_max_salary` 0,346 → 0,355). Các cờ thiếu lương, công ty, tuổi vẫn đứng
-  đầu.
+  0,152 → 0,111, "Lái xe, phụ xe" 0,138 → 0,098) và có biến tăng nhẹ (`missing_max_salary` 0,346 → 0,355). Các cờ thiếu
+  lương, công ty, tuổi vẫn đứng đầu.
 - **Cờ không kiểm định được:** `missing_title`, `missing_body`, `missing_location`, `missing_phone` không tin nào bị
   trống nên không có phương sai. `missing_contact_name` không có ý nghĩa (p = 0,52, 50% ô có số kỳ vọng dưới 5).
-- **Giới hạn:** đây là quan hệ mô tả trên train, không phải bằng chứng đặc trưng làm tăng Macro F1 (xem #39). Với n lớn,
-  p gần như luôn dưới ngưỡng Bonferroni (27/28 kiểm định đạt), nên thứ hạng nên đọc theo độ mạnh (V, sqrt(eta²)) chứ
-  không theo p. Mọi độ mạnh đều dưới 0,35, mức yếu đến vừa theo quy ước thường dùng. So sánh giữa V (phân loại) và
-  sqrt(eta²) (biến số) chỉ là xấp xỉ.
+- **Giới hạn:** đây là quan hệ mô tả trên train, không phải bằng chứng đặc trưng làm tăng Macro F1. Với n lớn, p gần
+  như luôn dưới ngưỡng Bonferroni (41/54 kiểm định đạt; 13 không đạt gồm 11 nhóm ngành, `missing_certification` và
+  `missing_contact_name`), nên thứ hạng nên đọc theo độ mạnh (V, sqrt(eta²)) chứ không theo p. Mọi độ mạnh đều dưới 0,35,
+  mức yếu đến vừa theo quy ước thường dùng. So sánh giữa V (phân loại) và sqrt(eta²) (biến số) chỉ là xấp xỉ.
+
+## Ghi chú cho Báo cáo tiến độ 2
+
+Không đưa mục này vào Báo cáo tiến độ 1. Khi báo cáo #39 (TF-IDF cộng đặc trưng rủi ro), cần ghi rõ phần tăng đến từ cờ
+thiếu trường hay từ từ khóa, vì 19 cờ thiếu trường một mình đã đạt Macro F1 0,478 (H2). So sánh với kết quả TF-IDF (B8)
+cũng thuộc báo cáo 2.
