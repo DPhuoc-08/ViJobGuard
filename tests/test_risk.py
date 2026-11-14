@@ -1,4 +1,3 @@
-import math
 from pathlib import Path
 
 import pandas as pd
@@ -7,7 +6,6 @@ import pytest
 from src.data.text import DEFAULT_ORDER, build_text
 from src.features.risk import (
     KEYWORD_FEATURES,
-    MISSING_COLS,
     RISK_COLS,
     SPEC_VERSION,
     extract_risk,
@@ -122,15 +120,6 @@ def test_extract_risk_dataframe():
     assert out.loc[10, "n_missing"] == 0 and out.loc[11, "n_missing"] == 19
     # list cũng được, index mặc định
     assert list(extract_risk(list(texts)).index) == [0, 1]
-
-
-def test_extract_risk_unstructured_has_nan_missing_flags():
-    ocr = build_text({"body": "TUYỂN GẤP. Đóng phí 200k. Liên hệ Zalo"})
-    out = extract_risk([ocr], structured=False)
-    assert out[list(MISSING_COLS) + ["n_missing"]].isna().to_numpy().all()
-    assert out.loc[0, "urgency"] == 1 and out.loc[0, "fee_request"] == 1
-    assert out[list(KEYWORD_FEATURES)].dtypes.eq("int64").all()
-    assert math.isnan(risk_features(ocr, structured=False)["missing_title"])
 
 
 def test_sentence_spans_keep_numbers_and_respect_field_separator():

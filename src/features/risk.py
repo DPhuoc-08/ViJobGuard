@@ -6,7 +6,7 @@ bước fit và dùng được nguyên trong mọi fold CV.
 
 Đầu ra của `extract_risk` (một dòng mỗi tin, giữ index):
 - 19 cột `missing_<field>` (0/1) và `n_missing` (0–19): trường được ghi `<Tên trường>: (trống)` (spec mục 3).
-  Với tin từ ảnh (`structured=False`) các cột này là NaN, vì mọi trường ngoài `body` trống do cách nhập (spec mục 1).
+  Không có chế độ riêng cho tin từ ảnh: nơi dùng cho tin OCR tự bỏ các cột này (spec mục 1).
 - 6 cột số đếm (số lần khớp): fee_request, doc_request, doc_original, offplatform_contact, urgency, promise
   (spec mục 4–9). fee_request không tính lần khớp bị phủ định ("không thu phí", "miễn phí hồ sơ").
 
@@ -155,14 +155,10 @@ def missing_flags(text: str) -> dict[str, int]:
     return {f"missing_{f}": int(MISSING_RES[f].search(text) is not None) for f in DEFAULT_ORDER}
 
 
-def risk_features(text: str, structured: bool = True) -> dict[str, float]:
+def risk_features(text: str) -> dict[str, int]:
     """Mọi đặc trưng rủi ro của một tin, theo thứ tự RISK_COLS."""
-    if structured:
-        row = missing_flags(text)
-        row["n_missing"] = sum(row.values())
-    else:
-        _check_text(text)
-        row = dict.fromkeys(MISSING_COLS + ("n_missing",), np.nan)
+    row = missing_flags(text)
+    row["n_missing"] = sum(row.values())
     counts = dict.fromkeys(KEYWORD_FEATURES, 0)
     for m in find_matches(text):
         counts[m.feature] += 1
@@ -170,17 +166,11 @@ def risk_features(text: str, structured: bool = True) -> dict[str, float]:
     return row
 
 
-def extract_risk(texts: pd.Series | Iterable[str], structured: bool = True) -> pd.DataFrame:
-    """Đặc trưng rủi ro cho nhiều tin (cột `text_base`). Một dòng mỗi tin, cùng index nếu đầu vào là Series.
-
-    structured=False: tin từ ảnh (OCR), các cột thiếu trường là NaN (spec mục 1)."""
+def extract_risk(texts: pd.Series | Iterable[str]) -> pd.DataFrame:
+    """Đặc trưng rủi ro cho nhiều tin (cột `text_base`). Một dòng mỗi tin, cùng index nếu đầu vào là Series."""
     index = texts.index if isinstance(texts, pd.Series) else None
-    rows = [risk_features(t, structured) for t in texts]
-    out = pd.DataFrame(rows, columns=list(RISK_COLS), index=index)
-    if structured:
-        return out.astype("int64")
-    out[list(KEYWORD_FEATURES)] = out[list(KEYWORD_FEATURES)].astype("int64")
-    return out
+    rows = [risk_features(t) for t in texts]
+    return pd.DataFrame(rows, columns=list(RISK_COLS), index=index).astype("int64")
 
 
 def sentence_spans(text: str) -> list[tuple[int, int]]:
