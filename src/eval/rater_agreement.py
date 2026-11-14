@@ -74,11 +74,18 @@ def _num(x: float, digits: int = 2) -> str:
     return f"{x:.{digits}f}".replace(".", ",")
 
 
-def report(res: dict, names: tuple[str, str]) -> str:
+def report(res: dict, names: tuple[str, str], rater_kind: str = "unspecified") -> str:
     """Bảng Markdown: tóm tắt, ma trận nhầm lẫn, các ca bất đồng."""
     a, b = names
-    lines = [f"# Inter-rater agreement on real recruitment images (#51)\n\n",
-             f"Two independent raters ({a}, {b}), labels {', '.join(LABELS)} as defined in docs/data_card.md.\n\n",
+    provenance = {
+        "ai": "AI-generated label drafts. Exploratory only: this is not agreement between Dat and Phuoc and does not complete the independent-human requirement of #51.",
+        "human": "Human-rater inputs as declared by the caller. Independent collection must be verified separately; the calculation cannot establish it.",
+        "unspecified": "Rater provenance is unspecified. This calculation does not establish human authorship or independent collection.",
+    }[rater_kind]
+    title = "Exploratory AI label agreement" if rater_kind == "ai" else "Inter-rater agreement on real recruitment images (#51)"
+    lines = [f"# {title}\n\n",
+             f"Label sets: {a}, {b}; labels {', '.join(LABELS)} as defined in docs/data_card.md.\n\n",
+             provenance + "\n\n",
              "| metric | value |\n|---|---|\n",
              f"| images | {res['n']} |\n",
              f"| agreement | {res['agree']}/{res['n']} ({_num(100 * res['agree'] / res['n'], 1)}%) |\n",
@@ -104,9 +111,10 @@ def main(argv=None) -> int:
     parser.add_argument("first", type=Path)
     parser.add_argument("second", type=Path)
     parser.add_argument("--names", nargs=2, default=("rater_1", "rater_2"))
+    parser.add_argument("--rater-kind", choices=("human", "ai", "unspecified"), default="unspecified")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
-    text = report(agreement(read_labels(args.first), read_labels(args.second)), tuple(args.names))
+    text = report(agreement(read_labels(args.first), read_labels(args.second)), tuple(args.names), args.rater_kind)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")

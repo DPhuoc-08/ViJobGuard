@@ -56,7 +56,17 @@ def test_different_image_sets_are_rejected(tmp_path):
 
 def test_command_writes_report(tmp_path):
     rows = [("real_001", "clean", ""), ("real_002", "warning", ""), ("real_003", "seeding", "")]
-    out = tmp_path / "B11.md"
+    out = tmp_path / "B17.md"
     assert main([str(write(tmp_path / "a.csv", rows)), str(write(tmp_path / "b.csv", rows)),
                  "--names", "D", "P", "--out", str(out)]) == 0
     assert "Cohen's kappa" in out.read_text(encoding="utf-8")
+
+
+def test_ai_report_does_not_claim_independent_human_annotation():
+    labels = {"real_001": ("clean", ""), "real_002": ("warning", "")}
+    res = agreement(labels, labels)
+    text = report(res, ("AI_A", "AI_B"), "ai")
+    assert "Exploratory AI" in text
+    assert "does not complete" in text
+    assert "Two independent raters" not in text
+    assert "provenance is unspecified" in report(res, ("A", "B"))

@@ -42,3 +42,11 @@ tên người. Test: `tests/test_rater_agreement.py`, dùng file nhãn tự tạ
 
 Đã có công cụ và hướng dẫn. **Chưa có hai bộ nhãn người**, nên chưa có số kappa. Bảng B17 chỉ được tạo
 sau khi cả Đạt và Phước nộp file của mình.
+
+## Lượt AI theo yêu cầu ngày 14/11
+
+Đã chuẩn bị một lượt 30 nhãn AI mới dựa trên văn bản tham chiếu, không xem lượt AI cũ trước khi gán. Hai lượt AI được so bằng `--rater-kind ai`; đây là kiểm tra thử, không phải Cohen's kappa giữa Đạt và Phước. Những lượt này có thể chia sẻ thiên lệch từ hướng dẫn và dữ liệu đầu vào.
+
+Lượt thử đồng ý 22/30 ảnh, kappa 0,51 (KTC bootstrap 95%: 0,22–0,76), có 8 ca bất đồng. Phần lớn khác biệt liên quan đến thông tin nằm ngoài khung ảnh hoặc mức đầy đủ cần có để gán CLEAN. Không dùng số này để tick tiêu chí hai người độc lập của #51. Nhãn, lý do, provenance và bảng bất đồng lưu riêng trên Drive; không nhân đôi AI thành nhãn người.
+
+CLI nhận `--rater-kind human|ai|unspecified` (mặc định unspecified). Báo cáo luôn nêu nguồn gốc do người chạy khai báo và không tự suy ra việc gán nhãn độc lập chỉ từ hai CSV.
