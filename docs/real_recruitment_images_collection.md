@@ -20,7 +20,7 @@ tài liệu, công cụ kiểm tra và test. Quy trình chụp:
   (`provenance/real_XXX.source.html`). Link bài Facebook nằm trong `links.txt`.
 - Ngày đăng / hạn nộp ghi **riêng** với ngày chụp (`source_date_value`, `source_date_kind`).
 - Không ảnh nào thuộc bộ pilot 10 ảnh cũ (`pilot_relation.json`, 300 dòng).
-- Kiểm tra tự động trên bản local: `valid: true`, 300/300 dòng, 0 URL trùng.
+- Kiểm tra tự động trên bản tải ngược từ Drive: `valid: true`, 300/300 dòng, 0 URL trùng, 926/926 checksum.
 
 ## Đối chiếu yêu cầu (bộ 300 ảnh)
 
@@ -31,7 +31,7 @@ tài liệu, công cụ kiểm tra và test. Quy trình chụp:
 | 3 | 300 ảnh = 300 tin khác nhau | Đạt | 0 `source_url` trùng (validator); đã bỏ 2 tin trùng tiêu đề dưới URL khác và 5 bài Facebook đăng lại |
 | 4 | Đa dạng nền, font; có emoji; có chữ che giấu; ghi đủ ID | Đạt, có hạn chế | 97 ảnh có emoji, 2 ảnh có chữ che giấu (`real_002`, `real_026`); 22 mô tả nền, 28 mô tả font. Xem mục Hạn chế |
 | 5 | `captured_at` thật, có múi giờ; ngày đăng ghi riêng | Đạt | 270 ảnh mới: 14/11/2026 10:00–10:41 +07:00 |
-| 6 | Ảnh và metadata trên Drive nhóm, Restricted 4 tài khoản | Xem mục Vị trí lưu trữ | Bổ sung vào chính thư mục `images_data/data/ocr_pairs/real/` |
+| 6 | Ảnh và metadata trên Drive nhóm, Restricted 4 tài khoản | Đạt phần dữ liệu; quyền chưa xem lại | Bản tải ngược từ Drive: 926/926 checksum, validator 300 `valid: true`. Không đổi quyền chia sẻ; danh sách tài khoản chưa mở lại để xem |
 | 7 | Tài liệu, công cụ kiểm tra và test cho 300 ảnh | Đạt | `src/ocr/real_dataset.py` mặc định 300 ảnh, kiểm tra URL trùng; `tests/test_real_dataset.py` |
 
 ## Phân bố nguồn
@@ -276,7 +276,22 @@ Nội dung thư mục:
 các file này của #46 có checksum riêng và sẽ được cập nhật khi gõ văn bản chuẩn cho 270 ảnh mới,
 nên tách riêng để `sha256sum -c SHA256SUMS` vẫn đúng sau các lần cập nhật đó.
 
-<!-- DRIVE_CHECK -->
+## Bàn giao Drive và kiểm tra bản tải về ngày 14/11/2026
+
+- Bổ sung vào **chính thư mục hiện có** `images_data/data/ocr_pairs/real/` (giữ ID thư mục): 270 ảnh vào
+  `originals/`, 540 file (`real_XXX.json`, `real_XXX.source.html`) vào `provenance/`. Thay bằng phiên bản
+  mới (giữ ID file): `real_meta.csv`, `links.txt`, `README.md`, `validation.json`, `pilot_relation.json`,
+  `UPLOAD_CHECKLIST.md`, `SHA256SUMS`. Không sửa hay xóa file của #46 và các file khác của bộ 30 ảnh.
+- Trong lúc tải, 7 record JSON (`real_031`, `032`, `034`, `035`, `036`, `039`, `040`) bị tải hai lần (cùng nội
+  dung); bản thừa đã chuyển vào thùng rác. 80 file `provenance` của `real_121`–`real_160` bị lỗi tải ở lượt
+  đầu, đã tải bù. Các lỗi này được phát hiện nhờ tải ngược và đối chiếu checksum.
+- **Bản tải ngược cuối cùng** (cả thư mục `real/`, giải nén vào thư mục trống): 959 file, không có file trùng
+  tên; `shasum -a 256 -c SHA256SUMS` 926 OK, 0 FAILED; `shasum -a 256 -c TRANSCRIPTS_SHA256SUMS` 30 OK, 0
+  FAILED; validator `--expected-count 300`: `valid: true`, 300 dòng, 97 ảnh có emoji, 2 ảnh có chữ che giấu,
+  0 URL trùng; danh sách file trùng khớp bản đã dựng local.
+- Quyền chia sẻ không bị thay đổi (tải lên và thay phiên bản không đổi quyền). Danh sách 4 tài khoản chưa
+  được mở lại để xem trong lần bàn giao này.
+
 
 ## Kiểm tra
 
