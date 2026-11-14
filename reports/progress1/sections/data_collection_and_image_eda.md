@@ -1,6 +1,6 @@
 # Nội dung để ghép báo cáo — mục 2.1, 2.2 và 3.5.2 (#49)
 
-Bản soạn ngày 12/11/2026, đã chèn vào báo cáo chung (Prism ML-Progress) cùng ngày:
+Bản cập nhật bộ 300 ảnh ngày 14/11/2026, đã chèn vào báo cáo chung (Prism ML-Progress); chỉnh tiếp theo review ngày 14/11/2026:
 `latex/sections/2_1_nguon_du_lieu.tex`, `2_2_phuong_phap_thu_thap.tex`, `3_5_2_eda_anh.tex`
 (bản LaTeX giống hệt ở `reports/progress1/sections/latex/`). Nguồn kiểm tra: `docs/data_card.md`,
 `docs/real_recruitment_images_collection.md`, `docs/ocr_render.md`, B16 và H11 trên `origin/main`;
@@ -61,14 +61,16 @@ tính, ghi URL nguồn và thời điểm chụp có múi giờ. 30 ảnh đầu
 bổ sung được chụp bằng trình duyệt Firefox điều khiển tự động: lấy liên kết tin từ
 trang danh sách, mở từng tin rồi chụp đúng khung đang hiển thị, sau đó xem lại từng
 ảnh và loại tin trùng, trang bắt đăng nhập, bài không phải tin tuyển dụng hoặc ảnh
-lộ phần bình luận. Hai trang có xác minh chống bot được bỏ qua. Các ảnh website và
-ảnh mới có bản HTML lưu lúc chụp làm bằng chứng; bài Facebook có liên kết ghi trong
+lộ phần bình luận. Hai trang có xác minh chống bot được bỏ qua. Bản HTML lưu lúc chụp có cho 18 ảnh cũ và toàn bộ 270 ảnh mới;
+5 ảnh website cũ (real_014, real_020, real_024, real_029, real_030) không có HTML; bài Facebook có liên kết ghi trong
 `links.txt`. Ngày đăng và ngày chụp lưu riêng, không dùng ngày tải thay cho ngày
 chụp. Mỗi ảnh có mã `real_001`–`real_300`, SHA-256 và record JSON khớp với
 `real_meta.csv`; công cụ kiểm tra bảo đảm đủ 300 mã liên tục và không có URL nguồn
 trùng; metadata còn ghi nền, mô tả kiểu chữ, emoji và dấu hiệu chữ che giấu. Nhóm
-chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Văn bản tham
-chiếu được chép có AI hỗ trợ và rà theo ảnh: giữ hoa/thường, dấu câu, xuống dòng, bỏ
+chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Về văn bản tham chiếu, 30 file đầu (real_001–real_030) có AI hỗ trợ và đã được Đạt rà.
+90 file real_031–real_120 do AI hỗ trợ chép và trợ lý đối chiếu ảnh, chưa ghi nhận
+Đạt đã tự rà phiên bản cuối. Phần real_121–real_300 đang được hoàn thiện;
+bộ tham chiếu 300 ảnh chưa hoàn tất. Quy tắc chép là: giữ hoa/thường, dấu câu, xuống dòng, bỏ
 emoji, dùng `[?]` cho chỗ không đọc chắc; không nhận nhãn CLEAN, WARNING hay SEEDING
 chỉ từ việc chép chữ.
 
@@ -129,7 +131,7 @@ dựng; mọi ảnh thật đều chụp trên máy tính nên chưa đại di�
 thoại.
 
 Về đa dạng, ảnh thật có 43 nguồn (19 website, 24 nhóm/trang Facebook), 97 ảnh chứa
-emoji và 2 ảnh có chữ che giấu; 7 trang tuyển dụng lớn chiếm 186 ảnh nên bố cục lặp
+emoji và 2 ảnh có chữ che giấu; 7 trang tuyển dụng lớn chiếm 194 ảnh nên bố cục lặp
 lại nhiều; font được mô tả theo hình thức nhìn thấy, không khẳng định tên font đã
 xác minh. Ảnh dựng có ba mẫu giao diện Facebook/ghi chú/tuyển dụng với lần lượt
 43/48/50 trang, ba font DejaVu Sans/Liberation Sans/Liberation Serif và cỡ 18/20/22
