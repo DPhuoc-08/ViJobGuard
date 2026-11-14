@@ -184,7 +184,7 @@ Not ranked (constant, no post has the field empty): missing_body, missing_locati
   trên 6.364 cặp); các cặp khác đều dưới 0,36, và VIF lớn nhất chỉ 1,70 (ngưỡng cảnh báo 5), nên không có
   multicollinearity cần xử lý. Biến liên quan nhất với nhãn là cờ thiếu trường: 5 hạng đầu đều là cờ thiếu (lương cao,
   tên công ty, tuổi thấp, lương thấp, tuổi cao; V hiệu chỉnh 0,27–0,35), rồi đến số trường thiếu (0,27), cờ thiếu
-  `education` (0,22) và `experience` (0,21); nhóm ngành mạnh nhất chỉ là "Lái xe, phụ xe" (0,14). Vì WARNING được định
+  `education` (0,22) và thuộc tính `experience` (0,21); nhóm ngành mạnh nhất chỉ là "Lái xe, phụ xe" (0,14). Vì WARNING được định
   nghĩa là tin thiếu thông tin, mô hình có thể học "đường tắt" này thay vì học nội dung.
 - **Hai cặp được issue yêu cầu xem:** `min_age` với `max_age` có rho = 0,14 (6.058 cặp) và `salary_lo` với `salary_hi`
   có rho = 0,60 (6.364 cặp). VIF của cả bốn biến này dưới 1,8 trong cả hai cách tính (giá trị gốc và hạng), nên chưa có
