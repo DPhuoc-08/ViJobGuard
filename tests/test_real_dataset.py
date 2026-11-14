@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 from PIL import Image
 
-from src.ocr.real_dataset import REQUIRED, local_path, obfuscation_pattern, parse_capture_timestamp, validate_dataset
+from src.ocr.real_dataset import EXPECTED_IMAGES, REQUIRED, local_path, obfuscation_pattern, parse_capture_timestamp, validate_dataset
 
 
 def make_dataset(root):
@@ -43,13 +43,31 @@ def write_rows(root,rows):
         writer.writeheader();writer.writerows(rows)
 
 
-def test_recorded_valid_fixture_and_default_30_requirement(tmp_path):
+def test_recorded_valid_fixture_and_default_300_requirement(tmp_path):
     make_dataset(tmp_path)
     report=validate_dataset(tmp_path,2)
     assert report['valid'] and not report['drive_verified']
     assert report['emoji_image_ids']==['real_001']
     assert report['obfuscation_image_ids']==['real_002']
-    assert not validate_dataset(tmp_path)['valid']
+    assert report['duplicate_source_urls']==0
+    assert report['source_type_counts']=={'recruitment_website':2}
+    assert len(report['captured_at_range'])==2
+    assert EXPECTED_IMAGES==300
+    default=validate_dataset(tmp_path)
+    assert not default['valid'] and default['expected_images']==300
+    assert any('real_300' in e for e in default['errors'])
+
+
+@pytest.mark.parametrize('second_url',['https://jobs.example.test/post/1','https://JOBS.example.test/post/1/',
+                                       ' https://jobs.example.test/post/1'])
+def test_duplicate_source_url_is_rejected(tmp_path,second_url):
+    rows=make_dataset(tmp_path);rows[1]['source_url']=second_url;write_rows(tmp_path,rows)
+    evidence_path=tmp_path/rows[1]['capture_evidence_path']
+    evidence=json.loads(evidence_path.read_text());evidence['source_url']=second_url
+    evidence_path.write_text(json.dumps(evidence))
+    report=validate_dataset(tmp_path,2)
+    assert not report['valid'] and report['duplicate_source_urls']==1
+    assert any('Duplicate source_url: real_002 (same as real_001)' in e for e in report['errors'])
 
 
 @pytest.mark.parametrize('field,value',[
