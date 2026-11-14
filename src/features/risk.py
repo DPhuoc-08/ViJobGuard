@@ -1,4 +1,4 @@
-"""Đặc trưng rủi ro v1 (#35): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v0 (#34).
+"""Đặc trưng rủi ro v1 (#35, #37): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v1 (#34, #37).
 
 Đầu vào là văn bản đã ghép, cột `text_base` (quyết định 1 của spec): lúc huấn luyện đọc từ train.csv, lúc chạy app
 thì tin của người dùng đi qua clean.py → build_text() → hàm ở đây. Không học gì từ dữ liệu hay từ nhãn, nên không có
@@ -235,7 +235,7 @@ def summary(features: pd.DataFrame) -> pd.DataFrame:
 def main(argv=None) -> None:
     from src.data.split import load_data
 
-    ap = argparse.ArgumentParser(description="Extract risk features (risk.py v1, spec v0) on train.")
+    ap = argparse.ArgumentParser(description=f"Extract risk features (risk.py {SPEC_VERSION}, spec {SPEC_VERSION}) on train.")
     ap.add_argument("--split", default="train", choices=["train"],
                     help="only train: risk features are checked on train, never on val/test")
     ap.add_argument("--out", type=Path, default=None,
@@ -251,7 +251,7 @@ def main(argv=None) -> None:
                 for c in DEFAULT_ORDER}
     bad = {c: k for c, k in mismatch.items() if k}
 
-    print(f"risk.py v1 (spec {SPEC_VERSION}) on {args.split}: {len(df)} posts, {feats.shape[1]} columns")
+    print(f"risk.py {SPEC_VERSION} (spec {SPEC_VERSION}) on {args.split}: {len(df)} posts, {feats.shape[1]} columns")
     print(f"missing flags vs empty columns: {'all match' if not bad else f'MISMATCH {bad}'}")
     print(f"n_missing: mean {feats['n_missing'].mean():.2f}, max {feats['n_missing'].max()}")
     print(f"risk sentences: {n_sent} in total, "
