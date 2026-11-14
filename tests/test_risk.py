@@ -1,4 +1,5 @@
 import math
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -8,6 +9,7 @@ from src.features.risk import (
     KEYWORD_FEATURES,
     MISSING_COLS,
     RISK_COLS,
+    SPEC_VERSION,
     extract_risk,
     find_matches,
     fold,
@@ -149,3 +151,9 @@ def test_non_string_input_raises():
         risk_features(None)
     with pytest.raises(TypeError):
         extract_risk(pd.Series(["ok", float("nan")]))
+
+
+def test_spec_version_matches_feature_spec_title():
+    spec = Path(__file__).resolve().parents[1] / "docs" / "feature_spec.md"
+    title = spec.read_text(encoding="utf-8").splitlines()[0]
+    assert title.endswith(f", {SPEC_VERSION} (#34)"), title

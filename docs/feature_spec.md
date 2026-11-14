@@ -3,7 +3,8 @@
 Tài liệu này là "hợp đồng" cho `src/features/risk.py` (#35): mỗi đặc trưng có tên cột, định nghĩa, kiểu giá trị,
 regex hoặc từ khóa, ví dụ khớp và không khớp, và nguồn gốc. #35 cài đặt đúng theo đây. #37 (B6) đo precision và
 recall trên 50 tin train; #38 (H5) tính tỉ lệ theo nhãn. Từ khóa chỉ được bổ sung dựa trên train (#37), mỗi lần sửa
-thì tăng phiên bản (v0 → v1) và ghi ở mục 8.
+thì tăng phiên bản (v0 → v1) và ghi ở mục 8. Phiên bản của `risk.py` (`SPEC_VERSION`) trùng với phiên bản của spec mà nó cài đặt, nên
+"risk.py v0" luôn là bộ từ khóa của spec v0 và "risk.py v1" là bộ của spec v1.
 
 Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViReCAX (dữ liệu không được phát tán, `docs/data_card.md`).
 
