@@ -1,6 +1,6 @@
 # B7 trên 300 ảnh thật (#47)
 
-Chưa có B7 mới. Đầu vào #46 còn đang được hoàn thiện: 30 tham chiếu cũ, 90 tham chiếu đã bàn giao và 180 ảnh đang chép/rà. OCR dùng trong bước dựng bản nháp không được coi là đáp án chuẩn hoặc lượt đánh giá B7 cuối.
+Chưa có B7 mới. Đầu vào #46 còn đang được hoàn thiện. Đợt chuẩn bị ngày 14/11 đã có đủ dự đoán OCR và bản chép nháp cho `real_121`–`real_300`; các bản nháp được tách riêng khỏi tham chiếu đã đối chiếu. Hiện có 130 bản tham chiếu đã đối chiếu ảnh (30 bản cũ, 90 bản đã bàn giao và 10 bản mới), còn 170 bản cần rà. Các bản mới do AI hỗ trợ vẫn cần người phụ trách duyệt trước khi chấm. OCR dùng để dựng bản nháp không được coi là đáp án chuẩn hoặc lượt đánh giá B7 cuối.
 
 ## Khóa đầu vào trước khi chấm
 
