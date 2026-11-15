@@ -56,21 +56,7 @@ liệu có nhãn khía cạnh và câu giải thích. Kappa trung bình của nh
 giá cuối được báo cáo là 0,60; đây là kết quả của ViReCAX, không phải mức đồng thuận
 trên bộ ảnh mở rộng.
 
-Với ảnh thật, nhóm mở từng tin công khai trong trình duyệt và chụp màn hình trên máy
-tính, ghi URL nguồn và thời điểm chụp có múi giờ. 30 ảnh đầu chụp ngày 10/11/2026 (23 trang web chụp bằng trình duyệt, 7 bài Facebook chụp màn hình máy tính); 270 ảnh
-bổ sung được chụp bằng trình duyệt Firefox điều khiển tự động: lấy liên kết tin từ
-trang danh sách, mở từng tin rồi chụp đúng khung đang hiển thị, sau đó xem lại từng
-ảnh và loại tin trùng, trang bắt đăng nhập, bài không phải tin tuyển dụng hoặc ảnh
-lộ phần bình luận. Hai trang có xác minh chống bot được bỏ qua. Bản HTML lưu lúc chụp có cho 18 ảnh cũ và toàn bộ 270 ảnh mới;
-5 ảnh website cũ (real_014, real_020, real_024, real_029, real_030) không có HTML; bài Facebook có liên kết ghi trong
-`links.txt`. Ngày đăng và ngày chụp lưu riêng, không dùng ngày tải thay cho ngày
-chụp. Mỗi ảnh có mã `real_001`–`real_300`, SHA-256 và record JSON khớp với
-`real_meta.csv`; công cụ kiểm tra bảo đảm đủ 300 mã liên tục và không có URL nguồn
-trùng; metadata còn ghi nền, mô tả kiểu chữ, emoji và dấu hiệu chữ che giấu. Nhóm
-chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Văn bản tham chiếu được chép với AI hỗ trợ và phải được người rà lại theo ảnh:
-giữ hoa/thường, dấu câu, xuống dòng, bỏ emoji, dùng `[?]` cho chỗ không đọc chắc;
-không suy ra nhãn CLEAN, WARNING hay SEEDING chỉ từ việc chép chữ.
-Phần đánh giá OCR trình bày ở báo cáo tiến độ 2.
+Với ảnh thật, các thành viên nhóm viết script để crawl ảnh tin tuyển dụng công khai từ Facebook và các trang web tuyển dụng. Script tự động truy cập các bài đăng và trang chi tiết tuyển dụng, sau đó chụp màn hình để tạo bộ ảnh phục vụ nghiên cứu.
 
 Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung; script chỉ đọc hai cột
 `recruitment_id` và `text_base`, không dùng cột nhãn. Pillow dựng ba mẫu giao diện,
@@ -80,12 +66,7 @@ seed để tái lập. Ghép đáp án các trang phải khớp toàn bộ `text
 
 Văn bản và metadata dạng bảng lưu CSV UTF-8; đáp án từng ảnh là TXT UTF-8 chuẩn NFC;
 ảnh gốc gồm JPEG/PNG, ảnh dựng là PNG. Manifest, cấu hình và record nguồn lưu JSON,
-kèm checksum để kiểm tra toàn vẹn. Công cụ gồm Python, pandas, Pillow, trình
-duyệt/công cụ chụp màn hình, Selenium điều khiển Firefox, các script kiểm tra nguồn
-và SHA-256; không sử dụng API thu thập của nền tảng hoặc khảo sát mới cho phần mở
-rộng ảnh. Trình duyệt tự động chỉ được dùng để mở và chụp các tin công khai làm ảnh;
-HTML lưu kèm là bằng chứng nguồn, không phải một kho văn bản tin được thu thập để
-huấn luyện.
+kèm checksum để kiểm tra toàn vẹn. Công cụ gồm Python, pandas, Pillow, Selenium điều khiển trình duyệt và các script kiểm tra dữ liệu, nguồn ảnh, SHA-256.
 
 ## 3.5.2 EDA ảnh
 
