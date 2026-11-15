@@ -1,6 +1,6 @@
 # B7 trên 300 ảnh thật (#47)
 
-Chưa có B7 mới. Đầu vào #46 còn đang được hoàn thiện. Đợt chuẩn bị ngày 14/11 đã có đủ dự đoán OCR và bản chép nháp cho `real_121`–`real_300`; các bản nháp được tách riêng khỏi tham chiếu đã đối chiếu. Hiện có 130 bản tham chiếu đã đối chiếu ảnh (30 bản cũ, 90 bản đã bàn giao và 10 bản mới), còn 170 bản cần rà. Các bản mới do AI hỗ trợ vẫn cần người phụ trách duyệt trước khi chấm. OCR dùng để dựng bản nháp không được coi là đáp án chuẩn hoặc lượt đánh giá B7 cuối.
+Chưa có B7 mới. Đã có bản chép ứng viên cho cả 300 ảnh: 30 bản cũ giữ nguyên, 180 bản mới đã được AI hỗ trợ đối chiếu, 90 bản còn ở dạng nháp OCR. Theo review #46 ngày 15/11, người phụ trách phải rà cả 270 bản mới (kể cả 031–120 đã bàn giao) trước khi tính là hoàn tất. Không dùng bản nháp hay xác nhận của AI thay cho lượt rà này. Bộ ứng viên và mọi nội dung riêng nằm ngoài Git.
 
 ## Khóa đầu vào trước khi chấm
 
@@ -13,6 +13,23 @@ python -m src.ocr.reference_preflight data/ocr_pairs/real/originals \
 ```
 
 Lệnh dừng khi thiếu ảnh, trùng ID ảnh, thiếu tham chiếu, tham chiếu rỗng, có BOM hoặc chưa NFC. Manifest ghi SHA-256 riêng cho từng ảnh và văn bản cùng số marker `[?]`; lưu trên Drive cùng đầu ra. Không tự coi nháp OCR đã sửa tự động là bản đã rà ảnh.
+
+## Nhập kết quả người rà
+
+Trang rà riêng hiển thị ảnh và bản chép, xuất `review_dat.json`. Người rà cần kiểm từng bản trước khi đánh dấu duyệt. Khi chữ hoặc ảnh nguồn thay đổi, phải duyệt lại; việc chỉ có một file JSON không tự chứng minh danh tính hay việc rà độc lập.
+
+Giữ nguyên bộ ứng viên mà trang đã hiển thị. Sau khi người phụ trách xuất đủ 270 mục đã duyệt, nhập vào **thư mục mới**:
+
+```bash
+python -m src.ocr.reference_review review_dat.json \
+  --images data/ocr_pairs/real/originals \
+  --candidates data/ocr_pairs/review_candidates_20261115/originals \
+  --reviewer Dat --out data/ocr_pairs/real_references_reviewed
+```
+
+Lệnh kiểm đủ ID, dấu duyệt, thời điểm rà, SHA-256 của ảnh và bản chép ứng viên; từ chối bản rỗng, BOM hoặc chưa NFC. Chỉ sau khi toàn bộ kiểm tra qua mới ghi bản tham chiếu mới, manifest và provenance. 30 bản cũ được sao nguyên byte, không ghi thành lượt duyệt mới. Không ghi đè thư mục có sẵn hay dữ liệu đầu vào. Quyền tác giả người rà là khai báo của người chạy, không phải điều công cụ tự xác minh.
+
+`real_references_reviewed/originals/` là đầu vào văn bản cho preflight; ảnh vẫn lấy từ bộ ảnh đã chốt. Sau đó bàn giao bộ đã rà để reviewer duyệt #46, cập nhật `TRANSCRIPTS.md` và manifest tổng trên Drive. Không chạy CER chỉ vì nhập file thành công.
 
 ## Lượt đánh giá cuối
 
