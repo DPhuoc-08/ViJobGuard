@@ -1,6 +1,10 @@
 # B7 trên 300 ảnh thật (#47)
 
-Chưa có B7 mới. Đã có bản chép ứng viên cho cả 300 ảnh: 30 bản cũ giữ nguyên, 180 bản mới đã được AI hỗ trợ đối chiếu, 90 bản còn ở dạng nháp OCR. Theo review #46 ngày 15/11, người phụ trách phải rà cả 270 bản mới (kể cả 031–120 đã bàn giao) trước khi tính là hoàn tất. Không dùng bản nháp hay xác nhận của AI thay cho lượt rà này. Bộ ứng viên và mọi nội dung riêng nằm ngoài Git.
+Chưa có B7 mới. Đã có bản chép ứng viên cho cả 300 ảnh: 30 bản cũ giữ nguyên và toàn bộ 270 bản mới đã được AI hỗ trợ đối chiếu. Lượt rà bổ sung ngày 15/11 kiểm tra định dạng/hash của 270 bản và đối chiếu lại 16 ảnh, sửa 8 bản; các vùng không đọc chắc vẫn giữ `[?]`.
+
+Theo review #46 ngày 15/11, người phụ trách phải rà cả 270 bản mới (kể cả 031–120 đã bàn giao) trước khi tính là hoàn tất. Không dùng bản nháp hay xác nhận của AI thay cho lượt rà này. Bộ ứng viên và mọi nội dung riêng nằm ngoài Git.
+
+Trang rà và checksum ứng viên đã đồng bộ; chưa có `review_dat.json` do Đạt xuất, chưa có xác nhận rà người hoặc phê duyệt bộ tham chiếu mới. Kiểm tra preflight trên bộ ứng viên chỉ xác nhận đủ cặp và định dạng, không thay cho các xác nhận này.
 
 ## Khóa đầu vào trước khi chấm
 
