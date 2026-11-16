@@ -40,8 +40,38 @@ tên người. Test: `tests/test_rater_agreement.py`, dùng file nhãn tự tạ
 
 ## Trạng thái
 
-Đã có công cụ và hướng dẫn. **Chưa có hai bộ nhãn người**, nên chưa có số kappa. Bảng B17 chỉ được tạo
-sau khi cả Đạt và Phước nộp file của mình.
+Đã có hai bộ nhãn người cho đủ 30 ảnh và bảng [B17_label_kappa.md](../reports/progress1/figures/B17_label_kappa.md),
+chạy với `--rater-kind human`:
+
+- Đạt (15/11) gán bằng trang gán nhãn local, kèm lý do tự viết. Trang chỉ có định nghĩa nhãn và các quan sát trung lập,
+  không có nhãn đề xuất. Đạt xác nhận đã chọn đủ 30 nhãn trước khi xem nhãn của Phước.
+- Phước gán bằng checklist dấu hiệu của mình. Cột `reason` là các dấu hiệu Phước đã tick.
+- Việc gán độc lập do hai người tự khai. Công cụ chỉ so hai CSV nên không kiểm chứng được điều này.
+
+| | giá trị |
+|---|---|
+| Đồng ý | 20/30 (66,7%) |
+| Cohen's kappa | 0,45, KTC 95% bootstrap 0,15–0,72 |
+| Ca bất đồng | 10 |
+
+Kappa 0,45 là mức đồng thuận trung bình. KTC rất rộng vì chỉ có 30 ảnh, nên chưa đủ để kết luận chắc về độ tin cậy
+của nhãn.
+
+Các ca bất đồng chia thành ba nhóm:
+
+1. **Đạt gán `clean`, Phước gán `warning`/`seeding`** (real_003, 011, 013, 014, 018, 022): 6/10 ca. Phước coi việc
+   chỉ liên hệ qua kênh cá nhân, không có tên công ty hoặc thiếu địa chỉ cụ thể là dấu hiệu cảnh báo. Đạt xét chủ yếu
+   việc tin có đủ lương, mô tả và yêu cầu.
+2. **Đạt gán `warning`, Phước gán `clean`** (real_002, 027): Đạt coi việc không thấy lương hoặc quyền lợi là thiếu.
+3. **Cả hai thấy có vấn đề nhưng khác loại** (real_012, 026): ví dụ real_026 Đạt gán `warning` (sai chính tả, hết
+   hạn nộp), Phước gán `seeding` (lương cao bất thường, quyền lợi phóng đại).
+
+Phần lớn bất đồng đến từ việc định nghĩa `clean`/`warning` không nói rõ cần những trường nào thì tin mới đủ là `clean`,
+và kênh liên hệ cá nhân có tính là `warning` hay không. Trước khi gán nhãn ảnh trên quy mô lớn hơn, nên thống nhất
+một checklist ngắn: các trường bắt buộc, cách xử lý kênh liên hệ cá nhân, quy tắc cho phần nội dung bị cắt khỏi ảnh.
+Sau đó gán lại một mẫu nhỏ để đo kappa lần nữa.
+
+Hai file nhãn lưu ngoài Git. Lý do trong bảng B17 đã được rà để chắc chắn không có số điện thoại hay tên người.
 
 ## Lượt AI theo yêu cầu ngày 14/11
 
