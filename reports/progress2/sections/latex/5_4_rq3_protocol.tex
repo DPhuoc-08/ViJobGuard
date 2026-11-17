@@ -1,7 +1,7 @@
 \subsection{Ảnh hưởng của OCR đến dự đoán và cơ chế rà soát}
 \label{sec:rq3-protocol}
 
-Thiết kế đánh giá so sánh hai đầu vào của cùng một mô hình đã cố định: văn bản được người chép từ ảnh và văn bản OCR của chính ảnh đó. Hai nhánh dùng cùng cách làm sạch, thứ tự trường và bộ phân loại; thay đổi duy nhất được khảo sát là nguồn văn bản. Việc đối chiếu dựa trên mã ảnh để tránh ghép nhầm các bản của những tin khác nhau.
+Thiết kế đánh giá so sánh hai đầu vào của cùng một mô hình đã cố định: văn bản được người chép từ ảnh và văn bản OCR của chính ảnh đó. Hai nhánh dùng cùng hàm chuẩn hóa văn bản tự do và cùng bộ phân loại; thay đổi duy nhất được khảo sát là nguồn văn bản. Cả hai nhánh dùng hàm \texttt{preprocess\_free\_text()} thay cho cách ghép các trường dữ liệu; mô hình kết hợp dùng biến thể bỏ cờ thiếu trường. Việc đối chiếu dựa trên mã ảnh để tránh ghép nhầm các bản của những tin khác nhau.
 
 Với mô hình $f_m$, đặt $y^{\mathrm{ref}}_{im}=f_m(r_i)$ và $y^{\mathrm{ocr}}_{im}=f_m(h_i)$. Tỉ lệ đổi dự đoán được định nghĩa:
 
@@ -16,3 +16,5 @@ Tỉ lệ này được mô tả theo mô hình và theo các khoảng CER đã 
 Ảnh dựng từ tập test được giữ cho đánh giá sau khi mở khóa test theo giao thức chung. Kết quả của chúng không được dùng để chọn ngưỡng rà soát. Khi có nhãn chuẩn và được phép đánh giá, cần báo đồng thời độ phủ tự động, khối lượng chuyển sang người và chất lượng phân loại trên phần được giữ, vì một ngưỡng loại nhiều ảnh có thể làm chất lượng phần còn lại trông thuận lợi hơn.
 
 Phần này trình bày giao thức, chưa báo số đo hoặc ngưỡng đã chọn. Kết quả sẽ được điền từ nguồn số liệu đã kiểm tra sau khi bản chép, đầu ra OCR và dự đoán của các mô hình đã sẵn sàng.
+
+Ảnh dựng hiển thị văn bản có cấu trúc và còn các dòng “(trống)”. Vì vậy, hiệu số Macro F1 trên ảnh dựng chỉ đo ảnh hưởng của nhiễu OCR, không đo ảnh hưởng do mất cấu trúc trường. Ảnh hưởng của việc mất cấu trúc cần được đánh giá riêng.
