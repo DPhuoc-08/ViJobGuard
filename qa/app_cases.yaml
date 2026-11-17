@@ -1,0 +1,54 @@
+# Ca kiểm app trên URL công khai (kiểm M7). base_url để trống cho đến khi A1 deploy xong.
+# Đường dẫn /health, /predict là đề xuất của plan-to-w10 (A1); người làm A1 sửa cho khớp API thật rồi mới chạy.
+# Văn bản trong ca kiểm do nhóm tự viết, KHÔNG lấy tin của ViReCAX (User Agreement).
+base_url: ""
+cases:
+  - name: health
+    method: GET
+    path: /health
+    expect_status: [200, 200]
+    max_seconds: 10
+  - name: predict-normal
+    method: POST
+    path: /predict
+    json: {text: "Tuyển nhân viên bán hàng tại cửa hàng ở Quận 1. Lương 8-10 triệu/tháng, làm giờ hành chính, có BHXH. Nộp hồ sơ trực tiếp tại cửa hàng."}
+    expect_status: [200, 200]
+    expect_keys: [label, probs]
+    max_seconds: 30
+  - name: predict-empty
+    method: POST
+    path: /predict
+    json: {text: ""}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-whitespace
+    method: POST
+    path: /predict
+    json: {text: "     "}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-english
+    method: POST
+    path: /predict
+    json: {text: "We are hiring a sales assistant. Salary negotiable. Contact us now."}
+    expect_status: [200, 422]
+    max_seconds: 30
+  - name: predict-emoji-only
+    method: POST
+    path: /predict
+    json: {text: "🔥🔥🔥💰💰"}
+    expect_status: [200, 422]
+    max_seconds: 30
+  - name: predict-very-long
+    method: POST
+    path: /predict
+    json: {text: "Tuyển gấp nhân viên văn phòng, đi làm ngay, thu nhập hấp dẫn. "}
+    repeat_text: 400
+    expect_status: [200, 413]
+    max_seconds: 60
+  - name: predict-missing-field
+    method: POST
+    path: /predict
+    json: {content: "sai tên trường"}
+    expect_status: [400, 422]
+    max_seconds: 10
