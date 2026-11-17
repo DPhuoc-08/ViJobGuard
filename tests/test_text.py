@@ -58,3 +58,63 @@ def test_build_texts_keeps_index():
     out = build_texts(df, fields=["title"])
     assert list(out.index) == [10, 20]
     assert (out == "Tiêu đề: Tuyển kế toán").all()
+
+
+# ---- Dạng đầu vào (plan-to-w10 v4, mục 5) ----
+from src.data.clean import format_texts, preprocess_free_text  # noqa: E402
+from src.data.split import SPLITS_DIR, VERSION  # noqa: E402
+from src.data.text import INPUT_FORMATS  # noqa: E402
+
+HAS_SPLITS = (SPLITS_DIR / VERSION / "train.csv").exists()
+
+
+def test_skip_empty_drops_missing_fields():
+    text = build_text(ROW, skip_empty=True)
+    assert "(trống)" not in text and "Công ty" not in text
+    assert text.startswith("Tiêu đề: Tuyển kế toán | Ngành nghề: Kế toán | Mô tả: Làm sổ sách")
+
+
+def test_input_formats():
+    df = pd.DataFrame([ROW])
+    assert build_texts(df).iloc[0] == build_text(ROW)
+    assert build_texts(df, input_format="page").iloc[0] == build_text(ROW, skip_empty=True)
+    assert build_texts(df, input_format="post").iloc[0] == "Tuyển kế toán | Làm sổ sách"
+    assert build_texts(df, input_format="post", sep=" </s> ").iloc[0] == "Tuyển kế toán </s> Làm sổ sách"
+    assert set(INPUT_FORMATS) == {"structured", "page", "post"}
+
+
+def test_input_format_errors():
+    df = pd.DataFrame([ROW])
+    with pytest.raises(ValueError, match="unknown input_format"):
+        build_texts(df, input_format="free")
+    with pytest.raises(ValueError, match="fixed by input_format"):
+        build_texts(df, input_format="post", markers=True)
+
+
+def test_post_of_empty_post_is_empty():
+    assert build_texts(pd.DataFrame([{"company_name": "X"}]), input_format="post").iloc[0] == ""
+
+
+def test_free_text_has_no_field_markers():
+    out = preprocess_free_text("<b>Tuyển GẤP</b> nhân viên 🔥\n\n  lương 10 TRIỆU")
+    assert out == "tuyển gấp nhân viên\nlương 10 triệu"
+
+
+@pytest.mark.skipif(not HAS_SPLITS, reason="no data in data/splits/")
+def test_structured_format_matches_frozen_text_column():
+    from src.data.split import load_data
+
+    for split in ("train", "val"):
+        df = load_data(split)
+        assert format_texts(df).equals(df["text"].rename("text"))
+
+
+@pytest.mark.skipif(not HAS_SPLITS, reason="no data in data/splits/")
+def test_page_and_post_have_no_missing_markers():
+    from src.data.split import load_data
+
+    df = load_data("train")
+    page, post = format_texts(df, "page"), format_texts(df, "post")
+    assert not page.str.contains(r"\(trống\)").any() and not post.str.contains(r"\(trống\)").any()
+    assert not post.str.startswith("tiêu đề:").any()     # vài tin tự có chữ "tiêu đề:" trong mô tả
+    assert (post.str.len() > 0).mean() > 0.99
