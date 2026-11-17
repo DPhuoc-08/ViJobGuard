@@ -1,10 +1,12 @@
 # B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)
 
-Giá trị đúng được gán tay theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
+**Người gán (cập nhật theo review ngày 14/11):** hiện cả ba bảng gán (B6a, B6d, B6e) do trợ lý AI Claude gán, chưa có nhãn của người; B6a và B6d sẽ được tính lại từ nhãn của người (Claude là người gán thứ hai). Mẫu đầu (B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là "gán tay" hoặc "đọc tay".
+
+Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
 
 ## B6a. Số chính thức: `risk.py` v1 trên mẫu mới 50 tin
 
-Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Một người gán (xem Nhận xét).
+Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude (chờ nhãn của người, xem Nhận xét).
 
 | Đặc trưng | Gán 1 | `risk.py` bắt | TP | FP | FN | Precision (%) | Recall (%) |
 |---|---|---|---|---|---|---|---|
@@ -47,7 +49,7 @@ Giá trị đúng: nhãn khía cạnh của ViReCAX bằng `not_mentioned`. Cờ
 | min_salary and max_salary empty | `other_aspect` | 308 | 933 | 302 | 631 (583) | 6 (6) | 302/933 = 32,4 [29,4; 35,4] | 302/308 = 98,1 [95,8; 99,1] |
 | all OTHER fields empty | `other_aspect` | 308 | 44 | 8 | 36 (35) | 300 (258) | 8/44 = 18,2 [9,5; 32,0] | 8/308 = 2,6 [1,3; 5,0] |
 
-## B6d. Precision của đặc trưng hiếm (đọc tay các tin `risk.py` v1 bắt)
+## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; hiện do Claude đọc, chờ người đọc)
 
 Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các tin `risk.py` v1 bắt (lấy hết nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. Recall của ba đặc trưng này **chưa đo được**: tin thật sự có đặc trưng là rất ít (tỉ lệ khớp trên train từ 1,2% đến 2,7%), nên một mẫu 50 tin ngẫu nhiên chỉ chứa vài tin và đo recall cần đọc cả tập train.
 
@@ -130,8 +132,8 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
   1 tin bị sót trên 1 tin, không có ý nghĩa.
 - **Recall của `fee_request`, `doc_original`, `promise` chưa đo được:** mẫu mới có 0, 1 và 1 tin được gán 1. Muốn đo cần
   đọc cả tập train để tìm tin có đặc trưng mà `risk.py` không bắt, ngoài phạm vi issue này.
-- **Người gán:** một người gán cả hai mẫu và bảng B6d là trợ lý AI Claude, theo yêu cầu của Hiệp, trước khi xem đầu
-  ra của `risk.py` và nhãn tin (bảng gán không chứa hai thứ đó). Chưa có người gán thứ hai. Cách gán các ca khó: "đi làm
+- **Người gán:** cả ba bảng (mẫu đầu, mẫu mới, B6d) hiện do trợ lý AI Claude gán, theo yêu cầu của Hiệp, trước khi xem đầu
+  ra của `risk.py` và nhãn tin (bảng gán không chứa hai thứ đó). Theo review ngày 14/11 của Phước, người sẽ gán lại mẫu mới (50 tin) và đọc lại 90 tin của B6d mà không xem nhãn của Claude; B6a và B6d được tính lại từ nhãn đó, kèm độ đồng thuận với Claude. Việc này chưa xong. Cách gán các ca khó: "đi làm
   ngay", "nhận việc ngay", "cần gấp" tính `urgency`; lời kêu gọi "gọi ngay", "đăng ký ngay" không tính; yêu cầu bằng lái
   trong tin tuyển lái xe là điều kiện nghề nên `doc_request` = 0; tên giấy tờ bị che `<XXX>` đọc theo nghĩa câu; hoa hồng
   bằng số cụ thể (ví dụ "40 đến 60 triệu/giao dịch") không tính `promise`, nhưng "thu nhập không giới hạn" tính, trừ khi

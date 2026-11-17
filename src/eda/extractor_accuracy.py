@@ -49,6 +49,8 @@ CONTEXT_CHARS = 200
 SHEET_PATH = INTERIM_DIR / "b6_annotation.csv"
 FRESH_SHEET_PATH = INTERIM_DIR / "b6_annotation_fresh.csv"
 RARE_SHEET_PATH = INTERIM_DIR / "b6_rare_precision.csv"
+HUMAN_FRESH_PATH = INTERIM_DIR / "b6_human_fresh.csv"  # bảng trống cho người gán (không có nhãn của Claude)
+HUMAN_RARE_PATH = INTERIM_DIR / "b6_human_rare.csv"
 REPORT_PATH = FIGURES_DIR / "B6_extractor_accuracy.md"
 SHEET_COLS = ("row", "recruitment_id", "text_base") + KEYWORD_FEATURES + ("note",)
 
@@ -275,7 +277,12 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
     lines = [
         "# B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)",
         "",
-        "Giá trị đúng được gán tay theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước "
+        "**Người gán (cập nhật theo review ngày 14/11):** hiện cả ba bảng gán (B6a, B6d, B6e) do trợ lý AI Claude gán, "
+        "chưa có nhãn của người; B6a và B6d sẽ được tính lại từ nhãn của người (Claude là người gán thứ hai). Mẫu đầu "
+        "(B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là \"gán tay\" "
+        "hoặc \"đọc tay\".",
+        "",
+        "Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước "
         "khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm "
         "ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là "
         "1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là "
@@ -285,7 +292,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "",
         f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
         f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
-        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Một người gán (xem Nhận xét).",
+        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude (chờ nhãn của người, xem Nhận xét).",
         "",
         *_acc_table(fresh["acc"]),
         "",
@@ -314,7 +321,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
             f"{_rate(r.tp, r.tp + r.fn, r.recall, r.recall_ci)} |")
     lines += [
         "",
-        "## B6d. Precision của đặc trưng hiếm (đọc tay các tin `risk.py` v1 bắt)",
+        "## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; hiện do Claude đọc, chờ người đọc)",
         "",
         f"Với mỗi đặc trưng: {RARE_SIZE} tin train ngẫu nhiên (seed {SEED}) trong số các tin `risk.py` v1 bắt (lấy hết "
         "nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. "
@@ -362,6 +369,8 @@ def main(argv=None) -> None:
     g.add_argument("--write-sheet", action="store_true", help=f"write the blank first-sample sheet to {SHEET_PATH}")
     g.add_argument("--write-fresh", action="store_true", help=f"write the blank fresh-sample sheet to {FRESH_SHEET_PATH}")
     g.add_argument("--write-rare", action="store_true", help=f"write the rare-feature reading sheet to {RARE_SHEET_PATH}")
+    g.add_argument("--write-human", action="store_true",
+                   help=f"write blank sheets for the human annotator: {HUMAN_FRESH_PATH} and {HUMAN_RARE_PATH}")
     g.add_argument("--report", action="store_true", help="read the three filled sheets; write B6_extractor_accuracy.md")
     args = ap.parse_args(argv)
 
@@ -373,6 +382,11 @@ def main(argv=None) -> None:
         return
     if args.write_fresh:
         print(f"Wrote {len(fresh)} posts to {write_sheet(fresh, FRESH_SHEET_PATH)}. Fill 0/1 per feature before --report.")
+        return
+    if args.write_human:
+        rare = draw_rare_sample(train)
+        print(f"Wrote {write_sheet(fresh, HUMAN_FRESH_PATH)} ({len(fresh)} posts) and "
+              f"{write_rare_sheet(rare, HUMAN_RARE_PATH)} ({len(rare)} rows). Do not look at the Claude sheets before filling.")
         return
     if args.write_rare:
         rare = draw_rare_sample(train)
