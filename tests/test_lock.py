@@ -41,7 +41,7 @@ def env(tmp_path, monkeypatch):
     results.write_text(HEADER, encoding="utf-8")
     opened = []
     monkeypatch.setattr(lock, "load_data", lambda *a, **k: opened.append(a) or fake_test())
-    kw = dict(manifest_path=manifest, results_path=results, marker_path=tmp_path / "test_lock.yaml", root=tmp_path,
+    kw = dict(preds_dir=tmp_path / "preds", manifest_path=manifest, results_path=results, marker_path=tmp_path / "test_lock.yaml", root=tmp_path,
               commit_ok=lambda c: True, predictor_of=lambda spec: good_predictor, n_boot=50)
     return dict(tmp=tmp_path, manifest=manifest, results=results, kw=kw, opened=opened, weights=weights)
 
@@ -94,6 +94,71 @@ def test_run_once_writes_rows_and_marker_then_second_run_refused(env):
         run(env)
     assert len(env["opened"]) == n_open                     # lần hai không đọc test nữa
     assert len(pd.read_csv(env["results"])) == 1
+
+
+def test_nothing_readable_before_the_test_is_opened(env):
+    marker = env["tmp"] / "test_lock.yaml"
+    with pytest.raises(LockError, match="not been opened"):
+        lock.read_test_labels(marker_path=marker)
+    with pytest.raises(LockError, match="not been opened"):
+        lock.read_test_preds("m1", preds_dir=env["tmp"] / "preds", marker_path=marker)
+    assert env["opened"] == []                              # đường đọc sau G4 cũng không đụng test khi khóa còn đóng
+    assert not (env["tmp"] / "preds").exists()
+
+
+def test_after_the_run_labels_and_probabilities_stay_available_via_lock(env):
+    run(env)
+    marker = env["tmp"] / "test_lock.yaml"
+    n_open = len(env["opened"])
+    labels = lock.read_test_labels(marker_path=marker)
+    probs = lock.read_test_preds("m1", preds_dir=env["tmp"] / "preds", marker_path=marker)
+    assert list(labels.columns) == ["recruitment_id", "label"] and len(labels) == N
+    assert list(probs.columns) == ["recruitment_id", "p_clean", "p_warning", "p_seeding"] and len(probs) == N
+    assert set(probs["recruitment_id"]) == set(labels["recruitment_id"])
+    assert np.allclose(probs[["p_clean", "p_warning", "p_seeding"]].sum(axis=1), 1, atol=1e-3)
+    assert len(env["opened"]) == n_open + 1                  # đọc nhãn qua lock.py, không mở lần chạy thứ hai
+    with pytest.raises(LockError, match="no test predictions"):
+        lock.read_test_preds("nope", preds_dir=env["tmp"] / "preds", marker_path=marker)
+
+
+def test_probability_files_carry_no_label_or_text(env):
+    run(env)
+    head = (env["tmp"] / "preds" / "m1" / "test.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert head == "recruitment_id,p_clean,p_warning,p_seeding"
+
+
+def test_failing_predictor_writes_no_probability_file(env):
+    def boom(weights, features, config):
+        raise RuntimeError("model crashed")
+    with pytest.raises(RuntimeError):
+        run(env, predictor_of=lambda spec: boom)
+    assert not (env["tmp"] / "preds").exists()
+
+
+def test_evaluate_failure_writes_no_partial_results(env, monkeypatch):
+    man = yaml.safe_load(env["manifest"].read_text(encoding="utf-8"))
+    man["models"].append({**man["models"][0], "model_id": "m2"})
+    env["manifest"].write_text(yaml.safe_dump(man), encoding="utf-8")
+    real, calls = lock.evaluate, []
+    def flaky(*a, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            raise RuntimeError("evaluate crashed")
+        return real(*a, **k)
+    monkeypatch.setattr(lock, "evaluate", flaky)
+    with pytest.raises(RuntimeError):
+        run(env)
+    assert env["results"].read_text(encoding="utf-8") == HEADER     # không có dòng ghi dở
+
+
+def test_main_reminds_to_commit_the_lock_files(env, monkeypatch, capsys):
+    monkeypatch.setattr(lock, "ROOT", env["tmp"])
+    monkeypatch.setattr(lock, "MARKER_PATH", env["tmp"] / "test_lock.yaml")
+    monkeypatch.setattr(lock, "RESULTS_CSV", env["results"])
+    monkeypatch.setattr(lock, "run_test", lambda *a, **k: run(env))
+    lock.main(["--nguoi", "H", "--ma", "G4", "--gia-thuyet", "h"])
+    out = capsys.readouterr().out
+    assert "NEXT: commit and push" in out and "test_lock.yaml" in out and "results.csv" in out and "preds/m1/test.csv" in out
 
 
 def test_second_run_refused_by_results_rows_alone(env):
