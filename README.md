@@ -37,3 +37,21 @@ python -m src.prep.segment   # lần đầu khoảng 6,5 phút trên CPU, cache 
 - `src/prep`: tách từ VnCoreNLP (Khang)
 - `src/ocr`: OCR và tập cặp ảnh–văn bản (Đạt)
 - `reports/progress1/`: hình, bảng, `results.csv` (mỗi lần chạy một dòng)
+
+## App OCR (#117)
+
+`src.ocr.pipeline.ocr_image(image_bytes)` returns `text`, `lines: [{text, conf}]`
+and `mean_conf`, using the shared PP-OCRv5 mobile detector + VietOCR
+`vgg_transformer` engine. Set `VIJOBGUARD_OCR_MODELS_DIR` to your local prepared
+assets before the first call; models are loaded lazily and reused on CPU.
+Catch `OCRInputError` for bad/oversized images and `OCRRuntimeError` for runtime
+failures. Defaults: 20 MiB encoded, 25M decoded pixels, 32,768 pixels per axis.
+See [OCR app usage, validation and reproducible CPU measurements](docs/ocr_notes.md#app-api-and-cpu-benchmark-117).
+
+Measured on an i5-11400H CPU (Torch/Paddle one thread, MKL-DNN off, batch 8):
+three real images averaged **24.30 s/image**, three synthetic dataset images
+**11.72 s/image** (three warm calls each). Fresh-process model loading took
+**5.36 s**, then first generated-image inference **0.67 s**. Cumulative process
+peak RSS was **1,327.8 MiB**, measured with Linux `ru_maxrss`, reached during
+model loading. OS file caches were warm; see the notes for CPU seconds, sample
+counts, runtime versions, measurement limits and full-suite environment failures.
