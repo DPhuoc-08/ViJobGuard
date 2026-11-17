@@ -5,6 +5,10 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # Mặc định chỉ có opened/synchronize/reopened. PR xếp chồng đổi base sang main phát sự kiện "edited",
+    # nên phải thêm vào, nếu không check bắt buộc "test" đứng ở "Expected" cho đến khi có commit mới.
+    # Sửa tiêu đề/mô tả cũng chạy lại (không lọc, để một lần bỏ qua không bị tính là xanh); concurrency hủy lần cũ.
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +33,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"   # khớp README.md và docs/ocr_render.md
           cache: pip
           cache-dependency-path: requirements.txt
 
