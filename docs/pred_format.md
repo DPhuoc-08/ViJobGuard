@@ -24,15 +24,17 @@ preds/<model_id>/val.csv    # dự đoán val, mô hình fit trên toàn bộ tr
 
 - `recruitment_id`: chuỗi, khớp cột cùng tên của `train.csv` / `val.csv`.
 - `p_<nhãn>`: xác suất của từng nhãn, thứ tự nhãn cố định `clean, warning, seeding` (`LABELS`). Ghi ít nhất 6 chữ số thập phân.
-  Mỗi dòng phải có tổng bằng 1 (sai số 1e-3), mỗi giá trị trong [0, 1]. Mô hình không có xác suất (SVM thuần) thì ghi
-  xác suất đã hiệu chuẩn, hoặc one-hot, và nói rõ trong `registry.csv`.
+  Mỗi dòng phải có tổng bằng 1 (sai số 1e-3), mỗi giá trị trong [0, 1]. Mọi mô hình phải ghi xác suất, không ghi one-hot: hiệu chuẩn (#126) và confident learning (#127) chạy trên các xác suất này.
+  Mô hình không có sẵn xác suất (SVM) thì hiệu chuẩn trước khi ghi, ví dụ bọc `CalibratedClassifierCV` như #123.
 - `fold`: số nguyên 0–4, đúng bằng cột `fold` của `train.csv`.
 - File có đúng một dòng cho mỗi tin của tập tương ứng (train cho `oof`, val cho `val`), thứ tự tùy ý, không trùng id.
 
 ## Nhãn dự đoán
 
-Nhãn dự đoán là `argmax` của ba xác suất; hòa thì lấy nhãn đứng trước trong `clean, warning, seeding`. Ngưỡng riêng
-(#126) áp trong bước so sánh, không ghi vào file này.
+Nhãn dự đoán là `argmax` của ba xác suất; hòa thì lấy nhãn đứng trước trong `clean, warning, seeding`.
+
+Ngưỡng rà soát của #126 (tin có độ chắc dưới ngưỡng thì chuyển người xem) được tính trong `src/eval/calibration.py`
+từ các file này và không đổi nhãn dự đoán; nhãn dự đoán trong so sánh luôn là `argmax`.
 
 ## Ghi và kiểm tra
 
