@@ -56,7 +56,7 @@ liệu có nhãn khía cạnh và câu giải thích. Kappa trung bình của nh
 giá cuối được báo cáo là 0,60; đây là kết quả của ViReCAX, không phải mức đồng thuận
 trên bộ ảnh mở rộng.
 
-Với ảnh thật, các thành viên nhóm viết script để crawl ảnh tin tuyển dụng công khai từ Facebook và các trang web tuyển dụng. Script tự động truy cập các bài đăng và trang chi tiết tuyển dụng, sau đó chụp màn hình để tạo bộ ảnh phục vụ nghiên cứu.
+Với ảnh thật, nhóm thu thập ảnh chụp màn hình của các tin tuyển dụng công khai trên Facebook và các trang web tuyển dụng, kết hợp chụp thủ công với script điều khiển trình duyệt do các thành viên nhóm xây dựng. Script tự động mở từng tin và chụp màn hình; mỗi ảnh được ghi URL nguồn cùng thời điểm chụp. Sau đó, nhóm loại tin trùng, trang bắt đăng nhập, bài không phải tin tuyển dụng và ảnh lộ phần bình luận. Nhóm không dùng API thu thập của nền tảng hay khảo sát cho phần ảnh.
 
 Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung; script chỉ đọc hai cột
 `recruitment_id` và `text_base`, không dùng cột nhãn. Pillow dựng ba mẫu giao diện,
@@ -93,8 +93,7 @@ khoảng độ phân giải và tỷ lệ nền tối. Các con số lấy từ 
 | Định dạng | 20 JPEG, 280 PNG | 141 PNG | 141 PNG |
 
 Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 ở ảnh nhiễu, trong khi
-ảnh thật đạt 3.076,6; 270 ảnh thật mới chụp bằng trình duyệt nét hơn 30 ảnh đầu
-(trung vị 3.121 so với 1.594). Ảnh nhiễu vì thế khắt khe hơn bộ ảnh thật về độ nét.
+ảnh thật đạt 3.076,6. Ảnh nhiễu vì thế khắt khe hơn bộ ảnh thật về độ nét.
 Ảnh thật gần như toàn nền sáng (7/300 ảnh nền tối, đều là bài Facebook chế độ tối),
 còn 47,5% trang ảnh dựng nền tối; khi phân tích OCR cần tách theo nền và nguồn ảnh,
 không quy toàn bộ chênh lệch cho bộ nhận dạng.
@@ -104,8 +103,7 @@ không quy toàn bộ chênh lệch cho bộ nhận dạng.
 
 H11 cho thấy ảnh dựng có hai cụm nền sáng/tối còn ảnh thật tập trung ở nền sáng, và
 độ nét phân tách ba nhóm rõ hơn; 52/141 ảnh nhiễu (36,9%) có độ nét thấp hơn ảnh
-thật mờ nhất (579). Ảnh thật mới là ảnh chụp trình duyệt máy tính rộng 1.280 px, cao
-tới 1.600 px (264/300 ảnh dọc), có trung vị 2,05 megapixel, gấp khoảng ba lần ảnh
+thật mờ nhất (579). Ảnh thật có 264/300 ảnh dọc và trung vị 2,05 megapixel, gấp khoảng ba lần ảnh
 dựng; mọi ảnh thật đều chụp trên máy tính nên chưa đại diện cho ảnh chụp từ điện
 thoại.
 
