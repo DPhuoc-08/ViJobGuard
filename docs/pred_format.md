@@ -8,10 +8,14 @@ không phải tự viết phần đánh giá và số giữa các mô hình so �
 ```
 preds/<model_id>/oof.csv    # dự đoán out-of-fold trên train (5-fold theo cột `fold`)
 preds/<model_id>/val.csv    # dự đoán val, mô hình fit trên toàn bộ train
+preds/<model_id>/test.csv   # chỉ do src/eval/lock.py ghi, một lần, sau khi đóng băng (#114)
 ```
 
 - `<model_id>`: chữ thường, số, gạch dưới, ví dụ `b8_lr`, `svm`, `phobert`, `combined`. Mỗi cấu hình đã chốt một id.
-- Không ghi dự đoán test ở đây. Test chạy đúng một lần ở #136 theo luật khóa test (#114).
+- Chủ mô hình không tự ghi `test.csv`. Test chạy đúng một lần ở #136 qua `src/eval/lock.py` (#114); lúc đó `lock.py` ghi
+  `preds/<model_id>/test.csv` cho mọi mô hình trong `freeze_manifest.yaml`, cùng cột với `val.csv`, không có nhãn.
+  Nhãn test chỉ lấy bằng `lock.read_test_labels()`, xác suất test bằng `lock.read_test_preds(model_id)`; cả hai từ chối khi
+  `reports/progress2/test_lock.yaml` chưa có. B18 bản cuối, H12 (#136) và ΔMacro F1 OCR (#129) dùng hai hàm này, không đọc test ở chỗ khác.
 - Mỗi file chỉ có id và xác suất, **không có văn bản và không có nhãn thật**. Nhãn thật lấy từ `data/splits/v2/` lúc so sánh.
 - `.gitignore` có ngoại lệ `!preds/**/*.csv`, nên các file này được commit.
 
