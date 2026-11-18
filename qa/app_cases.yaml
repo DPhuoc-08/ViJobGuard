@@ -1,7 +1,7 @@
 # Ca kiểm app trên URL công khai (kiểm M7). base_url để trống cho đến khi A1 deploy xong.
 # Đường dẫn khớp API thật của app/main.py (#115). Chạy local: mech_check --only app --app-url http://127.0.0.1:7860
 # Văn bản trong ca kiểm do nhóm tự viết, KHÔNG lấy tin của ViReCAX (User Agreement).
-base_url: ""
+base_url: "https://vijobguard.onrender.com"
 cases:
   - name: health
     method: GET

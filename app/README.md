@@ -2,7 +2,7 @@
 
 FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Render (gói free). Trọng số nằm ở repo private trên Hugging Face Hub.
 
-- **URL công khai:** _(điền sau khi deploy)_
+- **URL công khai:** https://vijobguard.onrender.com (giao diện `/ui`; gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút)
 - Giao diện `/ui` · Tài liệu API `/docs` · Trạng thái `/health`
 - Mô hình bản A1: TF-IDF âm tiết 1–2gram + LR `class_weight=balanced` (cấu hình B8), fit trên train v2. Sau G2 đổi sang mô hình tốt nhất (#130).
 
