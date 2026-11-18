@@ -9,8 +9,10 @@
 !reports/progress1/results.csv
 !reports/progress2/registry.csv
 
-# Mô hình, cache
+# Mô hình, cache (trọng số chỉ ở repo private trên Hugging Face Hub)
 checkpoints/
+/models/
+*.joblib
 *.pt
 *.bin
 *.safetensors

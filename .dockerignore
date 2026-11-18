@@ -1,0 +1,21 @@
+# Không bao giờ đưa dữ liệu ViReCAX hay trọng số vào ảnh Docker (docs/data_card.md)
+data/
+models/
+*.csv
+*.tsv
+*.xlsx
+*.parquet
+*.pkl
+*.joblib
+*.pt
+*.bin
+*.safetensors
+qa-private/
+.venv/
+.git/
+__pycache__/
+notebooks/
+reports/
+vncorenlp/
+BUILD_LOG.md
+.env
