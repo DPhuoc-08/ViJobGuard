@@ -29,3 +29,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# File dự đoán của các mô hình (#112): chỉ id và xác suất, không có văn bản
+!preds/**/*.csv
