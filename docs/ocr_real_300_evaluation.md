@@ -41,6 +41,16 @@ Lệnh kiểm đủ ID, dấu duyệt, thời điểm rà, SHA-256 của ảnh v
 2. Ghi giả thuyết B7 trên 300 ảnh vào registry trước khi chạy. Cố định PP-OCRv5_mobile_det + VietOCR vgg_transformer; không chọn cấu hình bằng CER test.
 3. Chạy OCR đúng 300 ảnh. Dùng lại lượt ảnh dựng `20261112T073342_094944Z`.
 4. Tạo B7 với lượt ảnh thật mới; ghi rõ ID lượt và số ảnh. Kiểm tra tái lập bằng `--data-root` ở đường dẫn khác.
-5. Rà ví dụ lỗi đã che thông tin cá nhân, tải đầu ra và inventory lên Drive, tải ngược kiểm tra checksum.
+5. Tạo H13 từ đúng hai lượt đã dùng cho B7:
 
-PR này chuẩn bị kiểm tra tính đầy đủ, chưa đóng #47. Việc gán nhãn phân loại của #51 không thay thế tham chiếu ký tự của #46.
+   ```bash
+   python -m src.ocr.confidence_cer data/ocr_pairs/b7_runs/<run ảnh dựng> data/ocr_pairs/b7_runs/<run ảnh thật>
+   ```
+
+   Lệnh dùng cùng kiểm tra văn bản chuẩn với B7 và ghi `H13_confidence_cer.md`, `H13_confidence_cer.png` vào
+   `reports/progress2/figures/`. Độ tin cậy của ảnh là trung bình điểm các dòng; ảnh không có dòng nào có điểm
+   được đếm riêng, không gán điểm. Spearman và KTC 95% lấy mẫu lại theo tin nguồn. H13 chỉ mô tả, không dùng để
+   chọn ngưỡng rà soát của RQ3 (#129).
+6. Rà ví dụ lỗi đã che thông tin cá nhân, tải đầu ra và inventory lên Drive, tải ngược kiểm tra checksum.
+
+PR này chuẩn bị kiểm tra tính đầy đủ và công cụ H13, chưa đóng #47. Việc gán nhãn phân loại của #51 không thay thế tham chiếu ký tự của #46.
