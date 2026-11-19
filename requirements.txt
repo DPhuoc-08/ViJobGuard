@@ -13,3 +13,6 @@ accelerate
 # OCR screenshot renderer (#42)
 Pillow
 fonttools
+
+# QA scripts (qa/) và CI
+pyyaml
