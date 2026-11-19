@@ -7,8 +7,9 @@
 2. Chưa có dòng `che_do=test` nào trong results.csv và chưa có file đánh dấu `test_lock.yaml`.
 3. Hash của từng file trọng số trùng `sha256` trong manifest.
 
-Quy trình: kiểm tra → đọc văn bản test (bỏ cột nhãn) → mỗi mô hình dự đoán qua `predictor` → ghi xác suất test vào
-`preds/<model_id>/test.csv` (cùng định dạng docs/pred_format.md, không có nhãn) → ghi file đánh dấu (`test_lock.yaml`,
+Quy trình: kiểm tra → đọc văn bản test (bỏ cột nhãn) → mỗi mô hình dự đoán qua `predictor` cho CẢ BA dạng đầu vào
+(INPUT_FORMATS: structured, page, post; kế hoạch v4, bảng B24) → ghi xác suất test vào `preds/<model_id>/test.csv`
+(structured), `test_page.csv`, `test_post.csv` (cùng định dạng docs/pred_format.md, không có nhãn) → ghi file đánh dấu (`test_lock.yaml`,
 kèm hash manifest) → CHỈ SAU ĐÓ đọc nhãn test, tính chỉ số cho mọi mô hình rồi mới ghi các dòng `che_do=test`.
 Nếu một predictor lỗi thì chưa có nhãn nào được đọc, chưa ghi gì và khóa vẫn mở. Từ lúc ghi file đánh dấu, lần chạy sau
 luôn bị từ chối.
@@ -18,7 +19,9 @@ họ gọi `read_test_labels()` và `read_test_preds(model_id)` trong file này.
 nên trước lần chạy thật không đọc được gì, và nhãn test vẫn chỉ đi qua lock.py.
 
 `predictor(weights_path, features, config)` trả về mảng xác suất (n, 3), cột theo thứ tự LABELS (clean, warning,
-seeding), hàng theo thứ tự `features` (DataFrame đã bỏ cột nhãn, có `recruitment_id`).
+seeding), hàng theo thứ tự `features` (DataFrame đã bỏ cột nhãn, có `recruitment_id`). Hàm được gọi ba lần, mỗi lần với
+một dạng đầu vào: cột `text` của `features` là `format_texts(df, input_format)` (với "structured" giữ nguyên `text`
+của file split), và `features.attrs["input_format"]` ghi tên dạng. Cùng một mô hình đã đóng băng, không fit lại.
 
     python -m src.eval.lock --check                                  # chỉ kiểm manifest, commit, hash; không đọc test
     python -m src.eval.lock --nguoi Hiệp --ma G4 --gia-thuyet "..."  # chạy thật, một lần duy nhất
@@ -37,14 +40,16 @@ import pandas as pd
 import yaml
 
 from src.data.load import LABELS
+from src.data.clean import format_texts
 from src.data.split import VERSION, load_data
-from src.data.text import LABEL_COLS
+from src.data.text import INPUT_FORMATS, LABEL_COLS
 from src.eval.evaluate import N_BOOT, RESULTS_CSV, ROOT, SEED, append_result, evaluate
 
 PROGRESS2 = ROOT / "reports" / "progress2"
 MANIFEST_PATH = PROGRESS2 / "freeze_manifest.yaml"
 MARKER_PATH = PROGRESS2 / "test_lock.yaml"
 PREDS_DIR = ROOT / "preds"
+DEFAULT_FORMAT = "structured"
 PRED_COLS = ["recruitment_id"] + [f"p_{k}" for k in LABELS]
 MODEL_FIELDS = ("model_id", "commit", "sha256", "config", "weights", "predictor")
 PREDICTOR = re.compile(r"^src(\.\w+)+:\w+$")
@@ -139,19 +144,28 @@ def read_test_labels(*, version: str = VERSION, splits_dir: Path | None = None, 
     return test[["recruitment_id", "label"]].reset_index(drop=True)
 
 
-def read_test_preds(model_id: str, *, preds_dir: Path = PREDS_DIR, marker_path: Path = MARKER_PATH) -> pd.DataFrame:
-    """Xác suất test đã ghi của một mô hình (preds/<model_id>/test.csv), chỉ sau khi test đã chạy."""
+def test_pred_name(input_format: str = DEFAULT_FORMAT) -> str:
+    """Tên file xác suất test của một dạng đầu vào: test.csv (structured), test_page.csv, test_post.csv."""
+    if input_format not in INPUT_FORMATS:
+        raise ValueError(f"unknown input_format {input_format!r}; expected one of {list(INPUT_FORMATS)}")
+    return "test.csv" if input_format == DEFAULT_FORMAT else f"test_{input_format}.csv"
+
+
+def read_test_preds(model_id: str, input_format: str = DEFAULT_FORMAT, *, preds_dir: Path = PREDS_DIR,
+                    marker_path: Path = MARKER_PATH) -> pd.DataFrame:
+    """Xác suất test đã ghi của một mô hình và một dạng đầu vào, chỉ sau khi test đã chạy."""
     _require_opened(marker_path)
-    path = Path(preds_dir) / model_id / "test.csv"
+    path = Path(preds_dir) / model_id / test_pred_name(input_format)
     if not path.exists():
-        raise LockError(f"no test predictions for model {model_id!r} at {path}")
+        raise LockError(f"no test predictions for model {model_id!r} ({input_format}) at {path}")
     return pd.read_csv(path, dtype={"recruitment_id": str})
 
 
-def _write_test_preds(model_id: str, ids: pd.Series, proba: np.ndarray, preds_dir: Path) -> Path:
+def _write_test_preds(model_id: str, ids: pd.Series, proba: np.ndarray, preds_dir: Path,
+                      input_format: str = DEFAULT_FORMAT) -> Path:
     out = pd.DataFrame(proba, columns=PRED_COLS[1:])
     out.insert(0, "recruitment_id", ids.astype(str).to_numpy())
-    path = Path(preds_dir) / model_id / "test.csv"
+    path = Path(preds_dir) / model_id / test_pred_name(input_format)
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False, float_format="%.8f", encoding="utf-8", lineterminator=chr(10))
     return path
@@ -175,35 +189,44 @@ def run_test(nguoi: str, ma: str, gia_thuyet: str, *, manifest_path: Path = MANI
     test = load_data("test", version, splits_dir)                     # văn bản + nhãn nằm cùng file
     features = test.drop(columns=[c for c in LABEL_COLS if c in test]).reset_index(drop=True)
     labels = test["label"].to_numpy().copy()                           # chưa dùng tới trước khi có đủ dự đoán
-    preds, probas = {}, {}
+    texts = {f: (features["text"] if f == DEFAULT_FORMAT else format_texts(features, f)) for f in INPUT_FORMATS}
+    preds, probas = {}, {}                                              # khóa: (model_id, input_format)
     for m in man["models"]:
-        proba = np.asarray(predictor_of(m["predictor"])(Path(root) / m["weights"], features.copy(), m["config"]), dtype=float)
-        if proba.shape != (len(features), len(LABELS)):
-            raise LockError(f"model {m['model_id']!r}: predictor returned shape {proba.shape}, "
-                            f"expected ({len(features)}, {len(LABELS)})")
-        if not np.isfinite(proba).all() or (proba < 0).any() or (proba > 1).any() or (np.abs(proba.sum(axis=1) - 1) > 1e-3).any():
-            raise ValueError(f"model {m['model_id']!r}: probabilities must be in [0, 1] and sum to 1 on every row")
-        probas[m["model_id"]] = proba
-        preds[m["model_id"]] = np.asarray(LABELS, dtype=object)[proba.argmax(axis=1)]   # hòa: nhãn đứng trước
+        predict = predictor_of(m["predictor"])
+        for fmt in INPUT_FORMATS:
+            feats = features.copy()
+            feats["text"] = texts[fmt].to_numpy()
+            feats.attrs["input_format"] = fmt
+            proba = np.asarray(predict(Path(root) / m["weights"], feats, m["config"]), dtype=float)
+            if proba.shape != (len(features), len(LABELS)):
+                raise LockError(f"model {m['model_id']!r} ({fmt}): predictor returned shape {proba.shape}, "
+                                f"expected ({len(features)}, {len(LABELS)})")
+            if not np.isfinite(proba).all() or (proba < 0).any() or (proba > 1).any() or (np.abs(proba.sum(axis=1) - 1) > 1e-3).any():
+                raise ValueError(f"model {m['model_id']!r} ({fmt}): probabilities must be in [0, 1] and sum to 1 on every row")
+            probas[m["model_id"], fmt] = proba
+            preds[m["model_id"], fmt] = np.asarray(LABELS, dtype=object)[proba.argmax(axis=1)]   # hòa: nhãn đứng trước
 
     # Xác suất không chứa nhãn; ghi trước khi đánh dấu để #136 và #129 dùng lại mà không phải đọc test lần nữa.
     for m in man["models"]:
-        _write_test_preds(m["model_id"], features["recruitment_id"], probas[m["model_id"]], preds_dir)
+        for fmt in INPUT_FORMATS:
+            _write_test_preds(m["model_id"], features["recruitment_id"], probas[m["model_id"], fmt], preds_dir, fmt)
 
     # Bước không đảo ngược: từ đây nhãn test được dùng, nên đánh dấu trước.
     marker = {"opened": date.today().isoformat(), "by": nguoi, "ma": ma, "data_version": version,
               "manifest_sha256": sha256_file(Path(manifest_path)), "n_test": len(features),
-              "models": [m["model_id"] for m in man["models"]]}
+              "input_formats": list(INPUT_FORMATS), "models": [m["model_id"] for m in man["models"]]}
     Path(marker_path).write_text(yaml.safe_dump(marker, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
-    # Tính xong mọi mô hình rồi mới ghi, để một mô hình lỗi không để lại results.csv ghi dở.
-    reports = {m["model_id"]: evaluate(labels, preds[m["model_id"]], n=n_boot, seed=seed) for m in man["models"]}
+    # Tính xong mọi mô hình và dạng đầu vào rồi mới ghi, để một lỗi không để lại results.csv ghi dở.
+    reports = {k: evaluate(labels, p, n=n_boot, seed=seed) for k, p in preds.items()}
     rows = []
     for m in man["models"]:
-        rows.append(append_result(reports[m["model_id"]], path=results_path, nguoi=nguoi, ma=ma, gia_thuyet=gia_thuyet,
-                                  mo_ta=f"{m['model_id']} (frozen {str(m['commit'])[:7]})",
-                                  phien_ban_du_lieu=version, che_do="test", allow_test=True,
-                                  ghi_chu=f"test run once; weights sha256 {str(m['sha256'])[:12]}"))
+        for fmt in INPUT_FORMATS:
+            tag = "" if fmt == DEFAULT_FORMAT else f" [input_format={fmt}]"
+            rows.append(append_result(reports[m["model_id"], fmt], path=results_path, nguoi=nguoi, ma=ma, gia_thuyet=gia_thuyet,
+                                      mo_ta=f"{m['model_id']} (frozen {str(m['commit'])[:7]}){tag}",
+                                      phien_ban_du_lieu=version, che_do="test", allow_test=True,
+                                      ghi_chu=f"test run once; weights sha256 {str(m['sha256'])[:12]}; input_format={fmt}"))
     return rows
 
 
@@ -226,10 +249,11 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"REFUSED: {e}")
     for r in rows:
         print(f"{r['mo_ta']}: test Macro F1 = {r['macro_f1']} (95% CI {r['ktc95']})")
-    print(f"Wrote {len(rows)} che_do=test row(s) to results.csv, {MARKER_PATH} and preds/<model_id>/test.csv. The test set is now spent.")
+    print(f"Wrote {len(rows)} che_do=test row(s) to results.csv, {MARKER_PATH} and preds/<model_id>/test*.csv. The test set is now spent.")
     print("NEXT: commit and push these now, or another machine can still open the test set again:")
     print(f"  git add {MARKER_PATH.relative_to(ROOT).as_posix()} {RESULTS_CSV.relative_to(ROOT).as_posix()} "
-          + " ".join(f"preds/{r['mo_ta'].split(' (')[0]}/test.csv" for r in rows))
+          + " ".join(f"preds/{mid}/{test_pred_name(f)}" for mid in dict.fromkeys(r["mo_ta"].split(" (")[0] for r in rows)
+                     for f in INPUT_FORMATS))
 
 
 if __name__ == "__main__":

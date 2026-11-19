@@ -8,6 +8,7 @@ import pytest
 import yaml
 
 from src.data.load import LABELS
+from src.data.text import DEFAULT_ORDER, INPUT_FORMATS
 from src.eval import lock
 from src.eval.lock import LockError, run_test, sha256_file, verify
 
@@ -18,8 +19,12 @@ N = 120
 
 def fake_test():
     rng = np.random.default_rng(0)
-    return pd.DataFrame({"recruitment_id": [str(9000 + i) for i in range(N)], "text": ["x"] * N,
-                         "label": rng.choice(LABELS, N), "title_aspect": "positive", "fold": -1})
+    df = pd.DataFrame({"recruitment_id": [str(9000 + i) for i in range(N)], "text": ["x"] * N,
+                       "label": rng.choice(LABELS, N), "title_aspect": "positive", "fold": -1})
+    for f in DEFAULT_ORDER:
+        df[f] = f"{f}-value"
+    df["body"] = ""
+    return df
 
 
 def good_predictor(weights, features, config):
@@ -84,16 +89,16 @@ def test_commit_not_in_history_refuses(env):
 
 def test_run_once_writes_rows_and_marker_then_second_run_refused(env):
     rows = run(env)
-    assert len(rows) == 1 and rows[0]["che_do"] == "test" and rows[0]["ma"] == "G4"
+    assert len(rows) == 3 and rows[0]["che_do"] == "test" and rows[0]["ma"] == "G4"
     got = pd.read_csv(env["results"], dtype=str, keep_default_na=False)
-    assert list(got["che_do"]) == ["test"] and got["ktc95"].iloc[0] and got["f1_warning"].iloc[0]
+    assert list(got["che_do"]) == ["test"] * 3 and got["ktc95"].iloc[0] and got["f1_warning"].iloc[0]
     marker = yaml.safe_load((env["tmp"] / "test_lock.yaml").read_text(encoding="utf-8"))
     assert marker["models"] == ["m1"] and marker["n_test"] == N
     n_open = len(env["opened"])
     with pytest.raises(LockError, match="already opened"):
         run(env)
     assert len(env["opened"]) == n_open                     # lần hai không đọc test nữa
-    assert len(pd.read_csv(env["results"])) == 1
+    assert len(pd.read_csv(env["results"])) == 3
 
 
 def test_nothing_readable_before_the_test_is_opened(env):
@@ -125,6 +130,37 @@ def test_probability_files_carry_no_label_or_text(env):
     run(env)
     head = (env["tmp"] / "preds" / "m1" / "test.csv").read_text(encoding="utf-8").splitlines()[0]
     assert head == "recruitment_id,p_clean,p_warning,p_seeding"
+
+
+def test_one_run_predicts_all_three_input_formats(env):
+    seen = []
+    def spy(weights, features, config):
+        seen.append((features.attrs["input_format"], features["text"].iloc[0]))
+        return good_predictor(weights, features, config)
+    run(env, predictor_of=lambda spec: spy)
+    assert [f for f, _ in seen] == list(INPUT_FORMATS)               # đúng một lần mỗi dạng, trong cùng lần mở khóa
+    assert seen[0][1] == "x"                                          # structured giữ nguyên cột text của file split
+    assert len({t for _, t in seen}) == 3                             # page và post thật sự khác nhau
+    marker = env["tmp"] / "test_lock.yaml"
+    for name, fmt in (("test.csv", "structured"), ("test_page.csv", "page"), ("test_post.csv", "post")):
+        assert (env["tmp"] / "preds" / "m1" / name).exists()
+        p = lock.read_test_preds("m1", fmt, preds_dir=env["tmp"] / "preds", marker_path=marker)
+        assert list(p.columns) == ["recruitment_id", "p_clean", "p_warning", "p_seeding"] and len(p) == N
+    rows = pd.read_csv(env["results"], dtype=str)
+    assert len(rows) == 3 and (rows["che_do"] == "test").all()
+    assert sum("input_format=" in m for m in rows["mo_ta"]) == 2
+    with pytest.raises(ValueError, match="unknown input_format"):
+        lock.read_test_preds("m1", "nope", preds_dir=env["tmp"] / "preds", marker_path=marker)
+
+
+def test_failing_format_writes_nothing_and_keeps_lock_open(env):
+    def flaky(weights, features, config):
+        if features.attrs["input_format"] == "post":
+            raise RuntimeError("model crashed on post")
+        return good_predictor(weights, features, config)
+    with pytest.raises(RuntimeError):
+        run(env, predictor_of=lambda spec: flaky)
+    assert not (env["tmp"] / "preds").exists() and not (env["tmp"] / "test_lock.yaml").exists()
 
 
 def test_failing_predictor_writes_no_probability_file(env):
@@ -159,6 +195,7 @@ def test_main_reminds_to_commit_the_lock_files(env, monkeypatch, capsys):
     lock.main(["--nguoi", "H", "--ma", "G4", "--gia-thuyet", "h"])
     out = capsys.readouterr().out
     assert "NEXT: commit and push" in out and "test_lock.yaml" in out and "results.csv" in out and "preds/m1/test.csv" in out
+    assert "preds/m1/test_page.csv" in out and "preds/m1/test_post.csv" in out
 
 
 def test_second_run_refused_by_results_rows_alone(env):
@@ -174,7 +211,7 @@ def test_failing_predictor_keeps_lock_open(env):
         run(env, predictor_of=lambda spec: boom)
     assert not (env["tmp"] / "test_lock.yaml").exists()
     assert env["results"].read_text(encoding="utf-8") == HEADER
-    assert len(run(env)) == 1                                # sau khi sửa lỗi vẫn chạy được
+    assert len(run(env)) == 3                                # sau khi sửa lỗi vẫn chạy được
 
 
 def test_bad_predictor_output_refused(env):
