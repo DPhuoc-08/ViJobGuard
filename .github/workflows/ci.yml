@@ -35,7 +35,9 @@ jobs:
         with:
           python-version: "3.12"   # khớp README.md và docs/ocr_render.md
           cache: pip
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-app.txt
 
       - name: Install dependencies
         run: |
@@ -43,6 +45,9 @@ jobs:
           # torch bản CPU (nhỏ hơn nhiều bản CUDA mặc định); requirements.txt sau đó coi torch là đã đủ
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
+          # App (#115): cài sau để các phiên bản cố định của app (scikit-learn trùng bản xuất mô hình) được giữ;
+          # thiếu thì tests/test_app.py tự bỏ qua và CI không kiểm được app
+          pip install -r requirements-app.txt
 
       - name: pytest
         run: python -m pytest -q
