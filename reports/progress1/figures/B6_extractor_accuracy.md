@@ -4,7 +4,7 @@
 
 Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
 
-## B6a. Số chính thức: `risk.py` v1 trên mẫu mới 50 tin
+## B6a. `risk.py` v1 trên mẫu mới 50 tin (tạm thời: Claude gán, chờ nhãn của người)
 
 Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude (chờ nhãn của người, xem Nhận xét).
 
@@ -95,7 +95,7 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
 
 ## Nhận xét
 
-- **Số chính thức (B6a) là của v1 trên mẫu mới, 50 tin.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
+- **B6a là số tạm thời của v1 trên mẫu mới, 50 tin, do Claude gán; số chính thức sẽ tính từ nhãn của người.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
   gán. Kết quả: `urgency` precision 9/9, recall 9/10; `doc_request` precision 6/6, recall 6/9; `offplatform_contact`
   precision 11/12, recall 11/11; `doc_original` 1/1 và 1/1; `fee_request` và `promise` chưa đo được (xem dưới). Mẫu 50
   tin chỉ có 1 đến 11 tin được gán 1 cho mỗi đặc trưng nên KTC rất rộng (ví dụ `urgency` recall 9/10 có cận dưới

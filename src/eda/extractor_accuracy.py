@@ -288,7 +288,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là "
         "số tin `risk.py` bắt, của recall là số tin được gán 1.",
         "",
-        f"## B6a. Số chính thức: `risk.py` v1 trên mẫu mới {fresh['n']} tin",
+        f"## B6a. `risk.py` v1 trên mẫu mới {fresh['n']} tin (tạm thời: Claude gán, chờ nhãn của người)",
         "",
         f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
         f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
