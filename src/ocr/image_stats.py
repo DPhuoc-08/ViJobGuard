@@ -49,7 +49,7 @@ NOTES = (
     "màn hình điện thoại. Ảnh thật có trung vị 2,05 megapixel, gấp khoảng 3 lần ảnh dựng, nên OCR trên ảnh thật "
     "xử lý nhiều chữ hơn trên mỗi ảnh. Bộ ảnh thật chưa có ảnh chụp từ điện thoại.\n"
     "- Hạn chế về độ đa dạng: 300 ảnh thật đến từ 43 nguồn (19 website, 24 nhóm/trang Facebook) nhưng 7 trang "
-    "tuyển dụng lớn chiếm 186 ảnh với bố cục lặp lại; 97 ảnh có emoji, chữ che giấu chỉ có 2 ảnh; ảnh dựng chỉ có "
+    "tuyển dụng lớn chiếm 194 ảnh với bố cục lặp lại; 97 ảnh có emoji, chữ che giấu chỉ có 2 ảnh; ảnh dựng chỉ có "
     "3 mẫu giao diện và 3 font. Số trang có dấu hiệu chữ che giấu được đếm bằng luật mô tả bên dưới, chưa phải "
     "kết quả gán nhãn người hay ước lượng precision.\n"
 )

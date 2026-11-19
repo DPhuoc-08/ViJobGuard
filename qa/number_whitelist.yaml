@@ -1,0 +1,8 @@
+# Số được phép xuất hiện trong báo cáo mà không có trong facts.yaml. Chỉ dành cho số định danh, không phải số liệu.
+# Số liệu lấy từ nguồn ngoài repo (paper, luật, tỉ giá…) thì ghi vào reports/progress2/facts_manual.yaml kèm nguồn.
+- {value: 24127020, reason: "MSSV Đạt (trang bìa)"}
+- {value: 24127039, reason: "MSSV Hiệp (trang bìa)"}
+- {value: 24127183, reason: "MSSV Khang (trang bìa)"}
+- {value: 24127500, reason: "MSSV Phúc (trang bìa)"}
+- {value: 24127508, reason: "MSSV Phước (trang bìa)"}
+- {value: 14005, reason: "mã môn CSC14005"}

@@ -1,6 +1,6 @@
-% Bản đã chèn vào báo cáo chung (Prism ML-Progress, latex/sections/3_5_2_eda_anh.tex), biên dịch 12/11/2026. Cần \usepackage{graphicx,booktabs} và mục references.bib nguyen2026virecax; hình ở latex/figures/.
+% Bản đã chèn vào báo cáo chung (Prism ML-Progress, latex/sections/3_5_2_eda_anh.tex), cập nhật bộ 300 ảnh ngày 14/11/2026. Cần \usepackage{graphicx,booktabs} và mục references.bib nguyen2026virecax; hình ở latex/figures/.
 \subsubsection{EDA ảnh}
-Phân tích tách ba nhóm: 30 ảnh thật, 141 ảnh dựng sạch và 141 ảnh dựng nhiễu. Độ sáng là trung bình mức xám trong khoảng 0–255; độ tương phản là độ lệch chuẩn mức xám; độ nét là phương sai Laplacian bốn láng giềng. Quy tắc nền tối dùng trung vị mức xám dưới 128, không đồng nhất với mô tả nền bằng mắt trong metadata.
+Phân tích tách ba nhóm: 300 ảnh thật, 141 ảnh dựng sạch và 141 ảnh dựng nhiễu. Độ sáng là trung bình mức xám trong khoảng 0–255; độ tương phản là độ lệch chuẩn mức xám; độ nét là phương sai Laplacian bốn láng giềng. Quy tắc nền tối dùng trung vị mức xám dưới 128, không đồng nhất với mô tả nền bằng mắt trong metadata.
 
 % B16 values are copied from the merged B16_image_stats.md.
 \begin{table}[htbp]
@@ -10,20 +10,20 @@ Phân tích tách ba nhóm: 30 ảnh thật, 141 ảnh dựng sạch và 141 ả
 \resizebox{\linewidth}{!}{\begin{tabular}{lrrr}\toprule
 Chỉ số & Ảnh thật & Dựng sạch & Dựng nhiễu \\
 \midrule
-Số ảnh & 30 & 141 & 141 \\
-Chiều rộng (px) & 1029 / 1086 & 679 / 640 & 714 / 690 \\
-Chiều cao (px) & 890 / 919 & 960 / 960 & 985 / 984 \\
-Số megapixel & 0,92 / 1 & 0,65 / 0,61 & 0,7 / 0,68 \\
-Dung lượng (KB) & 130,4 / 110,8 & 70,2 / 75,5 & 308,5 / 312,3 \\
-Độ sáng & 188,7 / 230,1 & 150 / 235,4 & 148,1 / 223,8 \\
-Độ tương phản & 50,4 / 44 & 35,8 / 37 & 32,4 / 30,7 \\
-Độ nét & 2079,7 / 1593,8 & 3684,8 / 3816,8 & 836,8 / 768,6 \\
-Nền tối (\%) & 23,3 & 47,5 & 47,5 \\
-Rộng × cao, khoảng (px) & 817–1101 × 743–937 & 640–720 × 960 & 660–770 × 974–998 \\
-Định dạng & 20 JPEG, 10 PNG & 141 PNG & 141 PNG \\
+Số ảnh & 300 & 141 & 141 \\
+Chiều rộng (px) & 1255 / 1280 & 679 / 640 & 714 / 690 \\
+Chiều cao (px) & 1473 / 1600 & 960 / 960 & 985 / 984 \\
+Số megapixel & 1,86 / 2,05 & 0,65 / 0,61 & 0,7 / 0,68 \\
+Dung lượng (KB) & 424,8 / 405,7 & 70,2 / 75,5 & 308,5 / 312,3 \\
+Độ sáng & 231,1 / 238,7 & 150 / 235,4 & 148,1 / 223,8 \\
+Độ tương phản & 45,9 / 45 & 35,8 / 37 & 32,4 / 30,7 \\
+Độ nét & 3052,3 / 3076,6 & 3684,8 / 3816,8 & 836,8 / 768,6 \\
+Nền tối (\%) & 2,3 & 47,5 & 47,5 \\
+Rộng × cao, khoảng (px) & 817–1280 × 743–1600 & 640–720 × 960 & 660–770 × 974–998 \\
+Định dạng & 20 JPEG, 280 PNG & 141 PNG & 141 PNG \\
 \bottomrule\end{tabular}}
 \end{table}
-Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 ở ảnh nhiễu, trong khi ảnh thật đạt 1.593,8; ảnh nhiễu vì thế không mặc nhiên dễ hơn ảnh thật. Trung bình độ sáng khác nhau còn do tỷ lệ nền tối, nên khi phân tích OCR cần cân nhắc đồng thời nguồn ảnh, nền và chất lượng, không quy toàn bộ chênh lệch cho bộ nhận dạng.
+Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 ở ảnh nhiễu, trong khi ảnh thật đạt 3.076,6; 270 ảnh thật mới chụp bằng trình duyệt nét hơn 30 ảnh đầu (trung vị 3.121 so với 1.594). Ảnh nhiễu vì thế khắt khe hơn bộ ảnh thật về độ nét. Ảnh thật gần như toàn nền sáng (7/300 ảnh nền tối, đều là bài Facebook chế độ tối), còn 47,5\% trang ảnh dựng nền tối; khi phân tích OCR cần tách theo nền và nguồn ảnh, không quy toàn bộ chênh lệch cho bộ nhận dạng.
 
 \begin{figure}[htbp]
 \centering
@@ -31,6 +31,6 @@ Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 
 \caption{Phân bố độ sáng, độ nét và độ phân giải theo nhóm ảnh (H11).}
 \label{fig:h11-image-statistics}
 \end{figure}
-H11 cho thấy độ sáng có hai cụm nền sáng/tối, còn độ nét phân tách ba nhóm rõ hơn; 52/141 ảnh nhiễu (36,9\%) có độ nét thấp hơn ảnh thật mờ nhất (579). Biểu đồ độ phân giải cũng cho thấy ảnh thật thường nằm ngang, trong khi ảnh dựng mô phỏng màn hình điện thoại cao hơn rộng; kết quả trên bộ ảnh thật chỉ chụp máy tính chưa đại diện cho ảnh chụp từ điện thoại.
+H11 cho thấy ảnh dựng có hai cụm nền sáng/tối còn ảnh thật tập trung ở nền sáng, và độ nét phân tách ba nhóm rõ hơn; 52/141 ảnh nhiễu (36,9\%) có độ nét thấp hơn ảnh thật mờ nhất (579). Ảnh thật mới là ảnh chụp trình duyệt máy tính rộng 1.280 px, cao tới 1.600 px (264/300 ảnh dọc), có trung vị 2,05 megapixel, gấp khoảng ba lần ảnh dựng; mọi ảnh thật đều chụp trên máy tính nên chưa đại diện cho ảnh chụp từ điện thoại.
 
-Về đa dạng, ảnh thật có 18 nguồn, 10 ảnh chứa emoji và 2 ảnh có chữ che giấu; font được mô tả theo hình thức nhìn thấy, không khẳng định tên font đã xác minh. Ảnh dựng có ba mẫu giao diện Facebook/ghi chú/tuyển dụng với lần lượt 43/48/50 trang, ba font DejaVu Sans/Liberation Sans/Liberation Serif và cỡ 18/20/22 px; 39 trang có emoji, 3 trang có chữ kiểu Unicode. Luật EDA ghi nhận dấu hiệu chữ che giấu ở 33 trang thuộc 31 tin, là phép đếm hình thức chứ không suy luận ý định người đăng và không thay thế kiểm chứng precision của bộ phát hiện trên train. Quy mô 30 ảnh thật và số mẫu giao diện/font hữu hạn là hạn chế khi khái quát kết quả cho các nền tảng hoặc thiết bị khác.
+Về đa dạng, ảnh thật có 43 nguồn (19 website, 24 nhóm/trang Facebook), 97 ảnh chứa emoji và 2 ảnh có chữ che giấu; 7 trang tuyển dụng lớn chiếm 194 ảnh nên bố cục lặp lại nhiều; font được mô tả theo hình thức nhìn thấy, không khẳng định tên font đã xác minh. Ảnh dựng có ba mẫu giao diện Facebook/ghi chú/tuyển dụng với lần lượt 43/48/50 trang, ba font DejaVu Sans/Liberation Sans/Liberation Serif và cỡ 18/20/22 px; 39 trang có emoji, 3 trang có chữ kiểu Unicode. Luật EDA ghi nhận dấu hiệu chữ che giấu ở 33 trang thuộc 31 tin, là phép đếm hình thức chứ không suy luận ý định người đăng và không thay thế kiểm chứng precision của bộ phát hiện trên train. Bố cục lặp của ảnh thật, số ảnh nền tối và chữ che giấu ít, cùng số mẫu giao diện/font hữu hạn của ảnh dựng là hạn chế khi khái quát kết quả cho các nền tảng hoặc thiết bị khác.

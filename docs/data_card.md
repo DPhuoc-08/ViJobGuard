@@ -40,6 +40,33 @@ Trích dẫn:
 
 Ghi chú: mô hình đã huấn luyện được dùng trong app (không kèm dữ liệu). Việc chia sẻ dataset trong Kaggle private cho 5 thành viên được hiểu là dùng nội bộ của nhóm thực hiện đồ án dưới thỏa thuận đã ký, không phải phát tán.
 
+### Mô hình đã huấn luyện và app công khai (L1, T3 17/11/2026)
+
+Thỏa thuận **không có điều nào nhắc tới mô hình** huấn luyện từ dữ liệu. Các điều liên quan, trích nguyên văn (đánh số theo thứ tự gạch đầu dòng trong mục "Terms and Conditions"):
+
+> - Điều 1: "The dataset is only used for non-profit research for natural language processing and education."
+> - Điều 2: "The dataset is not allowed to be used in commercial systems."
+> - Điều 3: "Do not redistribute the dataset. This dataset may be modified or improved to serve a research purpose better, but the edited dataset may not be distributed."
+> - Điều 5: "Summaries, analyses, and interpretations of the properties of the dataset may be derived and published, provided it is not possible to reconstruct the information from these summaries."
+
+Nhóm hiểu theo hướng thận trọng: trọng số mô hình được xem như một dạng dẫn xuất của dữ liệu, nên áp điều 3 và điều kiện "không dựng lại được thông tin" của điều 5.
+
+Lý do thận trọng có số đo: pipeline B8 (TF-IDF 1–2gram, `min_df=2`, LR) fit trên train lưu **74.678 n-gram âm tiết** lấy từ các tin (mỗi n-gram có trong ít nhất 2 tin) trong `vocabulary_`; file pickle nặng 3,6 MB (sklearn 1.9.1, không lưu thuộc tính `stop_words_`). Từ một túi n-gram khó dựng lại nguyên tin, nhưng các tin gần trùng có chung nhiều n-gram hiếm. Mô hình ngôn ngữ đã được chứng minh có thể ghi nhớ và để lộ đoạn văn bản huấn luyện (Carlini và cộng sự, 2021, trên mô hình sinh văn bản); với PhoBERT fine-tune để phân loại thì rủi ro thấp hơn nhưng nhóm không đo, nên cũng giữ private.
+
+| Câu hỏi | Kết luận |
+|---|---|
+| Chạy app công khai trên Hugging Face Spaces? | **Được.** App phục vụ học tập, phi thương mại (điều 1, 2): không quảng cáo, không thu phí, giao diện ghi rõ "phục vụ học tập, phi thương mại". App không trả về văn bản ViReCAX (đã ghi ở bảng trên) |
+| Lưu trọng số trên Hugging Face Hub? | **Được, ở repo private**, chỉ cấp quyền cho 5 thành viên (giống Kaggle private). **Không công khai trọng số**, không đính trọng số vào bài nộp công khai |
+| Trọng số có được nằm trong repo của Space? | **Không.** Space công khai thì mọi file trong repo của Space đều tải về được. App tải mô hình từ repo private lúc khởi động bằng token lưu trong Secrets của Space |
+| Ảnh Docker hoặc repo Space có kèm dữ liệu? | **Không.** Không chép `data/` vào ảnh; `.dockerignore` loại `data/`, `*.csv` |
+| App có được lộ n-gram của mô hình? | Lớp giải thích được hiện vài n-gram ngắn có trọng số cao nhất cho **tin người dùng nhập** (là phân tích, điều 5). Không có endpoint trả toàn bộ từ vựng hay toàn bộ hệ số |
+| Nộp mô hình cho thầy? | Nộp qua kênh riêng của môn (không công khai) hoặc cấp quyền đọc repo private. Không đăng lên nơi công khai |
+| Báo cáo, slide | Giữ quy tắc ở bảng trên; mọi công bố trích dẫn paper ViReCAX |
+
+**Không cần hỏi tác giả** với cách dùng trên, vì không phát tán dữ liệu hay trọng số ra ngoài nhóm và người chấm. Chỉ soạn email hỏi tác giả nếu sau này nhóm muốn **công khai trọng số**. Luật 9 của kế hoạch (trọng số ở repo private trên Hugging Face Hub) giữ nguyên.
+
+Tham khảo: Carlini, N. và cộng sự (2021). Extracting Training Data from Large Language Models. *USENIX Security Symposium*.
+
 ## Nhãn
 
 | Task | Cột | Giá trị |
