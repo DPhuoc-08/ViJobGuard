@@ -3,8 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ocr.rq3 import (evaluation_threshold_table, flip_table, flips_for_model, group_bootstrap_recall,
-                         load_points, main, needs_review, prepare_free_texts, read_image_preds,
+from src.ocr.rq3 import (evaluation_threshold_table, flip_table, flips_for_model,
+                         group_bootstrap_gain_over_random, group_bootstrap_recall, load_points, main,
+                         needs_review, prepare_free_texts, read_image_preds, review_summary,
                          select_threshold, select_thresholds_only, split_groups, write_image_preds)
 
 
@@ -145,6 +146,94 @@ def test_group_bootstrap_recall_bounds():
     assert np.isnan(lo_nan) and np.isnan(hi_nan)
 
 
+def test_group_bootstrap_gain_over_random_and_review_summary():
+    # Positive gain: every group reviews 1 of 2 images (50%) and catches 1 of 1 flip (100%) -> +50.0 pp gain.
+    conf_pos = pd.Series([0.4, 0.9, 0.4, 0.9, 0.4, 0.9, 0.4, 0.9])
+    review_pos = needs_review(conf_pos, tau=0.5)
+    flip_pos = pd.Series([True, False, True, False, True, False, True, False])
+    groups = pd.Series(["g1", "g1", "g2", "g2", "g3", "g3", "g4", "g4"])
+    low_pos, high_pos = group_bootstrap_gain_over_random(review_pos, flip_pos, groups, n_resamples=200, seed=42)
+    assert low_pos == pytest.approx(0.5) and high_pos == pytest.approx(0.5)
+    summary_pos = review_summary(conf_pos, flip_pos, tau=0.5, groups=groups, n_resamples=200, seed=42)
+    assert summary_pos["gain vs random pp [95% CI]"] == "+50.0 [+50.0, +50.0]"
+    summary_no_groups = review_summary(conf_pos, flip_pos, tau=0.5, groups=None)
+    assert summary_no_groups["gain vs random pp [95% CI]"] == "+50.0"
+
+    # Zero / no-gain: g1, g3 beat random (+50 pp), g2, g4 lose to random (-50 pp) -> 0 pp point estimate, CI spans 0.
+    flip_zero = pd.Series([True, False, False, True, True, False, False, True])
+    low_zero, high_zero = group_bootstrap_gain_over_random(review_pos, flip_zero, groups, n_resamples=200, seed=42)
+    assert low_zero < 0.0 < high_zero
+    summary_zero = review_summary(conf_pos, flip_zero, tau=0.5, groups=groups, n_resamples=200, seed=42)
+    assert summary_zero["gain vs random pp [95% CI]"].startswith("+0.0 [")
+
+    # 0-flip edge case: returns (nan, nan) and "N/A" in review_summary.
+    no_flip = pd.Series([False] * len(conf_pos))
+    lo_nan, hi_nan = group_bootstrap_gain_over_random(review_pos, no_flip, groups, n_resamples=50, seed=42)
+    assert np.isnan(lo_nan) and np.isnan(hi_nan)
+    summary_na = review_summary(conf_pos, no_flip, tau=0.5, groups=groups, n_resamples=50, seed=42)
+    assert summary_na["gain vs random pp [95% CI]"] == "N/A"
+
+    # Negative gain: every flip is auto-accepted (0% caught) while 50% of images are reviewed -> -50.0 pp.
+    flip_neg = pd.Series([False, True, False, True, False, True, False, True])
+    summary_neg = review_summary(conf_pos, flip_neg, tau=0.5, groups=groups, n_resamples=200, seed=42)
+    assert summary_neg["gain vs random pp [95% CI]"] == "-50.0 [-50.0, -50.0]"
+
+
+def test_gain_over_random_paired_resampling_uneven_groups_and_formatting():
+    # Paired-resampling invariant: g1 reviews 2/2 and catches 1/1 (100% - 100% = 0),
+    # g2 reviews 0/2 and catches 0/1 (0% - 0% = 0). Under paired group resampling every replicate has gain == 0;
+    # fixing review.mean() = 0.5 or unpaired draws would produce non-zero CI bounds.
+    review_paired = pd.Series([True, True, False, False])
+    flip_paired = pd.Series([True, False, True, False])
+    groups_paired = pd.Series(["g1", "g1", "g2", "g2"])
+    low_p, high_p = group_bootstrap_gain_over_random(review_paired, flip_paired, groups_paired,
+                                                     n_resamples=300, seed=42)
+    assert low_p == pytest.approx(0.0) and high_p == pytest.approx(0.0)
+
+    # Uneven group sizes + 0-flip group: g1 has 3 items (1 reviewed, 0 flips), g2 has 1 item (1 reviewed, 1 flip caught).
+    # Valid replicates always include >= 1 copy of g2; skips all-g1 replicates (0 flips) without returning nan.
+    review_uneven = pd.Series([True, False, False, True])
+    flip_uneven = pd.Series([False, False, False, True])
+    groups_uneven = pd.Series(["g1", "g1", "g1", "g2"])
+    low_u, high_u = group_bootstrap_gain_over_random(review_uneven, flip_uneven, groups_uneven,
+                                                     n_resamples=300, seed=42)
+    # In any valid replicate with a copies of g1 and b >= 1 copies of g2:
+    # caught/flips = 1.0, reviewed/total = (a + b) / (3a + b) in [0.5, 1.0], so gain in [0.0, 0.5].
+    assert 0.0 <= low_u <= high_u <= 0.5
+
+    # Single-group deterministic point estimate.
+    conf_single = pd.Series([0.2, 0.8])
+    flip_single = pd.Series([True, False])
+    groups_single = pd.Series(["only", "only"])
+    s_single = review_summary(conf_single, flip_single, tau=0.5, groups=groups_single, n_resamples=50, seed=42)
+    assert s_single["gain vs random pp [95% CI]"] == "+50.0 [+50.0, +50.0]"
+
+    # Near-zero negative gain in (-0.05, 0.0) must format as "+0.0", never "-0.0":
+    # N=150, reviewed=59 (39.3333%), flips=28, caught=11 (39.2857%) -> gain = -0.0476 pp.
+    conf_near = pd.Series([0.2] * 59 + [0.8] * 91)
+    flip_near = pd.Series([True] * 11 + [False] * 48 + [True] * 17 + [False] * 74)
+    s_near = review_summary(conf_near, flip_near, tau=0.5, groups=None)
+    assert s_near["gain vs random pp [95% CI]"] == "+0.0"
+
+    # All-0-flip bootstrap replicates (tiny n_resamples where only the 0-flip groups are drawn) -> [N/A], never +nan.
+    conf_sparse = pd.Series([0.2] * 20 + [0.8])
+    flip_sparse = pd.Series([False] * 20 + [True])
+    groups_sparse = pd.Series([f"g{i}" for i in range(21)])
+    # With n_resamples=1 and seed=0, check that NaN CI renders [N/A] instead of +nan if encountered.
+    for seed in range(20):
+        lo_s, hi_s = group_bootstrap_gain_over_random(needs_review(conf_sparse, 0.5), flip_sparse,
+                                                      groups_sparse, n_resamples=1, seed=seed)
+        if np.isnan(lo_s):
+            s_sparse = review_summary(conf_sparse, flip_sparse, tau=0.5, groups=groups_sparse,
+                                      n_resamples=1, seed=seed)
+            assert "nan" not in s_sparse["gain vs random pp [95% CI]"].lower()
+            assert s_sparse["gain vs random pp [95% CI]"].endswith("[N/A]")
+            assert s_sparse["flips caught [95% CI]"].endswith("[N/A])")
+            break
+    else:
+        pytest.fail("Expected at least one 1-resample seed to draw 0 flips")
+
+
 def test_two_step_cli_select_only_then_evaluate_with_registered_tau(tmp_path, capsys):
     points_path = tmp_path / "points.csv"
     sample_points().to_csv(points_path, index=False)
@@ -184,6 +273,9 @@ def test_two_step_cli_select_only_then_evaluate_with_registered_tau(tmp_path, ca
     assert "# B21: OCR-induced prediction flips" in report
     assert "preprocess_free_text()" in report
     assert "flips caught [95% CI]" in report
+    assert "gain vs random pp [95% CI]" in report
+    assert "gain vs random pp = flips caught % - review %" in report
+    assert "outperforms random review" in report
     assert "winning model selected at G2" in report
     assert "`b8_lr`" in report and "`svm`" in report
 

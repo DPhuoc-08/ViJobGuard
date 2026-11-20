@@ -25,8 +25,10 @@ Bảng B21 gồm hai phần:
    CER cố định trước (`--cer-bins`). Đổi dự đoán không đồng nghĩa dự đoán sai; Macro F1 cần nhãn phân loại chuẩn.
 2. Ngưỡng rà soát theo từng mô hình trên phần đánh giá: ảnh có điểm OCR q < τ hoặc thiếu điểm được chuyển người rà.
    Báo cáo số ảnh, số ca đổi dự đoán, tỉ lệ chuyển rà, tỉ lệ bắt ca đổi dự đoán kèm KTC 95% bootstrap theo tin nguồn,
-   và tỉ lệ đổi dự đoán trong phần tự động. Mỗi mô hình có ngưỡng τ riêng; app triển khai dùng τ của mô hình được chọn
-   ở G2.
+   độ lợi so với đường cơ sở rà ngẫu nhiên (`gain vs random pp = flips caught % - review %`, vì rà ngẫu nhiên x% ảnh
+   kỳ vọng bắt được x% ca đổi dự đoán; KTC 95% chứa 0 nghĩa là chưa có bằng chứng độ tin cậy OCR hiệu quả hơn rà
+   ngẫu nhiên), và tỉ lệ đổi dự đoán trong phần tự động. Mỗi mô hình có ngưỡng τ riêng; app triển khai dùng τ của mô
+   hình được chọn ở G2.
 
 Không dùng ảnh dựng ở #45 (văn bản lấy từ tập test) để chọn ngưỡng; ΔMacro F1 trên ảnh dựng từ test chỉ tính sau G4 (#136).
 """
@@ -164,6 +166,34 @@ def group_bootstrap_recall(review: pd.Series, flip: pd.Series, groups: pd.Series
     return float(low), float(high)
 
 
+def group_bootstrap_gain_over_random(review: pd.Series, flip: pd.Series, groups: pd.Series,
+                                     n_resamples=N_BOOT, seed=SEED) -> tuple[float, float]:
+    """KTC 95% bootstrap theo tin nguồn cho độ lợi so với rà ngẫu nhiên: (caught / flips) - (reviewed / total).
+
+    Rà ngẫu nhiên x% ảnh kỳ vọng bắt được x% ca đổi dự đoán; KTC chứa 0 nghĩa là chưa có bằng chứng độ tin cậy OCR
+    tốt hơn chọn ngẫu nhiên. Bỏ qua lần lấy mẫu không có ca đổi dự đoán; trả (nan, nan) nếu không có ca đổi dự đoán.
+    """
+    if not flip.any():
+        return float("nan"), float("nan")
+    frame = pd.DataFrame({"caught": (review & flip).astype(int), "flips": flip.astype(int),
+                          "reviewed": review.astype(int), "total": 1, "g": groups})
+    per_group = frame.groupby("g")[["caught", "flips", "reviewed", "total"]].sum()
+    caught = per_group["caught"].to_numpy()
+    flips = per_group["flips"].to_numpy()
+    reviewed = per_group["reviewed"].to_numpy()
+    total = per_group["total"].to_numpy()
+    rng = np.random.default_rng(seed)
+    index = rng.integers(0, len(flips), (n_resamples, len(flips)))
+    flips_sum = flips[index].sum(axis=1)
+    total_sum = total[index].sum(axis=1)
+    valid = (flips_sum > 0) & (total_sum > 0)
+    if not valid.any():
+        return float("nan"), float("nan")
+    gains = (caught[index][valid].sum(axis=1) / flips_sum[valid]) - (reviewed[index][valid].sum(axis=1) / total_sum[valid])
+    low, high = np.percentile(gains, [2.5, 97.5])
+    return float(low), float(high)
+
+
 def cer_bin_labels(edges) -> list[str]:
     bounds = [0.0, *edges, math.inf]
     return [f"CER < {bounds[1]:.0%}" if i == 0 else
@@ -218,23 +248,43 @@ def select_threshold(conf: pd.Series, flip: pd.Series, target_recall: float) -> 
     raise AssertionError("Reviewing every image always reaches full recall")
 
 
+def _fmt_signed_pp(value: float) -> str:
+    """Định dạng hiệu số phần trăm có dấu; chuẩn hóa -0.0 thành +0.0."""
+    rounded = round(float(value), 1) + 0.0
+    return f"{rounded:+.1f}"
+
+
 def review_summary(conf: pd.Series, flip: pd.Series, tau: float, groups: pd.Series | None = None,
                    n_resamples=N_BOOT, seed=SEED) -> dict:
     review = needs_review(conf, tau)
     auto = ~review
     caught = int((review & flip).sum())
+    review_rate = 100 * review.mean()
     if flip.any():
         rate = 100 * review[flip].mean()
+        gain = rate - review_rate
         if groups is not None:
             low, high = group_bootstrap_recall(review, flip, groups, n_resamples=n_resamples, seed=seed)
-            caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}% [{100 * low:.1f}, {100 * high:.1f}])"
+            gain_low, gain_high = group_bootstrap_gain_over_random(review, flip, groups,
+                                                                   n_resamples=n_resamples, seed=seed)
+            if math.isnan(low) or math.isnan(high):
+                caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}% [N/A])"
+            else:
+                caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}% [{100 * low:.1f}, {100 * high:.1f}])"
+            if math.isnan(gain_low) or math.isnan(gain_high):
+                gain_str = f"{_fmt_signed_pp(gain)} [N/A]"
+            else:
+                gain_str = f"{_fmt_signed_pp(gain)} [{_fmt_signed_pp(100 * gain_low)}, {_fmt_signed_pp(100 * gain_high)}]"
         else:
             caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}%)"
+            gain_str = _fmt_signed_pp(gain)
     else:
         caught_str = "0/0 (N/A)"
+        gain_str = "N/A"
     return {"images": len(conf), "flips": int(flip.sum()), "sent to review": int(review.sum()),
-            "review %": round(100 * review.mean(), 1),
+            "review %": round(review_rate, 1),
             "flips caught [95% CI]": caught_str,
+            "gain vs random pp [95% CI]": gain_str,
             "flip rate among auto-accepted %": round(100 * flip[auto].mean(), 1) if auto.any() else None}
 
 
@@ -288,7 +338,10 @@ def build_report(points, flips, cer_edges, taus: dict[str, float], selection_fra
             f"groups were split with seed {seed}: {selection_fraction:.0%} of groups for selection, and the remaining "
             f"{n_eval_images} images ({n_eval_groups} source groups) for evaluation. Each model's tau was selected "
             "exclusively on the selection split (`--select-only`), recorded in `reports/progress2/registry.csv`, and "
-            "applied once here to the evaluation split. 95% CIs for flips caught use 1,000 bootstrap resamples of "
+            "applied once here to the evaluation split. Reviewing x% of images at random catches x% of flips in "
+            "expectation, so `gain vs random pp = flips caught % - review %` measures the lift in percentage points "
+            "over a random-review baseline; if its 95% CI includes 0, there is no evidence that OCR confidence "
+            "outperforms random review. 95% CIs for flips caught and gain vs random use 1,000 bootstrap resamples of "
             "source groups. Each model has its own threshold tau; the deployed app uses the tau of the winning model "
             "selected at G2.\n\n"
             + md_table(review_part) + "\n")
