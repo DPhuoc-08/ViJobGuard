@@ -125,6 +125,34 @@ def rare_precision(path: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def kappa(a, b) -> float:
+    """Cohen's kappa cho hai dãy 0/1; nan khi cả hai gán toàn một giá trị (kappa không xác định)."""
+    a, b = pd.Series(list(a)).astype(int), pd.Series(list(b)).astype(int)
+    p_a, p_b = a.mean(), b.mean()
+    expected = p_a * p_b + (1 - p_a) * (1 - p_b)
+    return float("nan") if expected == 1 else float(((a == b).mean() - expected) / (1 - expected))
+
+
+def pass_agreement(fresh_a: pd.DataFrame, fresh_b: pd.DataFrame, rare_a: Path, rare_b: Path) -> dict:
+    """So hai lượt gán: mẫu mới (từng đặc trưng) và bảng B6d (từng đặc trưng hiếm). a = lượt đầu, b = lượt hai."""
+    fresh = []
+    for f in KEYWORD_FEATURES:
+        diff = [int(i) + 1 for i in range(len(fresh_a)) if fresh_a[f].iloc[i] != fresh_b[f].iloc[i]]
+        fresh.append({"feature": f, "agree": len(fresh_a) - len(diff), "n": len(fresh_a),
+                      "kappa": kappa(fresh_a[f], fresh_b[f]), "rows": diff})
+    sa = pd.read_csv(rare_a, dtype=str, keep_default_na=False, encoding="utf-8")
+    sb = pd.read_csv(rare_b, dtype=str, keep_default_na=False, encoding="utf-8")
+    if list(sa["recruitment_id"]) != list(sb["recruitment_id"]) or list(sa["feature"]) != list(sb["feature"]):
+        raise ValueError("the two rare sheets do not list the same posts in the same order")
+    rare = []
+    for f in RARE_FEATURES:
+        m = sa["feature"] == f
+        x, y = sa.loc[m, "correct"].str.strip().astype(int), sb.loc[m, "correct"].str.strip().astype(int)
+        rare.append({"feature": f, "n": int(m.sum()), "first": int(x.sum()), "second": int(y.sum()),
+                     "agree": int((x == y).sum()), "rows": [int(i) for i in x.index[x != y]]})
+    return {"fresh": fresh, "rare": rare}
+
+
 def write_sheet(sample: pd.DataFrame, path: Path = SHEET_PATH) -> Path:
     """Bảng gán nhãn: văn bản + cột trống. Không ghi đè bảng đã có (có thể đã gán)."""
     if path.exists():
@@ -271,8 +299,39 @@ def _phrase_table(phrases: pd.DataFrame) -> list[str]:
     return lines
 
 
-def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, notes: str = "") -> str:
-    """fresh / first: {"acc", "phrases", "n", "flags_ok"}; fresh = mẫu mới (số chính thức), first = mẫu đầu."""
+def _agreement_lines(agreement: dict | None) -> list[str]:
+    """Mục B6f: độ đồng thuận giữa lượt gán đầu và lượt hai của Claude (rỗng khi chưa có lượt hai)."""
+    if agreement is None:
+        return []
+    lines = [
+        "## B6f. Độ đồng thuận giữa hai lượt gán của Claude",
+        "",
+        "Lượt 1 và lượt 2 do cùng một mô hình gán, lượt 2 không xem lượt 1, nên đây chỉ cho biết cách gán có ổn "
+        "định không, không thay được độ đồng thuận giữa hai người. Kappa là Cohen's kappa (\"–\" khi cả hai lượt gán "
+        "toàn một giá trị). Cột \"Tin lệch\" là số thứ tự trong bảng.",
+        "",
+        "| Mẫu mới | Giống nhau | Kappa | Tin lệch |",
+        "|---|---|---|---|",
+    ]
+    for r in agreement["fresh"]:
+        k = "–" if r["kappa"] != r["kappa"] else f"{r['kappa']:.2f}".replace(".", ",")
+        lines.append(f"| `{r['feature']}` | {r['agree']}/{r['n']} | {k} | {', '.join(map(str, r['rows'])) or '–'} |")
+    lines += ["", "| B6d | Lượt 1 đúng | Lượt 2 đúng | Giống nhau | Dòng lệch (số thứ tự từ 0) |", "|---|---|---|---|---|"]
+    for r in agreement["rare"]:
+        lines.append(f"| `{r['feature']}` | {r['first']}/{r['n']} | {r['second']}/{r['n']} | {r['agree']}/{r['n']} | "
+                     f"{', '.join(map(str, r['rows'])) or '–'} |")
+    return lines + [""]
+
+
+def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, notes: str = "",
+           agreement: dict | None = None) -> str:
+    """fresh / first: {"acc", "phrases", "n", "flags_ok"}; fresh = mẫu mới (số chính thức), first = mẫu đầu.
+
+    agreement (từ pass_agreement): khi có, B6a và B6d là số của lượt gán thứ hai và thêm mục B6f (độ đồng thuận).
+    """
+    second = agreement is not None
+    who = ("Claude gán lần 2, không xem lần 1; chưa phải nhãn của người" if second
+           else "tạm thời: Claude gán, chờ nhãn của người")
     ok, total = first["flags_ok"]
     lines = [
         "# B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)",
@@ -282,17 +341,21 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "(B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là \"gán tay\" "
         "hoặc \"đọc tay\".",
         "",
+        *(["**Lượt gán thứ hai (cập nhật 20/11):** B6a và B6d dưới đây là số của lượt gán thứ hai, do Claude làm theo yêu cầu "
+           "của Hiệp (Hiệp cho biết đã hỏi chủ issue), không xem lượt đầu và không xem đầu ra của `risk.py` trên mẫu. "
+           "Đây vẫn chưa phải nhãn của người; B6f so hai lượt. Nếu người gán lại sau này thì thay các số này.", ""]
+          if second else []),
         "Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước "
         "khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm "
         "ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là "
         "1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là "
         "số tin `risk.py` bắt, của recall là số tin được gán 1.",
         "",
-        f"## B6a. `risk.py` v1 trên mẫu mới {fresh['n']} tin (tạm thời: Claude gán, chờ nhãn của người)",
+        f"## B6a. `risk.py` v1 trên mẫu mới {fresh['n']} tin ({who})",
         "",
         f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
         f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
-        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude (chờ nhãn của người, xem Nhận xét).",
+        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: " + ("Claude lần 2" if second else "Claude") + " (chờ nhãn của người, xem Nhận xét).",
         "",
         *_acc_table(fresh["acc"]),
         "",
@@ -321,7 +384,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
             f"{_rate(r.tp, r.tp + r.fn, r.recall, r.recall_ci)} |")
     lines += [
         "",
-        "## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; hiện do Claude đọc, chờ người đọc)",
+        f"## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; {who})",
         "",
         f"Với mỗi đặc trưng: {RARE_SIZE} tin train ngẫu nhiên (seed {SEED}) trong số các tin `risk.py` v1 bắt (lấy hết "
         "nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. "
@@ -336,6 +399,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
                      f"{_rate(r.correct, r.read, r.precision, r.precision_ci)} |")
     lines += [
         "",
+        *_agreement_lines(agreement),
         f"## B6e. Lần đo dùng để sửa từ khóa: mẫu đầu {first['n']} tin (v1 chạy lại, lạc quan)",
         "",
         f"Mẫu `train.sample(n={first['n']}, random_state={SEED})`. Từ khóa v1 được chọn từ chính các lỗi của mẫu này, "
@@ -372,7 +436,11 @@ def main(argv=None) -> None:
     g.add_argument("--write-human", action="store_true",
                    help=f"write blank sheets for the human annotator: {HUMAN_FRESH_PATH} and {HUMAN_RARE_PATH}")
     g.add_argument("--report", action="store_true", help="read the three filled sheets; write B6_extractor_accuracy.md")
+    ap.add_argument("--second-pass", action="store_true",
+                    help="with --report: B6a and B6d come from the second-pass sheets (HUMAN_* paths), plus B6f agreement")
     args = ap.parse_args(argv)
+    if args.second_pass and not args.report:
+        ap.error("--second-pass is only valid with --report")
 
     train = load_data("train")
     first = draw_sample(train)
@@ -394,13 +462,23 @@ def main(argv=None) -> None:
         return
 
     parts = {}
-    for name, sample, path in (("fresh", fresh, FRESH_SHEET_PATH), ("first", first, SHEET_PATH)):
+    fresh_path = HUMAN_FRESH_PATH if args.second_pass else FRESH_SHEET_PATH
+    rare_path = HUMAN_RARE_PATH if args.second_pass else RARE_SHEET_PATH
+    for name, sample, path in (("fresh", fresh, fresh_path), ("first", first, SHEET_PATH)):
         truth = read_sheet(path, sample)
         parts[name] = {"acc": sample_accuracy(sample, truth), "phrases": phrase_precision(sample, truth),
                        "n": len(sample), "flags_ok": missing_flags_match(sample)}
-    rare = rare_precision(RARE_SHEET_PATH)
+    rare = rare_precision(rare_path)
     aspects = aspect_agreement(train)
-    REPORT_PATH.write_text(render(parts["fresh"], parts["first"], rare, aspects, existing_notes()), encoding="utf-8")
+    agreement = (pass_agreement(read_sheet(FRESH_SHEET_PATH, fresh), read_sheet(HUMAN_FRESH_PATH, fresh),
+                                RARE_SHEET_PATH, HUMAN_RARE_PATH) if args.second_pass else None)
+    REPORT_PATH.write_text(render(parts["fresh"], parts["first"], rare, aspects, existing_notes(), agreement),
+                           encoding="utf-8")
+    if agreement:
+        for r in agreement["fresh"]:
+            print(f"[agree fresh] {r['feature']}: {r['agree']}/{r['n']} kappa {r['kappa']:.3f} rows {r['rows']}")
+        for r in agreement["rare"]:
+            print(f"[agree rare] {r['feature']}: {r['agree']}/{r['n']} (first {r['first']}, second {r['second']})")
     cols = ["feature", "annotated", "extracted", "tp", "fp", "fn", "precision", "recall"]
     for name in ("fresh", "first"):
         print(f"[{name}]")
