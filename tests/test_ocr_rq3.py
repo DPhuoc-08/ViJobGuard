@@ -3,8 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ocr.rq3 import (flip_table, flips_for_model, load_points, main, needs_review, read_image_preds,
-                         select_threshold, split_groups, threshold_table)
+from src.ocr.rq3 import (evaluation_threshold_table, flip_table, flips_for_model, group_bootstrap_recall,
+                         load_points, main, needs_review, prepare_free_texts, read_image_preds,
+                         select_threshold, select_thresholds_only, split_groups, write_image_preds)
 
 
 def write_preds(path, rows):
@@ -22,6 +23,21 @@ def sample_points() -> pd.DataFrame:
         dict(image_id="r6", image_type="real", group="g5", mean_conf=0.50, cer=0.35),
         dict(image_id="s1", image_type="synthetic_clean", group="s1", mean_conf=0.99, cer=0.01),
     ])
+
+
+def test_prepare_free_texts_and_write_image_preds(tmp_path):
+    cleaned = prepare_free_texts(["<b>Tuyển GẤP</b> nhân viên 🔥\n\n  lương 10 TRIỆU"])
+    assert cleaned == ["tuyển gấp nhân viên\nlương 10 triệu"]
+    assert "(trống)" not in cleaned[0]
+
+    out = write_image_preds(
+        tmp_path / "b8_lr" / "ocr.csv",
+        ["r1", "r2"],
+        np.array([[0.1, 0.2, 0.7], [0.8, 0.1, 0.1]]),
+        classes=["seeding", "warning", "clean"],
+    )
+    labels = read_image_preds(out)
+    assert labels["r1"] == "clean" and labels["r2"] == "seeding"
 
 
 def test_read_image_preds_validates_columns_and_probabilities(tmp_path):
@@ -90,7 +106,46 @@ def test_select_threshold_always_reviews_missing_confidence_and_minimizes_tau():
     assert list(needs_review(conf, tau)) == [True, True, False, False]
 
 
-def test_cli_writes_b21_report(tmp_path):
+def test_select_only_never_reads_evaluation_split_rows(tmp_path):
+    pts = sample_points().query("image_type == 'real'").reset_index(drop=True)[["image_id", "group", "mean_conf", "cer"]]
+    sel_mask = split_groups(pts["group"], 0.5, seed=42)
+    sel_ids = set(pts.loc[sel_mask, "image_id"])
+    eval_ids = set(pts.loc[~sel_mask, "image_id"])
+    assert sel_ids and eval_ids
+
+    preds_dir = tmp_path / "preds"
+    # Deliberately put invalid probabilities on every evaluation-split row; --select-only must ignore them completely.
+    ref_rows = [(iid, 0.8, 0.1, 0.1) if iid in sel_ids else (iid, "INVALID", "999", "-5") for iid in pts["image_id"]]
+    ocr_rows = [
+        (iid, 0.1, 0.8, 0.1) if iid in sel_ids and iid in {"r3", "r4", "r6"}
+        else ((iid, 0.8, 0.1, 0.1) if iid in sel_ids else (iid, "BROKEN", "NA", "NA"))
+        for iid in pts["image_id"]
+    ]
+    write_preds(preds_dir / "b8_lr" / "reference.csv", ref_rows)
+    write_preds(preds_dir / "b8_lr" / "ocr.csv", ocr_rows)
+
+    taus, summary = select_thresholds_only(pts, preds_dir, ["b8_lr"], target_recall=0.5,
+                                           selection_fraction=0.5, seed=42)
+    assert "b8_lr" in taus and summary.loc["`b8_lr`", "images"] == int(sel_mask.sum())
+
+    # Evaluation-split rows must still fail when full evaluation is attempted.
+    with pytest.raises(ValueError, match="probabilities must be numbers"):
+        flips_for_model(pts, preds_dir / "b8_lr", subset=False)
+
+
+def test_group_bootstrap_recall_bounds():
+    review = pd.Series([True, True, False, True])
+    flip = pd.Series([True, False, True, True])
+    groups = pd.Series(["g1", "g2", "g3", "g4"])
+    low, high = group_bootstrap_recall(review, flip, groups, n_resamples=200, seed=42)
+    assert 0.0 <= low <= high <= 1.0
+
+    no_flip = pd.Series([False, False, False, False])
+    lo_nan, hi_nan = group_bootstrap_recall(review, no_flip, groups, n_resamples=50, seed=42)
+    assert np.isnan(lo_nan) and np.isnan(hi_nan)
+
+
+def test_two_step_cli_select_only_then_evaluate_with_registered_tau(tmp_path, capsys):
     points_path = tmp_path / "points.csv"
     sample_points().to_csv(points_path, index=False)
     preds_dir = tmp_path / "preds"
@@ -104,14 +159,37 @@ def test_cli_writes_b21_report(tmp_path):
             ("r4", 0.1, 0.1, 0.8), ("r5", 0.8, 0.1, 0.1), ("r6", 0.1, 0.8, 0.1),
         ])
     figures = tmp_path / "figures"
+
+    # Step 1: --select-only prints tau and does NOT write B21_ocr_flip.md.
     assert main([
         "--points", str(points_path),
         "--preds-dir", str(preds_dir),
         "--models", "b8_lr", "svm",
         "--target-recall", "0.5",
+        "--select-only",
+        "--figures-dir", str(figures),
+    ]) == 0
+    out1 = capsys.readouterr().out
+    assert "registry.csv" in out1 and not (figures / "B21_ocr_flip.md").exists()
+
+    # Step 2: --tau evaluates once on evaluation split and writes B21_ocr_flip.md with CI and app-model note.
+    assert main([
+        "--points", str(points_path),
+        "--preds-dir", str(preds_dir),
+        "--models", "b8_lr", "svm",
+        "--tau", "b8_lr=0.65", "svm=0.65",
         "--figures-dir", str(figures),
     ]) == 0
     report = (figures / "B21_ocr_flip.md").read_text(encoding="utf-8")
     assert "# B21: OCR-induced prediction flips" in report
+    assert "preprocess_free_text()" in report
+    assert "flips caught [95% CI]" in report
+    assert "winning model selected at G2" in report
     assert "`b8_lr`" in report and "`svm`" in report
-    assert "selection" in report and "evaluation" in report
+
+    # Combining --select-only and --tau is rejected.
+    with pytest.raises(SystemExit):
+        main([
+            "--points", str(points_path), "--preds-dir", str(preds_dir),
+            "--models", "b8_lr", "--select-only", "--target-recall", "0.5", "--tau", "b8_lr=0.65",
+        ])

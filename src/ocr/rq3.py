@@ -1,34 +1,46 @@
 """B21 / RQ3: tỉ lệ đổi dự đoán do OCR và ngưỡng rà soát theo độ tin cậy OCR trên ảnh thật (#129).
 
-    python -m src.ocr.rq3 --points <điểm theo ảnh từ H13> --preds-dir <thư mục dự đoán RQ3> \
-        --models b8_lr svm phobert --target-recall <giá trị đã đăng ký>
+Quy trình hai bước để ghi giá trị ngưỡng τ vào `reports/progress2/registry.csv` trước khi đo phần đánh giá:
 
-Đầu vào, không chứa văn bản:
+1. Chọn τ chỉ trên phần chọn ngưỡng (không đọc hay kiểm tra bất kỳ dòng nào của phần đánh giá):
+       python -m src.ocr.rq3 --points <points.csv> --preds-dir <preds_rq3> \
+           --models b8_lr svm phobert --target-recall 0.8 --select-only
+   Ghi các giá trị τ in ra vào `reports/progress2/registry.csv` và commit trước bước 2.
+
+2. Đánh giá một lần trên phần đánh giá bằng đúng τ đã đăng ký và ghi `B21_ocr_flip.md`:
+       python -m src.ocr.rq3 --points <points.csv> --preds-dir <preds_rq3> \
+           --models b8_lr svm phobert --tau b8_lr=<tau> svm=<tau> phobert=<tau>
+
+Đầu vào, không chứa văn bản (giao thức v4):
 - `--points`: CSV theo ảnh do `python -m src.ocr.confidence_cer ... --points-out` ghi (image_id, image_type, group,
   mean_conf, cer). Chỉ dùng các dòng `image_type == "real"`. `group` là tin nguồn; ảnh cùng tin luôn đi cùng nhau.
 - `--preds-dir/<model_id>/reference.csv` và `ocr.csv`: dự đoán của cùng một mô hình đã cố định trên bản chép chuẩn và
-  trên văn bản OCR của từng ảnh, cột đúng thứ tự `image_id,p_clean,p_warning,p_seeding`. Nhãn dự đoán là argmax, hòa
-  thì lấy nhãn đứng trước (giống `docs/pred_format.md`). Mỗi ảnh thật phải có đúng một dòng ở cả hai file.
+  trên văn bản OCR của từng ảnh, cột đúng thứ tự `image_id,p_clean,p_warning,p_seeding`.
+  Script sinh hai file này PHẢI đưa cả hai nhánh (bản chép chuẩn và văn bản OCR) qua `preprocess_free_text()`
+  (hàm `prepare_free_texts()` bên dưới), KHÔNG đi qua `build_text()`. Với mô hình kết hợp, dùng biến thể bỏ cờ thiếu
+  trường (plan-to-w10 v4). Nhãn dự đoán là argmax, hòa thì lấy nhãn đứng trước (giống `docs/pred_format.md`).
 
 Bảng B21 gồm hai phần:
-1. Tỉ lệ đổi dự đoán theo mô hình, KTC 95% bootstrap 1.000 lần theo tin nguồn, và theo các khoảng CER cố định trước
-   (`--cer-bins`). Đổi dự đoán không đồng nghĩa dự đoán sai; Macro F1 cần nhãn phân loại chuẩn và không tính ở đây.
-2. Ngưỡng rà soát: ảnh có điểm OCR q < τ hoặc thiếu điểm được chuyển người rà. Các tin nguồn được chia ngẫu nhiên
-   (seed cố định) thành phần chọn ngưỡng và phần đánh giá. Trên phần chọn, τ là giá trị nhỏ nhất (ít ảnh phải rà nhất)
-   mà tỉ lệ ảnh đổi dự đoán được chuyển rà đạt `--target-recall`. τ được đo một lần trên phần đánh giá và không chọn
-   lại theo phần này. Tiêu chí, tỉ lệ chia, seed và các khoảng CER phải được ghi vào registry trước khi chạy.
+1. Tỉ lệ đổi dự đoán theo mô hình trên toàn bộ ảnh thật, KTC 95% bootstrap 1.000 lần theo tin nguồn, và theo các khoảng
+   CER cố định trước (`--cer-bins`). Đổi dự đoán không đồng nghĩa dự đoán sai; Macro F1 cần nhãn phân loại chuẩn.
+2. Ngưỡng rà soát theo từng mô hình trên phần đánh giá: ảnh có điểm OCR q < τ hoặc thiếu điểm được chuyển người rà.
+   Báo cáo số ảnh, số ca đổi dự đoán, tỉ lệ chuyển rà, tỉ lệ bắt ca đổi dự đoán kèm KTC 95% bootstrap theo tin nguồn,
+   và tỉ lệ đổi dự đoán trong phần tự động. Mỗi mô hình có ngưỡng τ riêng; app triển khai dùng τ của mô hình được chọn
+   ở G2.
 
 Không dùng ảnh dựng ở #45 (văn bản lấy từ tập test) để chọn ngưỡng; ΔMacro F1 trên ảnh dựng từ test chỉ tính sau G4 (#136).
 """
 import argparse
 import math
+from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from src.data.clean import preprocess_free_text
 from src.eda.missing import md_table
-from src.eval.preds import MODEL_ID, PROB_COLS, SUM_TOL, predicted_labels
+from src.eval.preds import MODEL_ID, PROB_COLS, SUM_TOL, predicted_labels, proba_in_label_order
 
 ROOT = Path(__file__).resolve().parents[2]
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
@@ -38,13 +50,45 @@ N_BOOT = 1000
 SEED = 42
 
 
-def read_image_preds(path: Path) -> pd.Series:
-    """Nhãn dự đoán theo image_id từ một file dự đoán RQ3; dừng khi sai cột, trùng id hoặc xác suất không hợp lệ."""
+def prepare_free_texts(texts: Iterable[str]) -> list[str]:
+    """Chuẩn hóa văn bản tự do cho cả hai nhánh RQ3 (bản chép chuẩn và OCR) bằng preprocess_free_text().
+
+    Không dùng build_text() vì thêm "(trống)" cho 18 trường làm lệch dự đoán về WARNING (giao thức v4).
+    """
+    return [preprocess_free_text(str(text)) for text in texts]
+
+
+def write_image_preds(path: Path, image_ids: Iterable[str], proba, classes=None) -> Path:
+    """Ghi một file dự đoán RQ3 (reference.csv hoặc ocr.csv) đúng schema và kiểm tra lại bằng read_image_preds()."""
+    ids = [str(i) for i in image_ids]
+    ordered = proba_in_label_order(proba, classes=classes)
+    if len(ids) != len(ordered):
+        raise ValueError(f"image_ids length ({len(ids)}) != proba rows ({len(ordered)})")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame = pd.DataFrame({"image_id": ids, **{col: [f"{v:.6f}" for v in ordered[:, j]]
+                                              for j, col in enumerate(PROB_COLS)}})
+    frame.to_csv(path, index=False)
+    read_image_preds(path)
+    return path
+
+
+def read_image_preds(path: Path, image_ids: Iterable[str] | None = None) -> pd.Series:
+    """Nhãn dự đoán theo image_id từ một file dự đoán RQ3; dừng khi sai cột, trùng id hoặc xác suất không hợp lệ.
+
+    Khi truyền `image_ids`, chỉ lọc và đọc/kiểm tra đúng các dòng thuộc tập id đó (không đụng tới các dòng khác).
+    """
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
     if tuple(df.columns) != PRED_COLUMNS:
         raise ValueError(f"{path}: columns must be exactly {list(PRED_COLUMNS)}, got {list(df.columns)}")
     if df.empty or df["image_id"].duplicated().any():
         raise ValueError(f"{path}: needs one row per image_id (empty file or duplicated image_id)")
+    if image_ids is not None:
+        needed = set(map(str, image_ids))
+        missing = sorted(needed - set(df["image_id"]))
+        if missing:
+            raise ValueError(f"{path}: missing {len(missing)} requested image_id(s) (e.g. {missing[:3]})")
+        df = df[df["image_id"].isin(needed)].reset_index(drop=True)
     probs = df[list(PROB_COLS)].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
     if np.isnan(probs).any() or (probs < 0).any() or (probs > 1).any():
         raise ValueError(f"{path}: probabilities must be numbers in [0, 1]")
@@ -68,15 +112,20 @@ def load_points(path: Path) -> pd.DataFrame:
     return real[["image_id", "group", "mean_conf", "cer"]]
 
 
-def flips_for_model(points: pd.DataFrame, model_dir: Path) -> pd.Series:
-    """True khi dự đoán trên văn bản OCR khác dự đoán trên bản chép chuẩn, theo thứ tự dòng của `points`."""
-    labels = {source: read_image_preds(model_dir / f"{source}.csv") for source in SOURCES}
+def flips_for_model(points: pd.DataFrame, model_dir: Path, *, subset: bool = False) -> pd.Series:
+    """True khi dự đoán trên văn bản OCR khác dự đoán trên bản chép chuẩn, theo thứ tự dòng của `points`.
+
+    `subset=True` chỉ đọc đúng các `image_id` có trong `points` (dùng cho bước `--select-only` để không đọc phần đánh giá).
+    """
     ids = set(points["image_id"])
-    for source, series in labels.items():
-        if set(series.index) != ids:
-            extra, lacking = sorted(set(series.index) - ids), sorted(ids - set(series.index))
-            raise ValueError(f"{model_dir.name}/{source}.csv must cover exactly the real images: "
-                             f"{len(lacking)} missing (e.g. {lacking[:3]}), {len(extra)} extra (e.g. {extra[:3]})")
+    wanted = ids if subset else None
+    labels = {source: read_image_preds(model_dir / f"{source}.csv", image_ids=wanted) for source in SOURCES}
+    if not subset:
+        for source, series in labels.items():
+            if set(series.index) != ids:
+                extra, lacking = sorted(set(series.index) - ids), sorted(ids - set(series.index))
+                raise ValueError(f"{model_dir.name}/{source}.csv must cover exactly the real images: "
+                                 f"{len(lacking)} missing (e.g. {lacking[:3]}), {len(extra)} extra (e.g. {extra[:3]})")
     order = points["image_id"]
     return pd.Series(labels["ocr"].loc[order].to_numpy() != labels["reference"].loc[order].to_numpy(),
                      index=points.index, name="flip")
@@ -90,6 +139,28 @@ def group_bootstrap_rate(flags: pd.Series, groups: pd.Series, n_resamples=N_BOOT
     index = rng.integers(0, len(hits), (n_resamples, len(hits)))
     rates = hits[index].sum(axis=1) / sizes[index].sum(axis=1)
     low, high = np.percentile(rates, [2.5, 97.5])
+    return float(low), float(high)
+
+
+def group_bootstrap_recall(review: pd.Series, flip: pd.Series, groups: pd.Series,
+                           n_resamples=N_BOOT, seed=SEED) -> tuple[float, float]:
+    """KTC 95% bootstrap theo tin nguồn cho tỉ lệ bắt ca đổi dự đoán (caught / flips).
+
+    Bỏ qua các lần lấy mẫu lại không có ca đổi dự đoán nào; trả (nan, nan) nếu mẫu không có ca đổi dự đoán.
+    """
+    if not flip.any():
+        return float("nan"), float("nan")
+    frame = pd.DataFrame({"caught": (review & flip).astype(int), "flips": flip.astype(int), "g": groups})
+    per_group = frame.groupby("g")[["caught", "flips"]].sum()
+    caught, flips = per_group["caught"].to_numpy(), per_group["flips"].to_numpy()
+    rng = np.random.default_rng(seed)
+    index = rng.integers(0, len(flips), (n_resamples, len(flips)))
+    denom = flips[index].sum(axis=1)
+    valid = denom > 0
+    if not valid.any():
+        return float("nan"), float("nan")
+    recalls = caught[index][valid].sum(axis=1) / denom[valid]
+    low, high = np.percentile(recalls, [2.5, 97.5])
     return float(low), float(high)
 
 
@@ -147,43 +218,79 @@ def select_threshold(conf: pd.Series, flip: pd.Series, target_recall: float) -> 
     raise AssertionError("Reviewing every image always reaches full recall")
 
 
-def review_summary(conf: pd.Series, flip: pd.Series, tau: float) -> dict:
+def review_summary(conf: pd.Series, flip: pd.Series, tau: float, groups: pd.Series | None = None,
+                   n_resamples=N_BOOT, seed=SEED) -> dict:
     review = needs_review(conf, tau)
     auto = ~review
+    caught = int((review & flip).sum())
+    if flip.any():
+        rate = 100 * review[flip].mean()
+        if groups is not None:
+            low, high = group_bootstrap_recall(review, flip, groups, n_resamples=n_resamples, seed=seed)
+            caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}% [{100 * low:.1f}, {100 * high:.1f}])"
+        else:
+            caught_str = f"{caught}/{int(flip.sum())} ({rate:.1f}%)"
+    else:
+        caught_str = "0/0 (N/A)"
     return {"images": len(conf), "flips": int(flip.sum()), "sent to review": int(review.sum()),
             "review %": round(100 * review.mean(), 1),
-            "flips caught %": round(100 * review[flip].mean(), 1) if flip.any() else None,
+            "flips caught [95% CI]": caught_str,
             "flip rate among auto-accepted %": round(100 * flip[auto].mean(), 1) if auto.any() else None}
 
 
-def threshold_table(points: pd.DataFrame, flips: dict, target_recall: float, selection_fraction: float,
-                    seed: int) -> pd.DataFrame:
-    """Mỗi mô hình hai dòng: phần chọn ngưỡng (để đối chiếu) và phần đánh giá (kết quả báo cáo), cùng τ."""
+def select_thresholds_only(points: pd.DataFrame, preds_dir: Path, models: list[str],
+                           target_recall: float, selection_fraction: float, seed: int) -> tuple[dict[str, float], pd.DataFrame]:
+    """Bước 1: chỉ đọc phần chọn ngưỡng để tìm τ của từng mô hình; tuyệt đối không đọc dòng nào của phần đánh giá."""
     select = split_groups(points["group"], selection_fraction, seed)
+    sel_points = points.loc[select].reset_index(drop=True)
+    taus, rows = {}, []
+    for model in models:
+        sel_flips = flips_for_model(sel_points, preds_dir / model, subset=True)
+        tau = select_threshold(sel_points["mean_conf"], sel_flips, target_recall)
+        taus[model] = tau
+        rows.append({"model": f"`{model}`", "tau": f"{tau:.6f}",
+                     **review_summary(sel_points["mean_conf"], sel_flips, tau, groups=sel_points["group"])})
+    return taus, pd.DataFrame(rows).set_index("model")
+
+
+def evaluation_threshold_table(points: pd.DataFrame, flips: dict, taus: dict[str, float],
+                               selection_fraction: float, seed: int) -> pd.DataFrame:
+    """Bước 2: đo hiệu quả của các ngưỡng τ đã đăng ký trên đúng phần đánh giá (không chọn lại τ)."""
+    select = split_groups(points["group"], selection_fraction, seed)
+    eval_mask = ~select
+    eval_points = points.loc[eval_mask]
     rows = []
     for model, flag in flips.items():
-        tau = select_threshold(points.loc[select, "mean_conf"], flag[select], target_recall)
-        for part, mask in (("selection", select), ("evaluation", ~select)):
-            rows.append({"model": f"`{model}`", "part": part, "tau": round(tau, 4),
-                         **review_summary(points.loc[mask, "mean_conf"], flag[mask], tau)})
+        if model not in taus:
+            raise ValueError(f"Missing pre-registered --tau value for model {model!r}")
+        tau = taus[model]
+        rows.append({"model": f"`{model}`", "tau": round(tau, 4),
+                     **review_summary(eval_points["mean_conf"], flag[eval_mask], tau, groups=eval_points["group"])})
     return pd.DataFrame(rows).set_index("model")
 
 
-def build_report(points, flips, cer_edges, target_recall, selection_fraction, seed) -> str:
+def build_report(points, flips, cer_edges, taus: dict[str, float], selection_fraction: float, seed: int) -> str:
     flip_part = flip_table(points, flips, cer_edges)
-    review_part = threshold_table(points, flips, target_recall, selection_fraction, seed)
+    review_part = evaluation_threshold_table(points, flips, taus, selection_fraction, seed)
+    select = split_groups(points["group"], selection_fraction, seed)
+    n_eval_images = int((~select).sum())
+    n_eval_groups = int(points.loc[~select, "group"].nunique())
     groups = points["group"].nunique()
     return ("# B21: OCR-induced prediction flips and the OCR-confidence review threshold (real images)\n\n"
-            f"{len(points)} real images from {groups} source groups. A flip is a different predicted label on the OCR "
-            "text than on the human transcript for the same frozen model; a flip is not necessarily an error. 95% CI "
-            f"from {N_BOOT:,} bootstrap resamples of source groups, seed {SEED}.\n\n"
+            f"{len(points)} real images from {groups} source groups. Both the human-transcript branch and the OCR "
+            "branch are normalized with `preprocess_free_text()` (never `build_text()`); combined models use the "
+            "variant without missing-field flags. A flip is a different predicted label on the OCR text than on the "
+            "human transcript for the same frozen model; a flip is not necessarily an error. 95% CI from "
+            f"{N_BOOT:,} bootstrap resamples of source groups, seed {SEED}.\n\n"
             + md_table(flip_part.reset_index().set_index("model")) +
-            "\n## Manual-review threshold\n\n"
+            "\n## Manual-review threshold (evaluation split)\n\n"
             "Images whose mean OCR confidence q is below tau, or that have no confidence, go to manual review. Source "
-            f"groups were split with seed {seed}: {selection_fraction:.0%} of groups for selection, the rest for "
-            f"evaluation. On the selection part tau is the smallest value whose review set catches at least "
-            f"{target_recall:.0%} of the flipped images; it is applied once to the evaluation part, which is the "
-            "reported result.\n\n"
+            f"groups were split with seed {seed}: {selection_fraction:.0%} of groups for selection, and the remaining "
+            f"{n_eval_images} images ({n_eval_groups} source groups) for evaluation. Each model's tau was selected "
+            "exclusively on the selection split (`--select-only`), recorded in `reports/progress2/registry.csv`, and "
+            "applied once here to the evaluation split. 95% CIs for flips caught use 1,000 bootstrap resamples of "
+            "source groups. Each model has its own threshold tau; the deployed app uses the tau of the winning model "
+            "selected at G2.\n\n"
             + md_table(review_part) + "\n")
 
 
@@ -194,13 +301,38 @@ def parse_edges(text: str) -> list[float]:
     return edges
 
 
+def parse_taus(items: list[str], models: list[str]) -> dict[str, float]:
+    taus = {}
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"--tau entry {item!r} must have form model=value")
+        model, raw = item.split("=", 1)
+        if not MODEL_ID.match(model):
+            raise ValueError(f"invalid model id in --tau: {model!r}")
+        if model in taus:
+            raise ValueError(f"duplicate --tau entry for model {model!r}")
+        value = float(raw)
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"tau for {model!r} must be finite and >= 0, got {raw!r}")
+        taus[model] = value
+    missing = [m for m in models if m not in taus]
+    extra = [m for m in taus if m not in models]
+    if missing or extra:
+        raise ValueError(f"--tau models must match --models exactly (missing={missing}, extra={extra})")
+    return taus
+
+
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Build B21 (RQ3) from per-image OCR points and RQ3 predictions.")
+    parser = argparse.ArgumentParser(description="Build B21 (RQ3) in two steps: --select-only, then --tau evaluation.")
     parser.add_argument("--points", type=Path, required=True)
     parser.add_argument("--preds-dir", type=Path, required=True)
     parser.add_argument("--models", nargs="+", required=True)
-    parser.add_argument("--target-recall", type=float, required=True,
-                        help="Share of flipped images the review set must catch on the selection part (registered)")
+    parser.add_argument("--select-only", action="store_true",
+                        help="Step 1: read only the selection split, print tau per model for registry.csv, do not evaluate")
+    parser.add_argument("--target-recall", type=float,
+                        help="Share of flipped images the review set must catch on the selection split (required with --select-only)")
+    parser.add_argument("--tau", nargs="+",
+                        help="Step 2: pre-registered thresholds as model=value (one per model) to evaluate once on evaluation split")
     parser.add_argument("--selection-fraction", type=float, default=0.5)
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--cer-bins", type=parse_edges, default=[0.1, 0.25])
@@ -209,9 +341,27 @@ def main(argv=None) -> int:
     for model in args.models:
         if not MODEL_ID.match(model):
             parser.error(f"model id {model!r} must be lowercase letters, digits and underscores")
+    if args.select_only and args.tau:
+        parser.error("Cannot combine --select-only and --tau; select and commit tau to registry.csv before evaluation")
+    if not args.select_only and not args.tau:
+        parser.error("Specify either --select-only (Step 1) or --tau model=value ... (Step 2)")
     points = load_points(args.points)
+    if args.select_only:
+        if args.target_recall is None:
+            parser.error("--select-only requires --target-recall")
+        taus, summary = select_thresholds_only(points, args.preds_dir, args.models,
+                                               args.target_recall, args.selection_fraction, args.seed)
+        print("# RQ3 Step 1: selection split only (evaluation split was NOT read)\n")
+        print(md_table(summary))
+        tau_args = " ".join(f"{m}={taus[m]:.6f}" for m in args.models)
+        print(f"Record these tau values in reports/progress2/registry.csv and commit before Step 2:\n  --tau {tau_args}")
+        return 0
+    try:
+        taus = parse_taus(args.tau, args.models)
+    except ValueError as exc:
+        parser.error(str(exc))
     flips = {model: flips_for_model(points, args.preds_dir / model) for model in args.models}
-    text = build_report(points, flips, args.cer_bins, args.target_recall, args.selection_fraction, args.seed)
+    text = build_report(points, flips, args.cer_bins, taus, args.selection_fraction, args.seed)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B21_ocr_flip.md").write_text(text, encoding="utf-8")
     print(text)
