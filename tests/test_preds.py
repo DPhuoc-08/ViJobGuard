@@ -77,3 +77,23 @@ def test_predicted_labels_argmax_with_tie_to_first_label():
     df = pd.DataFrame({"p_clean": [0.5, 0.2, 0.1], "p_warning": [0.5, 0.6, 0.1], "p_seeding": [0.0, 0.2, 0.8]})
     assert list(predicted_labels(df)) == ["clean", "warning", "seeding"]
     assert set(predicted_labels(df)) <= set(LABELS)
+
+
+# ---- Dạng đầu vào (kế hoạch v4): oof_page, oof_post cùng cột, cùng luật kiểm với oof ----
+@pytest.mark.parametrize("kind", ["oof_page", "oof_post"])
+def test_format_kinds_follow_oof_rules(tmp_path, kind):
+    fold = np.arange(10) % 5
+    path = write_preds("m1", kind, IDS, proba(), fold=fold, preds_dir=tmp_path)
+    assert path.name == f"{kind}.csv"
+    assert path.read_text(encoding="utf-8").splitlines()[0] == ",".join(COLUMNS["oof"])
+    back = read_preds("m1", kind, IDS, pd.Series(fold, index=IDS), preds_dir=tmp_path)
+    assert list(back["fold"]) == list(fold)
+    with pytest.raises(ValueError, match="need `fold`"):
+        write_preds("m1", kind, IDS, proba(), preds_dir=tmp_path)
+    with pytest.raises(ValueError, match="fold does not match"):
+        read_preds("m1", kind, IDS, pd.Series((fold + 1) % 5, index=IDS), preds_dir=tmp_path)
+
+
+def test_no_val_for_format_kinds(tmp_path):
+    with pytest.raises(ValueError, match="kind must be one of"):
+        write_preds("m1", "val_page", IDS, proba(), preds_dir=tmp_path)
