@@ -1,0 +1,5 @@
+# Số liệu lấy từ nguồn ngoài repo mà báo cáo được phép dẫn. Mỗi mục bắt buộc có `source` (file + trang/bảng).
+# facts.py gộp file này vào reports/progress2/facts.yaml.
+- {key: virecax_t1_phobert_macro_f1, value: 55.56, source: "paper.pdf (Nguyen et al., 2026), bảng kết quả Task 1, dòng PhoBERT; chép lại ở paper_summary.md"}
+- {key: virecax_t1_visobert_lstm_macro_f1, value: 56.80, source: "paper.pdf, bảng kết quả Task 1, dòng ViSoBERT-LSTM (tốt nhất); paper_summary.md"}
+- {key: virecax_total_posts, value: 12054, source: "paper.pdf mục 3; proposal.pdf mục 4"}
