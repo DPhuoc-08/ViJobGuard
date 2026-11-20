@@ -3,7 +3,7 @@
 
 Nhận dạng ký tự quang học chuyển ảnh tin tuyển dụng thành văn bản trước khi phân loại. Pipeline gồm hai bước: phát hiện vùng chữ và nhận dạng nội dung từng vùng. Nhóm dùng bộ phát hiện PP-OCRv5_mobile_det của PaddleOCR để lấy các đa giác bao quanh dòng chữ \cite{paddleocr_detection}. Các vùng được sắp xếp theo vị trí, hiệu chỉnh phối cảnh rồi đưa vào VietOCR với cấu hình vgg_transformer để nhận dạng tiếng Việt \cite{vietocr}. Cấu hình nhận dạng được cố định trước khi đánh giá. Thứ tự đọc là một nguồn sai số riêng: một ảnh có nhiều cột có thể nhận đúng ký tự nhưng ghép thành chuỗi sai thứ tự.
 
-Gọi $r_i$ là văn bản tham chiếu đã được người đối chiếu với ảnh và $h_i$ là chuỗi OCR của ảnh $i$. Sai số ký tự được tính bằng khoảng cách chỉnh sửa tối thiểu \cite{torchmetrics_cer}:
+Gọi $r_i$ là văn bản tham chiếu đã được người đối chiếu với ảnh và $h_i$ là chuỗi OCR của ảnh $i$. Sai số ký tự được tính bằng khoảng cách chỉnh sửa tối thiểu \cite{levenshtein1966,torchmetrics_cer}:
 
 $$
 \operatorname{CER}_i=\frac{S_i+D_i+I_i}{N_i},
