@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from statistics import fmean
 
 import numpy as np
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.ocr.engine import EngineConfig, load_engine
 
@@ -57,12 +57,14 @@ def decode_image(image_bytes, limits=ImageLimits()):
                 image.verify()
             with Image.open(io.BytesIO(data)) as image:
                 image.load()  # Image.open is lazy; reject truncated pixels before loading models.
+                ImageOps.exif_transpose(image, in_place=True)
                 return np.array(image.convert("RGB"))
     except OCRInputError:
         raise
     except (Image.DecompressionBombWarning, Image.DecompressionBombError):
         raise OCRInputError("Decoded image is too large (decompression bomb)") from None
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, struct.error):
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, struct.error,
+            TypeError, KeyError, IndexError, OverflowError, ZeroDivisionError):
         raise OCRInputError("Image is invalid or corrupt; supply a complete PNG, JPEG, WebP or BMP") from None
 
 
