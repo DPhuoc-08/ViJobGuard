@@ -21,6 +21,16 @@ def test_default_config_matches_issue_31():
     assert cfg.fold == 0 and cfg.formats == ("structured",)
 
 
+def test_single_gpu_default_and_restriction():
+    assert _cfg().single_gpu is True
+    env = {}
+    tp.restrict_to_one_gpu(env)
+    assert env["CUDA_VISIBLE_DEVICES"] == "0"
+    env = {"CUDA_VISIBLE_DEVICES": "1,0"}
+    tp.restrict_to_one_gpu(env)
+    assert env["CUDA_VISIBLE_DEVICES"] == "1"
+
+
 def test_shipped_config_file_loads():
     cfg = tp.load_config(tp.ROOT / "configs" / "phobert_fold0.json")
     assert cfg.model_id == "phobert_f0" and cfg.fold == 0 and cfg.log_results

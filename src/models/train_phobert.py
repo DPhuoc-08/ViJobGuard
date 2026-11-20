@@ -51,6 +51,7 @@ class Config:
     max_len: int = 256                    # PhoBERT chỉ có 258 vị trí, không tăng lên 512 được
     seed: int = 42
     fp16: bool = True                     # tự tắt nếu không có GPU
+    single_gpu: bool = True               # chỉ dùng 1 GPU: Trainer chia batch cho mọi GPU nhìn thấy (2 T4 → batch hiệu dụng 32, loss log gấp đôi)
     weight_decay: float = 0.0             # giữ mặc định của Trainer; chỉnh phải ghi vào registry.csv (#124)
     warmup_ratio: float = 0.0
     eval_batch_size: int = 64
@@ -171,6 +172,12 @@ def result_fields(cfg: Config, report: dict, data_version: str) -> dict:
                 **{f"f1_{label}": f"{report[f'f1_{label}']:.4f}" for label in LABELS}, ghi_chu=note)
 
 
+def restrict_to_one_gpu(environ: dict) -> None:
+    """Chỉ cho PyTorch thấy GPU đầu tiên (gọi trước khi import torch). Đã đặt CUDA_VISIBLE_DEVICES thì giữ GPU đầu của danh sách đó."""
+    first = environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0].strip() or "0"
+    environ["CUDA_VISIBLE_DEVICES"] = first
+
+
 def training_kwargs(cfg: Config, output_dir: Path, use_fp16: bool, accepted) -> dict:
     """Tham số TrainingArguments. `accepted`: tên tham số của phiên bản transformers đang cài, vì hai tên đã đổi:
     evaluation_strategy → eval_strategy (4.41), warmup_ratio → warmup_steps dạng số thực < 1 (5.x)."""
@@ -187,6 +194,9 @@ def training_kwargs(cfg: Config, output_dir: Path, use_fp16: bool, accepted) -> 
 
 def run(cfg: Config) -> dict:
     """Huấn luyện trên các fold khác cfg.fold, dự đoán fold cfg.fold, ghi đầu ra. Trả về chỉ số cuối."""
+    import os
+    if cfg.single_gpu:
+        restrict_to_one_gpu(os.environ)
     import torch
     from transformers import (AutoModelForSequenceClassification, DataCollatorWithPadding, Trainer,
                               TrainingArguments, set_seed)
@@ -222,6 +232,10 @@ def run(cfg: Config) -> dict:
     use_fp16 = cfg.fp16 and torch.cuda.is_available()
     args = TrainingArguments(**training_kwargs(cfg, out_dir / "trainer", use_fp16,
                                                inspect.signature(TrainingArguments.__init__).parameters))
+    if args.train_batch_size != cfg.batch_size:      # batch hiệu dụng phải đúng cấu hình (nhiều GPU làm nhân đôi)
+        raise RuntimeError(f"effective train batch {args.train_batch_size} != config batch_size {cfg.batch_size} "
+                           f"(n_gpu={args.n_gpu}); use single_gpu=true")
+    print(f"n_gpu={args.n_gpu}, effective batch {args.train_batch_size}, fp16={use_fp16}", flush=True)
     model = AutoModelForSequenceClassification.from_pretrained(
         MODEL_NAME, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)), label2id=LABEL2ID)
     trainer = Trainer(model=model, args=args, train_dataset=fit_ds, eval_dataset=held_ds,
