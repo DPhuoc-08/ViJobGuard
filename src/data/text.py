@@ -1,13 +1,23 @@
 """Ghép các trường của một tin tuyển dụng thành một chuỗi văn bản.
 
-Đây là hàm ghép DUY NHẤT của dự án: baseline, PhoBERT, đặc trưng rủi ro và app
-đều gọi build_text() để văn bản lúc huấn luyện và lúc chạy giống hệt nhau.
+Đây là hàm ghép DUY NHẤT của dự án: baseline, PhoBERT và đặc trưng rủi ro đều gọi
+build_text() trên các trường của tin, để văn bản giống hệt nhau giữa các mô hình.
 
 Mặc định theo kiểu ViReCAX: các trường xếp theo 4 nhóm TITLE → DESC → COMPANY → OTHER,
 mỗi trường có tên đứng trước ("Tiêu đề: ..."), trường thiếu ghi "(trống)".
 Hàm chỉ ghép, không làm sạch (bỏ HTML, NFC, chữ thường... là việc của clean.py).
 ViReCAX phân cách bằng [SEP]; mặc định ở đây là " | " (cho TF-IDF), với PhoBERT
 truyền sep=" </s> ".
+
+Ba dạng đầu vào (INPUT_FORMATS, plan-to-w10 v4 mục 5), cùng một tin, chỉ khác cách ghép:
+- "structured" (S): mặc định ở trên. Dạng huấn luyện và đánh giá chính, so được với ViReCAX.
+- "page" (P): chỉ các trường có giá trị, có tên trường. Mô phỏng ảnh chụp trang tuyển dụng.
+- "post" (T): chỉ tiêu đề + mô tả, không tên trường. Mô phỏng bài đăng mạng xã hội.
+P và T là điều kiện kiểm tra độ bền (chỉ đo trên OOF và test), không có "(trống)".
+
+Văn bản tự do (người dùng dán, đầu ra OCR) KHÔNG đi qua build_text(): không có trường nào để
+ghép, và ghi "(trống)" cho các trường còn lại làm mô hình đoán sai hàng loạt. Dùng
+src.data.clean.preprocess_free_text().
 
     python -m src.data.text      # in ví dụ và thống kê độ dài
 """
@@ -53,11 +63,13 @@ def build_text(
     markers: bool = True,
     sep: str = " | ",
     empty: str = "(trống)",
+    skip_empty: bool = False,
 ) -> str:
     """Ghép một tin (dict hoặc một dòng DataFrame) thành chuỗi.
 
     fields: các trường được dùng. order: thứ tự ghép (trường nào trong `fields`
     nhưng không có trong `order` sẽ báo lỗi). markers: có ghi tên trường hay không.
+    skip_empty: bỏ hẳn trường không có giá trị thay vì ghi `empty`.
     """
     leaked = set(fields) & set(LABEL_COLS)
     if leaked:
@@ -70,14 +82,37 @@ def build_text(
     for f in order:
         if f not in fields:
             continue
-        value = str(row.get(f, "") or "").strip() or empty
+        value = str(row.get(f, "") or "").strip()
+        if not value:
+            if skip_empty:
+                continue
+            value = empty
         parts.append(f"{MARKERS[f]}: {value}" if markers else value)
     return sep.join(parts)
 
 
-def build_texts(df: pd.DataFrame, **kwargs) -> pd.Series:
-    """build_text() cho cả DataFrame, giữ nguyên index."""
-    return pd.Series([build_text(r, **kwargs) for r in df.to_dict("records")],
+# Tham số build_text() của từng dạng đầu vào. Muốn đổi dạng nào thì sửa ở đây, không tự ghép ở nơi khác.
+INPUT_FORMATS = {
+    "structured": {},
+    "page": {"skip_empty": True},
+    "post": {"fields": ("title", "body"), "markers": False, "skip_empty": True},
+}
+
+
+def format_kwargs(input_format: str = "structured", **kwargs) -> dict:
+    """Tham số build_text() của một dạng đầu vào; kwargs (ví dụ sep của PhoBERT) ghi đè thêm."""
+    if input_format not in INPUT_FORMATS:
+        raise ValueError(f"unknown input_format {input_format!r}; expected one of {list(INPUT_FORMATS)}")
+    clash = set(kwargs) & set(INPUT_FORMATS[input_format])
+    if clash:
+        raise ValueError(f"{sorted(clash)} are fixed by input_format={input_format!r}")
+    return {**INPUT_FORMATS[input_format], **kwargs}
+
+
+def build_texts(df: pd.DataFrame, input_format: str = "structured", **kwargs) -> pd.Series:
+    """build_text() cho cả DataFrame, giữ nguyên index. input_format: một khóa của INPUT_FORMATS."""
+    kw = format_kwargs(input_format, **kwargs)
+    return pd.Series([build_text(r, **kw) for r in df.to_dict("records")],
                      index=df.index, name="text")
 
 
