@@ -8,6 +8,7 @@
 *.zip
 !reports/progress1/results.csv
 !reports/progress2/registry.csv
+!preds/**/*.csv
 
 # Mô hình, cache
 checkpoints/

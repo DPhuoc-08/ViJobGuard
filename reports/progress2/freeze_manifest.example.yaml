@@ -1,0 +1,14 @@
+# MẪU manifest đóng băng (#114). Đổi tên thành freeze_manifest.yaml, và chỉ làm vậy khi MỌI mô hình đã chốt (G2, T2 30/11).
+# Có file freeze_manifest.yaml là điều kiện để `python -m src.eval.lock` được phép mở tập test, đúng một lần (#136).
+# Kiểm trước, không đọc test:  python -m src.eval.lock --check
+data_version: v2
+models:
+  - model_id: b8_lr                      # trùng tên thư mục preds/<model_id>/
+    commit: 0000000000000000000000000000000000000000   # commit sinh ra mô hình; phải nằm trong lịch sử của HEAD
+    sha256: 0000000000000000000000000000000000000000000000000000000000000000   # sha256sum của file trọng số
+    weights: checkpoints/b8_lr.joblib    # đường dẫn từ gốc repo (không commit lên repo)
+    predictor: src.models.b8_preds:predict_test   # hàm (weights_path, features, config) -> xác suất (n, 3) theo thứ tự clean, warning, seeding
+    config:                              # cấu hình đã chốt, chép từ registry.csv
+      ngram_range: [1, 2]
+      C: 1.0
+      class_weight: balanced
