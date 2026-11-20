@@ -93,10 +93,39 @@ def order_regions(polygons):
     return [p for _, _, row in rows for p in sorted(row, key=lambda p: p[:, 0].min())]
 
 
+def _warp_perspective_numpy(image, src, dst, width, height):
+    """Pure-NumPy bilinear perspective warp with replicate border when cv2 is not installed."""
+    rows, rhs = [], []
+    for (xd, yd), (xs, ys) in zip(dst, src, strict=True):
+        rows.append([xd, yd, 1.0, 0.0, 0.0, 0.0, -xs * xd, -xs * yd])
+        rhs.append(xs)
+        rows.append([0.0, 0.0, 0.0, xd, yd, 1.0, -ys * xd, -ys * yd])
+        rhs.append(ys)
+    coeffs = np.linalg.solve(np.asarray(rows, dtype=np.float64), np.asarray(rhs, dtype=np.float64))
+    a, b, c, d, e, f, g, h = coeffs
+    yy, xx = np.indices((height, width), dtype=np.float64)
+    denom = g * xx + h * yy + 1.0
+    xs = (a * xx + b * yy + c) / denom
+    ys = (d * xx + e * yy + f) / denom
+    img_h, img_w = image.shape[:2]
+    x0 = np.floor(xs).astype(np.int64)
+    y0 = np.floor(ys).astype(np.int64)
+    dx = (xs - x0)[..., None] if image.ndim == 3 else (xs - x0)
+    dy = (ys - y0)[..., None] if image.ndim == 3 else (ys - y0)
+    x0c, x1c = np.clip(x0, 0, img_w - 1), np.clip(x0 + 1, 0, img_w - 1)
+    y0c, y1c = np.clip(y0, 0, img_h - 1), np.clip(y0 + 1, 0, img_h - 1)
+    out = ((1.0 - dx) * (1.0 - dy) * image[y0c, x0c]
+           + dx * (1.0 - dy) * image[y0c, x1c]
+           + (1.0 - dx) * dy * image[y1c, x0c]
+           + dx * dy * image[y1c, x1c])
+    if np.issubdtype(image.dtype, np.integer):
+        info = np.iinfo(image.dtype)
+        return np.clip(np.rint(out), info.min, info.max).astype(image.dtype)
+    return out.astype(image.dtype)
+
+
 def rectify(image, polygon):
     """Both recognizers receive the identical perspective-rectified pixel crop."""
-    import cv2
-
     p = np.asarray(polygon, dtype=np.float32).reshape(4, 2)
     by_y = p[np.argsort(p[:, 1])]
     top, bottom = by_y[:2], by_y[2:]
@@ -106,6 +135,10 @@ def rectify(image, polygon):
     height = max(1, round(max(np.linalg.norm(bl-tl), np.linalg.norm(br-tr))))
     src = np.float32([tl, tr, br, bl])
     dst = np.float32([[0, 0], [width-1, 0], [width-1, height-1], [0, height-1]])
+    try:
+        import cv2
+    except ImportError:
+        return _warp_perspective_numpy(image, src, dst, width, height)
     matrix = cv2.getPerspectiveTransform(src, dst)
     return cv2.warpPerspective(image, matrix, (width, height),
                                borderMode=cv2.BORDER_REPLICATE)
