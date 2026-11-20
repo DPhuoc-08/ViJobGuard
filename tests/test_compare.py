@@ -132,3 +132,42 @@ def test_b8_val_number_from_prediction_file():
     assert round(macro_f1(val["label"].to_numpy(), pred), 4) == 0.6548
     row = compare_table(val["label"].to_numpy(), {"b8_lr": pred}, n=1000, seed=42).iloc[0]
     assert (round(row["ci_low"], 4), round(row["ci_high"], 4)) == (0.6246, 0.6846)
+
+
+# ---- Dạng đầu vào (kế hoạch v4, mục 5) ----
+from src.eval.compare import formats_markdown, formats_table  # noqa: E402
+
+
+def test_aligned_labels_reads_format_kinds(tmp_path):
+    truth = make_truth()
+    for kind, acc in (("oof", 0.8), ("oof_page", 0.6)):
+        p, _ = fake_proba(truth["label"].to_numpy(), acc, seed=3)
+        write_preds("m", kind, truth["recruitment_id"], p, fold=truth["fold"], preds_dir=tmp_path)
+    page = aligned_labels("m", "oof_page", truth, tmp_path)
+    assert len(page) == len(truth)
+    assert set(page) <= set(LABELS)
+
+
+def test_formats_table_pairs_folds_and_matches_oof_table():
+    truth = make_truth()
+    y = truth["label"].to_numpy()
+    _, s = fake_proba(y, 0.85, seed=1)
+    _, p = fake_proba(y, 0.60, seed=2)
+    table = formats_table(truth, {"m": {"oof": s, "oof_page": p}})
+    assert list(table["input_format"]) == ["structured", "page"]
+    base = oof_table(truth, {"m": s}).iloc[0]
+    assert table.iloc[0]["macro_f1"] == pytest.approx(base["macro_f1"])
+    assert np.isnan(table.iloc[0]["delta"])
+    fold = truth["fold"].to_numpy()
+    d = [macro_f1(y[fold == f], p[fold == f]) - macro_f1(y[fold == f], s[fold == f]) for f in range(5)]
+    assert table.iloc[1]["delta"] == pytest.approx(np.mean(d))
+    assert table.iloc[1]["delta"] < 0 and table.iloc[1]["folds_worse"] == sum(x < 0 for x in d)
+    md = formats_markdown(table, len(truth), 5)
+    assert "| `m` | page |" in md and "—" in md
+
+
+def test_formats_table_needs_structured():
+    truth = make_truth()
+    _, p = fake_proba(truth["label"].to_numpy(), 0.6, seed=2)
+    with pytest.raises(ValueError, match="structured oof.csv"):
+        formats_table(truth, {"m": {"oof_page": p}})

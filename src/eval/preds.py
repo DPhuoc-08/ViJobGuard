@@ -1,11 +1,13 @@
 """Đọc, ghi và kiểm tra file dự đoán chung (#112). Định dạng: docs/pred_format.md.
 
-    preds/<model_id>/val.csv   recruitment_id, p_clean, p_warning, p_seeding
-    preds/<model_id>/oof.csv   recruitment_id, p_clean, p_warning, p_seeding, fold
+    preds/<model_id>/val.csv        recruitment_id, p_clean, p_warning, p_seeding
+    preds/<model_id>/oof.csv        recruitment_id, p_clean, p_warning, p_seeding, fold
+    preds/<model_id>/oof_page.csv   như oof.csv, mô hình của từng fold dự đoán fold giữ lại ở dạng "page"
+    preds/<model_id>/oof_post.csv   như oof.csv, ở dạng "post" (kế hoạch v4, INPUT_FORMATS trong src/data/text.py)
 
     write_preds("svm", "val", ids, proba, classes=model.classes_)
     read_preds("svm", "val")                       # kiểm tra định dạng
-    python -m src.eval.preds svm                   # kiểm tra cả oof và val so với data/splits/v2/
+    python -m src.eval.preds svm                   # kiểm tra oof, val (bắt buộc) và oof_page, oof_post (nếu có)
 """
 import argparse
 import re
@@ -19,8 +21,11 @@ from src.data.load import LABELS
 ROOT = Path(__file__).resolve().parents[2]
 PREDS_DIR = ROOT / "preds"
 PROB_COLS = tuple(f"p_{label}" for label in LABELS)
-COLUMNS = {"val": ("recruitment_id", *PROB_COLS), "oof": ("recruitment_id", *PROB_COLS, "fold")}
-SPLIT_OF = {"oof": "train", "val": "val"}      # file nào dự đoán cho tập nào
+# Dự đoán OOF theo dạng đầu vào (kế hoạch v4): "oof" là dạng có cấu trúc (chính); hai dạng phụ chỉ có OOF, không có val.
+OOF_KINDS = ("oof", "oof_page", "oof_post")
+FORMAT_OF = {"oof": "structured", "oof_page": "page", "oof_post": "post"}
+COLUMNS = {"val": ("recruitment_id", *PROB_COLS), **{k: ("recruitment_id", *PROB_COLS, "fold") for k in OOF_KINDS}}
+SPLIT_OF = {"val": "val", **{k: "train" for k in OOF_KINDS}}      # file nào dự đoán cho tập nào
 SUM_TOL = 1e-3
 N_FOLDS = 5
 MODEL_ID = re.compile(r"^[a-z0-9_]+$")
@@ -51,7 +56,7 @@ def validate(df: pd.DataFrame, kind: str, expected_ids=None, expected_folds=None
     """Kiểm tra một bảng dự đoán đã đọc dạng chuỗi; trả về bảng với cột xác suất là float, fold là int.
 
     expected_ids: id của tập tương ứng; có thì file phải có đúng các id đó (mỗi id một dòng).
-    expected_folds: Series fold của train theo id (chỉ với oof); có thì `fold` phải khớp.
+    expected_folds: Series fold của train theo id (chỉ với các loại oof); có thì `fold` phải khớp.
     """
     cols = COLUMNS[kind]
     if tuple(df.columns) != cols:
@@ -73,7 +78,7 @@ def validate(df: pd.DataFrame, kind: str, expected_ids=None, expected_folds=None
     if (off > SUM_TOL).any():
         raise ValueError(f"{name}: {int((off > SUM_TOL).sum())} rows whose probabilities do not sum to 1 "
                          f"(tolerance {SUM_TOL}); max error {off.max():.4f}")
-    if kind == "oof":
+    if kind in OOF_KINDS:
         fold = pd.to_numeric(out["fold"], errors="coerce")
         if fold.isna().any() or (fold % 1 != 0).any() or not fold.isin(range(N_FOLDS)).all():
             raise ValueError(f"{name}: fold must be an integer 0-{N_FOLDS - 1}")
@@ -84,7 +89,7 @@ def validate(df: pd.DataFrame, kind: str, expected_ids=None, expected_folds=None
         if got != want:
             raise ValueError(f"{name}: ids differ from the {SPLIT_OF[kind]} split "
                              f"({len(want - got)} missing, {len(got - want)} unexpected)")
-    if kind == "oof" and expected_folds is not None:
+    if kind in OOF_KINDS and expected_folds is not None:
         ref = expected_folds.rename(index=str)
         if (out.set_index("recruitment_id")["fold"] != ref.loc[out["recruitment_id"]].to_numpy()).any():
             raise ValueError(f"{name}: fold does not match the fold column of the train split")
@@ -94,18 +99,18 @@ def validate(df: pd.DataFrame, kind: str, expected_ids=None, expected_folds=None
 def write_preds(model_id: str, kind: str, ids, proba, fold=None, classes=None,
                 preds_dir: Path = PREDS_DIR) -> Path:
     """Ghi preds/<model_id>/<kind>.csv. Ghi đè file cũ của cùng model_id (chạy lại cùng cấu hình)."""
+    path = path_of(model_id, kind, preds_dir)          # kiểm model_id và kind trước khi làm gì khác
     proba = proba_in_label_order(proba, classes)
     df = pd.DataFrame({"recruitment_id": [str(i) for i in ids]})
     for j, c in enumerate(PROB_COLS):
         df[c] = proba[:, j]
-    if kind == "oof":
+    if kind in OOF_KINDS:
         if fold is None:
-            raise ValueError("oof predictions need `fold`")
+            raise ValueError(f"{kind} predictions need `fold`")
         df["fold"] = np.asarray(fold).astype(int)
     elif fold is not None:
         raise ValueError("val predictions must not have `fold`")
     validate(df, kind, name=f"{model_id}/{kind}")
-    path = path_of(model_id, kind, preds_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False, float_format="%.8f", encoding="utf-8", lineterminator="\n")
     return path
@@ -128,15 +133,18 @@ def predicted_labels(df: pd.DataFrame) -> np.ndarray:
 def main(argv: list[str] | None = None) -> None:
     from src.data.split import load_data
 
-    ap = argparse.ArgumentParser(description="Check preds/<model_id>/{oof,val}.csv against the frozen v2 splits.")
+    ap = argparse.ArgumentParser(description="Check preds/<model_id>/{oof,val,oof_page,oof_post}.csv against the frozen v2 splits.")
     ap.add_argument("model_id")
     ap.add_argument("--version", default=None, help="data version, default: the repo's current one")
     ap.add_argument("--preds-dir", type=Path, default=PREDS_DIR)
     args = ap.parse_args(argv)
     kw = {"version": args.version} if args.version else {}
-    for kind in ("oof", "val"):
+    for kind in ("oof", "val", "oof_page", "oof_post"):
+        if kind not in ("oof", "val") and not path_of(args.model_id, kind, args.preds_dir).exists():
+            print(f"{args.model_id}/{kind}.csv: not present (optional)")
+            continue
         split = load_data(SPLIT_OF[kind], **kw)
-        folds = split.set_index("recruitment_id")["fold"] if kind == "oof" else None
+        folds = split.set_index("recruitment_id")["fold"] if kind in OOF_KINDS else None
         read_preds(args.model_id, kind, split["recruitment_id"], folds, args.preds_dir)
         print(f"{args.model_id}/{kind}.csv: OK ({len(split):,} rows)")
 
