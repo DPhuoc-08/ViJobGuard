@@ -77,7 +77,10 @@ def test_command_writes_table_and_figure_from_completed_runs(tmp_path):
     assert len(exported) == 12 and list(exported.columns) == ["image_id", "image_type", "group", "mean_conf", "cer",
                                                               "reference_chars"]
     report = (figures / "H13_confidence_cer.md").read_text(encoding="utf-8")
-    assert "| real | 6 | 0 | 6 |" in report and "| -1.0 |" in report
+    assert "\n| image type | images | images without confidence |" in report
+    assert "\n| synthetic_clean | 6 | 0 | 6 |" in report
+    assert "\n| real | 6 | 0 | 6 |" in report and "| -1.0 |" in report
+    assert "|  | image type |" not in report and "\n| 0 |" not in report
     assert "not from this table" in report and (figures / "H13_confidence_cer.png").stat().st_size > 0
     write_run(tmp_path / "running", real, status="running")
     with pytest.raises(RuntimeError, match="not completed"):

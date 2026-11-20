@@ -141,7 +141,7 @@ def build_report(points: pd.DataFrame, sources, pipeline=DEFAULT_PIPELINE) -> st
             "Spearman rho between confidence and CER per image, 95% CI from 1,000 bootstrap resamples of "
             "source groups. Descriptive only: the manual-review threshold of RQ3 is selected on a held-out "
             "part of the real images, not from this table.\n\n"
-            + md_table(table.reset_index()) + "\n\n## Runs\n\n" + "\n".join(sources) + "\n")
+            + md_table(table) + "\n## Runs\n\n" + "\n".join(sources) + "\n")
 
 
 def main(argv=None) -> int:
