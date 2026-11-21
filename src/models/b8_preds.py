@@ -5,6 +5,10 @@ preds/b8_lr/{oof,val}.csv theo docs/pred_format.md. Mô hình xác định (rand
 đúng Macro F1 của B8 (0,6548); script dừng nếu lệch quá 5e-4.
 
     python -m src.models.b8_preds
+    python -m src.models.b8_preds --formats-only   # chỉ ghi oof_page.csv, oof_post.csv (kế hoạch v4); không đụng val
+
+--formats-only: mô hình của từng fold (fit một lần trên dạng có cấu trúc) dự đoán fold giữ lại ở hai dạng phụ của
+INPUT_FORMATS. Dự đoán dạng có cấu trúc của cùng vòng lặp phải trùng oof.csv đã commit (sai lệch ≤ 1e-6), nếu không thì dừng.
 """
 import argparse
 from pathlib import Path
@@ -13,6 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import PredefinedSplit
 
+from src.data.clean import format_texts
 from src.data.split import VERSION, load_data
 from src.eval.evaluate import SEED, macro_f1
 from src.eval.preds import PREDS_DIR, predicted_labels, write_preds
@@ -37,6 +42,37 @@ def oof_proba(train: pd.DataFrame, text_col: str = TEXT_COL, seed: int = SEED, c
     return out, classes
 
 
+def oof_proba_formats(train: pd.DataFrame, formats=("page", "post"), text_col: str = TEXT_COL, seed: int = SEED,
+                      cfg: dict = CONFIG) -> tuple[dict, np.ndarray]:
+    """OOF của dạng có cấu trúc và các dạng phụ từ cùng một mô hình mỗi fold. Trả về ({dạng: proba}, classes)."""
+    X, y, fold = _inputs(train), train["label"].to_numpy(), train["fold"].to_numpy()
+    alt = {f: _inputs(train.assign(**{text_col: format_texts(train, f)})) for f in formats}
+    out = {f: np.zeros((len(train), 3)) for f in ("structured", *formats)}
+    classes = None
+    for tr, te in PredefinedSplit(fold).split():
+        pipe = build_pipeline("lr", text_col, seed=seed, **split_params(cfg))
+        pipe.fit(X.iloc[tr], y[tr])
+        out["structured"][te] = pipe.predict_proba(X.iloc[te])
+        for f in formats:
+            out[f][te] = pipe.predict_proba(alt[f].iloc[te])
+        classes = pipe.classes_
+    return out, classes
+
+
+def write_formats(train: pd.DataFrame, preds_dir: Path = PREDS_DIR, text_col: str = TEXT_COL, seed: int = SEED) -> list[Path]:
+    from src.eval.preds import proba_in_label_order, read_preds
+
+    probs, classes = oof_proba_formats(train, text_col=text_col, seed=seed)
+    committed = read_preds(MODEL_ID, "oof", preds_dir=preds_dir).set_index("recruitment_id")
+    ref = committed.loc[train["recruitment_id"].astype(str), ["p_clean", "p_warning", "p_seeding"]].to_numpy()
+    gap = float(np.abs(proba_in_label_order(probs["structured"], classes) - ref).max())
+    if gap > 1e-6:
+        raise SystemExit(f"structured OOF differs from the committed oof.csv (max |dp| = {gap:.2e}); not writing")
+    print(f"structured OOF matches the committed oof.csv (max |dp| = {gap:.1e})")
+    return [write_preds(MODEL_ID, f"oof_{f}", train["recruitment_id"], probs[f], fold=train["fold"].to_numpy(),
+                        classes=classes, preds_dir=preds_dir) for f in ("page", "post")]
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Write preds/b8_lr/{oof,val}.csv from the B8 configuration.")
     ap.add_argument("--version", default=VERSION)
@@ -44,8 +80,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--preds-dir", type=Path, default=PREDS_DIR)
     ap.add_argument("--text-col", default=TEXT_COL)
     ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--formats-only", action="store_true", help="only write oof_page.csv and oof_post.csv (plan v4)")
     args = ap.parse_args(argv)
     assert CONFIG in GRID, "the B8 configuration is no longer in the B8 grid"
+    if args.formats_only:
+        for path in write_formats(load_data("train", args.version, args.splits_dir), args.preds_dir, args.text_col, args.seed):
+            print(f"Wrote {path}")
+        return
 
     train = load_data("train", args.version, args.splits_dir)
     val = load_data("val", args.version, args.splits_dir)

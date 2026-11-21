@@ -246,3 +246,225 @@ báo cáo ảnh từng dùng chọn ngưỡng như kết quả cuối. Quyết �
 Ảnh dựng giống từng byte khi cùng văn bản, seed, font và phiên bản Pillow; trên máy có
 font khác thì ảnh và CER có thể lệch nhẹ. Ảnh, kết quả chạy và mô hình nằm trong
 `data/ocr_pairs/` và không đưa lên repo.
+
+## App API and CPU benchmark (#117)
+
+`src/ocr/pipeline.py` exposes `ocr_image(image_bytes)`. Both this API and the batch
+CLI call `src/ocr/engine.py`: the existing detector, row ordering, perspective
+rectification and batched recognition were moved there. The CLI still accepts
+paths, saves the same crops/checkpoints, supports optional Paddle comparisons,
+and keeps its inference-only stage timings and reference/evaluation rules.
+
+```python
+from pathlib import Path
+from src.ocr.engine import EngineConfig
+from src.ocr.pipeline import OCRPipeline, OCRInputError, OCRRuntimeError
+
+ocr = OCRPipeline(EngineConfig(
+    models_dir=Path("/your/local/models"),
+    cache_dir=Path("data/ocr_pairs/model_cache"),
+    torch_threads=1, paddle_threads=1, batch_size=8,
+))
+try:
+    result = ocr.ocr_image(Path("/your/local/image.png").read_bytes())
+except OCRInputError as exc:
+    # Display the English input error in the app.
+    message = str(exc)
+except OCRRuntimeError as exc:
+    # Handle a missing local runtime/model or a failed inference request.
+    message = str(exc)
+```
+
+The result has exactly `text`, `lines: [{text, conf}]`, and `mean_conf`. Text is
+joined with newlines in the runner's existing reading order. `conf` is VietOCR's
+recognition score, with non-finite scores represented as `None`; detector scores
+are not used in this field. `mean_conf` is the unweighted arithmetic mean of the
+finite line scores, or `None` if no score is available. No detections returns
+`{"text": "", "lines": [], "mean_conf": None}`. These scores are not calibrated
+probabilities of correct text and are not comparable to other recognizer families.
+
+For the module-level convenience function, set `VIJOBGUARD_OCR_MODELS_DIR` and
+optionally `VIJOBGUARD_OCR_CACHE_DIR` **before the first call**. It keeps one lazy
+process-local pipeline. Reuse one instance in a service; each instance serializes
+model initialization and inference. Heavy PaddleOCR/VietOCR/Torch/OpenCV imports
+and model loading happen only after valid image decoding on the first image call.
+`load_models()` is an optional explicit startup/benchmark hook. Multiple workers
+load separate model pairs and consume additional RAM; initialize after creating
+workers rather than forking a loaded engine. Thread settings and backend
+cache environment variables are process-wide; establish them at process startup
+(existing `PADDLE_PDX_CACHE_HOME`, `HF_HOME`, `TORCH_HOME` values take precedence).
+
+CPU defaults remain Torch/Paddle one thread, Paddle MKL-DNN disabled, VietOCR
+`device=cpu`, CNN pretrained initialization disabled, beam search disabled,
+batch size eight. Only the selected detector and VietOCR assets are required.
+Use `prepare_models` separately to provision assets; app calls use local files.
+VietOCR's YAML weight path is resolved from the configured model directory, so
+moving that directory does not require editing its original workstation path.
+
+Input safeguards (defaults, adjustable using `ImageLimits` on an explicit instance):
+
+- At most **20 MiB encoded**, **25,000,000 decoded pixels**, and **32,768 pixels
+  on either axis**. Boundary values are accepted. These are resource bounds,
+  not thresholds fitted to a dataset, and do not bound total model/process RAM.
+- Single-frame PNG, JPEG, WebP and BMP only; other formats and animation are rejected.
+- Validate byte type/length, format and dimensions, verify the file, reopen and
+  fully decode/convert to RGB before requesting models. No automatic resize or
+  truncated-image override. Pillow bomb warnings/errors become `OCRInputError`.
+- Empty, invalid, corrupt and oversized images raise English `OCRInputError`
+  (`ValueError`). Dependency/model/inference failures raise `OCRRuntimeError`
+  (`RuntimeError`) with a message that does not include recognized text or the
+  backend's potentially sensitive error. App callers must catch these exceptions.
+  The API does not save images, line crops, or text.
+
+### Reproduce the measurement
+
+Use Python 3.12 and `requirements-ocr.txt` in the designated OCR environment;
+no project environment needs to be recreated. Supply your own local assets and
+choose a fresh **private/ignored** output directory for each run:
+
+```bash
+python -m src.ocr.benchmark_pipeline \
+  --models-dir /your/local/models \
+  --real-images /your/local/real/originals \
+  --synthetic-images /your/local/synthetic_test_v2 \
+  --real-count 3 --synthetic-count 3 --repeats 3 \
+  --output data/ocr_pairs/benchmarks/117/run1
+python -m pytest tests/test_ocr_pipeline.py -q
+python -m pytest tests/test_run_ocr.py tests/test_ocr_model_assets.py tests/test_cer.py -q
+```
+
+The script selects the lexicographically first three image paths in each supplied
+folder (recursively), **before inference**. It reads no transcripts or dataset
+labels, tunes nothing, computes no CER/classification score, and suppresses
+backend stdout/stderr to avoid logging private text. Metrics contain paths,
+dimensions, counts, configuration and timings, never OCR text. Keep this output
+private even though it contains no predictions. The additional generated public
+smoke image is 1000×180 with two lines of arbitrary public test text; successful
+nonempty real-engine output and JSON schema are checked independently of unit mocks.
+
+Timing uses `perf_counter()` for elapsed seconds and `process_time()` for process
+CPU seconds (summed across threads). Model loading includes heavy imports and
+initialization in a fresh process, excluding interpreter startup and top-level
+Pillow/NumPy imports; OS disk caches are not flushed. First inference
+is on the public smoke image. Each of the seven images then has one separately timed
+warm-up, excluded from the summaries, followed by three timed warm calls. Inference timing
+includes input validation, decoding and RGB/BGR conversion, excludes file reads,
+schema checks and model loading. Thus it is broader than the CLI's stage sum.
+
+RAM uses Linux `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024` in MiB:
+a cumulative **process peak RSS**, including Python/native imports, models and
+inference. It excludes child processes and is not an independent per-image peak,
+current usage, or a memory increment. No sampling dependency is needed. A 25M-pixel
+input can require much more memory than its compressed file size; the benchmark
+is not a service concurrency/capacity test.
+
+### API sources verified during implementation
+
+- [PaddleOCR 3.7 TextDetection](https://www.paddleocr.ai/v3.7.0/en/version3.x/module_usage/text_detection.html):
+  local model directory, CPU options, array input and detection output.
+- [PaddleX image reader](https://github.com/PaddlePaddle/PaddleX/blob/develop/paddlex/inference/common/reader/image_reader.py):
+  arrays follow the BGR input convention; the installed reader was also inspected.
+- [VietOCR predictor](https://github.com/pbcquoc/vietocr/blob/master/vietocr/tool/predictor.py):
+  local weights and `predict_batch(..., return_prob=True)`; installed 0.3.13 code
+  and its file-based configuration loader were inspected.
+- [Pillow Image reference](https://pillow.readthedocs.io/en/stable/reference/Image.html):
+  lazy decoding, verification and decompression-bomb handling.
+- [Pillow 10.2.0 PNG decoder](https://github.com/python-pillow/Pillow/blob/10.2.0/src/PIL/PngImagePlugin.py):
+  malformed gAMA/cHRM metadata can raise `struct.error` during full decoding;
+  the app normalizes this to `OCRInputError` before model loading.
+- [Pillow ImageFont](https://pillow.readthedocs.io/en/stable/reference/ImageFont.html):
+  the public smoke image uses the bundled default font at an explicit size.
+- [Python 3.12 resource](https://docs.python.org/3.12/library/resource.html):
+  process resource accounting and `ru_maxrss` (Linux unit conversion above).
+
+### Local validation (2026-11-17)
+
+- The configured command `python -m pytest tests/test_ocr_pipeline.py -q` in the
+  supplied OCR environment passes **25 tests**, with no failures or skips.
+  This includes generated CRC-valid PNGs with malformed one-byte gAMA/cHRM
+  metadata: verification succeeds, full decoding raises the documented English
+  `OCRInputError`, and neither case loads a model. Both regressions failed with
+  uncaught `struct.error` before the review fix.
+- `tests/test_run_ocr.py tests/test_ocr_model_assets.py tests/test_cer.py` passes
+  **17 tests**, with no failures or skips. The CLI regression runs the actual
+  shared crop/batch/output flow with injected models. Unit mocks establish the
+  contract and reuse behavior, not recognition quality or model performance.
+- A separate **actual-engine** generated-image smoke check detects nonempty
+  text and validates the result schema. The actual batch CLI also completes on
+  that public image with VietOCR and `latin_PP-OCRv3_mobile_rec`: one image,
+  two pipelines, two lines per pipeline, crops/checkpoints/CSV present and no CER
+  columns. No reference was supplied, and no dataset CER/classification experiment
+  was run.
+- After the corrupt-metadata fix, a fresh actual-engine public-image smoke call
+  also passes: two nonempty lines, valid schema, **5.854 s** including model
+  loading. Recognized text was not logged. This single call is a functional
+  check, not a replacement performance benchmark.
+- Full `pytest -q` in the OCR environment stops at collection: **1 error**,
+  `transformers` missing in `tests/test_phobert_data.py`; no suite pass is claimed.
+- Full `pytest -ra -q` in the supplied base environment: **431 passed, 9 failed,
+  8 skipped, 13 errors**. Six failures (including the new shared-core regressions)
+  are due to missing `cv2`; three failures and thirteen fixture errors are due to
+  the renderer discovering no fonts in its configured search roots. Five skips
+  lack `jiwer`, three lack `data/raw/`. These checks were left intact. Fixing the
+  unrelated renderer's font discovery or installing the rest of the project ML
+  stack is outside #117; a complete green full-suite run remains unverified.
+
+### Measured CPU results (2026-11-17)
+
+The reported run uses Intel Core i5-11400H @ 2.70 GHz, 12 logical CPUs (affinity
+12), Linux 7.3.4-arch1-1 x86_64, Python 3.12.16. Torch intra-op and Paddle CPU
+threads are **1**; Torch inter-op is 6 and OpenCV reports 12 threads (unchanged
+backend defaults). Paddle MKL-DNN is disabled, VietOCR beam search and CNN
+pretrained initialization are disabled, device is CPU, recognition batch size 8.
+Packages: PaddlePaddle 3.3.1, PaddleOCR 3.7.0, VietOCR 0.3.13, Torch 2.15.0+cpu,
+torchvision 0.29.2+cpu, Pillow 10.2.0, NumPy 2.3.5, OpenCV 5.0.0.93,
+setuptools 80.10.2.
+
+Private numeric evidence: `data/ocr_pairs/benchmarks/117/run2/metrics.json`
+(ignored by Git). This run finished after pytest and the CLI smoke had exited;
+it used the supplied external asset/image directories directly, with no symlink
+or private asset copy. The file records exact selections and source hashes.
+These measurements precede the corrupt-PNG metadata fix: `engine.py` and
+`benchmark_pipeline.py` still match those hashes; `pipeline.py` now additionally
+catches `struct.error` on invalid input. The full benchmark was not repeated
+for that exception-only change.
+
+| Image group | Images | Measured warm calls | Mean elapsed s/call | Elapsed range s/call | Mean process CPU s/call |
+|---|---:|---:|---:|---:|---:|
+| Real | 3 | 9 | 24.300 | 13.775–38.963 | 24.220 |
+| Synthetic dataset | 3 | 9 | 11.719 | 10.706–13.086 | 11.687 |
+| Generated public smoke | 1 | 3 | 0.630 | 0.627–0.632 | 0.632 |
+
+Model initialization in this fresh process: **5.362 s elapsed /
+6.449 process CPU s**. First public-image inference after initialization:
+**0.673 s elapsed / 0.679 CPU s**. The smoke image produced two
+nonempty lines. There were 29 engine calls in this benchmark: one first inference,
+seven separately timed warm-ups, and 21 measured warm calls, using one reused model
+pair. The three real image dimensions were 1086×919, 1086×919 and 1101×932;
+the three synthetic dimensions were 640×960, 640×960 and 720×960.
+
+**Peak process RSS: 1327.8 MiB**, measured as described above.
+The high-water mark was already reached during model initialization and was not
+exceeded by these inference calls. It does not measure steady-state model RAM or
+an independent peak for each image. This is a small deterministic sample on a
+shared desktop, with OS file caches already warmed by earlier engine checks;
+“cold” here describes a new process/model pair, not a disk-cold boot. These times
+are descriptive, not representative app latency or evidence of OCR accuracy.
+
+An earlier complete run (`run1/metrics.json`, also retained privately) overlapped
+pytest and subsequent CLI checks: real mean 24.801 s elapsed / 24.713 CPU s,
+synthetic mean 12.263 s elapsed / 12.208 CPU s, public smoke mean 0.682 s elapsed /
+0.683 CPU s. It is preserved as preliminary evidence and excluded from the table;
+no configuration or reference-based tuning was performed between runs.
+
+### Full-suite validation after review
+
+On 2026-11-17 the writable OCR environment was supplemented with the declared
+base requirements (`uv pip install --python <ocr-python> -r requirements.txt`).
+Liberation 2.1.5 fonts from the Arch `ttf-liberation` package were temporarily
+provided in the renderer's supported user font search directory. No test or
+renderer code was changed. Full `python -m pytest -ra -q` then completed:
+**456 passed, 5 skipped in 55.80 s**, with zero failures or errors. Three skips
+require absent private `data/raw`; two optional glyph tests require Noto Sans
+Math and a color emoji font. The earlier environment failures above are retained
+as history; this full run supersedes the previous incomplete validation.

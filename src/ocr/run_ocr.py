@@ -23,17 +23,16 @@ import hashlib
 import importlib.metadata
 import importlib.util
 import json
-import math
 import os
 import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from time import perf_counter
 
 import numpy as np
 from PIL import Image
 
+from src.ocr.engine import (EngineConfig, load_engine, clean_confidence, order_regions, payload, rectify)
 from src.ocr.cer import character_errors
 from src.ocr.prepare_models import DET_MODEL, MODEL_ROOT, REC_MODELS, missing_assets
 
@@ -68,12 +67,6 @@ def load_samples(dataset: Path, references: Path | None = None, image_type: str 
     return samples
 
 
-def clean_confidence(value):
-    """A recognizer can return NaN for an empty line; store that as missing, not as a number."""
-    value = float(value)
-    return value if math.isfinite(value) else None
-
-
 def output_row(image_id, pipeline, image_type, lines, detection_s, shared_crop_s, recognition_s,
                reference=None) -> dict:
     """One ocr_outputs.csv row: recognized text, per-line confidence, run time, CER if scored."""
@@ -85,42 +78,6 @@ def output_row(image_id, pipeline, image_type, lines, detection_s, shared_crop_s
     if reference is not None:
         row.update(character_errors(reference, text))
     return row
-
-
-def payload(result):
-    """PaddleX result objects expose dict-like keys; JSON exports wrap in res."""
-    return result.get("res", result)
-
-
-def order_regions(polygons):
-    """Single-column screenshots: cluster near-equal vertical centers into rows."""
-    rows = []
-    for polygon in sorted(polygons, key=lambda p: float(np.asarray(p)[:, 1].mean())):
-        p = np.asarray(polygon, dtype=np.float32)
-        cy, height = float(p[:, 1].mean()), max(1., float(np.ptp(p[:, 1])))
-        if rows and abs(cy - rows[-1][0]) <= min(height, rows[-1][1]) * 0.5:
-            rows[-1][2].append(p)
-        else:
-            rows.append((cy, height, [p]))
-    return [p for _, _, row in rows for p in sorted(row, key=lambda p: p[:, 0].min())]
-
-
-def rectify(image, polygon):
-    """Both recognizers receive the identical perspective-rectified pixel crop."""
-    import cv2
-
-    p = np.asarray(polygon, dtype=np.float32).reshape(4, 2)
-    by_y = p[np.argsort(p[:, 1])]
-    top, bottom = by_y[:2], by_y[2:]
-    tl, tr = top[np.argsort(top[:, 0])]
-    bl, br = bottom[np.argsort(bottom[:, 0])]
-    width = max(1, round(max(np.linalg.norm(tr-tl), np.linalg.norm(br-bl))))
-    height = max(1, round(max(np.linalg.norm(bl-tl), np.linalg.norm(br-tr))))
-    src = np.float32([tl, tr, br, bl])
-    dst = np.float32([[0, 0], [width-1, 0], [width-1, height-1], [0, height-1]])
-    matrix = cv2.getPerspectiveTransform(src, dst)
-    return cv2.warpPerspective(image, matrix, (width, height),
-                               borderMode=cv2.BORDER_REPLICATE)
 
 
 def write_json(path, value):
@@ -188,22 +145,6 @@ def main() -> int:
     status.update(status="running", stage="loading_models", completed_images=0)
     write_json(output / "run_status.json", status)
     try:
-        # Keep third-party model caches inside the writable project directory.
-        cache = ROOT / "data/ocr_pairs/model_cache"
-        for variable, folder in {"PADDLE_PDX_CACHE_HOME": "paddlex",
-                                 "HF_HOME": "huggingface", "TORCH_HOME": "torch"}.items():
-            (cache / folder).mkdir(parents=True, exist_ok=True)
-            os.environ.setdefault(variable, str(cache / folder))
-        os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
-        from paddleocr import TextDetection, TextRecognition
-        from vietocr.tool.config import Cfg
-        from vietocr.tool.predictor import Predictor
-        import torch
-
-        if min(args.torch_threads, args.paddle_threads, args.batch_size) < 1:
-            raise ValueError("Thread counts and --batch-size must be positive")
-        torch.set_num_threads(args.torch_threads)
-
         samples = load_samples(args.dataset, args.references, args.image_type)
         if (args.dataset / "manifest.json").is_file():
             status["manifest_sha256"] = hashlib.sha256(
@@ -212,17 +153,10 @@ def main() -> int:
             s.get("ground_truth_status", "transcript_file" if "ground_truth_path" in s else "no_reference")
             for s in samples})
         print("Loading local detector and recognizers", flush=True)
-        detector = TextDetection(model_name=args.det_model,
-                                 model_dir=str(args.models_dir / args.det_model), device="cpu",
-                                 enable_mkldnn=False, cpu_threads=args.paddle_threads)
-        recognizers = {f"paddle:{model}": TextRecognition(
-            model_name=model, model_dir=str(args.models_dir / model), device="cpu",
-            enable_mkldnn=False, cpu_threads=args.paddle_threads) for model in args.rec_model}
-        config = Cfg.load_config_from_file(str(args.models_dir / "vietocr/config.yml"))
-        config["device"] = "cpu"
-        config["cnn"]["pretrained"] = False
-        config["predictor"]["beamsearch"] = False
-        vietocr = Predictor(config)
+        engine = load_engine(EngineConfig(
+            models_dir=args.models_dir, det_model=args.det_model, viet_model=args.viet_model,
+            rec_models=tuple(args.rec_model), torch_threads=args.torch_threads,
+            paddle_threads=args.paddle_threads, batch_size=args.batch_size))
         for sample in samples:
             image_id = sample["image_id"]
             status["stage"] = f"inference:{image_id}"
@@ -236,50 +170,12 @@ def main() -> int:
                         raise ValueError(f"Dataset changed after review: {path.name}")
                 reference = reference_path.read_text(encoding="utf-8")
             rgb = np.array(Image.open(crop_path).convert("RGB"))
-            start = perf_counter()
-            detected = payload(list(detector.predict(str(crop_path)))[0])
-            detection_s = perf_counter() - start
-            boxes = order_regions(detected["dt_polys"])
-            scores = {tuple(np.asarray(p).ravel()): float(s) for p, s in
-                      zip(detected["dt_polys"], detected["dt_scores"], strict=True)}
-            line_dir = output / "lines" / image_id
-            line_dir.mkdir(parents=True)
-            start = perf_counter()
-            crops = [rectify(rgb, p) for p in boxes]
-            crop_s = perf_counter() - start
-            line_paths = []
-            for index, crop in enumerate(crops):
-                line_path = line_dir / f"{index:03d}.png"
-                Image.fromarray(crop).save(line_path)
-                line_paths.append(str(line_path))
-            # Every pipeline reads the same line crops, batch by batch.
-            texts = {pipeline: [] for pipeline in pipelines}
-            confidences = {pipeline: [] for pipeline in pipelines}
-            rec_s = {pipeline: 0. for pipeline in pipelines}
-            for offset in range(0, len(crops), args.batch_size):
-                for pipeline, recognizer in recognizers.items():
-                    start = perf_counter()
-                    predictions = [payload(p) for p in recognizer.predict(
-                        line_paths[offset:offset + args.batch_size], batch_size=args.batch_size)]
-                    rec_s[pipeline] += perf_counter() - start
-                    texts[pipeline].extend(p["rec_text"] for p in predictions)
-                    confidences[pipeline].extend(clean_confidence(p["rec_score"]) for p in predictions)
-                start = perf_counter()
-                viet_texts, probabilities = vietocr.predict_batch(
-                    [Image.fromarray(c) for c in crops[offset:offset + args.batch_size]],
-                    return_prob=True)
-                rec_s[viet_pipeline] += perf_counter() - start
-                texts[viet_pipeline].extend(viet_texts)
-                confidences[viet_pipeline].extend(clean_confidence(p) for p in probabilities)
-            if any(len(texts[pipeline]) != len(boxes) for pipeline in pipelines):
-                raise ValueError("Recognizer outputs do not match shared detected regions")
+            inference = engine.infer(rgb, detection_input=str(crop_path),
+                                     line_dir=output / "lines" / image_id)
             for pipeline in pipelines:
-                lines = [dict(reading_order=index, polygon=box.tolist(), crop=line_paths[index],
-                              detection_confidence=scores[tuple(box.ravel())],
-                              text=texts[pipeline][index], confidence=confidences[pipeline][index])
-                         for index, box in enumerate(boxes)]
-                row = output_row(image_id, pipeline, sample["image_type"], lines, detection_s,
-                                 crop_s, rec_s[pipeline], reference)
+                lines = inference["lines"][pipeline]
+                row = output_row(image_id, pipeline, sample["image_type"], lines, inference["detection_s"],
+                                 inference["shared_crop_s"], inference["recognition_s"][pipeline], reference)
                 metrics.append(row)
                 records.append(dict(image_id=image_id, pipeline=pipeline, text=row["text"], lines=lines))
             # Checkpoint raw predictions and metrics after each complete image.
