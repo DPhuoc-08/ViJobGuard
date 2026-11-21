@@ -14,7 +14,8 @@ không chọn "epoch tốt nhất" theo fold giữ lại (chọn theo kết qu�
     <out_dir>/model/                          trọng số (nếu save_model); `checkpoints/` bị .gitignore, không commit
     preds/<model_id>/oof.csv                  xác suất fold giữ lại, định dạng #112 (chỉ có tin của fold này)
     preds/<model_id>/oof_page.csv, oof_post.csv   nếu `formats` có page/post (kế hoạch v4, ghi ngay lúc chạy CV)
-    reports/progress2/figures/H6_phobert_loss.png (+ .md)   đường loss train và fold giữ lại
+    reports/progress2/figures/H6_phobert_loss.png (+ .md)   đường loss train và fold giữ lại (model_id khác phobert_f0 thì
+                                              thêm hậu tố `_<model_id>` để không ghi đè hình của fold 0; phần `## Nhận xét` viết tay được giữ)
     reports/progress1/results.csv             một dòng che_do=cv (tắt bằng log_results=false hoặc --no-log)
 """
 from __future__ import annotations
@@ -38,6 +39,15 @@ ROOT = Path(__file__).resolve().parents[2]
 KIND_OF_FORMAT = {fmt: kind for kind, fmt in FORMAT_OF.items()}    # structured → oof, page → oof_page, post → oof_post
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
 FIGURE_NAME = "H6_phobert_loss.png"
+DEFAULT_MODEL_ID = "phobert_f0"
+N_BOOT = 2000
+NOTES_HEADING = "## Nhận xét"
+
+
+def figure_name(model_id: str) -> str:
+    """Tên hình H6: fold 0 mặc định giữ tên cũ; model_id khác có hậu tố riêng để chạy fold khác không ghi đè."""
+    return FIGURE_NAME if model_id == DEFAULT_MODEL_ID else FIGURE_NAME.replace(".png", f"_{model_id}.png")
+
 
 
 @dataclass
@@ -71,9 +81,13 @@ class Config:
 
 
 def load_config(path: str | Path, **overrides) -> Config:
-    """Đọc JSON thành Config; khóa lạ báo lỗi (gõ sai tên không bị bỏ qua). overrides (khác None) ghi đè."""
+    """Đọc JSON thành Config; khóa lạ báo lỗi (gõ sai tên không bị bỏ qua). overrides (khác None) ghi đè.
+    Đổi model_id mà không đặt out_dir thì out_dir = checkpoints/<model_id>, để chạy fold khác không ghi đè fold 0."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return make_config({**raw, **{k: v for k, v in overrides.items() if v is not None}})
+    over = {k: v for k, v in overrides.items() if v is not None}
+    if "model_id" in over and "out_dir" not in over:
+        over["out_dir"] = f"checkpoints/{over['model_id']}"
+    return make_config({**raw, **over})
 
 
 def make_config(raw: dict) -> Config:
@@ -162,13 +176,44 @@ def epoch_table_md(log_history: list[dict], fold: int) -> str:
     return "\n".join([f"| Epoch | Loss fold {fold} | Macro F1 fold {fold} |", "|---|---|---|", *rows])
 
 
-def result_fields(cfg: Config, report: dict, data_version: str) -> dict:
-    """Các cột của dòng results.csv (che_do=cv). KTC bootstrap để trong ghi_chu: chỉ mang tính tham khảo."""
+def write_epoch_md(path: Path, table: str) -> None:
+    """Ghi bảng theo epoch, giữ nguyên phần `## Nhận xét` viết tay nếu file đã có (chạy lại không làm mất nhận xét)."""
+    notes = ""
+    if path.exists():
+        old = path.read_text(encoding="utf-8")
+        if NOTES_HEADING in old:
+            notes = "\n" + old[old.index(NOTES_HEADING):].rstrip() + "\n"
+    path.write_text(table + "\n" + notes, encoding="utf-8")
+
+
+def cluster_bootstrap_ci(y_true, y_pred, clusters, n: int = N_BOOT, seed: int = 42, alpha: float = 0.05):
+    """KTC percentile của Macro F1, lấy mẫu lại theo CỤM (cluster_id) chứ không theo tin: tin gần trùng nằm cùng cụm
+    (và cùng fold) nên lấy mẫu theo tin làm khoảng hẹp hơn thực tế. Cách tính giống src/eval/compare.py."""
+    from src.eval.evaluate import K, _encode_pair, _f1_from_confusion
+
+    t, p = _encode_pair(y_true, y_pred)
+    codes, inverse = np.unique(np.asarray(clusters), return_inverse=True)
+    per_cluster = np.bincount(inverse * K * K + t * K + p, minlength=len(codes) * K * K).reshape(-1, K, K)
+    idx = np.random.default_rng(seed).integers(0, len(codes), size=(n, len(codes)))
+    scores = _f1_from_confusion(per_cluster[idx].sum(axis=1)).mean(axis=1)
+    lo, hi = np.quantile(scores, [alpha / 2, 1 - alpha / 2])
+    return float(lo), float(hi), len(codes)
+
+
+def result_fields(cfg: Config, report: dict, data_version: str, cluster_ci: tuple | None = None) -> dict:
+    """Các cột của dòng results.csv (che_do=cv). cluster_ci = (thấp, cao, số cụm) từ cluster_bootstrap_ci thì điền ktc95
+    (KTC theo cụm); không có thì ktc95 để trống và ghi_chu giữ KTC theo tin làm tham khảo."""
+    if cluster_ci:
+        lo, hi, n_cl = cluster_ci
+        ci_note = f"KTC 95% bootstrap theo cụm {lo:.4f}-{hi:.4f} ({n_cl} cụm, {N_BOOT} lần, seed 42)"
+    else:
+        ci_note = (f"KTC 95% bootstrap theo tin {report['ci_low']:.4f}-{report['ci_high']:.4f} "
+                   f"(tham khảo, chưa tính cụm)")
     note = (f"fold {cfg.fold} giữ lại, train 4 fold còn lại; lr {cfg.lr:g}, {cfg.epochs} epoch, batch {cfg.batch_size}, "
-            f"max_len {cfg.max_len}, seed {cfg.seed}; KTC 95% bootstrap theo tin {report['ci_low']:.4f}-{report['ci_high']:.4f} "
-            f"(tham khảo, chưa tính cụm); n={report['n_samples']}")
+            f"max_len {cfg.max_len}, seed {cfg.seed}; {ci_note}; n={report['n_samples']}")
     return dict(nguoi=cfg.nguoi, ma=cfg.ma, mo_ta=cfg.mo_ta, gia_thuyet=cfg.gia_thuyet, phien_ban_du_lieu=data_version,
                 che_do="cv", macro_f1=f"{report['macro_f1']:.4f}",
+                **({"ktc95": f"{cluster_ci[0]:.4f}-{cluster_ci[1]:.4f}"} if cluster_ci else {}),
                 **{f"f1_{label}": f"{report[f'f1_{label}']:.4f}" for label in LABELS}, ghi_chu=note)
 
 
@@ -253,7 +298,10 @@ def run(cfg: Config) -> dict:
 
     report = evaluate(held["label"].to_numpy(), labels_from_proba(probas["structured"]))
     history = trainer.state.log_history
+    cluster_ci = (cluster_bootstrap_ci(held["label"].to_numpy(), labels_from_proba(probas["structured"]),
+                                       held["cluster_id"].to_numpy()) if "cluster_id" in held else None)
     metrics = {"fold": cfg.fold, "macro_f1": report["macro_f1"], "ci": [report["ci_low"], report["ci_high"]],
+               "ci_cluster": list(cluster_ci[:2]) if cluster_ci else None,
                **{f"f1_{label}": report[f"f1_{label}"] for label in LABELS}, "n_samples": report["n_samples"],
                "fp16": use_fp16, "data_version": VERSION}
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
@@ -262,15 +310,15 @@ def run(cfg: Config) -> dict:
 
     from src.viz.style import save_fig
     fig_dir = Path(cfg.figures_dir) if cfg.figures_dir else FIGURES_DIR
-    fig_path = save_fig(plot_loss(history, cfg.fold), FIGURE_NAME, figures_dir=fig_dir, close=True)
-    fig_path.with_suffix(".md").write_text(epoch_table_md(history, cfg.fold) + "\n", encoding="utf-8")
+    fig_path = save_fig(plot_loss(history, cfg.fold), figure_name(cfg.model_id), figures_dir=fig_dir, close=True)
+    write_epoch_md(fig_path.with_suffix(".md"), epoch_table_md(history, cfg.fold))
     print(f"saved {fig_path}", flush=True)
 
     if cfg.save_model:
         trainer.save_model(str(out_dir / "model"))
         get_tokenizer().save_pretrained(str(out_dir / "model"))
     if cfg.log_results:
-        print("results.csv:", append_result(None, **result_fields(cfg, report, VERSION)), flush=True)
+        print("results.csv:", append_result(None, **result_fields(cfg, report, VERSION, cluster_ci)), flush=True)
     print(f"fold {cfg.fold}: Macro F1 = {report['macro_f1']:.4f}", flush=True)
     return metrics
 
@@ -285,6 +333,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--segmented-dir", dest="segmented_dir", default=None)
     ap.add_argument("--no-log", action="store_true", help="do not append to results.csv")
     args = ap.parse_args(argv)
+    cfg_fold = json.loads(args.config.read_text(encoding="utf-8")).get("fold", 0)
+    if args.fold is not None and args.fold != cfg_fold and not args.no_log:
+        ap.error("--fold khác fold trong config thì thêm --no-log (dòng results.csv mang mã `ma` của config; "
+                 "mỗi lần chạy mới phải đăng ký registry trước)")
     cfg = load_config(args.config, fold=args.fold, model_id=args.model_id, out_dir=args.out_dir,
                       splits_dir=args.splits_dir, segmented_dir=args.segmented_dir,
                       log_results=False if args.no_log else None)
