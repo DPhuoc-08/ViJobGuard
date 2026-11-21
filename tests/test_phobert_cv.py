@@ -354,3 +354,22 @@ def test_kaggle_script_gpu_line_check():
     assert s.gpu_line_ok("n_gpu=2, effective batch 32, fp16=True", 16) is False
     assert s.gpu_line_ok("n_gpu=1, effective batch 8, fp16=True", 16) is False
     assert s.gpu_line_ok("something else", 16) is None
+
+
+def test_kaggle_script_finds_texts_missing_from_the_segmentation_cache(tmp_path, monkeypatch):
+    """Cache thiếu dạng page/post thì báo thiếu trước khi chạy GPU; đủ cache thì không thiếu gì."""
+    import json
+
+    from src.prep import segment
+    s = _script()
+    monkeypatch.setattr(segment, "CACHE_DIR", segment.CACHE_DIR)          # trả lại sau test
+    monkeypatch.setattr("src.data.text.build_texts", lambda df, fmt, sep: df["recruitment_id"] + "-" + fmt)
+    train = _train(4)
+    assert len(s.uncached_texts(train, ["structured"], tmp_path)) == 4
+    for fmt in ("structured", "page"):                                      # ghi cache của hai dạng, thiếu "post"
+        for text in train["recruitment_id"] + "-" + fmt:
+            p = segment.cache_path(segment.protect_sep(text))
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps([]), encoding="utf-8")
+    assert s.uncached_texts(train, ["structured", "page"], tmp_path) == []
+    assert len(s.uncached_texts(train, ["structured", "page", "post"], tmp_path)) == 4

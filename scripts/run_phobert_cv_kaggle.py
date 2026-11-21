@@ -10,6 +10,8 @@ nên chạy lại sau khi phiên bị ngắt thì tiếp tục từ fold dở. �
     preds/<model_id>_f<k>/{oof,oof_page,oof_post}.csv    rồi `python -m src.models.phobert_cv` gộp thành preds/<model_id>/
     checkpoints/<model_id>_f<k>/{metrics.json,train_log.json}      bị .gitignore, không commit
 Mỗi lần chạy phải in `n_gpu=1, effective batch 16`; khác thì dừng (2 T4 làm batch hiệu dụng 32, xem train_phobert.single_gpu).
+Trước khi tốn GPU, script kiểm cache tách từ có đủ văn bản của train ở mọi dạng đầu vào trong `formats` hay chưa (Kaggle không có
+Java nên không tách thêm được; lần chạy đầu của #124 hỏng ở bước dự đoán dạng `page` vì thiếu cache); thiếu thì dừng, `--skip-cache-check` để bỏ qua.
 Không ghi results.csv (--no-log); dòng results do `phobert_cv --log` ghi sau khi gộp đủ 5 fold.
 """
 from __future__ import annotations
@@ -43,6 +45,20 @@ def gpu_line_ok(line: str, batch_size: int) -> bool | None:
     return int(m.group(1)) == 1 and int(m.group(2)) == batch_size
 
 
+def uncached_texts(train, formats, cache_dir) -> list[str]:
+    """Văn bản (đã che `</s>`) của `train` ở các dạng `formats` mà cache tách từ ở `cache_dir` chưa có. Không cần Java hay torch."""
+    from src.data.clean import normalize_p0
+    from src.data.text import build_texts
+    from src.prep import segment
+
+    segment.CACHE_DIR = Path(cache_dir)
+    missing = []
+    for fmt in formats:
+        texts = build_texts(train, fmt, sep=segment.SEP).map(normalize_p0).map(segment.protect_sep)
+        missing += [t for t in dict.fromkeys(texts) if not segment.cache_path(t).exists()]
+    return list(dict.fromkeys(missing))
+
+
 def run_fold(config: str, fold: int, model_id: str, batch_size: int, splits_dir, segmented_dir) -> None:
     cmd = build_command(config, fold, model_id, splits_dir, segmented_dir)
     print(f"\n=== {model_id} fold {fold}: {' '.join(cmd)}", flush=True)
@@ -72,7 +88,20 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--folds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     ap.add_argument("--splits-dir", default=None, help="Kaggle: /kaggle/input/datasets/trndykhng/vijobguard-v2-data")
     ap.add_argument("--segmented-dir", default=None, help="Kaggle: /kaggle/input/datasets/trndykhng/vijobguard-segmented")
+    ap.add_argument("--skip-cache-check", action="store_true", help="do not check the segmentation cache before running")
     args = ap.parse_args(argv)
+
+    if not args.skip_cache_check:
+        from src.data.split import load_data
+        from src.prep import segment
+
+        train = load_data("train", splits_dir=args.splits_dir)
+        formats = sorted({f for c in args.configs for f in load_config(ROOT / c).formats})
+        missing = uncached_texts(train, formats, args.segmented_dir or segment.CACHE_DIR)
+        if missing:
+            raise SystemExit(f"{len(missing)} train texts (formats {formats}) are missing from the segmentation cache "
+                             f"{args.segmented_dir or segment.CACHE_DIR}; segment them locally (needs Java) and add them to the cache dataset")
+        print(f"segmentation cache covers all train texts for formats {formats}", flush=True)
 
     for config in args.configs:
         cfg = load_config(ROOT / config)
