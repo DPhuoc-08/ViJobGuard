@@ -1,0 +1,12 @@
+# App (#115). Cố định phiên bản: scikit-learn phải trùng bản đã dùng khi xuất model.joblib
+# (meta.json, sklearn_version), nếu không joblib.load có thể lỗi hoặc cho kết quả khác.
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+gradio==6.32.0
+huggingface_hub==2.4.0
+scikit-learn==1.9.1
+numpy==2.5.4
+pandas==3.1.0
+joblib==1.6.0
+# Chỉ để chạy tests/test_app.py
+httpx==0.28.1

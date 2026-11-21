@@ -56,21 +56,7 @@ liệu có nhãn khía cạnh và câu giải thích. Kappa trung bình của nh
 giá cuối được báo cáo là 0,60; đây là kết quả của ViReCAX, không phải mức đồng thuận
 trên bộ ảnh mở rộng.
 
-Với ảnh thật, nhóm mở từng tin công khai trong trình duyệt và chụp màn hình trên máy
-tính, ghi URL nguồn và thời điểm chụp có múi giờ. 30 ảnh đầu chụp ngày 10/11/2026 (23 trang web chụp bằng trình duyệt, 7 bài Facebook chụp màn hình máy tính); 270 ảnh
-bổ sung được chụp bằng trình duyệt Firefox điều khiển tự động: lấy liên kết tin từ
-trang danh sách, mở từng tin rồi chụp đúng khung đang hiển thị, sau đó xem lại từng
-ảnh và loại tin trùng, trang bắt đăng nhập, bài không phải tin tuyển dụng hoặc ảnh
-lộ phần bình luận. Hai trang có xác minh chống bot được bỏ qua. Bản HTML lưu lúc chụp có cho 18 ảnh cũ và toàn bộ 270 ảnh mới;
-5 ảnh website cũ (real_014, real_020, real_024, real_029, real_030) không có HTML; bài Facebook có liên kết ghi trong
-`links.txt`. Ngày đăng và ngày chụp lưu riêng, không dùng ngày tải thay cho ngày
-chụp. Mỗi ảnh có mã `real_001`–`real_300`, SHA-256 và record JSON khớp với
-`real_meta.csv`; công cụ kiểm tra bảo đảm đủ 300 mã liên tục và không có URL nguồn
-trùng; metadata còn ghi nền, mô tả kiểu chữ, emoji và dấu hiệu chữ che giấu. Nhóm
-chuẩn bị bản che thông tin cá nhân riêng cho ảnh dùng trong báo cáo. Văn bản tham chiếu được chép với AI hỗ trợ và phải được người rà lại theo ảnh:
-giữ hoa/thường, dấu câu, xuống dòng, bỏ emoji, dùng `[?]` cho chỗ không đọc chắc;
-không suy ra nhãn CLEAN, WARNING hay SEEDING chỉ từ việc chép chữ.
-Phần đánh giá OCR trình bày ở báo cáo tiến độ 2.
+Với ảnh thật, nhóm thu thập ảnh chụp màn hình của các tin tuyển dụng công khai trên Facebook và các trang web tuyển dụng, kết hợp chụp thủ công với script điều khiển trình duyệt do các thành viên nhóm xây dựng. Script tự động mở từng tin và chụp màn hình; mỗi ảnh được ghi URL nguồn cùng thời điểm chụp. Sau đó, nhóm loại tin trùng, trang bắt đăng nhập, bài không phải tin tuyển dụng và ảnh lộ phần bình luận. Nhóm không dùng API thu thập của nền tảng hay khảo sát cho phần ảnh.
 
 Với ảnh dựng, script lấy 100 tin từ test v2 qua loader chung; script chỉ đọc hai cột
 `recruitment_id` và `text_base`, không dùng cột nhãn. Pillow dựng ba mẫu giao diện,
@@ -80,12 +66,7 @@ seed để tái lập. Ghép đáp án các trang phải khớp toàn bộ `text
 
 Văn bản và metadata dạng bảng lưu CSV UTF-8; đáp án từng ảnh là TXT UTF-8 chuẩn NFC;
 ảnh gốc gồm JPEG/PNG, ảnh dựng là PNG. Manifest, cấu hình và record nguồn lưu JSON,
-kèm checksum để kiểm tra toàn vẹn. Công cụ gồm Python, pandas, Pillow, trình
-duyệt/công cụ chụp màn hình, Selenium điều khiển Firefox, các script kiểm tra nguồn
-và SHA-256; không sử dụng API thu thập của nền tảng hoặc khảo sát mới cho phần mở
-rộng ảnh. Trình duyệt tự động chỉ được dùng để mở và chụp các tin công khai làm ảnh;
-HTML lưu kèm là bằng chứng nguồn, không phải một kho văn bản tin được thu thập để
-huấn luyện.
+kèm checksum để kiểm tra toàn vẹn. Công cụ gồm Python, pandas, Pillow, Selenium điều khiển trình duyệt và các script kiểm tra dữ liệu, nguồn ảnh, SHA-256.
 
 ## 3.5.2 EDA ảnh
 
@@ -112,8 +93,7 @@ khoảng độ phân giải và tỷ lệ nền tối. Các con số lấy từ 
 | Định dạng | 20 JPEG, 280 PNG | 141 PNG | 141 PNG |
 
 Trung vị độ nét giảm từ 3.816,8 ở ảnh dựng sạch xuống 768,6 ở ảnh nhiễu, trong khi
-ảnh thật đạt 3.076,6; 270 ảnh thật mới chụp bằng trình duyệt nét hơn 30 ảnh đầu
-(trung vị 3.121 so với 1.594). Ảnh nhiễu vì thế khắt khe hơn bộ ảnh thật về độ nét.
+ảnh thật đạt 3.076,6. Ảnh nhiễu vì thế khắt khe hơn bộ ảnh thật về độ nét.
 Ảnh thật gần như toàn nền sáng (7/300 ảnh nền tối, đều là bài Facebook chế độ tối),
 còn 47,5% trang ảnh dựng nền tối; khi phân tích OCR cần tách theo nền và nguồn ảnh,
 không quy toàn bộ chênh lệch cho bộ nhận dạng.
@@ -123,8 +103,7 @@ không quy toàn bộ chênh lệch cho bộ nhận dạng.
 
 H11 cho thấy ảnh dựng có hai cụm nền sáng/tối còn ảnh thật tập trung ở nền sáng, và
 độ nét phân tách ba nhóm rõ hơn; 52/141 ảnh nhiễu (36,9%) có độ nét thấp hơn ảnh
-thật mờ nhất (579). Ảnh thật mới là ảnh chụp trình duyệt máy tính rộng 1.280 px, cao
-tới 1.600 px (264/300 ảnh dọc), có trung vị 2,05 megapixel, gấp khoảng ba lần ảnh
+thật mờ nhất (579). Ảnh thật có 264/300 ảnh dọc và trung vị 2,05 megapixel, gấp khoảng ba lần ảnh
 dựng; mọi ảnh thật đều chụp trên máy tính nên chưa đại diện cho ảnh chụp từ điện
 thoại.
 
