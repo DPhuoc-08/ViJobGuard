@@ -35,6 +35,35 @@ Lệnh kiểm đủ ID, dấu duyệt, thời điểm rà, SHA-256 của ảnh v
 
 `real_references_reviewed/originals/` là đầu vào văn bản cho preflight; ảnh vẫn lấy từ bộ ảnh đã chốt. Sau đó bàn giao bộ đã rà để reviewer duyệt #46, cập nhật `TRANSCRIPTS.md` và manifest tổng trên Drive. Không chạy CER chỉ vì nhập file thành công.
 
+### Kiểm và gộp 3 gói bàn giao theo quyết định D3 (#46, #118, #119)
+
+Theo quyết định D3, 270 bản chép mới được chia thành 3 gói bàn giao (`Dat`: `real_031`–`real_120`, `Khang`: `real_121`–`real_210`, `Phuc`: `real_211`–`real_300`), mỗi gói gồm `review_<ten>.csv` và các file `real_XXX.txt` (trong `.zip` hoặc thư mục đã giải nén).
+
+Kiểm riêng từng gói bàn giao khi nhận:
+
+```bash
+python -m src.ocr.reference_merge \
+  --verify-part Dat=data/ocr_pairs/handoffs/reviewed_dat.zip \
+  --images data/ocr_pairs/real/originals \
+  --candidates-zip data/ocr_pairs/review_candidates_20261115.zip \
+  --report-out data/ocr_pairs/handoffs/verify_dat.json
+```
+
+Sau khi cả 3 gói đều hợp lệ, gộp cùng 30 bản gốc (`real_001`–`real_030`, sao nguyên byte) vào thư mục tham chiếu mới:
+
+```bash
+python -m src.ocr.reference_merge --merge \
+  --base-refs data/ocr_pairs/real_v1/originals \
+  --images data/ocr_pairs/real/originals \
+  --part Dat=data/ocr_pairs/handoffs/reviewed_dat.zip \
+  --part Khang=data/ocr_pairs/handoffs/reviewed_khang.zip \
+  --part Phuc=data/ocr_pairs/handoffs/reviewed_phuc.zip \
+  --candidates-zip data/ocr_pairs/review_candidates_20261115.zip \
+  --out data/ocr_pairs/real_references_d3_merged
+```
+
+Lệnh gộp kiểm tra cột CSV, khoảng ID từng người, dấu thời gian ISO-8601 có múi giờ, UTF-8 NFC không BOM và SHA-256 khớp cả văn bản lẫn ảnh gốc trước khi ghi `originals/`, `TRANSCRIPTS_SHA256SUMS` và `REFERENCE_PROVENANCE.json` (chỉ lưu hash và số đếm, không lưu nội dung văn bản).
+
 ## Lượt đánh giá cuối
 
 1. Đủ 300 tham chiếu đã duyệt ở #46; giữ bản 30 ảnh và lượt B7 cũ.
