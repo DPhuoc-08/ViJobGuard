@@ -15,11 +15,11 @@ B9 (#21): `python -m src.models.b9_dedup_f1 --nguoi <tên> --gia-thuyet "..."` f
 
 ```bash
 python -m src.models.train_phobert --config configs/phobert_fold0.json          # H6: huấn luyện fold 1-4, đánh giá fold 0
-python -m src.models.train_phobert --config configs/phobert_fold0.json --fold 2 --model-id phobert_f2 --no-log
+python -m src.models.train_phobert --config configs/phobert_fold0.json --fold 2 --model-id phobert_f2 --no-log   # fold khác: bắt buộc --no-log; out_dir tự thành checkpoints/phobert_f2
 ```
 Mọi tham số ở file JSON (`Config` trong `train_phobert.py`); mặc định theo #31: lr 2e-5, 3 epoch, `max_len` 256, batch 16, seed 42, fp16 (tự tắt nếu không có GPU). Script chỉ đọc `train.csv`, **không đọc val và test**; số epoch cố định, không chọn epoch tốt nhất theo fold giữ lại.
-Đầu ra: `preds/<model_id>/oof.csv` (chỉ tin của fold này; `formats` có `page`, `post` thì thêm `oof_page.csv`, `oof_post.csv` cho #124), `reports/progress2/figures/H6_phobert_loss.png` + `.md` (bảng theo epoch), một dòng `che_do=cv` ở `results.csv` (tắt bằng `--no-log`), và `checkpoints/phobert_f0/` (metrics, log, trọng số; bị `.gitignore`, **không commit**).
-Vì file `oof.csv` chỉ có một fold, `python -m src.eval.preds <model_id>` báo thiếu id: bình thường, chỉ hợp lệ khi đủ 5 fold (#124).
+Đầu ra: `preds/<model_id>/oof.csv` (chỉ tin của fold này; `formats` có `page`, `post` thì thêm `oof_page.csv`, `oof_post.csv` cho #124; thư mục `preds/*_f<k>/` bị `.gitignore`, không commit), `reports/progress2/figures/H6_phobert_loss.png` + `.md` (bảng theo epoch; `model_id` khác `phobert_f0` thì thêm hậu tố `_<model_id>`; phần `## Nhận xét` viết tay được giữ khi chạy lại), một dòng `che_do=cv` ở `results.csv` (điền `ktc95` bằng KTC bootstrap theo cụm; tắt bằng `--no-log`), và `checkpoints/<model_id>/` (metrics, log, trọng số; bị `.gitignore`, **không commit**).
+File `oof.csv` của một fold chỉ có tin của fold đó nên không qua `python -m src.eval.preds` (cần đủ 8.437 tin): vì vậy không commit. Muốn có `preds/<id>/oof.csv` hợp lệ, đặt `model_id` mỗi fold là `<id>_f<k>` rồi gộp 5 fold bằng `python -m src.models.phobert_cv --models <id>` (#124); số Macro F1 của một fold nằm ở `checkpoints/<model_id>/metrics.json` và `results.csv`.
 
 **Kaggle** (GPU T4/P100, bật Internet để tải `vinai/phobert-base`):
 1. Dataset **private** `vijobguard-data` chứa `train.csv`, `val.csv`, `test.csv`, `removed.csv`, `MD5SUMS` của `data/splits/v2/`; dataset **private** thứ hai chứa thư mục `data/segmented/` (cache tách từ, khóa theo md5 nên dùng chung; có cache thì không cần Java).
@@ -31,5 +31,5 @@ Vì file `oof.csv` chỉ có một fold, `python -m src.eval.preds <model_id>` b
        --out-dir /kaggle/working/phobert_f0
    ```
    (`--segmented-dir` chỉ đọc; tin chưa có trong cache sẽ cần Java + `vncorenlp/`.)
-4. Tải `metrics.json`, `train_log.json`, `H6_phobert_loss.png`, dòng `results.csv`, `preds/phobert_f0/oof.csv` và thư mục `model/` về Drive. Không đưa dữ liệu hay trọng số lên GitHub.
+4. Tải `metrics.json`, `train_log.json`, `H6_phobert_loss.png`, dòng `results.csv`, `preds/phobert_f0/oof.csv` (chỉ giữ ở Drive) và thư mục `model/` về Drive. Không đưa dữ liệu hay trọng số lên GitHub.
 Chạy thử nhanh (không dùng làm số liệu): thêm `"debug_rows": 24, "log_results": false` vào cấu hình.

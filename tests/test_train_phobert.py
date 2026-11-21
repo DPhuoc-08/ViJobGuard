@@ -163,3 +163,57 @@ def test_fold_predictions_follow_pred_format(tmp_path):
     df = read_preds("phobert_f0", "oof", preds_dir=tmp_path)
     assert list(df["fold"]) == [0, 0, 0]
     assert set(tp.KIND_OF_FORMAT.values()) == {"oof", "oof_page", "oof_post"}
+
+
+def test_cluster_bootstrap_ci_is_reproducible_and_wider_than_per_post():
+    from src.eval.evaluate import bootstrap_ci, macro_f1
+    rng = np.random.default_rng(0)
+    clusters = np.repeat(np.arange(60), 5)                     # 60 cụm, mỗi cụm 5 tin cùng nhãn và cùng dự đoán
+    base = rng.choice(["clean", "warning", "seeding"], 60)
+    y = np.repeat(base, 5)
+    pred = np.repeat(np.where(rng.random(60) < 0.7, base, "clean"), 5)
+    lo, hi, n_cl = tp.cluster_bootstrap_ci(y, pred, clusters, n=300)
+    assert n_cl == 60 and (lo, hi, n_cl) == tp.cluster_bootstrap_ci(y, pred, clusters, n=300)
+    assert lo <= macro_f1(y, pred) <= hi
+    plo, phi = bootstrap_ci(y, pred, n=300)
+    assert hi - lo > phi - plo                                 # tin cùng cụm lặp lại nên khoảng theo cụm rộng hơn
+
+
+def test_result_row_fills_ktc95_from_cluster_ci(tmp_path):
+    results = tmp_path / "results.csv"
+    results.write_text("ngay,nguoi,ma,mo_ta,gia_thuyet,phien_ban_du_lieu,che_do,macro_f1,ktc95,delta_f1_p0,"
+                       "f1_clean,f1_warning,f1_seeding,ghi_chu\n", encoding="utf-8")
+    report, _ = _report()
+    row = append_result(None, path=results, **tp.result_fields(_cfg(), report, "v2", (0.6706, 0.7230, 1466)))
+    assert row["ktc95"] == "0.6706-0.7230" and "theo cụm" in row["ghi_chu"] and "1466 cụm" in row["ghi_chu"]
+
+
+def test_other_model_id_gets_own_out_dir_and_figure(tmp_path):
+    cfg_file = tmp_path / "c.json"
+    cfg_file.write_text(json.dumps({"model_id": "phobert_f0", "out_dir": "checkpoints/phobert_f0",
+                                    "log_results": False}), encoding="utf-8")
+    cfg = tp.load_config(cfg_file, fold=2, model_id="phobert_f2")
+    assert cfg.out_dir == "checkpoints/phobert_f2"
+    assert tp.load_config(cfg_file, out_dir="x").out_dir == "x"
+    assert tp.figure_name("phobert_f0") == "H6_phobert_loss.png"
+    assert tp.figure_name("phobert_f2") == "H6_phobert_loss_phobert_f2.png"
+
+
+def test_epoch_md_keeps_handwritten_notes(tmp_path):
+    f = tmp_path / "H6.md"
+    f.write_text("old table\n\n## Nhận xét\n\nviết tay\n", encoding="utf-8")
+    tp.write_epoch_md(f, "new table")
+    out = f.read_text(encoding="utf-8")
+    assert out.startswith("new table\n") and "viết tay" in out and "old table" not in out
+    fresh = tmp_path / "x.md"
+    tp.write_epoch_md(fresh, "t")
+    assert fresh.read_text(encoding="utf-8") == "t\n"
+
+
+def test_fold_files_are_gitignored_but_merged_ones_are_not():
+    import subprocess
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    def ignored(p):
+        return subprocess.run(["git", "check-ignore", "-q", p], cwd=root).returncode == 0
+    assert ignored("preds/phobert_lr2e5_f3/oof.csv") and not ignored("preds/phobert_lr2e5/oof.csv")
