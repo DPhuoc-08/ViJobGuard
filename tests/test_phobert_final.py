@@ -78,17 +78,21 @@ def _setup(tmp_path, monkeypatch, modes=("perfect", "perfect", "clean")):
     return val, preds_dir, ck, results
 
 
-def test_summarize_writes_representative_preds_b19_and_logs_only_with_flag(tmp_path, monkeypatch):
+def test_summarize_writes_ensemble_val_preds_b19_and_logs_only_with_flag(tmp_path, monkeypatch):
     _, preds_dir, ck, results = _setup(tmp_path, monkeypatch)
     out = pf.summarize(pf.DEFAULT_SEEDS, False, "Khang", "M3v", None, preds_dir, ck, tmp_path / "fig", results)
     assert out["summary"]["macro_f1"] == pytest.approx((1 + 1 + out["scores"][44]["macro_f1"]) / 3)
-    assert (preds_dir / "phobert" / "val.csv").read_text() == (preds_dir / "phobert_s42" / "val.csv").read_text()
+    ens_df = pd.read_csv(preds_dir / "phobert" / "val.csv")
+    seeds_df = [pd.read_csv(preds_dir / pf.seed_id(s) / "val.csv") for s in pf.DEFAULT_SEEDS]
+    mean = sum(d[list(pf.PROB_COLS)].to_numpy() for d in seeds_df) / 3
+    assert np.allclose(ens_df[list(pf.PROB_COLS)].to_numpy(), mean, atol=1e-5)
+    assert out["ens"]["macro_f1"] == pytest.approx(1.0)
     md = (tmp_path / "fig" / pf.B19_FINAL_NAME).read_text(encoding="utf-8")
     assert "0.6548" in md and "ab" * 32 in md and "Hiệp" in md
     assert results.read_text(encoding="utf-8").count("M3v") == 0
     pf.summarize(pf.DEFAULT_SEEDS, True, "Khang", "M3v", None, preds_dir, ck, tmp_path / "fig", results)
     last = results.read_text(encoding="utf-8").splitlines()[-1]
-    assert ",M3v," in last and ",val," in last
+    assert ",M3v," in last and ",val," in last and "ensemble" in last
 
 
 def test_summarize_stops_when_metrics_json_disagrees_with_val_csv(tmp_path, monkeypatch):
@@ -128,8 +132,10 @@ def test_summarize_reports_paired_vs_b8_and_ktc_caveats(tmp_path, monkeypatch):
     assert set(out["paired"]) == set(pf.DEFAULT_SEEDS) and out["paired"][42]["delta"] > 0
     md = (tmp_path / "fig" / pf.B19_FINAL_NAME).read_text(encoding="utf-8")
     assert "paired bootstrap" in md and "sau khi đã có số val" in md and "biên của lưới" in md
-    last = results.read_text(encoding="utf-8").splitlines()[-1]
-    assert "ktc95 KHÔNG phải của trung bình" in last and "ktc95 của seed 42" in last
+    assert "Ensemble ba seed" in md and "Hiệp" in md and "Không dùng KTC của riêng một seed" in md
+    mean_row, ens_row = results.read_text(encoding="utf-8").splitlines()[-2:]
+    assert ",n/a," in mean_row and "std giữa seed" in mean_row
+    assert "KTC 95% bootstrap theo tin của ensemble" in ens_row and "delta vs B8" in ens_row
 
 
 def test_publish_oof_puts_all_oof_files_next_to_val_in_one_model_dir(tmp_path):

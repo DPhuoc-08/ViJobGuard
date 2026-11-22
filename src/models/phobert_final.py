@@ -34,7 +34,7 @@ RESULTS_CSV = ROOT / "reports" / "progress1" / "results.csv"
 B19_FINAL_NAME = "B19_phobert_final.md"
 WEIGHTS_FILE = "model.safetensors"
 DEFAULT_SEEDS = (42, 43, 44)
-REPRESENTATIVE_SEED = 42                # seed đại diện cho preds/phobert/val.csv và KTC bootstrap (B18)
+REPRESENTATIVE_SEED = 42                # seed đại diện cũ (val.csv chính thức nay là ensemble ba seed)
 FINAL_ID = "phobert"
 BASELINE_ID = "b8_lr"                   # hệ gốc cho kiểm định có cặp trên val
 CV_CONFIG_ID = "phobert_lr3e5"         # cấu hình chọn bằng CV (M3), nguồn của preds/phobert/oof*.csv
@@ -93,6 +93,28 @@ def paired_vs_baseline(val: pd.DataFrame, seeds, preds_dir: Path = PREDS_DIR, ba
             for s in seeds}
 
 
+def ensemble_probs(seeds, expected_ids, preds_dir: Path = PREDS_DIR) -> pd.DataFrame:
+    """Trung bình xác suất của các seed trên val (cách Hiệp chốt ở #124, sau khi có số val); cột recruitment_id + p_*."""
+    dfs = [read_preds(seed_id(s), "val", expected_ids=expected_ids, preds_dir=preds_dir) for s in seeds]
+    ids = dfs[0]["recruitment_id"]
+    if any(not d["recruitment_id"].equals(ids) for d in dfs):
+        raise ValueError("seeds' val predictions are not in the same order")
+    proba = np.mean([d[list(PROB_COLS)].astype(float).to_numpy() for d in dfs], axis=0)
+    out = pd.DataFrame(proba, columns=list(PROB_COLS))
+    out.insert(0, "recruitment_id", ids.to_numpy())
+    return out
+
+
+def ensemble_report(val: pd.DataFrame, ens: pd.DataFrame, preds_dir: Path = PREDS_DIR, baseline_id: str = BASELINE_ID) -> dict:
+    """Macro F1, F1 từng lớp, KTC 95% bootstrap theo tin (B18) của ensemble và paired bootstrap so với B8."""
+    y = val["label"].to_numpy()
+    pred = predicted_labels(ens)
+    rep = evaluate(y, pred)
+    base = predicted_labels(read_preds(baseline_id, "val", expected_ids=val["recruitment_id"], preds_dir=preds_dir))
+    return {**{k: rep[k] for k in ("macro_f1", "ci_low", "ci_high", *(f"f1_{c}" for c in LABELS))},
+            "paired": paired_bootstrap(y, base, pred)}
+
+
 def publish_oof(train: pd.DataFrame, src_id: str = CV_CONFIG_ID, dst_id: str = FINAL_ID, preds_dir: Path = PREDS_DIR) -> None:
     """Chép oof, oof_page, oof_post của cấu hình chọn bằng CV sang preds/<dst_id>/ để cùng thư mục với val.csv (định dạng #112).
     Mỗi file được kiểm với train trước và sau khi ghi."""
@@ -104,8 +126,9 @@ def publish_oof(train: pd.DataFrame, src_id: str = CV_CONFIG_ID, dst_id: str = F
         read_preds(dst_id, kind, ids, folds, preds_dir)
 
 
-def b19_final_markdown(cfg: dict, scores: dict[int, dict], summary: dict, ci: tuple[float, float], hashes: dict[int, str],
-                       seconds: dict[int, float], baseline: tuple[float, str] | None, gpu: str, paired: dict[int, dict] | None = None) -> str:
+def b19_final_markdown(cfg: dict, scores: dict[int, dict], summary: dict, hashes: dict[int, str],
+                       seconds: dict[int, float], baseline: tuple[float, str] | None, gpu: str, paired: dict[int, dict] | None = None,
+                       ens: dict | None = None) -> str:
     rows = [f"| {s} | {sc['macro_f1']:.4f} | {sc['f1_clean']:.4f} | {sc['f1_warning']:.4f} | {sc['f1_seeding']:.4f} | "
             f"{seconds[s] / 60:.1f} | `{hashes[s]}` |" for s, sc in scores.items()]
     base = (f"B8 TF-IDF + LR trên val: {baseline[0]:.4f} (KTC 95% {baseline[1]})." if baseline else "")
@@ -120,16 +143,28 @@ def b19_final_markdown(cfg: dict, scores: dict[int, dict], summary: dict, ci: tu
         f"(độ lệch chuẩn giữa seed, ddof = 1). F1 từng lớp: clean {summary['f1_clean']:.4f} ± {summary['f1_clean_std']:.4f}, "
         f"warning {summary['f1_warning']:.4f} ± {summary['f1_warning_std']:.4f}, "
         f"seeding {summary['f1_seeding']:.4f} ± {summary['f1_seeding_std']:.4f}.", "",
-        f"KTC 95% bootstrap theo tin của seed {REPRESENTATIVE_SEED} (đại diện, `preds/{FINAL_ID}/val.csv`): "
-        f"{ci[0]:.4f}-{ci[1]:.4f}. {base}", "",
+        *(_ensemble_lines(ens, baseline) if ens else []),
         *(_paired_lines(paired) if paired else []),
         "## Cách báo KTC và hạn chế", "",
-        "- Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed; bootstrap B18 trên seed đại diện) được chốt "
-        "**sau khi đã có số val**, không phải trước khi chạy như ô 1 của #124 yêu cầu; val không bị chạy lại và cấu hình không đổi. "
-        "Đang chờ Hiệp xác nhận ở #124; nếu Hiệp chọn cách khác, bảng này tính lại từ `preds/phobert_s*/val.csv`.",
-        f"- KTC 95% ở trên chỉ là của seed {REPRESENTATIVE_SEED}, không phải KTC của trung bình ba seed.",
+        "- Cách báo KTC cho ba seed do Hiệp chốt ở #124: lấy trung bình xác suất của ba seed trên val, argmax, coi là một mô hình PhoBERT, "
+        "rồi báo KTC 95% bootstrap theo tin và paired bootstrap so với B8; số đăng ký vẫn là trung bình ± độ lệch chuẩn giữa ba seed "
+        "để cho thấy độ ổn định. Cách này được chốt **sau khi đã có số val** (đọc lại các file dự đoán val có sẵn; không huấn luyện lại, "
+        "không đọc nhãn val để chọn cấu hình), không phải trước khi chạy như ô 1 của #124 yêu cầu.",
+        "- Ensemble cao hơn trung bình seed là hiệu ứng thông thường của ensemble, không phải một phát hiện riêng. "
+        "Không dùng KTC của riêng một seed cho kết luận.",
         "- Epoch 4 là biên của lưới epoch và đường Macro F1 theo CV chưa giảm (xem B19 phần CV); chưa biết số epoch lớn hơn có tốt hơn không.",
         f"- Val 1.000 tin có nhiễu lớn: độ lệch chuẩn giữa seed ({summary['macro_f1_std']:.4f}) lớn hơn chênh giữa hai lr ở bước CV.", ""])
+
+
+def _ensemble_lines(ens: dict, baseline: tuple[float, str] | None) -> list[str]:
+    d = ens["paired"]
+    contains0 = d["ci_low"] <= 0 <= d["ci_high"]
+    base = f" B8 trên val: {baseline[0]:.4f} (KTC 95% {baseline[1]})." if baseline else ""
+    return ["## Ensemble ba seed (trung bình xác suất, `preds/phobert/val.csv`)", "",
+            f"Macro F1 val **{ens['macro_f1']:.4f}**, KTC 95% bootstrap theo tin {ens['ci_low']:.4f}-{ens['ci_high']:.4f}. "
+            f"F1 từng lớp: clean {ens['f1_clean']:.4f}, warning {ens['f1_warning']:.4f}, seeding {ens['f1_seeding']:.4f}.{base}", "",
+            f"So với B8 (paired bootstrap theo tin): Δ {d['delta']:+.4f}, KTC 95% [{d['ci_low']:+.4f}; {d['ci_high']:+.4f}]. "
+            + ("KTC chứa 0 nên chưa viết PhoBERT tốt hơn B8 trên val." if contains0 else "KTC không chứa 0."), ""]
 
 
 def _paired_lines(paired: dict[int, dict]) -> list[str]:
@@ -139,19 +174,30 @@ def _paired_lines(paired: dict[int, dict]) -> list[str]:
     return ["## So với B8 trên val (paired bootstrap theo tin, từng seed)", "",
             "| Seed | Δ Macro F1 (PhoBERT - B8) | KTC 95% của Δ | KTC chứa 0 |", "|---|---|---|---|", *rows, "",
             f"Chỉ {n_clear}/{len(paired)} seed có KTC của Δ không chứa 0, nên chưa kết luận PhoBERT tốt hơn B8 trên val "
-            "chỉ dựa vào một seed; xu hướng là cao hơn.", ""]
+            "chỉ dựa vào từng seed riêng lẻ; xu hướng là cao hơn.", ""]
 
 
-def result_fields(cfg: dict, summary: dict, ci: tuple[float, float], nguoi: str, ma: str, data_version: str) -> dict:
-    return dict(
-        nguoi=nguoi, ma=ma, phien_ban_du_lieu=data_version, che_do="val",
-        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, {summary['n_seeds']} seed (trung bình; ktc95 của seed {REPRESENTATIVE_SEED})",
-        gia_thuyet="PhoBERT huấn luyện lại trên toàn train vẫn cao hơn baseline B8 trên val (registry M3v)",
-        macro_f1=f"{summary['macro_f1']:.4f}", ktc95=f"{ci[0]:.4f}-{ci[1]:.4f}",
+def result_fields(cfg: dict, summary: dict, ens: dict, nguoi: str, ma: str, data_version: str) -> list[dict]:
+    """Hai dòng val: (1) trung bình ba seed (số đăng ký), ktc95 n/a; (2) ensemble ba seed kèm KTC bootstrap (cách Hiệp chốt)."""
+    common = dict(nguoi=nguoi, ma=ma, phien_ban_du_lieu=data_version, che_do="val",
+                  gia_thuyet="PhoBERT huấn luyện lại trên toàn train vẫn cao hơn baseline B8 trên val (registry M3v)")
+    cfg_note = f"batch {cfg['batch_size']}, max_len {cfg['max_len']}"
+    mean_row = dict(
+        **common,
+        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, {summary['n_seeds']} seed (trung bình)",
+        macro_f1=f"{summary['macro_f1']:.4f}", ktc95="n/a",
         **{f"f1_{k}": f"{summary[f'f1_{k}']:.4f}" for k in LABELS},
-        ghi_chu=(f"macro_f1 và f1_* là trung bình {summary['n_seeds']} seed, std giữa seed {summary['macro_f1_std']:.4f}; "
-                 f"ktc95 KHÔNG phải của trung bình mà là KTC 95% bootstrap theo tin của riêng seed {REPRESENTATIVE_SEED}; "
-                 f"cách báo KTC chốt sau khi có số val; batch {cfg['batch_size']}, max_len {cfg['max_len']}"))
+        ghi_chu=(f"trung bình {summary['n_seeds']} seed chạy riêng, std giữa seed {summary['macro_f1_std']:.4f}; "
+                 f"ktc95 n/a: KTC bootstrap tính cho ensemble (dòng kế); {cfg_note}"))
+    d = ens["paired"]
+    ens_row = dict(
+        **common,
+        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, ensemble {summary['n_seeds']} seed (trung bình xác suất)",
+        macro_f1=f"{ens['macro_f1']:.4f}", ktc95=f"{ens['ci_low']:.4f}-{ens['ci_high']:.4f}",
+        **{f"f1_{k}": f"{ens[f'f1_{k}']:.4f}" for k in LABELS},
+        ghi_chu=(f"ktc95 là KTC 95% bootstrap theo tin của ensemble; delta vs B8 {d['delta']:+.4f}, "
+                 f"95% CI [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]; cách báo chốt sau khi có số val (Hiệp, #124); {cfg_note}"))
+    return [mean_row, ens_row]
 
 
 # ---------------------------------------------------------------- phần cần torch + GPU
@@ -231,20 +277,21 @@ def summarize(seeds, log: bool, nguoi: str, ma: str, splits_dir, preds_dir: Path
             raise ValueError(f"seed {s}: metrics.json F1 {m['macro_f1']:.4f} != F1 from val.csv {scores[s]['macro_f1']:.4f}")
         hashes[s], seconds[s] = m["sha256"], m["train_seconds"]
     summary = summarize_seeds(scores)
-    rep = read_preds(seed_id(REPRESENTATIVE_SEED), "val", preds_dir=preds_dir)
-    report = evaluate(val["label"].to_numpy(), predicted_labels(rep))
-    ci = (report["ci_low"], report["ci_high"])
-    write_preds(FINAL_ID, "val", rep["recruitment_id"], rep[list(PROB_COLS)].astype(float).to_numpy(), preds_dir=preds_dir)
+    ens_probs = ensemble_probs(seeds, val["recruitment_id"], preds_dir)
+    ens = ensemble_report(val, ens_probs, preds_dir)
+    write_preds(FINAL_ID, "val", ens_probs["recruitment_id"], ens_probs[list(PROB_COLS)].to_numpy(), preds_dir=preds_dir)
+    read_preds(FINAL_ID, "val", expected_ids=val["recruitment_id"], preds_dir=preds_dir)
     cfg = json.loads((Path(checkpoints_dir) / seed_id(seeds[0]) / "train_log.json").read_text(encoding="utf-8"))["config"]
     paired = paired_vs_baseline(val, seeds, preds_dir)
     if oof_from:
         publish_oof(load_data("train", splits_dir=splits_dir), oof_from, FINAL_ID, preds_dir)
-    md = b19_final_markdown(cfg, scores, summary, ci, hashes, seconds, baseline_val(results), "Kaggle T4, 1 GPU", paired)
+    md = b19_final_markdown(cfg, scores, summary, hashes, seconds, baseline_val(results), "Kaggle T4, 1 GPU", paired, ens)
     Path(figures_dir).mkdir(parents=True, exist_ok=True)
     (Path(figures_dir) / B19_FINAL_NAME).write_text(md, encoding="utf-8")
     if log:
-        append_result(None, path=results, **result_fields(cfg, summary, ci, nguoi, ma, VERSION))
-    return {"scores": scores, "summary": summary, "ci": ci, "hashes": hashes, "paired": paired}
+        for fields in result_fields(cfg, summary, ens, nguoi, ma, VERSION):
+            append_result(None, path=results, **fields)
+    return {"scores": scores, "summary": summary, "ens": ens, "hashes": hashes, "paired": paired}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -274,7 +321,9 @@ def main(argv: list[str] | None = None) -> None:
         for sd, d in out["paired"].items():
             print(f"seed {sd} vs B8: delta {d['delta']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]")
         sm = out["summary"]
-        print(f"mean {sm['macro_f1']:.4f} ± {sm['macro_f1_std']:.4f}; CI seed {REPRESENTATIVE_SEED}: {out['ci'][0]:.4f}-{out['ci'][1]:.4f}")
+        e = out["ens"]
+        print(f"mean {sm['macro_f1']:.4f} ± {sm['macro_f1_std']:.4f}; ensemble {e['macro_f1']:.4f} CI {e['ci_low']:.4f}-{e['ci_high']:.4f}; "
+              f"vs B8 {e['paired']['delta']:+.4f} [{e['paired']['ci_low']:+.4f}, {e['paired']['ci_high']:+.4f}]")
 
 
 if __name__ == "__main__":

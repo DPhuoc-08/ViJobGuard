@@ -11379,15 +11379,27 @@
 - key: results#27:M3v/val/f1_warning
   value: '0.6108'
   source: reports/progress1/results.csv line 27
-- key: results#27:M3v/val/ktc95/0
-  value: '0.6586'
-  source: reports/progress1/results.csv line 27
-- key: results#27:M3v/val/ktc95/1
-  value: '-0.7193'
-  source: reports/progress1/results.csv line 27
 - key: results#27:M3v/val/macro_f1
   value: '0.6779'
   source: reports/progress1/results.csv line 27
+- key: results#28:M3v/val/f1_clean
+  value: '0.7822'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3v/val/f1_seeding
+  value: '0.6556'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3v/val/f1_warning
+  value: '0.6106'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3v/val/ktc95/0
+  value: '0.6536'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3v/val/ktc95/1
+  value: '-0.7122'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3v/val/macro_f1
+  value: '0.6828'
+  source: reports/progress1/results.csv line 28
 - key: results#2:H2-missing-lr/cv/f1_clean
   value: '0.5040'
   source: reports/progress1/results.csv line 2

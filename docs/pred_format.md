@@ -53,6 +53,12 @@ rồi tách từ như cũ. Chỉ dự đoán, không huấn luyện thêm, và p
 - So sánh: `python -m src.eval.compare --kind oof_page --models ...` (cùng dạng, khác mô hình);
   `python -m src.eval.compare --formats --models ...` (cùng mô hình, ba dạng, hiệu số ghép cặp theo fold → `B24_formats_cv.md`).
 
+## Ghi chú cho `preds/phobert/` (#124)
+
+- `oof.csv`, `oof_page.csv`, `oof_post.csv` là của **một cấu hình, một seed** (lr 3e-5, 4 epoch, seed 42), chọn bằng CV 5 fold.
+- `val.csv` là **ensemble ba seed** (42, 43, 44): trung bình xác suất rồi argmax, theo cách Hiệp chốt ở #124 sau khi đã có số val. Dự đoán val của từng seed nằm ở `preds/phobert_s{42,43,44}/val.csv`.
+- Vì vậy OOF và val của `phobert` không cùng một mô hình: so sánh OOF với val phải nhớ khác biệt này.
+
 ## Nhãn dự đoán
 
 Nhãn dự đoán là `argmax` của ba xác suất; hòa thì lấy nhãn đứng trước trong `clean, warning, seeding`.

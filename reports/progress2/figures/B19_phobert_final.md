@@ -10,7 +10,11 @@ Cấu hình chọn bằng CV (M3), không đổi sau khi thấy val: lr 3e-05, 4
 
 **Trung bình ba seed: Macro F1 val 0.6779 ± 0.0132** (độ lệch chuẩn giữa seed, ddof = 1). F1 từng lớp: clean 0.7719 ± 0.0064, warning 0.6108 ± 0.0169, seeding 0.6511 ± 0.0174.
 
-KTC 95% bootstrap theo tin của seed 42 (đại diện, `preds/phobert/val.csv`): 0.6586-0.7193. B8 TF-IDF + LR trên val: 0.6548 (KTC 95% 0.6246-0.6846).
+## Ensemble ba seed (trung bình xác suất, `preds/phobert/val.csv`)
+
+Macro F1 val **0.6828**, KTC 95% bootstrap theo tin 0.6536-0.7122. F1 từng lớp: clean 0.7822, warning 0.6106, seeding 0.6556. B8 trên val: 0.6548 (KTC 95% 0.6246-0.6846).
+
+So với B8 (paired bootstrap theo tin): Δ +0.0280, KTC 95% [-0.0015; +0.0581]. KTC chứa 0 nên chưa viết PhoBERT tốt hơn B8 trên val.
 
 ## So với B8 trên val (paired bootstrap theo tin, từng seed)
 
@@ -20,11 +24,11 @@ KTC 95% bootstrap theo tin của seed 42 (đại diện, `preds/phobert/val.csv`
 | 43 | +0.0086 | -0.0210 đến +0.0412 | có |
 | 44 | +0.0264 | -0.0061 đến +0.0555 | có |
 
-Chỉ 1/3 seed có KTC của Δ không chứa 0, nên chưa kết luận PhoBERT tốt hơn B8 trên val chỉ dựa vào một seed; xu hướng là cao hơn.
+Chỉ 1/3 seed có KTC của Δ không chứa 0, nên chưa kết luận PhoBERT tốt hơn B8 trên val chỉ dựa vào từng seed riêng lẻ; xu hướng là cao hơn.
 
 ## Cách báo KTC và hạn chế
 
-- Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed; bootstrap B18 trên seed đại diện) được chốt **sau khi đã có số val**, không phải trước khi chạy như ô 1 của #124 yêu cầu; val không bị chạy lại và cấu hình không đổi. Đang chờ Hiệp xác nhận ở #124; nếu Hiệp chọn cách khác, bảng này tính lại từ `preds/phobert_s*/val.csv`.
-- KTC 95% ở trên chỉ là của seed 42, không phải KTC của trung bình ba seed.
+- Cách báo KTC cho ba seed do Hiệp chốt ở #124: lấy trung bình xác suất của ba seed trên val, argmax, coi là một mô hình PhoBERT, rồi báo KTC 95% bootstrap theo tin và paired bootstrap so với B8; số đăng ký vẫn là trung bình ± độ lệch chuẩn giữa ba seed để cho thấy độ ổn định. Cách này được chốt **sau khi đã có số val** (đọc lại các file dự đoán val có sẵn; không huấn luyện lại, không đọc nhãn val để chọn cấu hình), không phải trước khi chạy như ô 1 của #124 yêu cầu.
+- Ensemble cao hơn trung bình seed là hiệu ứng thông thường của ensemble, không phải một phát hiện riêng. Không dùng KTC của riêng một seed cho kết luận.
 - Epoch 4 là biên của lưới epoch và đường Macro F1 theo CV chưa giảm (xem B19 phần CV); chưa biết số epoch lớn hơn có tốt hơn không.
 - Val 1.000 tin có nhiễu lớn: độ lệch chuẩn giữa seed (0.0132) lớn hơn chênh giữa hai lr ở bước CV.
