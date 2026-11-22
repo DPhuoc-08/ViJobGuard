@@ -63,11 +63,11 @@ Bảng 2 × 3 (có / không × nhãn), dof = 2, không hiệu chỉnh Yates. Cra
   và "đi làm ngay" 5,0 / 11,3 / 11,2% tin của từng nhãn (clean / warning / seeding). Các tin `urgency` thuộc 558 / 721 /
   650 cụm gần trùng khác nhau, nên tỉ lệ không do vài cụm lặp lại.
 - **`doc_original` gần như chỉ ở WARNING:** 183 tin WARNING (135 cụm) so với 26 tin CLEAN và 23 tin SEEDING. Phần lớn đến
-  từ cụm "CMND gốc" / "CCCD gốc" mới thêm ở v1 (#37): 2,9% và 2,6% tin WARNING, 0,3% ở hai nhãn còn lại. B6d (#37, Claude đọc lần 2, chưa phải người đọc)
+  từ cụm "CMND gốc" / "CCCD gốc" mới thêm ở v1 (#37): 2,9% và 2,6% tin WARNING, 0,3% ở hai nhãn còn lại. B6d (#37, Claude đọc)
   30 tin `doc_original`: 29/30 đúng là yêu cầu có bản gốc, nhưng không tin nào nói công ty giữ lại giấy tờ, nên cờ này
   nghĩa là "đòi mang giấy tờ gốc", không phải "giữ giấy tờ".
 - **Đặc trưng hiếm:** `fee_request` (V = 0,034, không đạt ngưỡng Bonferroni) và `promise` (V = 0,047) chỉ khoảng
-  1–2% tin mỗi nhãn. B6d (#37, Claude đọc lần 2, chưa phải người đọc) 30 tin mỗi đặc trưng: `promise` precision 28/30, còn `fee_request` chỉ 2/30, vì 17
+  1–2% tin mỗi nhãn. B6d (#37, Claude đọc) 30 tin mỗi đặc trưng: `promise` precision 28/30, còn `fee_request` chỉ 2/30, vì 17
   tin là câu phủ định không bị bắt ("ko thu phí", "không qua trung gian thu phí") và 11 tin là khoản không phải của người
   xin việc (đặt cọc của khách mua nhà, thu phí bảo hiểm). Vì vậy kết quả của `fee_request` ở trên phần lớn là nhiễu,
   không phải bằng chứng đặc trưng không giúp phân biệt nhãn; cần sửa bộ phủ định (đề xuất v2 trong B6) rồi đo lại.
