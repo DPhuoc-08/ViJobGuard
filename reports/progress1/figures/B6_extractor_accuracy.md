@@ -1,14 +1,12 @@
 # B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)
 
-**Người gán (cập nhật theo review ngày 14/11):** hiện cả ba bảng gán (B6a, B6d, B6e) do trợ lý AI Claude gán, chưa có nhãn của người; B6a và B6d sẽ được tính lại từ nhãn của người (Claude là người gán thứ hai). Mẫu đầu (B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là "gán tay" hoặc "đọc tay".
-
-**Lượt gán thứ hai (cập nhật 20/11):** B6a và B6d dưới đây là số của lượt gán thứ hai, do Claude làm theo yêu cầu của Hiệp (Hiệp cho biết đã hỏi chủ issue), không xem lượt đầu và không xem đầu ra của `risk.py` trên mẫu. Đây vẫn chưa phải nhãn của người; B6f so hai lượt. Nếu người gán lại sau này thì thay các số này.
+**Người gán:** Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người. Mẫu đầu (B6e) Claude gán một lượt, chỉ dùng để chọn từ khóa. B6a và B6d là số của lượt 2; B6f so hai lượt.
 
 Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
 
-## B6a. `risk.py` v1 trên mẫu mới 50 tin (Claude gán lần 2, không xem lần 1; chưa phải nhãn của người)
+## B6a. `risk.py` v1 trên mẫu mới 50 tin (Claude gán hai lượt, lượt 2 không xem lượt 1; chưa có nhãn gán độc lập của người)
 
-Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude lần 2 (chờ nhãn của người, xem Nhận xét).
+Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude hai lượt, số của lượt 2 (xem đầu file).
 
 | Đặc trưng | Gán 1 | `risk.py` bắt | TP | FP | FN | Precision (%) | Recall (%) |
 |---|---|---|---|---|---|---|---|
@@ -51,7 +49,7 @@ Giá trị đúng: nhãn khía cạnh của ViReCAX bằng `not_mentioned`. Cờ
 | min_salary and max_salary empty | `other_aspect` | 308 | 933 | 302 | 631 (583) | 6 (6) | 302/933 = 32,4 [29,4; 35,4] | 302/308 = 98,1 [95,8; 99,1] |
 | all OTHER fields empty | `other_aspect` | 308 | 44 | 8 | 36 (35) | 300 (258) | 8/44 = 18,2 [9,5; 32,0] | 8/308 = 2,6 [1,3; 5,0] |
 
-## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; Claude gán lần 2, không xem lần 1; chưa phải nhãn của người)
+## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; Claude gán hai lượt, lượt 2 không xem lượt 1; chưa có nhãn gán độc lập của người)
 
 Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các tin `risk.py` v1 bắt (lấy hết nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. Recall của ba đặc trưng này **chưa đo được**: tin thật sự có đặc trưng là rất ít (tỉ lệ khớp trên train từ 1,2% đến 2,7%), nên một mẫu 50 tin ngẫu nhiên chỉ chứa vài tin và đo recall cần đọc cả tập train.
 
@@ -61,7 +59,7 @@ Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các 
 | `doc_original` | 232 | 30 | 29 | 29/30 = 96,7 [83,3; 99,4] |
 | `promise` | 103 | 30 | 28 | 28/30 = 93,3 [78,7; 98,2] |
 
-## B6f. Độ đồng thuận giữa hai lượt gán của Claude
+## B6f. Độ ổn định giữa hai lượt gán của Claude
 
 Lượt 1 và lượt 2 do cùng một mô hình gán, lượt 2 không xem lượt 1, nên đây chỉ cho biết cách gán có ổn định không, không thay được độ đồng thuận giữa hai người. Kappa là Cohen's kappa ("–" khi cả hai lượt gán toàn một giá trị). Cột "Tin lệch" là số thứ tự trong bảng.
 
@@ -116,7 +114,7 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
 
 ## Nhận xét
 
-- **B6a là số của v1 trên mẫu mới, 50 tin, do Claude gán lần 2 (không xem lần 1); chưa phải nhãn của người.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
+- **B6a là số của v1 trên mẫu mới, 50 tin, do Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
   gán. Kết quả: `urgency` precision 8/9, recall 8/9; `doc_request` precision 6/6, recall 6/6; `offplatform_contact`
   precision 11/12, recall 11/11; `doc_original` 1/1 và 1/1; `fee_request` chưa đo được (0 tin gán 1); `promise` recall 0/4
   (xem dưới). Mẫu 50 tin chỉ có 1 đến 11 tin được gán 1 cho mỗi đặc trưng nên KTC rất rộng (ví dụ `urgency` precision
@@ -158,12 +156,8 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
   chưa kết luận được, nhưng cho thấy nhóm này bắt hẹp: lời hứa chủ yếu thông qua hoa hồng và thưởng bằng số.
 - **Recall của `fee_request`, `doc_original`, `promise` chưa đo được:** mẫu mới có 0, 1 và 4 tin được gán 1 (với `promise` đã đo được 0/4, xem trên). Muốn đo cần
   đọc cả tập train để tìm tin có đặc trưng mà `risk.py` không bắt, ngoài phạm vi issue này.
-- **Người gán:** cả ba bảng (mẫu đầu, mẫu mới, B6d) đều do trợ lý AI Claude gán, trước khi xem đầu ra của `risk.py` và nhãn tin (bảng
-  gán không chứa hai thứ đó). Mẫu đầu gán một lần. Mẫu mới (50 tin) và B6d (90 tin) gán hai lượt: lượt 1 ngày 13–14/11;
-  lượt 2 ngày 20/11, theo yêu cầu của Hiệp (Hiệp cho biết đã hỏi chủ issue), Claude gán lại mà không xem lượt 1.
-  B6a và B6d hiện là số của lượt 2. Theo review ngày 14/11 của Phước thì người gán lại; việc này **chưa xong**, nên
-  chưa có nhãn của người và không được gọi các số này là "gán tay". Nếu người gán sau này thì thay B6a, B6d.
-- **Độ đồng thuận giữa hai lượt (B6f).** Mẫu mới: `fee_request`, `doc_original`, `offplatform_contact` đồng ý 50/50;
+- **Người gán:** Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người. Cả ba bảng (mẫu đầu, mẫu mới, B6d) do trợ lý AI Claude gán trước khi xem đầu ra của `risk.py` và nhãn tin (bảng gán không chứa hai thứ đó). Mẫu đầu gán một lượt. Mẫu mới (50 tin) và B6d (90 tin) gán hai lượt: lượt 1 ngày 13–14/11, lượt 2 ngày 20/11. B6a và B6d là số của lượt 2. Không được gọi các số này là "gán tay".
+- **Độ ổn định giữa hai lượt (B6f).** Mẫu mới: `fee_request`, `doc_original`, `offplatform_contact` đồng ý 50/50;
   `urgency` 49/50 (kappa 0,94); `doc_request` 47/50 (kappa 0,77); `promise` 47/50 nhưng kappa chỉ 0,38 vì cả hai lượt
   chỉ gán 1 cho vài tin. B6d: `fee_request` và `doc_original` đồng ý 30/30, `promise` 28/30. Nguyên nhân các tin lệch:
   - `doc_request` (3 tin): tên giấy tờ bị che `<XXX>`; lượt 1 đọc theo nghĩa câu, lượt 2 không gán vì không biết giấy tờ nào.

@@ -1,4 +1,4 @@
-"""B6 (#37): precision và recall của bộ trích xuất `risk.py` trên 50 tin train gán tay.
+"""B6 (#37): precision và recall của bộ trích xuất `risk.py` trên 50 tin train do Claude gán.
 
 Quy trình (theo #37), làm theo đúng thứ tự để tránh thiên lệch:
 1. `--write-sheet`: lấy ngẫu nhiên SAMPLE_SIZE tin train, seed SEED, ghi bảng gán nhãn ra data/interim/ (không lên repo).
@@ -304,7 +304,7 @@ def _agreement_lines(agreement: dict | None) -> list[str]:
     if agreement is None:
         return []
     lines = [
-        "## B6f. Độ đồng thuận giữa hai lượt gán của Claude",
+        "## B6f. Độ ổn định giữa hai lượt gán của Claude",
         "",
         "Lượt 1 và lượt 2 do cùng một mô hình gán, lượt 2 không xem lượt 1, nên đây chỉ cho biết cách gán có ổn "
         "định không, không thay được độ đồng thuận giữa hai người. Kappa là Cohen's kappa (\"–\" khi cả hai lượt gán "
@@ -330,21 +330,15 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
     agreement (từ pass_agreement): khi có, B6a và B6d là số của lượt gán thứ hai và thêm mục B6f (độ đồng thuận).
     """
     second = agreement is not None
-    who = ("Claude gán lần 2, không xem lần 1; chưa phải nhãn của người" if second
-           else "tạm thời: Claude gán, chờ nhãn của người")
+    who = ("Claude gán hai lượt, lượt 2 không xem lượt 1; chưa có nhãn gán độc lập của người" if second
+           else "Claude gán một lượt; chưa có nhãn gán độc lập của người")
     ok, total = first["flags_ok"]
     lines = [
         "# B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)",
         "",
-        "**Người gán (cập nhật theo review ngày 14/11):** hiện cả ba bảng gán (B6a, B6d, B6e) do trợ lý AI Claude gán, "
-        "chưa có nhãn của người; B6a và B6d sẽ được tính lại từ nhãn của người (Claude là người gán thứ hai). Mẫu đầu "
-        "(B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là \"gán tay\" "
-        "hoặc \"đọc tay\".",
+        "**Người gán:** Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người. Mẫu đầu (B6e) Claude gán một "
+        "lượt, chỉ dùng để chọn từ khóa. B6a và B6d là số của lượt 2; B6f so hai lượt.",
         "",
-        *(["**Lượt gán thứ hai (cập nhật 20/11):** B6a và B6d dưới đây là số của lượt gán thứ hai, do Claude làm theo yêu cầu "
-           "của Hiệp (Hiệp cho biết đã hỏi chủ issue), không xem lượt đầu và không xem đầu ra của `risk.py` trên mẫu. "
-           "Đây vẫn chưa phải nhãn của người; B6f so hai lượt. Nếu người gán lại sau này thì thay các số này.", ""]
-          if second else []),
         "Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước "
         "khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm "
         "ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là "
@@ -355,7 +349,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "",
         f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
         f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
-        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: " + ("Claude lần 2" if second else "Claude") + " (chờ nhãn của người, xem Nhận xét).",
+        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: " + ("Claude hai lượt, số của lượt 2" if second else "Claude") + " (xem đầu file).",
         "",
         *_acc_table(fresh["acc"]),
         "",
