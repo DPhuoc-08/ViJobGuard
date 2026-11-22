@@ -160,14 +160,152 @@ def blind_sample(train: pd.DataFrame, res: dict, n: int = N_BLIND, seed: int = S
     return sheet, key
 
 
-def blind_html(sheet: pd.DataFrame) -> str:
-    """Trang đọc: mỗi tin một khối, chỉ có nội dung (để đọc dễ hơn CSV)."""
-    blocks = "\n".join(f"<h3>Tin {r.stt}</h3><pre>{html.escape(r.noi_dung)}</pre>" for r in sheet.itertuples())
-    return ("<!doctype html><meta charset='utf-8'><title>P2 blind review</title>"
-            "<style>body{font-family:sans-serif;max-width:900px;margin:auto}pre{white-space:pre-wrap;"
-            "background:#f6f6f6;padding:8px}</style>"
-            f"<p>Ghi nhãn vào cột <b>nhan_nguoi_doc</b> của p2_blind.csv: {', '.join(READER_LABELS)}. "
-            "Không mở p2_blind_key.csv trước khi đọc xong.</p>" + blocks)
+# Tiêu chí ngắn cho người đọc, rút từ định nghĩa nhãn và guideline của ViReCAX (paper_summary.md mục 3.3–3.4).
+CRITERIA = (
+    ("clean", "CLEAN", "Đủ và rõ: việc cụ thể, công ty + địa chỉ rõ, lương/hợp đồng rõ. Không thổi phồng."),
+    ("warning", "WARNING", "Thiếu, mơ hồ, mâu thuẫn hoặc không xác minh được: công ty/địa chỉ không rõ, mô tả quá sơ sài, "
+                           "lương thỏa thuận không có mức, đòi phí/giữ giấy tờ, thông tin lệch nhau."),
+    ("seeding", "SEEDING", "Thông tin có đủ nhưng phóng đại để câu: tiêu đề nhấn lương/thưởng, \"thu nhập khủng\", "
+                           "kể BHXH/BHYT như quyền lợi đặc biệt, hứa hẹn quá mức."),
+    (UNSURE, "Không rõ", "Phân vân thật giữa hai nhãn, hoặc tin quá ngắn để xét."),
+)
+TIE_RULE = "Vừa thiếu/mâu thuẫn vừa phóng đại → WARNING."
+
+
+def _display_blocks(text: str) -> list[tuple[str, str]]:
+    """Tách văn bản dạng trang thành (tên trường, giá trị) theo MARKERS; phần không có tên trường giữ nguyên."""
+    from src.data.text import MARKERS
+    names = sorted({m.rstrip(": ") for m in MARKERS.values()}, key=len, reverse=True)
+    out = []
+    for part in text.split(" | "):
+        name = next((n for n in names if part.startswith(n + ":")), None)
+        if name is None and out:
+            out[-1] = (out[-1][0], out[-1][1] + " | " + part)       # " | " nằm trong nội dung, không phải phân cách
+        elif name is None:
+            out.append(("", part))
+        else:
+            out.append((name, part[len(name) + 1:].strip()))
+    return out
+
+
+def blind_html(sheet: pd.DataFrame, storage_key: str = "vijobguard-p2-blind") -> str:
+    """Trang đọc mù có nút chọn nhãn. Lưu thẳng vào p2_blind.csv (Chrome/Edge, File System Access API) hoặc tải CSV.
+    Trang tự nhớ lựa chọn (localStorage). Không có nhãn gốc, nhãn gợi ý hay xác suất."""
+    import json
+
+    posts = [{"stt": str(r.stt), "text": r.noi_dung, "fields": _display_blocks(r.noi_dung),
+              "label": r.nhan_nguoi_doc, "note": r.ghi_chu} for r in sheet.itertuples()]
+    crit = "".join(f"<div class='crit c-{k}'><b>{html.escape(t)}</b> {html.escape(d)}</div>" for k, t, d in CRITERIA)
+    data = json.dumps({"posts": posts, "labels": [k for k, _, _ in CRITERIA],
+                       "names": {k: t for k, t, _ in CRITERIA}, "key": storage_key}, ensure_ascii=False)
+    return TEMPLATE.replace("__CRITERIA__", crit).replace("__TIE__", html.escape(TIE_RULE)).replace("__DATA__", data)
+
+
+TEMPLATE = r"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>P2 đọc mù</title>
+<style>
+:root{--bg:#fafaf9;--card:#fff;--ink:#1c1917;--mute:#78716c;--line:#e7e5e4;--clean:#15803d;--warning:#b45309;--seeding:#7c3aed;--khong_ro:#57534e}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1917;--card:#292524;--ink:#f5f5f4;--mute:#a8a29e;--line:#44403c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:980px;margin:auto}
+.bar .grow{flex:1}button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--card)}#status{color:var(--mute);font-size:13px}
+.crits{max-width:980px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:13px}
+.crit{border-left:4px solid;padding:4px 8px;background:var(--bg);border-radius:4px}
+.c-clean{border-color:var(--clean)}.c-warning{border-color:var(--warning)}.c-seeding{border-color:var(--seeding)}.c-khong_ro{border-color:var(--khong_ro)}
+.tie{max-width:980px;margin:4px auto 0;font-size:13px;color:var(--mute)}
+main{max-width:980px;margin:auto;padding:12px 16px 80px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;scroll-margin-top:190px}
+.post.done{opacity:.72}.post.active{outline:2px solid var(--ink)}
+.post h3{margin:0 0 6px;font-size:15px}.f{margin:2px 0;white-space:pre-wrap;word-break:break-word}.f b{color:var(--mute);font-weight:600}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.choices label{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
+.choices input{display:none}
+.choices label.on{color:#fff}.on.l-clean{background:var(--clean);border-color:var(--clean)}.on.l-warning{background:var(--warning);border-color:var(--warning)}
+.on.l-seeding{background:var(--seeding);border-color:var(--seeding)}.on.l-khong_ro{background:var(--khong_ro);border-color:var(--khong_ro)}
+.note{width:100%;margin-top:8px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+</style></head><body>
+<header><div class="bar"><b>Đọc mù 50 tin</b><span id="count"></span><span class="grow"></span>
+<button id="link" class="primary">Chọn p2_blind.csv để lưu thẳng</button><button id="dl">Tải CSV</button>
+<span id="status"></span></div>
+<div class="crits">__CRITERIA__</div><div class="tie">__TIE__ Phím tắt: <kbd>1</kbd> CLEAN <kbd>2</kbd> WARNING
+<kbd>3</kbd> SEEDING <kbd>0</kbd> Không rõ, <kbd>J</kbd>/<kbd>K</kbd> tin sau/trước. Không mở p2_blind_key.csv trước khi đọc xong.</div>
+</header><main id="list"></main>
+<script>
+const D = __DATA__;
+let state = {};
+try { state = JSON.parse(localStorage.getItem(D.key) || "{}"); } catch (e) { state = {}; }
+for (const p of D.posts) { if (!state[p.stt]) state[p.stt] = {label: p.label || "", note: p.note || ""}; }
+let handle = null, active = 0, saving = Promise.resolve();
+const $ = s => document.querySelector(s), list = $("#list");
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function render() {
+  list.innerHTML = D.posts.map((p, i) => `<section class="post" id="p${i}" data-i="${i}"><h3>Tin ${p.stt}</h3>` +
+    p.fields.map(([k, v]) => `<div class="f">${k ? `<b>${esc(k)}:</b> ` : ""}${esc(v)}</div>`).join("") +
+    `<div class="choices">` + D.labels.map((l, j) => `<label class="l-${l}" data-l="${l}"><input type="radio" name="r${i}" value="${l}">` +
+    `${esc(D.names[l])} <kbd>${j < 3 ? j + 1 : 0}</kbd></label>`).join("") + `</div>` +
+    `<input class="note" placeholder="Ghi chú (tùy chọn)" value="${esc(state[p.stt].note)}"></section>`).join("");
+  list.querySelectorAll(".post").forEach(sec => {
+    const i = +sec.dataset.i, stt = D.posts[i].stt;
+    sec.querySelectorAll(".choices label").forEach(lb => lb.addEventListener("click", ev => { ev.preventDefault(); choose(i, lb.dataset.l); }));
+    sec.querySelector(".note").addEventListener("input", ev => { state[stt].note = ev.target.value; persist(); });
+    sec.addEventListener("click", () => setActive(i, false));
+  });
+  D.posts.forEach((_, i) => paint(i)); setActive(0, false);
+}
+function paint(i) {
+  const sec = $("#p" + i), cur = state[D.posts[i].stt].label;
+  sec.querySelectorAll(".choices label").forEach(lb => lb.classList.toggle("on", lb.dataset.l === cur));
+  sec.classList.toggle("done", !!cur);
+  const n = D.posts.filter(p => state[p.stt].label).length;
+  $("#count").textContent = `${n}/${D.posts.length} đã chọn`;
+}
+function setActive(i, scroll) {
+  active = Math.max(0, Math.min(D.posts.length - 1, i));
+  document.querySelectorAll(".post.active").forEach(e => e.classList.remove("active"));
+  const sec = $("#p" + active); sec.classList.add("active");
+  if (scroll) sec.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function choose(i, l) {
+  const st = state[D.posts[i].stt]; st.label = st.label === l ? "" : l;
+  paint(i); persist(); setActive(i, false);
+  if (st.label && i + 1 < D.posts.length) setTimeout(() => setActive(i + 1, true), 150);
+}
+function csv() {
+  const q = s => /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const rows = [["stt", "noi_dung", "nhan_nguoi_doc", "ghi_chu"]].concat(D.posts.map(p => [p.stt,
+    p.text, state[p.stt].label, state[p.stt].note]));
+  return "﻿" + rows.map(r => r.map(q).join(",")).join("\n") + "\n";
+}
+function persist() {
+  try { localStorage.setItem(D.key, JSON.stringify(state)); } catch (e) {}
+  if (!handle) { $("#status").textContent = "Đã nhớ trong trình duyệt (chưa ghi file)"; return; }
+  saving = saving.then(async () => {
+    try { const w = await handle.createWritable(); await w.write(csv()); await w.close();
+          $("#status").textContent = "Đã lưu vào " + handle.name + " lúc " + new Date().toLocaleTimeString(); }
+    catch (e) { $("#status").textContent = "Lỗi ghi file: " + e.message + " (dùng Tải CSV)"; }
+  });
+}
+$("#link").addEventListener("click", async () => {
+  if (!window.showSaveFilePicker) { alert("Trình duyệt này không ghi thẳng được file. Dùng Chrome/Edge, hoặc bấm Tải CSV rồi chép đè data/interim/p2_blind.csv."); return; }
+  try { handle = await window.showSaveFilePicker({suggestedName: "p2_blind.csv", types: [{description: "CSV", accept: {"text/csv": [".csv"]}}]});
+        $("#link").textContent = "Đang lưu thẳng: " + handle.name; persist(); } catch (e) {}
+});
+$("#dl").addEventListener("click", () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv()], {type: "text/csv"}));
+  a.download = "p2_blind.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+document.addEventListener("keydown", ev => {
+  if (ev.target.tagName === "INPUT") return;
+  const k = ev.key.toLowerCase(), m = {"1": 0, "2": 1, "3": 2, "0": 3};
+  if (k in m) { ev.preventDefault(); choose(active, D.labels[m[k]]); }
+  else if (k === "j") setActive(active + 1, true); else if (k === "k") setActive(active - 1, true);
+});
+render();
+</script></body></html>
+"""
 
 
 def score_review(sheet: pd.DataFrame, key: pd.DataFrame) -> dict:
@@ -291,6 +429,7 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--models", nargs="+", default=["b8_lr"])
     b = sub.add_parser("blind", help="write the blind review sheet (50 flagged posts)")
     b.add_argument("--model", default="b8_lr")
+    sub.add_parser("page", help="rebuild the review page from the existing p2_blind.csv (same 50 posts)")
     s = sub.add_parser("score", help="score the filled blind sheet and rewrite B23")
     s.add_argument("--models", nargs="+", default=["b8_lr"])
     a = ap.parse_args(argv)
@@ -305,6 +444,10 @@ def main(argv: list[str] | None = None) -> None:
         key.to_csv(BLIND_KEY, index=False, encoding="utf-8")
         BLIND_HTML.write_text(blind_html(sheet), encoding="utf-8")
         print(f"wrote {BLIND}, {BLIND_HTML} (reader) and {BLIND_KEY} (key: do not open before reading)")
+    elif a.cmd == "page":
+        sheet = pd.read_csv(BLIND, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+        BLIND_HTML.write_text(blind_html(sheet), encoding="utf-8")
+        print(f"wrote {BLIND_HTML} from {BLIND} ({len(sheet)} posts, no resampling)")
     else:
         sheet = pd.read_csv(BLIND, dtype=str, keep_default_na=False, encoding="utf-8-sig")
         key = pd.read_csv(BLIND_KEY, dtype=str, keep_default_na=False)
