@@ -108,6 +108,18 @@ def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_p
     engine = OCREngine(detector, viet, {"paddle:latin_PP-OCRv3_mobile_rec": paddle}, batch_size=2)
     monkeypatch.setattr(cli, "load_engine", lambda settings: engine)
     monkeypatch.setattr(cli, "missing_assets", lambda *a: [])
+    if cli.importlib.util.find_spec("jiwer") is None:
+        monkeypatch.setattr(
+            cli,
+            "character_errors",
+            lambda ref, pred: dict(
+                reference_chars=len(ref.replace("\r\n", "\n").strip()),
+                edits=int(ref.replace("\r\n", "\n").strip() != pred.strip()),
+                cer=float(ref.replace("\r\n", "\n").strip() != pred.strip()),
+                edits_no_diacritics=0,
+                cer_no_diacritics=0.0,
+            ),
+        )
     monkeypatch.setattr(cli.importlib.util, "find_spec", lambda name: True)
     monkeypatch.setattr(sys, "argv", ["run_ocr", "--dataset", str(dataset), "--output", str(tmp_path / "runs"),
         "--rec-model", "latin_PP-OCRv3_mobile_rec", "--batch-size", "2", "--image-type", image_type])
