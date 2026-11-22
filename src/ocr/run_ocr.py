@@ -13,7 +13,8 @@ reference the CER columns are absent.
 
 A new folder under --output receives: ocr_outputs.csv (one row per image and
 pipeline: image_id, recognized text, confidence of every line, run time),
-predictions.json (every line with its polygon), run_status.json (versions,
+Real-image CSV rows include SHA-256 fingerprints of the image and any reference used.
+The run also writes predictions.json (every line with its polygon), run_status.json (versions,
 settings), lines/ (line crops). Model loading time is excluded from the timings.
 """
 
@@ -22,6 +23,7 @@ import csv
 import hashlib
 import importlib.metadata
 import importlib.util
+import io
 import json
 import os
 import platform
@@ -35,13 +37,13 @@ from PIL import Image
 from src.ocr.engine import (EngineConfig, load_engine, clean_confidence, order_regions, payload, rectify)
 from src.ocr.cer import character_errors
 from src.ocr.prepare_models import DET_MODEL, MODEL_ROOT, REC_MODELS, missing_assets
+from src.ocr.reference_preflight import IMAGE_SUFFIXES
 
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGES = {"paddlepaddle": "paddle", "paddleocr": "paddleocr",
             "vietocr": "vietocr", "torch": "torch", "jiwer": "jiwer",
             "opencv-python": "cv2", "torchvision": "torchvision"}
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def load_samples(dataset: Path, references: Path | None = None, image_type: str | None = None) -> list:
@@ -54,11 +56,15 @@ def load_samples(dataset: Path, references: Path | None = None, image_type: str 
     manifest = dataset / "manifest.json"
     if manifest.is_file():
         return json.loads(manifest.read_text(encoding="utf-8"))
-    images = sorted(p for p in dataset.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+    images = sorted(p for p in dataset.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
     if not images:
         raise ValueError(f"No manifest.json and no images in {dataset}")
+    seen_stems = {}
     samples = []
     for image in images:
+        if image.stem in seen_stems:
+            raise ValueError(f"Duplicate image files for stem {image.stem} in {dataset}")
+        seen_stems[image.stem] = image.name
         sample = dict(image_id=image.stem, crop_path=image.name, image_type=image_type or dataset.name)
         text = Path(references or dataset) / f"{image.stem}.txt"
         if text.is_file():
@@ -162,20 +168,33 @@ def main() -> int:
             status["stage"] = f"inference:{image_id}"
             write_json(output / "run_status.json", status)
             crop_path = args.dataset / sample["crop_path"]
+            image_bytes = crop_path.read_bytes()
+            image_sha = hashlib.sha256(image_bytes).hexdigest()
+            if "crop_sha256" in sample and image_sha != sample["crop_sha256"]:
+                raise ValueError(f"Dataset changed after review: {crop_path.name}")
             reference = None
+            reference_sha = None
             if "ground_truth_path" in sample:
                 reference_path = args.dataset / sample["ground_truth_path"]
-                for path, key in [(reference_path, "ground_truth_sha256"), (crop_path, "crop_sha256")]:
-                    if key in sample and hashlib.sha256(path.read_bytes()).hexdigest() != sample[key]:
-                        raise ValueError(f"Dataset changed after review: {path.name}")
-                reference = reference_path.read_text(encoding="utf-8")
-            rgb = np.array(Image.open(crop_path).convert("RGB"))
-            inference = engine.infer(rgb, detection_input=str(crop_path),
+                reference_bytes = reference_path.read_bytes()
+                reference_sha = hashlib.sha256(reference_bytes).hexdigest()
+                if "ground_truth_sha256" in sample and reference_sha != sample["ground_truth_sha256"]:
+                    raise ValueError(f"Dataset changed after review: {reference_path.name}")
+                reference = reference_bytes.decode("utf-8")
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                rgb = np.array(image.convert("RGB"))
+            # Real-input fingerprints bind both detection and recognition to the bytes read above.
+            real = sample["image_type"] == "real"
+            inference = engine.infer(rgb, detection_input=None if real else str(crop_path),
                                      line_dir=output / "lines" / image_id)
             for pipeline in pipelines:
                 lines = inference["lines"][pipeline]
                 row = output_row(image_id, pipeline, sample["image_type"], lines, inference["detection_s"],
                                  inference["shared_crop_s"], inference["recognition_s"][pipeline], reference)
+                if real:
+                    row["image_sha256"] = image_sha
+                    if reference_sha is not None:
+                        row["reference_sha256"] = reference_sha
                 metrics.append(row)
                 records.append(dict(image_id=image_id, pipeline=pipeline, text=row["text"], lines=lines))
             # Checkpoint raw predictions and metrics after each complete image.

@@ -2,9 +2,11 @@
 import hashlib
 import json
 from pathlib import Path
+import traceback
 
 import pytest
 
+from src.ocr import reference_review
 from src.ocr.reference_review import import_review
 
 
@@ -86,3 +88,62 @@ def test_output_cannot_be_overwritten(inputs):
     with pytest.raises(FileExistsError):
         run(inputs)
     assert sentinel.read_text() == 'keep'
+
+
+def test_reviewer_declaration_is_validated_and_remains_private(inputs):
+    review, images, candidates, output, doc = inputs
+    for reviewer in ["Identifier\n", "contact@example.test", "123", "Nguyễn Thành Đạt"]:
+        doc["reviewer"] = reviewer
+        review.write_text(json.dumps(doc), encoding="utf-8")
+        if reviewer != "Nguyễn Thành Đạt":
+            with pytest.raises(ValueError, match="single-line name"):
+                import_review(review, images, candidates, output, reviewer, expected=4, legacy_count=1)
+            continue
+        result = import_review(review, images, candidates, output, reviewer, expected=4, legacy_count=1)
+        assert result["distinct_reviewer_count"] == 1
+        published = json.loads((output / "REVIEW_PROVENANCE.json").read_bytes())
+        assert reviewer not in json.dumps(published, ensure_ascii=False)
+
+
+@pytest.mark.parametrize("kind", ["review timestamp", "JSON encoding", "candidate encoding"])
+def test_review_failures_do_not_chain_raw_input(inputs, kind):
+    review, images, candidates, output, doc = inputs
+    private = "PRIVATEVALUE"
+    if kind == "review timestamp":
+        doc["items"][0]["at"] = f"{private} timestamp"
+    review.write_text(json.dumps(doc), encoding="utf-8")
+    if kind == "JSON encoding":
+        review.write_bytes(private.encode() + b"\xff")
+    if kind == "candidate encoding":
+        (candidates / "real_002.txt").write_bytes(private.encode() + b"\xff")
+
+    with pytest.raises(ValueError) as error:
+        import_review(review, images, candidates, output, "Dat", expected=4, legacy_count=1)
+    formatted = "".join(traceback.format_exception(error.value))
+    assert private not in formatted
+    assert "UnicodeDecodeError" not in formatted and "Invalid isoformat string" not in formatted
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("changed", ["legacy candidate", "legacy image", "approved image", "staged transcript"])
+def test_review_refuses_hash_drift_before_publication(inputs, monkeypatch, changed):
+    _, images, candidates, output, _ = inputs
+    original_inventory = reference_review.inventory
+
+    def inventory_with_drift(images_dir, refs, expected):
+        if refs != candidates:
+            if changed == "legacy image":
+                (images / "real_001.png").write_bytes(b"changed")
+            elif changed == "approved image":
+                (images / "real_002.png").write_bytes(b"changed")
+            elif changed == "staged transcript":
+                (refs / "real_002.txt").write_bytes(b"changed")
+        result = original_inventory(images_dir, refs, expected)
+        if refs == candidates and changed == "legacy candidate":
+            (candidates / "real_001.txt").write_bytes(b"changed")
+        return result
+
+    monkeypatch.setattr(reference_review, "inventory", inventory_with_drift)
+    with pytest.raises(ValueError, match="changed during|does not match the verified approval"):
+        run(inputs)
+    assert not output.exists() and not list(output.parent.glob(".reference-review-*"))

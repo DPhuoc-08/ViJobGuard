@@ -20,10 +20,12 @@ thì dừng và báo lỗi, không in ra một bảng thiếu cột.
 """
 import argparse
 import csv
+from functools import partial
 import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+import re
 from statistics import mean, median
 
 import numpy as np
@@ -31,10 +33,13 @@ import pandas as pd
 
 from src.eda.missing import md_table
 from src.ocr.cer import normalize_for_cer
+from src.ocr.reference_preflight import sha256_file
+from src.ocr.run_ocr import load_samples
 from src.viz.style import FIGURES_DIR
 
 DATA_ROOT = Path(__file__).resolve().parents[2] / "data" / "ocr_pairs"
 ORDER = ("synthetic_clean", "synthetic_noisy", "real")
+HASH_FIELDS = ("image_sha256", "reference_sha256")
 ANGLE_BINS = ((1.0, 1.5), (1.5, 2.0), (2.0, 2.5), (2.5, 3.0))
 # Hai so sánh đã ghi giả thuyết trong tab registry trước khi chạy (B7-a, B7-b).
 COMPARISONS = (("B7-a", "synthetic_clean", "synthetic_noisy"), ("B7-b", "synthetic_clean", "real"))
@@ -146,26 +151,154 @@ def read_references(dataset: Path, references=None) -> tuple[dict, dict, dict]:
     return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.txt"))}, {}, {}
 
 
-def load_references(status: dict, data_root=DATA_ROOT) -> tuple[dict, dict, dict]:
-    """Văn bản chuẩn, góc nghiêng và tin nguồn của tập ghi trong run_status (xem resolve_dataset)."""
+def resolve_run_inputs(status: dict, data_root=DATA_ROOT) -> tuple[Path, Path | None]:
     config = status.get("config", {})
     if not config.get("dataset"):
         raise ValueError("run_status.json has no config.dataset, so the reference texts are unknown")
-    return read_references(resolve_dataset(config["dataset"], data_root), config.get("references"))
+    dataset = resolve_dataset(config["dataset"], data_root)
+    references = config.get("references")
+    if not references or (dataset / "manifest.json").is_file():
+        return dataset, None
+    return dataset, resolve_dataset(references, data_root)
+
+
+def load_references(status: dict, data_root=DATA_ROOT) -> tuple[dict, dict, dict]:
+    """Văn bản chuẩn, góc nghiêng và tin nguồn của tập ghi trong run_status."""
+    return read_references(*resolve_run_inputs(status, data_root))
+
+
+def _reference_paths(dataset: Path, references: Path | None) -> dict[str, Path]:
+    manifest = dataset / "manifest.json"
+    if manifest.is_file():
+        rows = json.loads(manifest.read_text(encoding="utf-8"))
+        return {row["image_id"]: dataset / row["ground_truth_path"]
+                for row in rows if row.get("ground_truth_path")}
+    folder = Path(references) if references else dataset
+    return {path.stem: path for path in sorted(folder.glob("*.txt"))}
 
 
 def check_references(run_name: str, status: dict, rows, references: dict, data_root=DATA_ROOT) -> None:
     """Dừng nếu văn bản chuẩn đọc được không phải bản đã dùng để chấm lượt chạy này."""
+    dataset, ref_dir = resolve_run_inputs(status, data_root)
     expected = status.get("manifest_sha256")
-    manifest = resolve_dataset(status["config"]["dataset"], data_root) / "manifest.json"
+    manifest = dataset / "manifest.json"
     if expected and manifest.is_file() and hashlib.sha256(manifest.read_bytes()).hexdigest() != expected:
         raise ValueError(f"{run_name}: manifest.json differs from the one used for this run (SHA-256)")
-    differ = [row["image_id"] for row in rows if row.get("reference_chars") and (
-        row["image_id"] not in references
-        or len(normalize_for_cer(references[row["image_id"]])) != int(row["reference_chars"]))]
+    ref_paths = _reference_paths(dataset, ref_dir) if any(row.get("reference_sha256") for row in rows) else {}
+    differ = []
+    hash_differ = []
+    for row in rows:
+        ident = row["image_id"]
+        if row.get("reference_chars") and (
+            ident not in references
+            or len(normalize_for_cer(references[ident])) != int(row["reference_chars"])
+        ):
+            differ.append(ident)
+        recorded_sha = row.get("reference_sha256")
+        if recorded_sha:
+            ref_path = ref_paths.get(ident)
+            if ref_path is None or not ref_path.is_file() or sha256_file(ref_path) != recorded_sha:
+                hash_differ.append(ident)
     if differ:
         raise ValueError(f"{run_name}: reference text missing or different from the scored run for "
                          f"{len(differ)} image(s): {', '.join(differ[:5])}")
+    if hash_differ:
+        raise ValueError(f"{run_name}: on-disk reference bytes differ from recorded reference_sha256 for "
+                         f"{len(hash_differ)} image(s): {', '.join(hash_differ[:5])}")
+
+
+def load_approved_inventory(path: Path) -> dict[str, dict]:
+    """Read merged provenance or a standalone preflight inventory."""
+    try:
+        document = json.loads(path.read_bytes())
+    except (ValueError, RecursionError):
+        raise ValueError("Reference provenance must be valid JSON") from None
+    rows = document.get("inventory") if isinstance(document, dict) else document
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("Reference provenance must contain a nonempty inventory")
+
+    approved = {}
+    for entry in rows:
+        ident = entry.get("image_id") if isinstance(entry, dict) else None
+        if not isinstance(ident, str) or not re.fullmatch(r"real_[0-9]{3,}", ident) or ident in approved:
+            raise ValueError("Reference provenance must contain unique real image IDs")
+        for field in HASH_FIELDS:
+            value = entry.get(field)
+            if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                raise ValueError(f"Reference provenance has invalid {field} for {ident}")
+        approved[ident] = entry
+    return approved
+
+
+def verify_approved_run(run_name, status, rows, *, approved, data_root) -> None:
+    """Check every real row against the approved bytes, including rows from other pipelines."""
+    real = [row for row in rows if row["image_type"] == "real"]
+    if not real:
+        return
+
+    dataset, references = resolve_run_inputs(status, data_root)
+    samples = {}
+    for sample in load_samples(dataset, references):
+        ident = sample["image_id"]
+        if ident in samples and ident in approved:
+            raise ValueError(f"{run_name}: duplicate dataset image for {ident}")
+        samples[ident] = sample
+
+    reference_chars = {}
+    for row in real:
+        ident = row["image_id"]
+        entry = approved.get(ident)
+        if entry is None:
+            raise ValueError(f"{run_name}: real image is missing from the approved inventory")
+        for field in HASH_FIELDS:
+            if not row.get(field):
+                raise ValueError(f"{run_name}: missing run {field} for {ident}; rerun OCR with input fingerprinting")
+            if row[field] != entry[field]:
+                raise ValueError(f"{run_name}: run {field} does not match the approved inventory for {ident}")
+
+        if ident not in reference_chars:
+            sample = samples.get(ident)
+            if sample is None or "ground_truth_path" not in sample:
+                raise ValueError(f"{run_name}: approved image or reference missing for {ident}")
+            image = dataset / sample["crop_path"]
+            reference = dataset / sample["ground_truth_path"]
+            if sha256_file(image) != entry["image_sha256"]:
+                raise ValueError(f"{run_name}: image bytes do not match the approved inventory for {ident}")
+            raw = reference.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != entry["reference_sha256"]:
+                raise ValueError(f"{run_name}: reference bytes do not match the approved inventory for {ident}")
+            reference_chars[ident] = len(normalize_for_cer(raw.decode("utf-8")))
+        if not row.get("reference_chars") or int(row["reference_chars"]) != reference_chars[ident]:
+            raise ValueError(f"{run_name}: reference_chars does not match the approved transcript for {ident}")
+
+
+def verify_approved_completeness(rows, approved: dict[str, dict], *, pipeline: str | None = None) -> None:
+    """Require the loaded real rows to cover every ID in the approved inventory."""
+    expected_ids = set(approved)
+    real_rows = [row for row in rows if row.get("image_type") == "real" and row.get("reference_chars")]
+    if pipeline is not None:
+        seen = {row["image_id"] for row in real_rows if row.get("pipeline") == pipeline}
+        missing = sorted(expected_ids - seen)
+        if missing:
+            raise ValueError(
+                f"Approved real inventory incomplete for pipeline {pipeline}: "
+                f"missing {len(missing)} image(s): {', '.join(missing[:5])}"
+            )
+        return
+    pipelines = sorted({row["pipeline"] for row in real_rows})
+    if not pipelines:
+        missing = sorted(expected_ids)
+        raise ValueError(
+            f"Approved real inventory incomplete: missing {len(missing)} real image(s): {', '.join(missing[:5])}"
+        )
+    for pipe in pipelines:
+        seen = {row["image_id"] for row in real_rows if row.get("pipeline") == pipe}
+        missing = sorted(expected_ids - seen)
+        if missing:
+            raise ValueError(
+                f"Approved real inventory incomplete for pipeline {pipe}: "
+                f"missing {len(missing)} image(s): {', '.join(missing[:5])}"
+            )
 
 
 def difference_ci(rows, kind_a, kind_b, groups=None, n_resamples=1000, seed=42):
@@ -242,7 +375,7 @@ def angle_table(rows, angles) -> pd.DataFrame:
     return frame
 
 
-def load_runs(runs, data_root=DATA_ROOT) -> tuple[list, list, dict, dict, dict]:
+def load_runs(runs, data_root=DATA_ROOT, *, verify_run=None) -> tuple[list, list, dict, dict, dict]:
     """Gộp các lượt chạy đã hoàn tất: (dòng, mô tả từng lượt, văn bản chuẩn, góc nghiêng, tin nguồn)."""
     rows, sources, references, angles, groups = [], [], {}, {}, {}
     for run in map(Path, runs):
@@ -254,6 +387,8 @@ def load_runs(runs, data_root=DATA_ROOT) -> tuple[list, list, dict, dict, dict]:
         rows.extend(part)
         run_refs, run_angles, run_groups = load_references(status, data_root)
         check_references(run.name, status, part, run_refs, data_root)
+        if verify_run is not None:
+            verify_run(run.name, status, part)
         references.update(run_refs)
         angles.update(run_angles)
         groups.update(run_groups)
@@ -298,8 +433,17 @@ def main(argv=None) -> int:
                         help="Add the written commentary and error examples of the 12/11/2026 B7 runs")
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
                         help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
+    parser.add_argument("--reference-provenance", type=Path,
+                        help="Merged provenance or preflight JSON containing approved real input hashes")
     args = parser.parse_args(argv)
-    rows, sources, references, angles, groups = load_runs(args.runs, args.data_root)
+    approved = None
+    verify_run = None
+    if args.reference_provenance:
+        approved = load_approved_inventory(args.reference_provenance)
+        verify_run = partial(verify_approved_run, approved=approved, data_root=args.data_root)
+    rows, sources, references, angles, groups = load_runs(args.runs, args.data_root, verify_run=verify_run)
+    if approved is not None:
+        verify_approved_completeness(rows, approved)
     text = build_report(rows, sources, references, angles, notes=args.with_notes, groups=groups)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")

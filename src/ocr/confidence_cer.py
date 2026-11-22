@@ -17,6 +17,7 @@ ngưỡng "cần rà soát thủ công" thuộc RQ3 (#129) và phải chọn tr�
 không chọn bằng hình này.
 """
 import argparse
+from functools import partial
 import json
 import math
 from pathlib import Path
@@ -25,13 +26,25 @@ import numpy as np
 import pandas as pd
 
 from src.eda.missing import md_table
-from src.ocr.cer_table import DATA_ROOT, ORDER, load_runs
+from src.ocr.cer_table import (
+    DATA_ROOT,
+    HASH_FIELDS,
+    ORDER,
+    load_approved_inventory,
+    load_runs,
+    verify_approved_completeness,
+    verify_approved_run,
+)
 from src.viz.style import ROOT
 
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
 DEFAULT_PIPELINE = "vietocr:vgg_transformer"
 LABELS = {"synthetic_clean": "Synthetic, clean", "synthetic_noisy": "Synthetic, noisy", "real": "Real screenshots"}
 COLORS = {"synthetic_clean": "#1971c2", "synthetic_noisy": "#e67700", "real": "#c92a2a"}
+CORRELATION_COLUMNS = ["image type", "images", "images without confidence", "source groups",
+                       "median confidence", "Spearman rho", "95% CI low", "95% CI high"]
+NO_CONFIDENCE = "No OCR lines have a confidence score."
+
 
 
 def mean_confidence(line_confidences) -> float | None:
@@ -90,8 +103,8 @@ def spearman_ci(points: pd.DataFrame, n_resamples=1000, seed=42) -> tuple[float,
 def correlation_table(points: pd.DataFrame, n_resamples=1000, seed=42) -> pd.DataFrame:
     """Một dòng cho mỗi loại ảnh có ảnh đã chấm, theo thứ tự của B7."""
     table = []
-    kinds = [k for k in ORDER if k in set(points["image_type"])]
-    kinds += sorted(set(points["image_type"]) - set(ORDER))
+    image_types = set() if points.empty else set(points["image_type"])
+    kinds = [k for k in ORDER if k in image_types] + sorted(image_types - set(ORDER))
     for kind in kinds:
         part = points[points["image_type"] == kind]
         scored = part.dropna(subset=["mean_conf"])
@@ -103,7 +116,7 @@ def correlation_table(points: pd.DataFrame, n_resamples=1000, seed=42) -> pd.Dat
                       "Spearman rho": round(rho, 3) if math.isfinite(rho) else None,
                       "95% CI low": round(low, 3) if math.isfinite(low) else None,
                       "95% CI high": round(high, 3) if math.isfinite(high) else None})
-    return pd.DataFrame(table).set_index("image type")
+    return pd.DataFrame(table, columns=CORRELATION_COLUMNS).set_index("image type")
 
 
 def plot(points: pd.DataFrame, path: Path) -> Path:
@@ -118,7 +131,10 @@ def plot(points: pd.DataFrame, path: Path) -> Path:
     scored = points.dropna(subset=["mean_conf"])
     kinds = [k for k in ORDER if k in set(scored["image_type"])] + sorted(set(scored["image_type"]) - set(ORDER))
     if not kinds:
-        raise ValueError("No scored image has an OCR confidence")
+        fig, ax = plt.subplots(figsize=(4.2, 3.8))
+        ax.set_axis_off()
+        ax.text(0.5, 0.5, NO_CONFIDENCE, ha="center", va="center", transform=ax.transAxes)
+        return save_fig(fig, Path(path).resolve(), close=True)
     fig, axes = plt.subplots(1, len(kinds), figsize=(4.2 * len(kinds), 3.8), sharey=True, squeeze=False)
     for ax, kind in zip(axes[0], kinds):
         part = scored[scored["image_type"] == kind]
@@ -135,13 +151,14 @@ def build_report(points: pd.DataFrame, sources, pipeline=DEFAULT_PIPELINE) -> st
     table = correlation_table(points)
     if table.empty:
         raise ValueError("No image with a reference text for the selected pipeline")
+    empty_state = f"{NO_CONFIDENCE}\n\n" if points["mean_conf"].isna().all() else ""
     return ("# H13: OCR confidence and CER by image type\n\n"
             f"Pipeline `{pipeline}`. Confidence is the mean recognizer score of the lines of an image; lines "
             "without a score are skipped and images without any scored line are counted, not imputed. "
             "Spearman rho between confidence and CER per image, 95% CI from 1,000 bootstrap resamples of "
             "source groups. Descriptive only: the manual-review threshold of RQ3 is selected on a held-out "
             "part of the real images, not from this table.\n\n"
-            + md_table(table) + "\n## Runs\n\n" + "\n".join(sources) + "\n")
+            + empty_state + md_table(table) + "\n## Runs\n\n" + "\n".join(sources) + "\n")
 
 
 def main(argv=None) -> int:
@@ -151,11 +168,20 @@ def main(argv=None) -> int:
     parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
                         help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
+    parser.add_argument("--reference-provenance", type=Path,
+                        help="Merged provenance or preflight JSON containing approved real input hashes")
     parser.add_argument("--points-out", type=Path,
                         help="Also write the per-image points (image_id, image_type, group, mean_conf, cer, "
                              "reference_chars) as CSV for RQ3; ids and numbers only, store outside Git")
     args = parser.parse_args(argv)
-    rows, sources, _, _, groups = load_runs(args.runs, args.data_root)
+    approved = None
+    verify_run = None
+    if args.reference_provenance:
+        approved = load_approved_inventory(args.reference_provenance)
+        verify_run = partial(verify_approved_run, approved=approved, data_root=args.data_root)
+    rows, sources, _, _, groups = load_runs(args.runs, args.data_root, verify_run=verify_run)
+    if approved is not None:
+        verify_approved_completeness(rows, approved, pipeline=args.pipeline)
     points = image_points(rows, args.pipeline, groups)
     text = build_report(points, sources, args.pipeline)
     args.figures_dir.mkdir(parents=True, exist_ok=True)

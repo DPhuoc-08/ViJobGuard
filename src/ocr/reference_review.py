@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -11,11 +11,34 @@ import shutil
 import tempfile
 import unicodedata
 
-from .reference_preflight import inventory
+from .reference_preflight import inventory, require_contained, require_new_output
 
 
 def _sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def valid_reviewer_name(value: object) -> bool:
+    """Accept a short Unicode name or identifier with at least one letter."""
+    if not isinstance(value, str) or not 1 <= len(value) <= 64:
+        return False
+    categories = [unicodedata.category(char)[0] for char in value]
+    return "L" in categories and all(
+        category in {"L", "M"} or char in " .-_" for char, category in zip(value, categories)
+    )
+
+
+def parse_review_timestamp(value: object, ident: str, field: str) -> datetime:
+    try:
+        if not isinstance(value, str) or not any(sep in value for sep in ("T", "t", " ")):
+            raise ValueError
+        normalized = value[:-1] + "+00:00" if value.endswith(("Z", "z")) else value
+        parsed = datetime.fromisoformat(normalized)
+        if parsed.utcoffset() is None:
+            raise ValueError
+        return parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError):
+        raise ValueError(f"Row {ident}: {field} must be a valid ISO-8601 timestamp with timezone") from None
 
 
 def import_review(review: Path, images: Path, candidates: Path, output: Path,
@@ -28,11 +51,15 @@ def import_review(review: Path, images: Path, candidates: Path, output: Path,
     """
     if not 0 <= legacy_count < expected:
         raise ValueError("Legacy count must be smaller than the expected image count")
-    if output.exists():
-        raise FileExistsError(f"Output already exists: {output}")
+    require_new_output(output)
     original = review.read_bytes()
-    document = json.loads(original)
-    if not reviewer.strip() or document.get("reviewer") != reviewer:
+    try:
+        document = json.loads(original)
+    except (ValueError, RecursionError):
+        raise ValueError("Review export must be valid JSON") from None
+    if not valid_reviewer_name(reviewer):
+        raise ValueError("Declared reviewer must be a non-empty single-line name or identifier (1–64 characters)")
+    if not isinstance(document, dict) or document.get("reviewer") != reviewer:
         raise ValueError("Review author must match the declared reviewer")
     frozen = {r["image_id"]: r for r in inventory(images, candidates, expected)}
     required = {f"real_{i:03d}" for i in range(legacy_count + 1, expected + 1)}
@@ -44,8 +71,15 @@ def import_review(review: Path, images: Path, candidates: Path, output: Path,
         raise ValueError("Review IDs must be unique strings")
     if set(ids) != required:
         raise ValueError("Review IDs must match the complete new-reference set")
-    texts = {ident: (candidates / f"{ident}.txt").read_bytes()
-             for ident in frozen if ident not in required}
+    texts = {}
+    candidate_root = candidates.resolve()
+    for ident in sorted(set(frozen) - required):
+        path = candidates / f"{ident}.txt"
+        require_contained(path, candidate_root, f"candidate transcript {ident}")
+        raw = path.read_bytes()
+        if _sha(raw) != frozen[ident]["reference_sha256"]:
+            raise ValueError(f"Legacy reference changed during import: {ident}")
+        texts[ident] = raw
     accepted = []
     for row in sorted(rows, key=lambda r: r["id"]):
         ident = row["id"]
@@ -56,22 +90,22 @@ def import_review(review: Path, images: Path, candidates: Path, output: Path,
             raise ValueError(f"Candidate reference changed since review: {ident}")
         if row.get("img_sha") != base["image_sha256"]:
             raise ValueError(f"Image changed since review: {ident}")
-        try:
-            when = datetime.fromisoformat(row["at"].replace("Z", "+00:00"))
-            if when.tzinfo is None:
-                raise ValueError("Missing timezone")
-        except (KeyError, TypeError, AttributeError, ValueError) as exc:
-            raise ValueError(f"Review timestamp must include a timezone: {ident}") from exc
+        when = parse_review_timestamp(row.get("at"), ident, "review timestamp")
         text = row.get("text")
         if not isinstance(text, str) or not text.strip() or text.startswith("\ufeff") or not unicodedata.is_normalized("NFC", text):
             raise ValueError(f"Approved text must be nonempty NFC without BOM: {ident}")
-        raw = text.encode("utf-8")
+        try:
+            raw = text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError(f"Approved text must be valid UTF-8: {ident}") from None
         texts[ident] = raw
-        accepted.append({"image_id": ident, "reviewed_at": row["at"],
+        approved_sha = _sha(raw)
+        accepted.append({"image_id": ident, "reviewed_at": when.isoformat(),
                          "candidate_sha256": base["reference_sha256"],
-                         "reference_sha256": _sha(raw), "image_sha256": base["image_sha256"],
-                         "edited": raw != (candidates / f"{ident}.txt").read_bytes()})
-    result = {"reviewer": reviewer, "provenance": "human review declared by caller; not independently authenticated",
+                         "reference_sha256": approved_sha, "image_sha256": base["image_sha256"],
+                         "edited": approved_sha != base["reference_sha256"]})
+    result = {"distinct_reviewer_count": 1,
+              "provenance": "human review declared by caller; not independently authenticated",
               "review_export_sha256": _sha(original), "legacy_count": legacy_count,
               "legacy_policy": "copied byte-for-byte from accepted candidates; not reapproved by this export",
               "reviewed_count": len(accepted), "items": accepted}
@@ -82,13 +116,20 @@ def import_review(review: Path, images: Path, candidates: Path, output: Path,
         refs.mkdir()
         for ident, raw in sorted(texts.items()):
             (refs / f"{ident}.txt").write_bytes(raw)
+        approved_by_id = {item["image_id"]: item for item in accepted}
         result["inventory"] = inventory(images, refs, expected)
+        for item in result["inventory"]:
+            ident = item["image_id"]
+            approved = approved_by_id.get(ident, frozen[ident])
+            if item["image_sha256"] != approved["image_sha256"]:
+                raise ValueError(f"Image changed during review import: {ident}")
+            if item["reference_sha256"] != approved["reference_sha256"]:
+                raise ValueError(f"Written reference does not match the verified approval: {ident}")
         (staging / "REVIEW_PROVENANCE.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        sums = "".join(f"{_sha(raw)}  originals/{ident}.txt\n" for ident, raw in sorted(texts.items()))
+        sums = "".join(f"{item['reference_sha256']}  originals/{item['image_id']}.txt\n"
+                       for item in result["inventory"])
         (staging / "TRANSCRIPTS_SHA256SUMS").write_text(sums, encoding="utf-8")
-        # Recheck before rename: never replace an existing deliverable.
-        if output.exists():
-            raise FileExistsError(f"Output already exists: {output}")
+        require_new_output(output)
         os.rename(staging, output)
     finally:
         if staging.exists():

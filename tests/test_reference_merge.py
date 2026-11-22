@@ -7,10 +7,12 @@ import io
 import json
 import os
 from pathlib import Path
+import traceback
 import zipfile
 
 import pytest
 
+from src.ocr import reference_merge
 from src.ocr.reference_merge import CSV_COLUMNS, main, merge_handoffs, verify_part
 from src.ocr.reference_preflight import inventory as preflight_inventory
 
@@ -173,7 +175,7 @@ def test_verify_part_zip_and_dir_with_candidates_diff(synthetic_env):
     )
     assert set(dat_texts) == {"real_003", "real_004"}
     assert dat_report["count"] == 2
-    assert dat_report["reviewers"] == ["Dat"]
+    assert dat_report["distinct_reviewer_count"] == 1
     assert dat_report["unique_reviewed_at_count"] == 2
     assert dat_report["files_with_uncertain"] == 1
     assert dat_report["total_uncertain_markers"] == 1
@@ -613,7 +615,7 @@ def test_additional_package_and_validation_edge_cases(synthetic_env):
     # Duplicate original image stems rejected
     dup_images_dir = tmp_path / "dup_images"
     dup_images_dir.mkdir()
-    (dup_images_dir / "real_003.jpg").write_bytes(b"img-a")
+    (dup_images_dir / "real_003.webp").write_bytes(b"img-a")
     (dup_images_dir / "real_003.png").write_bytes(b"img-b")
     with pytest.raises(ValueError, match="Duplicate original image files for real_003"):
         verify_part(synthetic_env["parts"]["Dat"], "Dat", dup_images_dir, id_range=SMALL_RANGES["Dat"])
@@ -697,7 +699,7 @@ def test_merged_output_compatible_with_reference_preflight(tmp_path: Path):
     images_dir.mkdir()
     base_refs_dir = tmp_path / "base_refs"
     base_refs_dir.mkdir()
-    suffixes = [".png", ".jpg", ".jpeg"]
+    suffixes = [".png", ".jpg", ".jpeg", ".webp"]
     for num in range(1, 9):
         ident = f"real_{num:03d}"
         (images_dir / f"{ident}{suffixes[(num - 1) % len(suffixes)]}").write_bytes(f"img-{num}".encode("utf-8"))
@@ -715,3 +717,219 @@ def test_merged_output_compatible_with_reference_preflight(tmp_path: Path):
     inv = preflight_inventory(images_dir, out_dir / "originals", expected=8)
     assert len(inv) == 8
     assert [row["image_id"] for row in inv] == [f"real_{i:03d}" for i in range(1, 9)]
+
+
+@pytest.mark.parametrize("target_kind", ["file", "directory", "dangling_symlink"])
+def test_report_out_refuses_existing_paths(synthetic_env, target_kind):
+    target = synthetic_env["tmp_path"] / "report.json"
+    missing = target.with_suffix(".missing")
+    if target_kind == "file":
+        target.write_text("existing", encoding="utf-8")
+    elif target_kind == "directory":
+        target.mkdir()
+    else:
+        target.symlink_to(missing)
+
+    with pytest.raises(FileExistsError, match="overwrite"):
+        main(["--verify-part", f"Dat={synthetic_env['parts']['Dat']}", "--range", "Dat=3:4",
+              "--images", str(synthetic_env["images_dir"]), "--report-out", str(target)])
+    if target_kind == "file":
+        assert target.read_text(encoding="utf-8") == "existing"
+    elif target_kind == "dangling_symlink":
+        assert target.is_symlink() and not missing.exists()
+    else:
+        assert target.is_dir()
+
+
+def test_verified_reviewer_is_only_published_as_assignment(synthetic_env, capsys):
+    root = synthetic_env["tmp_path"]
+    images = synthetic_env["images_dir"]
+    reviewer = "Nguyễn Thành Đạt"
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images, reviewer=reviewer)
+    rows[0]["assigned_reviewer"] = "dat"
+    rows[1]["reviewer"] = "Reviewer_Two"
+    part = _write_part_zip(root / "review.zip", "Dat", rows, texts)
+    report_out = root / "report.json"
+    assert main(["--verify-part", f"dat={part}", "--images", str(images), "--range", "Dat=3:4",
+                 "--report-out", str(report_out)]) == 0
+    stdout = capsys.readouterr().out
+    assert "distinct_reviewers=2" in stdout
+    report = json.loads(report_out.read_bytes())
+    assert report["assigned_reviewer"] == "Dat" and report["distinct_reviewer_count"] == 2
+    assert all(item["assigned_reviewer"] == "Dat" and "reviewer" not in item for item in report["files"])
+
+    parts = {**synthetic_env["parts"], "Dat": part}
+    out = root / "merged"
+    merge_handoffs(synthetic_env["base_refs_dir"], images, parts, out, base_range=BASE_RANGE, ranges=SMALL_RANGES)
+    published = [stdout, json.dumps(report, ensure_ascii=False),
+                 json.dumps(json.loads((out / "REFERENCE_PROVENANCE.json").read_bytes()), ensure_ascii=False)]
+    assert all(reviewer not in text and "Reviewer_Two" not in text for text in published)
+
+
+@pytest.mark.parametrize("reviewer", ["Name\n", "Name\r\nAnother", "Name@invalid.test", "https://name",
+                                      "123456", "Name123", "---", "n" * 65])
+def test_rejects_reviewers_outside_the_name_alphabet(synthetic_env, reviewer):
+    images = synthetic_env["images_dir"]
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images, reviewer=reviewer)
+    part = _write_part_zip(synthetic_env["tmp_path"] / "review.zip", "Dat", rows, texts)
+    with pytest.raises(ValueError, match="reviewer must be non-empty"):
+        verify_part(part, "Dat", images, id_range=SMALL_RANGES["Dat"])
+
+
+@pytest.mark.parametrize("field", ["header", "image_id", "assigned_reviewer", "reviewed_at", "transcript_sha256",
+                                  "image_sha256", "checksum_target", "checksum_digest", "csv_encoding", "txt_encoding"])
+def test_invalid_package_diagnostics_omit_input_values(synthetic_env, field):
+    token = "PRIVATECELL"
+    images = synthetic_env["images_dir"]
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images)
+    csv_raw = _build_csv_bytes(rows)
+    if field == "header":
+        csv_raw = csv_raw.replace(b"assigned_reviewer", token.encode(), 1)
+    elif field == "csv_encoding":
+        csv_raw += token.encode() + b"\xff"
+    elif field == "txt_encoding":
+        texts["real_003"] = token.encode() + b"\xff"
+    elif not field.startswith("checksum_"):
+        rows[0][field] = f"{token} timestamp" if field == "reviewed_at" else token
+        csv_raw = _build_csv_bytes(rows)
+
+    part = synthetic_env["tmp_path"] / "invalid.zip"
+    digest = "f" * 64 if field == "checksum_digest" else _sha(texts["real_003"])
+    with zipfile.ZipFile(part, "w") as archive:
+        archive.writestr("review_dat.csv", csv_raw)
+        for ident, raw in texts.items():
+            archive.writestr(f"{ident}.txt", raw)
+        if field == "checksum_target":
+            archive.writestr("REVIEWED_DAT_SHA256SUMS", f"{digest}  {token}\n")
+        elif field == "checksum_digest":
+            archive.writestr("REVIEWED_DAT_SHA256SUMS",
+                             f"{digest}  real_003.txt\n{_sha(texts['real_004'])}  real_004.txt\n")
+    with pytest.raises(ValueError) as error:
+        verify_part(part, "Dat", images, id_range=SMALL_RANGES["Dat"])
+    formatted = "".join(traceback.format_exception(error.value))
+    assert token not in formatted and "f" * 64 not in formatted
+    assert "UnicodeDecodeError" not in formatted and "Invalid isoformat string" not in formatted
+
+
+@pytest.mark.parametrize("location", ["image", "base transcript", "base originals directory"])
+def test_merge_rejects_symlinks_outside_package(synthetic_env, location):
+    root = synthetic_env["tmp_path"]
+    images = synthetic_env["images_dir"]
+    base = synthetic_env["base_refs_dir"]
+    out = root / "output"
+    if location == "base originals directory":
+        relocated = root / "relocated"
+        base.rename(relocated)
+        base.mkdir()
+        (base / "originals").symlink_to(relocated, target_is_directory=True)
+    else:
+        target = images / "real_003.jpeg" if location == "image" else base / "real_001.txt"
+        outside = root / "relocated"
+        target.rename(outside)
+        target.symlink_to(outside)
+    with pytest.raises(ValueError, match=f"Symlink not allowed for .*{location}"):
+        merge_handoffs(base, images, synthetic_env["parts"], out, base_range=BASE_RANGE, ranges=SMALL_RANGES)
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("ident", ["real_001", "real_003"])
+def test_merge_refuses_image_changed_after_verification(synthetic_env, monkeypatch, ident):
+    images = synthetic_env["images_dir"]
+    out = synthetic_env["tmp_path"] / "output"
+    original_verify = reference_merge.verify_part
+
+    def verify_then_change(path, assigned, images_dir, **kwargs):
+        result = original_verify(path, assigned, images_dir, **kwargs)
+        if assigned == "Phuc":
+            image, = images.glob(f"{ident}.*")
+            image.write_bytes(b"changed after verification")
+        return result
+
+    monkeypatch.setattr(reference_merge, "verify_part", verify_then_change)
+    with pytest.raises(ValueError, match=f"Image changed during reference merge: {ident}"):
+        merge_handoffs(synthetic_env["base_refs_dir"], images, synthetic_env["parts"], out,
+                       base_range=BASE_RANGE, ranges=SMALL_RANGES)
+    assert not out.exists() and not list(out.parent.glob(".reference-merge-*"))
+
+
+@pytest.mark.parametrize("package_kind", ["zip", "directory"])
+@pytest.mark.parametrize("limit", ["member count", "text member", "total retained text"])
+def test_package_limits(synthetic_env, monkeypatch, package_kind, limit):
+    images = synthetic_env["images_dir"]
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images)
+    entries = {"review_dat.csv": _build_csv_bytes(rows),
+               **{f"{ident}.txt": raw for ident, raw in texts.items()}}
+    if limit == "member count":
+        monkeypatch.setattr(reference_merge, "MAX_PACKAGE_MEMBERS", len(entries))
+        entries["unrelated.bin"] = b""
+    elif limit == "text member":
+        monkeypatch.setattr(reference_merge, "MAX_TEXT_MEMBER_BYTES", 1024)
+        entries["too-large.txt"] = b"x" * 1025
+    else:
+        monkeypatch.setattr(reference_merge, "MAX_RETAINED_BYTES", sum(map(len, entries.values())) - 1)
+
+    package = synthetic_env["tmp_path"] / "limited"
+    if package_kind == "zip":
+        with zipfile.ZipFile(package, "w") as archive:
+            for name, raw in entries.items():
+                archive.writestr(name, raw)
+    else:
+        package.mkdir()
+        for name, raw in entries.items():
+            (package / name).write_bytes(raw)
+    with pytest.raises(ValueError, match=limit):
+        verify_part(package, "Dat", images, id_range=SMALL_RANGES["Dat"])
+
+
+def test_manifest_streams_only_referenced_nontext_members(synthetic_env, monkeypatch):
+    images = synthetic_env["images_dir"]
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images)
+    part = _write_part_zip(synthetic_env["tmp_path"] / "review.zip", "Dat", rows, texts, nested=False)
+    chunk_size = 64 * 1024
+    payload = b"x" * (2 * chunk_size + 1)
+    with zipfile.ZipFile(part, "a") as archive:
+        archive.writestr("unused.bin", payload)
+        archive.writestr("checked.bin", payload)
+        archive.writestr("REVIEWED_DAT_SHA256SUMS", f"{_sha(payload)}  checked.bin\n" +
+                         "".join(f"{_sha(raw)}  {ident}.txt\n" for ident, raw in texts.items()))
+
+    reads = []
+    open_original = zipfile.ZipFile.open
+    read_original = zipfile.ZipExtFile.read
+
+    def inspect_open(archive, member, *args, **kwargs):
+        assert member.filename != "unused.bin"
+        return open_original(archive, member, *args, **kwargs)
+
+    def inspect_read(handle, size=-1):
+        if handle.name == "checked.bin":
+            reads.append(size)
+        return read_original(handle, size)
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", inspect_open)
+    monkeypatch.setattr(zipfile.ZipExtFile, "read", inspect_read)
+    _, report = verify_part(part, "Dat", images, id_range=SMALL_RANGES["Dat"])
+    assert report["count"] == 2
+    assert len(reads) >= 3 and set(reads) == {chunk_size}
+
+
+def test_manifest_enforces_streamed_member_and_total_size_limits(synthetic_env, monkeypatch):
+    images = synthetic_env["images_dir"]
+    rows, texts = _make_part_rows_and_texts("Dat", SMALL_RANGES["Dat"], images)
+    part = _write_part_zip(synthetic_env["tmp_path"] / "stream_limit.zip", "Dat", rows, texts, nested=False)
+    payload = b"z" * 2048
+    with zipfile.ZipFile(part, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("big.bin", payload)
+        archive.writestr(
+            "REVIEWED_DAT_SHA256SUMS",
+            f"{_sha(payload)}  big.bin\n" + "".join(f"{_sha(raw)}  {ident}.txt\n" for ident, raw in texts.items()),
+        )
+
+    monkeypatch.setattr(reference_merge, "MAX_STREAMED_MEMBER_BYTES", 1024)
+    with pytest.raises(ValueError, match="streamed member exceeds the size limit"):
+        verify_part(part, "Dat", images, id_range=SMALL_RANGES["Dat"])
+
+    monkeypatch.setattr(reference_merge, "MAX_STREAMED_MEMBER_BYTES", 4096)
+    monkeypatch.setattr(reference_merge, "MAX_TOTAL_STREAMED_BYTES", 1024)
+    with pytest.raises(ValueError, match="total streamed checksum size limit"):
+        verify_part(part, "Dat", images, id_range=SMALL_RANGES["Dat"])

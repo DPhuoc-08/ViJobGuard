@@ -8,15 +8,22 @@ Trang rà và checksum ứng viên đã đồng bộ; chưa có `review_dat.json
 
 ## Khóa đầu vào trước khi chấm
 
-Tải bộ real/ hoàn chỉnh từ Drive sau khi tham chiếu đã được duyệt. Chạy:
+Tải đủ 300 ảnh gốc từ Drive vào `data/ocr_pairs/real/originals/`. Sau khi bộ gộp D3
+được duyệt ở #46, giữ nguyên thư mục `data/ocr_pairs/real_300_merged/` cùng
+`REFERENCE_PROVENANCE.json` và `TRANSCRIPTS_SHA256SUMS`. Xác minh checksum văn bản
+và lập inventory cho đúng cặp ảnh gốc và văn bản đã duyệt:
+
+```bash
+(cd data/ocr_pairs/real_300_merged && sha256sum --check TRANSCRIPTS_SHA256SUMS)
+```
 
 ```bash
 python -m src.ocr.reference_preflight data/ocr_pairs/real/originals \
-  data/ocr_pairs/real/originals --expected 300 \
+  data/ocr_pairs/real_300_merged/originals --expected 300 \
   --out data/ocr_pairs/b7_real_300_input_inventory.json
 ```
 
-Lệnh dừng khi thiếu ảnh, trùng ID ảnh, thiếu tham chiếu, tham chiếu rỗng, có BOM hoặc chưa NFC. Manifest ghi SHA-256 riêng cho từng ảnh và văn bản cùng số marker `[?]`; lưu trên Drive cùng đầu ra. Không tự coi nháp OCR đã sửa tự động là bản đã rà ảnh.
+Lệnh dừng khi thiếu ảnh, trùng ID ảnh, thiếu tham chiếu, tham chiếu rỗng, có BOM hoặc chưa NFC. Lưu ý: `reference_preflight`, `reference_review` và `reference_merge` từ chối symlink ở thư mục/tệp đầu vào, nên cần truyền đường dẫn thư mục vật lý gốc (không dùng bản liên kết symlink). Đối chiếu SHA-256 của từng ảnh và văn bản trong inventory với mục `inventory` của `REFERENCE_PROVENANCE.json` và lưu cả hai trên Drive cùng đầu ra. Không tự coi nháp OCR đã sửa tự động là bản đã rà ảnh.
 
 ## Nhập kết quả người rà
 
@@ -33,7 +40,9 @@ python -m src.ocr.reference_review review_dat.json \
 
 Lệnh kiểm đủ ID, dấu duyệt, thời điểm rà, SHA-256 của ảnh và bản chép ứng viên; từ chối bản rỗng, BOM hoặc chưa NFC. Chỉ sau khi toàn bộ kiểm tra qua mới ghi bản tham chiếu mới, manifest và provenance. 30 bản cũ được sao nguyên byte, không ghi thành lượt duyệt mới. Không ghi đè thư mục có sẵn hay dữ liệu đầu vào. Quyền tác giả người rà là khai báo của người chạy, không phải điều công cụ tự xác minh.
 
-`real_references_reviewed/originals/` là đầu vào văn bản cho preflight; ảnh vẫn lấy từ bộ ảnh đã chốt. Sau đó bàn giao bộ đã rà để reviewer duyệt #46, cập nhật `TRANSCRIPTS.md` và manifest tổng trên Drive. Không chạy CER chỉ vì nhập file thành công.
+Bàn giao `real_references_reviewed/originals/` để reviewer duyệt #46 và cập nhật
+`TRANSCRIPTS.md` cùng manifest tổng trên Drive. Lượt đánh giá D3 dùng bộ gộp đã duyệt
+ở bước dưới.
 
 ### Kiểm và gộp 3 gói bàn giao theo quyết định D3 (#46, #118, #119)
 
@@ -59,7 +68,7 @@ python -m src.ocr.reference_merge --merge \
   --part Khang=data/ocr_pairs/handoffs/reviewed_khang.zip \
   --part Phuc=data/ocr_pairs/handoffs/reviewed_phuc.zip \
   --candidates-zip data/ocr_pairs/review_candidates_20261115.zip \
-  --out data/ocr_pairs/real_references_d3_merged
+  --out data/ocr_pairs/real_300_merged
 ```
 
 Lệnh gộp kiểm tra cột CSV, khoảng ID từng người, dấu thời gian ISO-8601 có múi giờ, UTF-8 NFC không BOM và SHA-256 khớp cả văn bản lẫn ảnh gốc trước khi ghi `originals/`, `TRANSCRIPTS_SHA256SUMS` và `REFERENCE_PROVENANCE.json` (chỉ lưu hash và số đếm, không lưu nội dung văn bản).
@@ -68,15 +77,31 @@ Lệnh gộp kiểm tra cột CSV, khoảng ID từng người, dấu thời gia
 
 1. Đủ 300 tham chiếu đã duyệt ở #46; giữ bản 30 ảnh và lượt B7 cũ.
 2. Ghi giả thuyết B7 trên 300 ảnh vào registry trước khi chạy. Cố định PP-OCRv5_mobile_det + VietOCR vgg_transformer; không chọn cấu hình bằng CER test.
-3. Chạy OCR đúng 300 ảnh. Dùng lại lượt ảnh dựng `20261112T073342_094944Z`.
-4. Tạo B7 với lượt ảnh thật mới; ghi rõ ID lượt và số ảnh. Kiểm tra tái lập bằng `--data-root` ở đường dẫn khác.
+3. Chạy OCR trên đúng 300 ảnh với văn bản tham chiếu từ bộ gộp đã duyệt. Dùng lại lượt ảnh dựng `20261112T073342_094944Z`.
+
+   ```bash
+   python -m src.ocr.run_ocr --dataset data/ocr_pairs/real/originals --image-type real \
+     --references data/ocr_pairs/real_300_merged/originals --output data/ocr_pairs/b7_runs
+   ```
+4. Tạo B7 với lượt ảnh thật mới (đặt `REAL_RUN_ID` bằng ID lượt ở bước 3), đối chiếu với `REFERENCE_PROVENANCE.json` và kiểm tra tái lập bằng `--data-root` ở đường dẫn khác:
+
+   ```bash
+   python -m src.ocr.cer_table data/ocr_pairs/b7_runs/20261112T073342_094944Z \
+     "data/ocr_pairs/b7_runs/${REAL_RUN_ID}" \
+     --reference-provenance data/ocr_pairs/real_300_merged/REFERENCE_PROVENANCE.json
+   ```
+
 5. Tạo H13 từ đúng hai lượt đã dùng cho B7:
 
    ```bash
-   python -m src.ocr.confidence_cer data/ocr_pairs/b7_runs/<run ảnh dựng> data/ocr_pairs/b7_runs/<run ảnh thật>
+   python -m src.ocr.confidence_cer data/ocr_pairs/b7_runs/20261112T073342_094944Z \
+     "data/ocr_pairs/b7_runs/${REAL_RUN_ID}" \
+     --reference-provenance data/ocr_pairs/real_300_merged/REFERENCE_PROVENANCE.json
    ```
 
-   Lệnh dùng cùng kiểm tra văn bản chuẩn với B7 và ghi `H13_confidence_cer.md`, `H13_confidence_cer.png` vào
+   H13 đối chiếu SHA-256 của ảnh và văn bản đã dùng để chấm từng ảnh thật với
+   `REFERENCE_PROVENANCE.json`, xác minh các tệp hiện tại và kiểm tra số ký tự sau chuẩn hóa.
+   Nếu lượt ảnh thật thiếu cột SHA-256, chạy lại bước 3. H13 ghi `H13_confidence_cer.md`, `H13_confidence_cer.png` vào
    `reports/progress2/figures/`. Độ tin cậy của ảnh là trung bình điểm các dòng; ảnh không có dòng nào có điểm
    được đếm riêng, không gán điểm. Spearman và KTC 95% lấy mẫu lại theo tin nguồn. H13 chỉ mô tả, không dùng để
    chọn ngưỡng rà soát của RQ3 (#129).

@@ -1,5 +1,6 @@
 """run_ocr helpers that need no model: samples, reading order, output rows."""
 import csv
+import hashlib
 import json
 import math
 
@@ -23,13 +24,22 @@ def test_same_row_fragments_read_left_to_right_despite_vertical_jitter():
 
 
 def test_plain_folder_uses_the_transcript_next_to_each_image(tmp_path):
-    for name in ("real_002.jpg", "real_001.png", "notes.md"):
+    for name in ("real_002.jpg", "real_001.png", "real_003.webp", "notes.md"):
         (tmp_path/name).write_bytes(b"x")
+    (tmp_path/"subdir.png").mkdir()
     (tmp_path/"real_001.txt").write_text("Tuyển dụng\n", encoding="utf-8")
     samples = load_samples(tmp_path, image_type="real")
     assert samples == [dict(image_id="real_001", crop_path="real_001.png", image_type="real",
                             ground_truth_path="real_001.txt"),
-                       dict(image_id="real_002", crop_path="real_002.jpg", image_type="real")]
+                       dict(image_id="real_002", crop_path="real_002.jpg", image_type="real"),
+                       dict(image_id="real_003", crop_path="real_003.webp", image_type="real")]
+
+
+def test_plain_folder_rejects_duplicate_image_stems(tmp_path):
+    (tmp_path/"real_001.png").write_bytes(b"a")
+    (tmp_path/"real_001.webp").write_bytes(b"b")
+    with pytest.raises(ValueError, match="Duplicate image files for stem real_001"):
+        load_samples(tmp_path, image_type="real")
 
 
 def test_transcripts_can_live_in_a_separate_folder(tmp_path):
@@ -71,7 +81,8 @@ def test_output_row_adds_cer_columns_when_a_reference_exists():
     assert row["cer"] == pytest.approx(2/13) and row["cer_no_diacritics"] == 0
 
 
-def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_path):
+@pytest.mark.parametrize("image_type", ["synthetic_clean", "real"])
+def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_path, image_type):
     import sys
     from PIL import Image
     import src.ocr.run_ocr as cli
@@ -80,7 +91,11 @@ def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_p
 
     dataset = tmp_path / "images"
     dataset.mkdir()
-    Image.new("RGB", (100, 60), (190, 40, 10)).save(dataset / "synthetic.png")
+    image_path = dataset / "sample.png"
+    Image.new("RGB", (100, 60), (190, 40, 10)).save(image_path)
+    reference = b"Line 0\r\nLine 1\r\nLine 2\r\n"
+    if image_type == "real":
+        (dataset / "sample.txt").write_bytes(reference)
     class PaddleRecognizer:
         def __init__(self):
             self.crops = []
@@ -95,22 +110,33 @@ def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_p
     monkeypatch.setattr(cli, "missing_assets", lambda *a: [])
     monkeypatch.setattr(cli.importlib.util, "find_spec", lambda name: True)
     monkeypatch.setattr(sys, "argv", ["run_ocr", "--dataset", str(dataset), "--output", str(tmp_path / "runs"),
-        "--rec-model", "latin_PP-OCRv3_mobile_rec", "--batch-size", "2"])
+        "--rec-model", "latin_PP-OCRv3_mobile_rec", "--batch-size", "2", "--image-type", image_type])
     assert cli.main() == 0
     output, = (tmp_path / "runs").iterdir()
     status = json.loads((output / "run_status.json").read_text())
     assert status["status"] == "completed" and status["completed_images"] == 1
-    assert detector.inputs == [str(dataset / "synthetic.png")]
+    if image_type == "real":
+        detected, = detector.inputs
+        np.testing.assert_array_equal(detected[0, 0], [10, 40, 190])
+    else:
+        assert detector.inputs == [str(image_path)]
     records = json.loads((output / "predictions.json").read_text())
     assert [r["pipeline"] for r in records] == ["paddle:latin_PP-OCRv3_mobile_rec", "vietocr:vgg_transformer"]
     assert [line["reading_order"] for line in records[1]["lines"]] == [0, 1, 2]
     assert [line["confidence"] for line in records[1]["lines"]] == [0.8, None, 0.6]
     for a, b in zip(paddle.crops, sum(viet.batches, []), strict=True):
         np.testing.assert_array_equal(a, b)
-    assert len(list((output / "lines/synthetic").glob("*.png"))) == 3
+    assert len(list((output / "lines/sample").glob("*.png"))) == 3
     with (output / "ocr_outputs.csv").open() as handle:
         rows = list(csv.DictReader(handle))
-    assert len(rows) == 2 and all("cer" not in r for r in rows)
+    assert len(rows) == 2
+    if image_type == "real":
+        for row in rows:
+            assert row["image_sha256"] == hashlib.sha256(image_path.read_bytes()).hexdigest()
+            assert row["reference_sha256"] == hashlib.sha256(reference).hexdigest()
+        assert float(rows[1]["cer"]) == 0
+    else:
+        assert all("cer" not in row for row in rows)
     assert rows[1]["text"] == "Line 0\nLine 1\nLine 2"
     assert all(float(r["runtime_s"]) == pytest.approx(
         float(r["detection_s"]) + float(r["shared_crop_s"]) + float(r["recognition_s"])) for r in rows)
