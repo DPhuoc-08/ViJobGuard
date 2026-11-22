@@ -1,9 +1,12 @@
 """Tests for B21 / RQ3 (#129) on self-created per-image points and prediction tables."""
+import json
+import shlex
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.ocr.rq3 import (evaluation_threshold_table, flip_table, flips_for_model,
+from src.ocr.rq3 import (flip_table, flips_for_model,
                          group_bootstrap_gain_over_random, group_bootstrap_recall, load_points, main,
                          needs_review, prepare_free_texts, read_image_preds, review_summary,
                          select_threshold, select_thresholds_only, split_groups, write_image_preds)
@@ -12,6 +15,28 @@ from src.ocr.rq3 import (evaluation_threshold_table, flip_table, flips_for_model
 def write_preds(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows, columns=["image_id", "p_clean", "p_warning", "p_seeding"]).to_csv(path, index=False)
+
+
+def write_model_predictions(preds_dir, model, image_ids, flipped_ids):
+    model_dir = preds_dir / model
+    clean = (0.8, 0.1, 0.1)
+    warning = (0.1, 0.8, 0.1)
+    write_preds(model_dir / "reference.csv", [(iid, *clean) for iid in image_ids])
+    write_preds(model_dir / "ocr.csv", [(iid, *(warning if iid in flipped_ids else clean)) for iid in image_ids])
+
+
+def cli_inputs(tmp_path, points, *models):
+    points_path = tmp_path / "points.csv"
+    points.to_csv(points_path, index=False)
+    preds_dir = tmp_path / "preds"
+    figures = tmp_path / "figures"
+    args = ["--points", str(points_path), "--preds-dir", str(preds_dir), "--models", *models,
+            "--figures-dir", str(figures)]
+    return args, preds_dir, figures / "B21_ocr_flip.md"
+
+
+def printed_handoff(stdout):
+    return shlex.split(next(line.strip() for line in stdout.splitlines() if line.startswith("  --tau ")))
 
 
 def sample_points() -> pd.DataFrame:
@@ -39,6 +64,18 @@ def test_prepare_free_texts_and_write_image_preds(tmp_path):
     )
     labels = read_image_preds(out)
     assert labels["r1"] == "clean" and labels["r2"] == "seeding"
+
+
+def test_prepare_free_texts_preserves_missing_text_as_empty():
+    assert prepare_free_texts([None, float("nan"), ""]) == ["", "", ""]
+
+
+def test_write_image_preds_preserves_near_tied_argmax(tmp_path):
+    adjacent = np.nextafter(0.5, 1.0)
+    probabilities = [(0.4999998, 0.5000002, 0.0), (0.5, adjacent, 0.0)]
+    out = write_image_preds(tmp_path / "ocr.csv", ["r1", "r2"], probabilities)
+
+    assert read_image_preds(out).tolist() == ["warning", "warning"]
 
 
 def test_read_image_preds_validates_columns_and_probabilities(tmp_path):
@@ -132,6 +169,39 @@ def test_select_only_never_reads_evaluation_split_rows(tmp_path):
     # Evaluation-split rows must still fail when full evaluation is attempted.
     with pytest.raises(ValueError, match="probabilities must be numbers"):
         flips_for_model(pts, preds_dir / "b8_lr", subset=False)
+
+
+@pytest.mark.parametrize("corruption, error", [
+    ("prediction duplicate", "duplicated image_id"),
+    ("points duplicate", "duplicated image_id"),
+    ("mean_conf", "mean_conf must contain numbers"),
+    ("cer", "cer must contain numbers"),
+])
+def test_select_only_ignores_held_out_data_errors(tmp_path, capsys, corruption, error):
+    points = sample_points().query("image_type == 'real'").reset_index(drop=True)
+    selected = split_groups(points["group"], 0.5, seed=42)
+    held_out = points.loc[~selected].iloc[[0]]
+    image_ids = points["image_id"].tolist()
+    selection_ids = set(points.loc[selected, "image_id"])
+    if corruption == "points duplicate":
+        points = pd.concat([points, held_out], ignore_index=True)
+    elif corruption in ("mean_conf", "cer"):
+        points[corruption] = points[corruption].astype(object)
+        points.loc[held_out.index, corruption] = "INVALID"
+
+    args, preds_dir, report = cli_inputs(tmp_path, points, "b8_lr")
+    write_model_predictions(preds_dir, "b8_lr", image_ids, selection_ids)
+    if corruption == "prediction duplicate":
+        ocr_path = preds_dir / "b8_lr" / "ocr.csv"
+        with ocr_path.open("a", encoding="utf-8") as file:
+            file.write(f"{held_out['image_id'].iloc[0]},0.8,0.1,0.1\n")
+
+    assert main([*args, "--select-only", "--target-recall", "0.8"]) == 0
+    handoff = printed_handoff(capsys.readouterr().out)
+    with pytest.raises(ValueError, match=error) as exc:
+        main([*args, *handoff])
+    assert "INVALID" not in str(exc.value)
+    assert not report.exists()
 
 
 def test_group_bootstrap_recall_bounds():
@@ -285,3 +355,108 @@ def test_two_step_cli_select_only_then_evaluate_with_registered_tau(tmp_path, ca
             "--points", str(points_path), "--preds-dir", str(preds_dir),
             "--models", "b8_lr", "--select-only", "--target-recall", "0.5", "--tau", "b8_lr=0.65",
         ])
+
+
+def test_printed_tau_preserves_80_percent_caught_flips(tmp_path, capsys):
+    points = pd.DataFrame({
+        "image_id": [f"r{i}" for i in range(10)],
+        "image_type": "real",
+        "group": ["g1"] * 5 + ["g2"] * 5,
+        "mean_conf": [0.55] * 4 + [0.90] + [0.55] * 4 + [0.90],
+        "cer": 0.1,
+    })
+    args, preds_dir, report = cli_inputs(tmp_path, points, "b8_lr")
+    write_model_predictions(preds_dir, "b8_lr", points["image_id"], set(points["image_id"]))
+
+    assert main([*args, "--select-only", "--target-recall", "0.8"]) == 0
+    selection = capsys.readouterr().out
+    handoff = printed_handoff(selection)
+    printed_tau = handoff[handoff.index("--tau") + 1].split("=", 1)[1]
+    assert float(printed_tau) == np.nextafter(0.55, np.inf)
+    assert f"| `b8_lr` | {printed_tau} | 5 | 5 | 4 | 80.0 | 4/5 (80.0%" in selection
+
+    assert main([*args, *handoff]) == 0
+    assert f"| `b8_lr` | {printed_tau} | 5 | 5 | 4 | 80.0 | 4/5 (80.0%" in report.read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def saved_selection(tmp_path, capsys):
+    points = sample_points()
+    args, preds_dir, report = cli_inputs(tmp_path, points, "b8_lr", "svm")
+    real_ids = points.loc[points["image_type"] == "real", "image_id"].tolist()
+    write_model_predictions(preds_dir, "b8_lr", real_ids, {"r3", "r5"})
+    write_model_predictions(preds_dir, "svm", real_ids, {"r3"})
+    manifest_path = tmp_path / "selection files" / "selection.json"
+    assert main([*args, "--select-only", "--target-recall", "0.8", "--seed", "0", "--select-frac", "0.8",
+                 "--selection-out", str(manifest_path)]) == 0
+    return args, manifest_path, report, capsys.readouterr().out
+
+
+def test_manifest_evaluates_exact_held_out_groups_and_reports_zero_flip_model(saved_selection):
+    args, manifest_path, report, selection = saved_selection
+    tau = float(np.nextafter(0.85, np.inf))
+    assert json.loads(manifest_path.read_text(encoding="utf-8")) == {
+        "seed": 0, "select_frac": 0.8, "target_recall": 0.8,
+        "selection_groups": ["g1", "g3", "g4", "g5"], "eval_groups": ["g2"],
+        "taus": {"b8_lr": tau, "svm": None},
+    }
+    assert f"| `b8_lr` | {tau!r} | 5 | 1 |" in selection
+    assert "| `svm` | N/A | 5 | 0 | N/A |" in selection
+    assert not report.exists()
+
+    assert main([*args, "--selection-manifest", str(manifest_path)]) == 0
+    text = report.read_text(encoding="utf-8")
+    assert "| `b8_lr` | 6 | 2 |" in text
+    assert "| `svm` | 6 | 1 |" in text
+    assert f"| `b8_lr` | {tau!r} | 1 | 1 | 1 | 100.0 | 1/1 (100.0%" in text
+    assert "| `svm` | N/A | 1 | 1 | N/A | N/A | N/A | N/A | N/A |" in text
+
+    handoff = printed_handoff(selection)
+    assert handoff == ["--tau", f"b8_lr={tau!r}", "svm=none", "--seed", "0", "--select-frac", "0.8",
+                       "--selection-manifest", str(manifest_path)]
+    assert main([*args, *handoff]) == 0
+    assert report.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("override, error", [
+    (["--seed", "42"], "--seed"),
+    (["--select-frac", "0.5"], "--select-frac"),
+    (["--selection-fraction", "0.5"], "--select-frac"),
+    (["--tau", "b8_lr=0.85", "svm=none"], "--tau"),
+])
+def test_manifest_rejects_mismatched_cli_settings(saved_selection, override, error):
+    args, manifest_path, report, _ = saved_selection
+    with pytest.raises(ValueError, match=f"{error} does not match the selection manifest"):
+        main([*args, "--selection-manifest", str(manifest_path), *override])
+    assert not report.exists()
+
+
+@pytest.mark.parametrize("field, wrong_group", [("selection_groups", "g2"), ("eval_groups", "g1")])
+def test_manifest_rejects_mismatched_groups(saved_selection, field, wrong_group):
+    args, manifest_path, report, _ = saved_selection
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest[field][0] = wrong_group
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match=f"{field} do not match the input split"):
+        main([*args, "--selection-manifest", str(manifest_path)])
+    assert not report.exists()
+
+
+def test_selection_out_refuses_to_overwrite_existing_file_or_symlink(saved_selection, tmp_path):
+    import os
+
+    args, manifest_path, _, _ = saved_selection
+    original_bytes = manifest_path.read_bytes()
+    with pytest.raises(FileExistsError, match="overwrite"):
+        main([*args, "--select-only", "--target-recall", "0.8", "--seed", "0", "--select-frac", "0.8",
+              "--selection-out", str(manifest_path)])
+    assert manifest_path.read_bytes() == original_bytes
+
+    dangling = tmp_path / "dangling_manifest.json"
+    missing_target = tmp_path / "does_not_exist.json"
+    os.symlink(missing_target, dangling)
+    with pytest.raises(FileExistsError, match="overwrite"):
+        main([*args, "--select-only", "--target-recall", "0.8", "--seed", "0", "--select-frac", "0.8",
+              "--selection-out", str(dangling)])
+    assert dangling.is_symlink() and not missing_target.exists()
