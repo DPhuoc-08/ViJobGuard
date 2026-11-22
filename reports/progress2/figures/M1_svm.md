@@ -52,17 +52,17 @@ Errors, largest share of the true class first:
 
 ## 4. Input formats (OOF of the selected configuration, prediction only)
 
-Same fold models, held-out fold rendered as `page` / `post` (plan v4); no val run for these. Macro F1 over all OOF rows (not the mean over folds).
+Same fold models, held-out fold rendered as `page` / `post` (plan v4); no val run for these. Macro F1 is the mean ± sd over the 5 folds (same as section 1 and B24); difference = format − structured, computed inside each fold. No bootstrap CI (near-duplicate clusters).
 
-| input format | OOF Macro F1 |
-|---|---|
-| structured | 0.6305 |
-| page | 0.6097 |
-| post | 0.5883 |
+| input format | Macro F1 CV (mean ± sd) | difference vs structured | folds worse |
+|---|---|---|---|
+| structured | 0.6303 ± 0.0160 | — | — |
+| page | 0.6095 ± 0.0137 | -0.0208 ± 0.0037 | 5/5 |
+| post | 0.5881 ± 0.0208 | -0.0422 ± 0.0064 | 5/5 |
 
 ## Nhận xét
 
 SVM chọn (n-gram (1,2), C=1, không class_weight) đạt Macro F1 CV 0,6303 ± 0,0160, thấp hơn B8 (LR, 0,6336 ± 0,0157) 0,003, tức nhỏ hơn một sd. Trên val SVM đạt 0,6364 [0,6050; 0,6674] so với 0,6548 của B8; hiệu số −0,0184 có KTC [−0,0374; +0,0018] chứa 0, nên chưa có bằng chứng khác biệt giữa hai mô hình. Năm trong 12 cấu hình nằm trong một sd của cấu hình tốt nhất (bigram, C từ 0,1 đến 10), vì vậy thứ hạng giữa chúng chưa quyết định. Trong lưới, bigram luôn tốt hơn unigram cùng C (ví dụ C=1: 0,6303 so với 0,6036), và C=10 kém nhất ở unigram (0,554), phù hợp với việc dữ liệu nhiều chiều, ít mẫu nên phạt yếu dễ quá khớp. class_weight gần như không đổi kết quả (chênh dưới 0,001 ở mọi cặp C, n-gram).
 Về lỗi, SVM cũng nhầm WARNING và SEEDING sang CLEAN nhiều nhất (31,3% và 33,3% số tin thật của từng lớp), giống B8 và giống phân tích lỗi của ViReCAX.
-Dạng phụ (OOF, chỉ dự đoán, thăm dò): Macro F1 page 0,6097 và post 0,5883 so với 0,6305 của dạng có cấu trúc, cùng chiều giảm như B8 (0,6152 và 0,5665 trong B24).
+Dạng phụ (OOF, chỉ dự đoán, thăm dò; trung bình ± sd qua 5 fold, hiệu số tính trong từng fold): Macro F1 page 0,6095 ± 0,0137 và post 0,5881 ± 0,0208 so với 0,6303 ± 0,0160 của dạng có cấu trúc, tức giảm 0,0208 ± 0,0037 và 0,0422 ± 0,0064, kém hơn ở 5/5 fold. Cùng chiều giảm như B8 trong B24 (page 0,6152 ± 0,0160, post 0,5665 ± 0,0137; giảm 0,0184 và 0,0670, 5/5 fold).
 Giả thuyết đã đăng ký đúng: CV trong ±0,02 của B8, val trong ±0,03 của 0,6548, KTC hiệu số chứa 0, và C=10 không thắng.

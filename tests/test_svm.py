@@ -7,7 +7,9 @@ from sklearn.svm import LinearSVC
 from src.data.load import LABELS
 from src.eval.preds import read_preds, write_preds
 from src.models.b8_baseline import GRID
-from src.models.svm import MA, MODEL_ID, argmax_labels, build_svm, describe, grid_cv, main, oof_cv
+from src.eval.evaluate import macro_f1
+from src.models.svm import (MA, MODEL_ID, argmax_labels, build_svm, describe, formats_cv, formats_from_preds, grid_cv,
+                            main, oof_cv, replace_formats_section)
 from tests.test_evaluate import HEADER
 from tests.test_run_baseline import fake_split, splits_dir  # noqa: F401  (splits_dir là fixture)
 
@@ -97,3 +99,34 @@ def test_cv_only_never_reads_val_or_writes(splits_dir, tmp_path, capsys):  # noq
                 "--preds-dir", str(tmp_path / "p")])
     assert len(out["grid"]) == 12 and not (tmp_path / "r.csv").exists() and not (tmp_path / "p").exists()
     assert "val not read" in capsys.readouterr().out
+
+
+def test_formats_section_is_mean_over_folds_not_pooled(run, splits_dir):  # noqa: F811
+    args, results, preds, figs = run
+    main(args)
+    train = pd.read_csv(splits_dir / "train.csv", dtype={"recruitment_id": str})
+    table = formats_from_preds(train, preds).set_index("input_format")
+    from src.eval.compare import aligned_labels
+    y, fold = train["label"].to_numpy(), train["fold"].to_numpy()
+    for kind, name in (("oof", "structured"), ("oof_page", "page"), ("oof_post", "post")):
+        pred = aligned_labels(MODEL_ID, kind, train, preds)
+        per_fold = [macro_f1(y[fold == f], pred[fold == f]) for f in sorted(set(fold))]
+        assert table.loc[name, "macro_f1"] == pytest.approx(np.mean(per_fold))
+        assert table.loc[name, "std"] == pytest.approx(np.std(per_fold, ddof=1))
+    md = (figs / "M1_svm.md").read_text(encoding="utf-8")
+    assert "mean ± sd over the 5 folds" in md and "folds worse" in md and "not the mean over folds" not in md
+
+
+def test_formats_only_rewrites_section_4_without_val_or_results(run, splits_dir, capsys):  # noqa: F811
+    args, results, preds, figs = run
+    main(args)
+    md_path = figs / "M1_svm.md"
+    md = md_path.read_text(encoding="utf-8")
+    marker = "## Nhận xét"
+    md_path.write_text(md.replace(marker, marker + "\n\nGHI CHU GIU LAI"), encoding="utf-8")
+    before = results.read_text(encoding="utf-8")
+    (splits_dir / "val.csv").unlink()                                  # chỉ đọc oof: val không được đụng tới
+    main(["--formats-only", "--splits-dir", str(splits_dir), "--preds-dir", str(preds), "--figures-dir", str(figs)])
+    new = md_path.read_text(encoding="utf-8")
+    assert "GHI CHU GIU LAI" in new and new.count("## 4. Input formats") == 1 and "folds worse" in new
+    assert results.read_text(encoding="utf-8") == before and "val not read" in capsys.readouterr().out

@@ -14,6 +14,7 @@ Cùng khuôn với B8 (src/models/b8_baseline.py) để hai họ mô hình so đ
 
     python -m src.models.svm --cv-only                         # xem trước lưới; không đọc val, không ghi gì
     python -m src.models.svm --nguoi Hiệp --gia-thuyet "..."   # chạy thật
+    python -m src.models.svm --formats-only                    # chỉ đọc preds/svm/oof*.csv, sinh lại mục 4 của M1_svm.md
 """
 import argparse
 from pathlib import Path
@@ -29,8 +30,9 @@ from sklearn.svm import LinearSVC
 from src.data.clean import format_texts
 from src.data.load import LABELS
 from src.data.split import VERSION, load_data
+from src.eval.compare import OUT_DIR, aligned_labels, formats_table
 from src.eval.evaluate import N_BOOT, RESULTS_CSV, SEED, confusion, evaluate, f1_per_class, macro_f1
-from src.eval.preds import PREDS_DIR, PROB_COLS, proba_in_label_order, write_preds
+from src.eval.preds import OOF_KINDS, PREDS_DIR, PROB_COLS, proba_in_label_order, write_preds
 from src.models.b8_baseline import GRID, config_name, confusion_notes, logged_val_rows, pick_best
 from src.models.run_baseline import TEXT_COL, TFIDF_PARAMS, _check_labels, _inputs, _select_text, log_result
 
@@ -145,13 +147,43 @@ def write_all(train: pd.DataFrame, val: pd.DataFrame, best_res: dict, val_res: d
     return paths
 
 
+def formats_cv(truth: pd.DataFrame, labels_by_kind: dict[str, np.ndarray]) -> pd.DataFrame:
+    """Mục 4: Macro F1 từng dạng đầu vào = trung bình ± sd qua 5 fold, hiệu số so với structured tính trong từng fold
+    (cùng cách với B24, src/eval/compare.py). labels_by_kind: {oof, oof_page, oof_post: nhãn theo thứ tự dòng của truth}."""
+    return formats_table(truth, {MODEL_ID: labels_by_kind})
+
+
+def formats_from_preds(truth: pd.DataFrame, preds_dir: Path = PREDS_DIR) -> pd.DataFrame:
+    """Như formats_cv nhưng đọc preds/svm/oof*.csv đã ghi: không fit, không đọc val."""
+    return formats_cv(truth, {k: aligned_labels(MODEL_ID, k, truth, preds_dir) for k in OOF_KINDS})
+
+
+def formats_section(table: pd.DataFrame, n_folds: int = 5) -> str:
+    lines = ["## 4. Input formats (OOF of the selected configuration, prediction only)\n",
+             "Same fold models, held-out fold rendered as `page` / `post` (plan v4); no val run for these. "
+             f"Macro F1 is the mean ± sd over the {n_folds} folds (same as section 1 and B24); difference = format − structured, "
+             "computed inside each fold. No bootstrap CI (near-duplicate clusters).\n",
+             "| input format | Macro F1 CV (mean ± sd) | difference vs structured | folds worse |", "|---|---|---|---|"]
+    for r in table.itertuples():
+        delta = "—" if np.isnan(r.delta) else f"{r.delta:+.4f} ± {r.delta_std:.4f}"
+        worse = "—" if np.isnan(r.folds_worse) else f"{int(r.folds_worse)}/{n_folds}"
+        lines.append(f"| {r.input_format} | {r.macro_f1:.4f} ± {r.std:.4f} | {delta} | {worse} |")
+    return "\n".join(lines) + "\n"
+
+
+def replace_formats_section(md: str, table: pd.DataFrame, n_folds: int = 5) -> str:
+    """Thay mục 4 trong M1_svm.md đã có, giữ nguyên các mục khác và phần Nhận xét."""
+    start, end = md.index("## 4. Input formats"), md.index("## Nhận xét")
+    return md[:start] + formats_section(table, n_folds) + "\n" + md[end:]
+
+
 def _fmt_ci(rep: dict) -> str:
     return f"{rep['macro_f1']:.4f} [{rep['ci_low']:.4f}, {rep['ci_high']:.4f}]"
 
 
 def to_markdown(table: pd.DataFrame, best: int, cm: pd.DataFrame, rep: dict, n_val: int, version: str = VERSION,
                 gia_thuyet: str = "", text_col: str = TEXT_COL, n: int = N_BOOT, seed: int = SEED,
-                formats_macro: dict | None = None) -> str:
+                formats: pd.DataFrame | None = None) -> str:
     """M1_svm.md: lưới tham số đã thử và cấu hình chọn (góp vào B19), kết quả val, confusion matrix, chỗ viết nhận xét."""
     b = table.iloc[best]
     within = table[table["macro_f1"] >= b["macro_f1"] - b["std"]]
@@ -185,11 +217,8 @@ def to_markdown(table: pd.DataFrame, best: int, cm: pd.DataFrame, rep: dict, n_v
               for t in LABELS]
     lines += ["", "Errors, largest share of the true class first:\n"]
     lines += [f"- {note}" for note in confusion_notes(cm)]
-    if formats_macro:
-        lines += ["", "## 4. Input formats (OOF of the selected configuration, prediction only)\n",
-                  "Same fold models, held-out fold rendered as `page` / `post` (plan v4); no val run for these. "
-                  "Macro F1 over all OOF rows (not the mean over folds).\n", "| input format | OOF Macro F1 |", "|---|---|"]
-        lines += [f"| {k} | {v:.4f} |" for k, v in formats_macro.items()]
+    if formats is not None:
+        lines += ["", formats_section(formats)]
     lines += ["", "## Nhận xét\n",
               "_(Viết sau khi đọc bảng: SVM so với B8 theo hiệu số và KTC; cấu hình nào thắng so với sd; "
               "giả thuyết đúng hay sai.)_\n"]
@@ -199,6 +228,8 @@ def to_markdown(table: pd.DataFrame, best: int, cm: pd.DataFrame, rep: dict, n_v
 def main(argv: list[str] | None = None) -> dict:
     ap = argparse.ArgumentParser(description="M1: 12-config CV grid for TF-IDF + calibrated Linear SVM, then one val run.")
     ap.add_argument("--cv-only", action="store_true", help="preview the grid only; no val, no files, no results.csv")
+    ap.add_argument("--formats-only", action="store_true",
+                    help="read preds/svm/oof*.csv and rewrite section 4 of M1_svm.md; no fit, no val, no results.csv")
     ap.add_argument("--nguoi", default="", help="results.csv: who ran it (required unless --cv-only)")
     ap.add_argument("--gia-thuyet", default="", help="hypothesis written in the registry before running")
     ap.add_argument("--text-col", default=TEXT_COL)
@@ -210,6 +241,12 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--preds-dir", type=Path, default=PREDS_DIR, help=argparse.SUPPRESS)
     ap.add_argument("--figures-dir", type=Path, default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.formats_only:
+        md_path = Path(args.figures_dir or OUT_DIR) / MD_NAME      # M1_svm.md nằm ở reports/progress2/figures
+        table = formats_from_preds(load_data("train", args.version, args.splits_dir), args.preds_dir)
+        md_path.write_text(replace_formats_section(md_path.read_text(encoding="utf-8"), table), encoding="utf-8")
+        print(f"Rewrote section 4 of {md_path} from {args.preds_dir / MODEL_ID}/oof*.csv (no fit, val not read)")
+        return {"formats": table}
     if not args.cv_only:
         if not args.nguoi.strip():
             ap.error("--nguoi is required to write results.csv (use --cv-only to preview the grid)")
@@ -234,8 +271,8 @@ def main(argv: list[str] | None = None) -> dict:
     gap = float(np.abs(best_res["proba"]["structured"] - results[best]["proba"]["structured"]).max())
     if gap > 1e-9:
         raise SystemExit(f"refit of the selected configuration differs from the grid run (max |dp| = {gap:.2e})")
-    formats_macro = {k: macro_f1(train["label"].to_numpy(), argmax_labels(p, LABELS))
-                     for k, p in best_res["proba"].items()}
+    formats = formats_cv(train, {kind: argmax_labels(best_res["proba"][key], LABELS)
+                                 for kind, key in (("oof", "structured"), ("oof_page", "page"), ("oof_post", "post"))})
 
     val = load_data("val", args.version, args.splits_dir)
     base_pred = b8_val_labels(val, args.preds_dir)
@@ -255,7 +292,7 @@ def main(argv: list[str] | None = None) -> dict:
     fig_path = save_fig(ax.figure, FIG_NAME, figures_dir=figures_dir, close=True)
     md_path = Path(figures_dir) / MD_NAME
     md_path.write_text(to_markdown(table, best, cm, rep, len(val), args.version, args.gia_thuyet, args.text_col,
-                                   args.n, args.seed, formats_macro), encoding="utf-8")
+                                   args.n, args.seed, formats), encoding="utf-8")
     print(f"Saved {fig_path}\nSaved {md_path}")
     for path in write_all(train, val, best_res, val_res, args.preds_dir):
         print(f"Wrote {path}")
@@ -268,7 +305,7 @@ def main(argv: list[str] | None = None) -> dict:
                ghi_chu=f"best of {len(GRID)} by CV Macro F1 ({table.loc[best, 'macro_f1']:.4f} "
                        f"+/- {table.loc[best, 'std']:.4f})", **meta)
     print(f"Wrote {len(results) + 1} row(s) to {args.results}")
-    return {"grid": table, "best": best, "val": val_res, "formats": formats_macro}
+    return {"grid": table, "best": best, "val": val_res, "formats": formats}
 
 
 if __name__ == "__main__":
