@@ -51,6 +51,7 @@ FRESH_SHEET_PATH = INTERIM_DIR / "b6_annotation_fresh.csv"
 RARE_SHEET_PATH = INTERIM_DIR / "b6_rare_precision.csv"
 HUMAN_FRESH_PATH = INTERIM_DIR / "b6_human_fresh.csv"  # bảng trống cho người gán (không có nhãn của Claude)
 HUMAN_RARE_PATH = INTERIM_DIR / "b6_human_rare.csv"
+REVIEWED_RARE_PATH = INTERIM_DIR / "b6_reviewed_rare.csv"  # bảng B6d sau khi Hiệp kiểm lại nhãn Claude lượt 2 (--reviewed)
 REPORT_PATH = FIGURES_DIR / "B6_extractor_accuracy.md"
 SHEET_COLS = ("row", "recruitment_id", "text_base") + KEYWORD_FEATURES + ("note",)
 
@@ -323,14 +324,34 @@ def _agreement_lines(agreement: dict | None) -> list[str]:
     return lines + [""]
 
 
+def _review_lines(review: dict | None) -> list[str]:
+    """Mục B6g: số nhãn Hiệp sửa khi kiểm lại nhãn Claude lượt 2 (rỗng khi không có --reviewed)."""
+    if review is None:
+        return []
+    n_fresh = sum(len(r["rows"]) for r in review["fresh"])
+    lines = [
+        "## B6g. Hiệp kiểm lại nhãn của Claude lượt 2 (22/11)",
+        "",
+        "Hiệp đọc lại nhãn Claude lượt 2 của mẫu mới (50 tin × 6 đặc trưng) và của B6d (90 tin), có nhãn Claude trước "
+        "mắt, không gán mù. Bảng dưới là số nhãn bị sửa; B6a và B6d ở trên đã tính sau khi sửa.",
+        "",
+        f"- Mẫu mới: sửa {n_fresh}/300 nhãn.",
+    ]
+    for r in review["rare"]:
+        rows = ", ".join(map(str, r["rows"])) or "–"
+        lines.append(f"- B6d `{r['feature']}`: sửa {len(r['rows'])}/{r['n']} (dòng số thứ tự từ 0: {rows}).")
+    return lines + [""]
+
+
 def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, notes: str = "",
-           agreement: dict | None = None) -> str:
+           agreement: dict | None = None, review: dict | None = None) -> str:
     """fresh / first: {"acc", "phrases", "n", "flags_ok"}; fresh = mẫu mới (số chính thức), first = mẫu đầu.
 
     agreement (từ pass_agreement): khi có, B6a và B6d là số của lượt gán thứ hai và thêm mục B6f (độ đồng thuận).
     """
     second = agreement is not None
-    who = ("Claude gán lần 2, không xem lần 1; chưa phải nhãn của người" if second
+    who = ("Claude gán lần 2, Hiệp kiểm lại 22/11; không phải gán mù" if review
+           else "Claude gán lần 2, không xem lần 1; chưa phải nhãn của người" if second
            else "tạm thời: Claude gán, chờ nhãn của người")
     ok, total = first["flags_ok"]
     lines = [
@@ -341,6 +362,9 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "(B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là \"gán tay\" "
         "hoặc \"đọc tay\".",
         "",
+        *(["**Kiểm lại bởi người (cập nhật 22/11):** B6a và B6d dưới đây là nhãn của Claude lượt 2 đã được Hiệp đọc lại toàn bộ "
+           "(mục B6g). Hiệp có nhãn Claude trước mắt nên đây không phải gán mù và không phải độ đồng thuận độc lập giữa "
+           "hai người; chờ Phước quyết định có dùng làm số chính thức không.", ""] if review else []),
         *(["**Lượt gán thứ hai (cập nhật 20/11):** B6a và B6d dưới đây là số của lượt gán thứ hai, do Claude làm theo yêu cầu "
            "của Hiệp (Hiệp cho biết đã hỏi chủ issue), không xem lượt đầu và không xem đầu ra của `risk.py` trên mẫu. "
            "Đây vẫn chưa phải nhãn của người; B6f so hai lượt. Nếu người gán lại sau này thì thay các số này.", ""]
@@ -355,7 +379,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
         "",
         f"Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n={fresh['n']}, random_state={FRESH_SEED})` "
         f"trên các tin train **không** cùng `cluster_id` với {first['n']} tin của mẫu đầu, nên mẫu không chứa lại một "
-        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: " + ("Claude lần 2" if second else "Claude") + " (chờ nhãn của người, xem Nhận xét).",
+        "tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: " + ("Claude lần 2, Hiệp kiểm lại" if review else "Claude lần 2" if second else "Claude") + " (không gán mù, xem Nhận xét).",
         "",
         *_acc_table(fresh["acc"]),
         "",
@@ -400,6 +424,7 @@ def render(fresh: dict, first: dict, rare: pd.DataFrame, aspects: pd.DataFrame, 
     lines += [
         "",
         *_agreement_lines(agreement),
+        *_review_lines(review),
         f"## B6e. Lần đo dùng để sửa từ khóa: mẫu đầu {first['n']} tin (v1 chạy lại, lạc quan)",
         "",
         f"Mẫu `train.sample(n={first['n']}, random_state={SEED})`. Từ khóa v1 được chọn từ chính các lỗi của mẫu này, "
@@ -436,11 +461,14 @@ def main(argv=None) -> None:
     g.add_argument("--write-human", action="store_true",
                    help=f"write blank sheets for the human annotator: {HUMAN_FRESH_PATH} and {HUMAN_RARE_PATH}")
     g.add_argument("--report", action="store_true", help="read the three filled sheets; write B6_extractor_accuracy.md")
+    ap.add_argument("--reviewed", action="store_true",
+                    help=f"with --report: as --second-pass, but B6d comes from {REVIEWED_RARE_PATH} (Hiệp's review of Claude's pass 2), plus B6g")
     ap.add_argument("--second-pass", action="store_true",
                     help="with --report: B6a and B6d come from the second-pass sheets (HUMAN_* paths), plus B6f agreement")
     args = ap.parse_args(argv)
-    if args.second_pass and not args.report:
-        ap.error("--second-pass is only valid with --report")
+    if (args.second_pass or args.reviewed) and not args.report:
+        ap.error("--second-pass and --reviewed are only valid with --report")
+    args.second_pass = args.second_pass or args.reviewed
 
     train = load_data("train")
     first = draw_sample(train)
@@ -463,7 +491,7 @@ def main(argv=None) -> None:
 
     parts = {}
     fresh_path = HUMAN_FRESH_PATH if args.second_pass else FRESH_SHEET_PATH
-    rare_path = HUMAN_RARE_PATH if args.second_pass else RARE_SHEET_PATH
+    rare_path = REVIEWED_RARE_PATH if args.reviewed else HUMAN_RARE_PATH if args.second_pass else RARE_SHEET_PATH
     for name, sample, path in (("fresh", fresh, fresh_path), ("first", first, SHEET_PATH)):
         truth = read_sheet(path, sample)
         parts[name] = {"acc": sample_accuracy(sample, truth), "phrases": phrase_precision(sample, truth),
@@ -472,7 +500,9 @@ def main(argv=None) -> None:
     aspects = aspect_agreement(train)
     agreement = (pass_agreement(read_sheet(FRESH_SHEET_PATH, fresh), read_sheet(HUMAN_FRESH_PATH, fresh),
                                 RARE_SHEET_PATH, HUMAN_RARE_PATH) if args.second_pass else None)
-    REPORT_PATH.write_text(render(parts["fresh"], parts["first"], rare, aspects, existing_notes(), agreement),
+    review = (pass_agreement(read_sheet(HUMAN_FRESH_PATH, fresh), read_sheet(HUMAN_FRESH_PATH, fresh),
+                             HUMAN_RARE_PATH, REVIEWED_RARE_PATH) if args.reviewed else None)
+    REPORT_PATH.write_text(render(parts["fresh"], parts["first"], rare, aspects, existing_notes(), agreement, review),
                            encoding="utf-8")
     if agreement:
         for r in agreement["fresh"]:

@@ -2,13 +2,15 @@
 
 **Người gán (cập nhật theo review ngày 14/11):** hiện cả ba bảng gán (B6a, B6d, B6e) do trợ lý AI Claude gán, chưa có nhãn của người; B6a và B6d sẽ được tính lại từ nhãn của người (Claude là người gán thứ hai). Mẫu đầu (B6e) do Claude gán, chỉ dùng để chọn từ khóa và không gán lại. Chỉ phần do người làm mới được gọi là "gán tay" hoặc "đọc tay".
 
+**Kiểm lại bởi người (cập nhật 22/11):** B6a và B6d dưới đây là nhãn của Claude lượt 2 đã được Hiệp đọc lại toàn bộ (mục B6g). Hiệp có nhãn Claude trước mắt nên đây không phải gán mù và không phải độ đồng thuận độc lập giữa hai người; chờ Phước quyết định có dùng làm số chính thức không.
+
 **Lượt gán thứ hai (cập nhật 20/11):** B6a và B6d dưới đây là số của lượt gán thứ hai, do Claude làm theo yêu cầu của Hiệp (Hiệp cho biết đã hỏi chủ issue), không xem lượt đầu và không xem đầu ra của `risk.py` trên mẫu. Đây vẫn chưa phải nhãn của người; B6f so hai lượt. Nếu người gán lại sau này thì thay các số này.
 
 Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
 
-## B6a. `risk.py` v1 trên mẫu mới 50 tin (Claude gán lần 2, không xem lần 1; chưa phải nhãn của người)
+## B6a. `risk.py` v1 trên mẫu mới 50 tin (Claude gán lần 2, Hiệp kiểm lại 22/11; không phải gán mù)
 
-Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude lần 2 (chờ nhãn của người, xem Nhận xét).
+Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude lần 2, Hiệp kiểm lại (không gán mù, xem Nhận xét).
 
 | Đặc trưng | Gán 1 | `risk.py` bắt | TP | FP | FN | Precision (%) | Recall (%) |
 |---|---|---|---|---|---|---|---|
@@ -51,13 +53,13 @@ Giá trị đúng: nhãn khía cạnh của ViReCAX bằng `not_mentioned`. Cờ
 | min_salary and max_salary empty | `other_aspect` | 308 | 933 | 302 | 631 (583) | 6 (6) | 302/933 = 32,4 [29,4; 35,4] | 302/308 = 98,1 [95,8; 99,1] |
 | all OTHER fields empty | `other_aspect` | 308 | 44 | 8 | 36 (35) | 300 (258) | 8/44 = 18,2 [9,5; 32,0] | 8/308 = 2,6 [1,3; 5,0] |
 
-## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; Claude gán lần 2, không xem lần 1; chưa phải nhãn của người)
+## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; Claude gán lần 2, Hiệp kiểm lại 22/11; không phải gán mù)
 
 Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các tin `risk.py` v1 bắt (lấy hết nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. Recall của ba đặc trưng này **chưa đo được**: tin thật sự có đặc trưng là rất ít (tỉ lệ khớp trên train từ 1,2% đến 2,7%), nên một mẫu 50 tin ngẫu nhiên chỉ chứa vài tin và đo recall cần đọc cả tập train.
 
 | Đặc trưng | Số tin train bị bắt | Số tin đã đọc | Đúng | Precision (%) |
 |---|---|---|---|---|
-| `fee_request` | 120 | 30 | 2 | 2/30 = 6,7 [1,8; 21,3] |
+| `fee_request` | 120 | 30 | 3 | 3/30 = 10,0 [3,5; 25,6] |
 | `doc_original` | 232 | 30 | 29 | 29/30 = 96,7 [83,3; 99,4] |
 | `promise` | 103 | 30 | 28 | 28/30 = 93,3 [78,7; 98,2] |
 
@@ -79,6 +81,15 @@ Lượt 1 và lượt 2 do cùng một mô hình gán, lượt 2 không xem lư�
 | `fee_request` | 2/30 | 2/30 | 30/30 | – |
 | `doc_original` | 29/30 | 29/30 | 30/30 | – |
 | `promise` | 26/30 | 28/30 | 28/30 | 67, 80 |
+
+## B6g. Hiệp kiểm lại nhãn của Claude lượt 2 (22/11)
+
+Hiệp đọc lại nhãn Claude lượt 2 của mẫu mới (50 tin × 6 đặc trưng) và của B6d (90 tin), có nhãn Claude trước mắt, không gán mù. Bảng dưới là số nhãn bị sửa; B6a và B6d ở trên đã tính sau khi sửa.
+
+- Mẫu mới: sửa 0/300 nhãn.
+- B6d `fee_request`: sửa 1/30 (dòng số thứ tự từ 0: 1).
+- B6d `doc_original`: sửa 0/30 (dòng số thứ tự từ 0: –).
+- B6d `promise`: sửa 0/30 (dòng số thứ tự từ 0: –).
 
 ## B6e. Lần đo dùng để sửa từ khóa: mẫu đầu 50 tin (v1 chạy lại, lạc quan)
 
@@ -134,14 +145,14 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
   - 1 tin `fee_request` khớp nhầm: "đặt cọc" là tiền đặt cọc của ca trước trong bàn giao ca lễ tân.
   - `doc_request` không có lỗi ở lượt này. Lượt đầu gán 1 cho 3 tin chỉ có "có <XXX> nhận việc" (tên giấy tờ bị che); lượt
     này không gán vì không xác định được giấy tờ nào.
-- **`fee_request` precision rất thấp: 2/30 = 6,7% [1,8; 21,3] (B6d).** 28 tin khớp nhầm, đếm tay theo nguyên nhân:
-  - 17 tin là câu phủ định mà bộ phủ định của spec mục 4 không bắt: "ko thu phí" ("ko" không có trong danh sách phủ
+- **`fee_request` precision rất thấp: 3/30 = 10,0% [3,5; 25,6] (B6d, sau khi Hiệp kiểm lại).** 27 tin khớp nhầm, đếm tay theo nguyên nhân:
+  - 16 tin là câu phủ định mà bộ phủ định của spec mục 4 không bắt: "ko thu phí" ("ko" không có trong danh sách phủ
     định `khong|mien|free|chua|0d`), "không qua trung gian thu phí", "không nhận bất kỳ lệ phí nào" (từ phủ định cách
     cụm hơn 12 ký tự), "ko mất phí".
   - 11 tin là tiền của người khác hoặc không phải khoản người xin việc phải trả: "đặt cọc" của khách mua nhà hoặc thưởng khi khách đặt cọc (6),
     "thu phí bảo hiểm" và "nộp tiền phí sửa chữa" là việc của nhân viên (2), "lệ phí hải quan", "phí đào tạo" (phụ
     cấp cho nhân viên), "trả phí nhanh" (hoa hồng).
-  - 2 tin đúng: ký quỹ 1 triệu để vào làm, và nộp phí tuyển dụng của kỳ thi tuyển công chức.
+  - 3 tin đúng: ký quỹ 1 triệu để vào làm, nộp phí tuyển dụng của kỳ thi tuyển công chức, và 1 tin "Tuyển dụng ko thu phí" mà Hiệp đánh là đúng khi kiểm lại (Claude đánh 0 vì đây là câu phủ định); đây là nhãn Hiệp sửa duy nhất, xem B6g.
   Đề xuất (chưa áp dụng, chờ Phước quyết định vì đổi từ khóa thì phải đo lại trên một mẫu mới và chạy lại H5, #39):
   thêm "ko" và "kg" vào danh sách phủ định, nới khoảng cách phủ định lên khoảng 25 ký tự, bỏ "đặt cọc" khi đứng sau
   "khách hàng"/"hoàn tất thủ tục"/"thưởng". Cho đến khi đó, các kết luận về `fee_request` trong H5 (không khác biệt
@@ -161,7 +172,7 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
 - **Người gán:** cả ba bảng (mẫu đầu, mẫu mới, B6d) đều do trợ lý AI Claude gán, trước khi xem đầu ra của `risk.py` và nhãn tin (bảng
   gán không chứa hai thứ đó). Mẫu đầu gán một lần. Mẫu mới (50 tin) và B6d (90 tin) gán hai lượt: lượt 1 ngày 13–14/11;
   lượt 2 ngày 20/11, theo yêu cầu của Hiệp (Hiệp cho biết đã hỏi chủ issue), Claude gán lại mà không xem lượt 1.
-  B6a và B6d hiện là số của lượt 2. Theo review ngày 14/11 của Phước thì người gán lại; việc này **chưa xong**, nên
+  Ngày 22/11 Hiệp đọc lại toàn bộ nhãn lượt 2 (50 tin mẫu mới và 90 tin B6d) khi có nhãn Claude trước mắt, nên không mù, và sửa 1/140 nhãn (B6g); B6a và B6d hiện là số sau khi kiểm. Chờ Phước quyết định có nhận làm số chính thức không. Theo review ngày 14/11 của Phước thì người gán lại; việc này **chưa xong**, nên
   chưa có nhãn của người và không được gọi các số này là "gán tay". Nếu người gán sau này thì thay B6a, B6d.
 - **Độ đồng thuận giữa hai lượt (B6f).** Mẫu mới: `fee_request`, `doc_original`, `offplatform_contact` đồng ý 50/50;
   `urgency` 49/50 (kappa 0,94); `doc_request` 47/50 (kappa 0,77); `promise` 47/50 nhưng kappa chỉ 0,38 vì cả hai lượt

@@ -196,3 +196,13 @@ def test_pass_agreement_counts_rows_and_renders_section(tmp_path):
     assert "## B6f" in md and "Claude gán lần 2" in md and "| `urgency` | 2/3 |" in md
     assert "## B6f" not in render(part, part, rare_precision(tmp_path / "rare_b.csv"),
                                   aspect_agreement(make_train(["a", "b"])))
+
+
+def test_review_lines_counts_changed_labels():
+    from src.eda.extractor_accuracy import _review_lines
+
+    assert _review_lines(None) == []
+    review = {"fresh": [{"feature": "urgency", "rows": []}],
+              "rare": [{"feature": "fee_request", "n": 30, "rows": [1]}]}
+    text = "\n".join(_review_lines(review))
+    assert "Mẫu mới: sửa 0/300" in text and "`fee_request`: sửa 1/30" in text
