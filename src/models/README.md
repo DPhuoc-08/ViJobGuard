@@ -15,7 +15,7 @@ B9 (#21): `python -m src.models.b9_dedup_f1 --nguoi <tên> --gia-thuyet "..."` f
 
 ```bash
 python -m src.models.train_phobert --config configs/phobert_fold0.json          # H6: huấn luyện fold 1-4, đánh giá fold 0
-python -m src.models.train_phobert --config configs/phobert_fold0.json --fold 2 --model-id phobert_f2 --no-log   # fold khác: bắt buộc --no-log; out_dir tự thành checkpoints/phobert_f2
+python -m src.models.train_phobert --config configs/phobert_fold0.json --fold 2 --model-id phobert_f2 --no-log   # fold khác: bắt buộc --model-id mới và --no-log; out_dir tự thành checkpoints/phobert_f2
 ```
 Mọi tham số ở file JSON (`Config` trong `train_phobert.py`); mặc định theo #31: lr 2e-5, 3 epoch, `max_len` 256, batch 16, seed 42, fp16 (tự tắt nếu không có GPU). Script chỉ đọc `train.csv`, **không đọc val và test**; số epoch cố định, không chọn epoch tốt nhất theo fold giữ lại.
 Đầu ra: `preds/<model_id>/oof.csv` (chỉ tin của fold này; `formats` có `page`, `post` thì thêm `oof_page.csv`, `oof_post.csv` cho #124; thư mục `preds/*_f<k>/` bị `.gitignore`, không commit), `reports/progress2/figures/H6_phobert_loss.png` + `.md` (bảng theo epoch; `model_id` khác `phobert_f0` thì thêm hậu tố `_<model_id>`; phần `## Nhận xét` viết tay được giữ khi chạy lại), một dòng `che_do=cv` ở `results.csv` (điền `ktc95` bằng KTC bootstrap theo cụm; tắt bằng `--no-log`), và `checkpoints/<model_id>/` (metrics, log, trọng số; bị `.gitignore`, **không commit**).
