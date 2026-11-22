@@ -105,13 +105,14 @@ def test_skewed_region_rectification_preserves_rgb_corners():
 def test_warp_perspective_numpy_matches_cv2(src_pts):
     cv2 = pytest.importorskip("cv2")
     yy, xx = np.indices((60, 100))
-    rgb = np.stack([xx * 2, yy * 3, xx + yy], axis=2).astype(np.uint8)
+    blocks = ((xx // 3 + yy // 3) % 2) * 48
+    rgb = np.stack([xx * 2, yy * 3, blocks], axis=2).astype(np.uint8)
     width, height = 50, 30
     src = np.float32(src_pts)
     dst = np.float32([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]])
     expected = cv2.warpPerspective(
         rgb, cv2.getPerspectiveTransform(src, dst), (width, height),
-        borderMode=cv2.BORDER_REPLICATE)
+        flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     actual = _warp_perspective_numpy(rgb, src, dst, width, height)
     assert actual.shape == expected.shape == (height, width, 3)
     assert actual.dtype == expected.dtype == np.uint8
@@ -147,6 +148,37 @@ def test_decode_image_applies_exif_orientation():
     assert jpeg_rgb.shape == (40, 20, 3)
     assert jpeg_rgb[2, -3, 0] > 200 and jpeg_rgb[2, -3, 1] < 50
     assert jpeg_rgb[2, 2, 1] > 200 and jpeg_rgb[2, 2, 0] < 50
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
+def test_invalid_exif_orientation_raises_input_error_before_models(fmt):
+    pipeline, loads, _, _ = make_pipeline()
+    exif = Image.Exif()
+    exif[0x0112] = 9
+    out = io.BytesIO()
+    Image.new("RGB", (40, 20)).save(out, format=fmt, exif=exif)
+
+    with pytest.raises(OCRInputError, match="Invalid EXIF orientation tag"):
+        pipeline.ocr_image(out.getvalue())
+    assert not loads
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
+@pytest.mark.parametrize("count,value_bytes", [
+    (0, b"\x00\x00\x00\x00"),               # zero-value orientation tag omitted by Pillow getexif()
+    (2, struct.pack("<HH", 1, 9)),          # multi-value [1, 9] reduced to 1 by Pillow getexif()
+])
+def test_malformed_exif_orientation_count_raises_input_error_before_models(fmt, count, value_bytes):
+    pipeline, loads, _, _ = make_pipeline()
+    header = b"II\x2a\x00\x08\x00\x00\x00"
+    entry = struct.pack("<HHI", 0x0112, 3, count) + value_bytes
+    tiff = header + struct.pack("<H", 1) + entry + struct.pack("<I", 0)
+    out = io.BytesIO()
+    Image.new("RGB", (40, 20)).save(out, format=fmt, exif=b"Exif\x00\x00" + tiff)
+
+    with pytest.raises(OCRInputError, match="Invalid EXIF orientation tag"):
+        pipeline.ocr_image(out.getvalue())
+    assert not loads
 
 
 def test_malformed_exif_tag_raises_input_error_before_models():

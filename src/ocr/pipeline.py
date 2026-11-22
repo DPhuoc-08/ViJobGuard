@@ -33,6 +33,40 @@ class ImageLimits:
             raise ValueError("Image limits must be positive")
 
 
+def _validate_exif_orientation(image):
+    raw = image.info.get("exif")
+    if isinstance(raw, (bytes, bytearray, memoryview)) and len(raw) > 0:
+        data = bytes(raw)
+        if data.startswith(b"Exif\x00\x00"):
+            data = data[6:]
+        if len(data) >= 8 and data[:2] in (b"II", b"MM"):
+            endian = "<" if data[:2] == b"II" else ">"
+            magic, ifd0_offset = struct.unpack(endian + "HI", data[2:8])
+            if magic == 42 and 8 <= ifd0_offset <= len(data) - 2:
+                (num_entries,) = struct.unpack(endian + "H", data[ifd0_offset:ifd0_offset + 2])
+                pos = ifd0_offset + 2
+                seen_orientation = False
+                for _ in range(num_entries):
+                    if pos + 12 > len(data):
+                        break
+                    tag, field_type, count = struct.unpack(endian + "HHI", data[pos:pos + 8])
+                    if tag == 0x0112:
+                        if seen_orientation or count != 1 or field_type != 3:
+                            raise OCRInputError("Invalid EXIF orientation tag")
+                        (val,) = struct.unpack(endian + "H", data[pos + 8:pos + 10])
+                        if not 1 <= val <= 8:
+                            raise OCRInputError("Invalid EXIF orientation tag")
+                        seen_orientation = True
+                    pos += 12
+    orientation = image.getexif().get(0x0112)
+    if orientation is not None and (
+        not isinstance(orientation, int)
+        or isinstance(orientation, bool)
+        or not 1 <= orientation <= 8
+    ):
+        raise OCRInputError("Invalid EXIF orientation tag")
+
+
 def decode_image(image_bytes, limits=ImageLimits()):
     """Fully validate/decode a single raster before any model is requested."""
     if not isinstance(image_bytes, (bytes, bytearray, memoryview)):
@@ -57,8 +91,13 @@ def decode_image(image_bytes, limits=ImageLimits()):
                 image.verify()
             with Image.open(io.BytesIO(data)) as image:
                 image.load()  # Image.open is lazy; reject truncated pixels before loading models.
-                ImageOps.exif_transpose(image, in_place=True)
-                return np.array(image.convert("RGB"))
+                _validate_exif_orientation(image)
+                transposed = ImageOps.exif_transpose(image)
+                try:
+                    return np.array(transposed.convert("RGB"))
+                finally:
+                    if transposed is not image:
+                        transposed.close()
     except OCRInputError:
         raise
     except (Image.DecompressionBombWarning, Image.DecompressionBombError):
