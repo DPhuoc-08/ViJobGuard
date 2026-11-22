@@ -151,49 +151,70 @@ def test_decode_image_applies_exif_orientation():
 
 
 @pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
-def test_invalid_exif_orientation_raises_input_error_before_models(fmt):
+@pytest.mark.parametrize("orient", [0, 9])
+def test_invalid_exif_orientation_returns_unrotated_image(fmt, orient):
     pipeline, loads, _, _ = make_pipeline()
+    raw = np.zeros((20, 40, 3), dtype=np.uint8)
+    raw[:, :20] = (240, 20, 20)
+    raw[:, 20:] = (20, 20, 240)
     exif = Image.Exif()
-    exif[0x0112] = 9
+    exif[0x0112] = orient
     out = io.BytesIO()
-    Image.new("RGB", (40, 20)).save(out, format=fmt, exif=exif)
+    Image.fromarray(raw, "RGB").save(out, format=fmt, exif=exif)
+    data = out.getvalue()
 
-    with pytest.raises(OCRInputError, match="Invalid EXIF orientation tag"):
-        pipeline.ocr_image(out.getvalue())
-    assert not loads
+    rgb = decode_image(data)
+    assert rgb.shape == (20, 40, 3)
+    if fmt == "PNG":
+        np.testing.assert_array_equal(rgb, raw)
+    else:
+        assert rgb[10, 5, 0] > 200 and rgb[10, 35, 2] > 200
+    result = pipeline.ocr_image(data)
+    assert result["lines"] and len(loads) == 1
 
 
 @pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
-@pytest.mark.parametrize("count,value_bytes", [
-    (0, b"\x00\x00\x00\x00"),               # zero-value orientation tag omitted by Pillow getexif()
-    (2, struct.pack("<HH", 1, 9)),          # multi-value [1, 9] reduced to 1 by Pillow getexif()
+@pytest.mark.parametrize("entries", [
+    [struct.pack("<HHII", 0x0112, 3, 0, 0)],                                  # count=0 (omitted by Pillow getexif())
+    [struct.pack("<HHI", 0x0112, 3, 2) + struct.pack("<HH", 6, 9)],           # count=2 [6, 9] (would rotate if coerced to 6)
+    [struct.pack("<HHI", 0x0112, 2, 2) + b"6\x00\x00\x00"],                   # wrong field type (ASCII instead of SHORT)
+    [struct.pack("<HHII", 0x0112, 3, 1, 6), struct.pack("<HHII", 0x0112, 3, 1, 1)],  # duplicate 0x0112 tag
 ])
-def test_malformed_exif_orientation_count_raises_input_error_before_models(fmt, count, value_bytes):
-    pipeline, loads, _, _ = make_pipeline()
+def test_malformed_exif_orientation_falls_back_to_unrotated_image(fmt, entries):
+    raw = np.zeros((20, 40, 3), dtype=np.uint8)
+    raw[:, :20] = (20, 220, 20)
+    raw[:, 20:] = (20, 20, 220)
     header = b"II\x2a\x00\x08\x00\x00\x00"
-    entry = struct.pack("<HHI", 0x0112, 3, count) + value_bytes
-    tiff = header + struct.pack("<H", 1) + entry + struct.pack("<I", 0)
+    tiff = header + struct.pack("<H", len(entries)) + b"".join(entries) + struct.pack("<I", 0)
     out = io.BytesIO()
-    Image.new("RGB", (40, 20)).save(out, format=fmt, exif=b"Exif\x00\x00" + tiff)
+    Image.fromarray(raw, "RGB").save(out, format=fmt, exif=b"Exif\x00\x00" + tiff)
 
-    with pytest.raises(OCRInputError, match="Invalid EXIF orientation tag"):
-        pipeline.ocr_image(out.getvalue())
-    assert not loads
+    rgb = decode_image(out.getvalue())
+    assert rgb.shape == (20, 40, 3)
+    if fmt == "PNG":
+        np.testing.assert_array_equal(rgb, raw)
+    else:
+        assert rgb[10, 5, 1] > 180 and rgb[10, 35, 2] > 180
 
 
-def test_malformed_exif_tag_raises_input_error_before_models():
+def test_malformed_exif_tag_falls_back_to_unrotated_image():
     pipeline, loads, _, _ = make_pipeline()
     # Build a TIFF/EXIF payload with Orientation=6 and tag 0x011A (XResolution) stored as ASCII (type 2),
-    # which triggers Pillow's TypeError during exif_transpose re-serialization if not caught.
+    # which triggers Pillow's TypeError during exif_transpose re-serialization and must fall back cleanly.
+    raw = np.full((20, 40, 3), (100, 120, 140), dtype=np.uint8)
     header = b"II\x2a\x00\x08\x00\x00\x00"
     entry_orient = struct.pack("<HHII", 0x0112, 3, 1, 6)          # SHORT Orientation=6
     entry_bad_xres = struct.pack("<HHII", 0x011A, 2, 4, 0x00414243)  # ASCII "CBA\0" for RATIONAL XResolution
     tiff = header + struct.pack("<H", 2) + entry_orient + entry_bad_xres + struct.pack("<I", 0)
     out = io.BytesIO()
-    Image.new("RGB", (40, 20), (100, 120, 140)).save(out, format="PNG", exif=b"Exif\x00\x00" + tiff)
-    with pytest.raises(OCRInputError, match="invalid or corrupt"):
-        pipeline.ocr_image(out.getvalue())
-    assert not loads
+    Image.fromarray(raw, "RGB").save(out, format="PNG", exif=b"Exif\x00\x00" + tiff)
+    data = out.getvalue()
+
+    rgb = decode_image(data)
+    assert rgb.shape == (20, 40, 3)
+    np.testing.assert_array_equal(rgb, raw)
+    pipeline.ocr_image(data)
+    assert len(loads) == 1
 
 
 def test_no_detections_and_all_missing_confidences():
