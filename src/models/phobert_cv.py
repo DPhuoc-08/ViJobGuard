@@ -232,6 +232,14 @@ def b19_markdown(models: dict[str, dict], choice: dict, baseline: tuple[float, s
                      f"nên phải chạy lại 5 fold với `epochs = {choice['epoch']}` trước khi dùng cấu hình này.")
     lines += ["", "## Nhận xét", ""]
     lines += notes(models, choice, baseline)
+    last_epoch = int(first_curve(models).index[-1])
+    if choice["epoch"] == last_epoch or any(int(m["curve"]["mean"].idxmax()) == last_epoch for m in models.values()):
+        lines += ["", "## Hạn chế", "",
+                  f"- Epoch {choice['epoch']} là biên của lưới epoch (lưới chỉ chạy tới epoch {last_epoch}) và đường Macro F1 trung bình "
+                  "chưa giảm, nên chưa biết số epoch tốt nhất có lớn hơn không. Không huấn luyện thêm (ngoài kế hoạch #124); "
+                  "báo cáo ghi đây là hạn chế.",
+                  f"- Lưới chỉ có {len(models)} giá trị lr; chênh giữa các lr nhỏ hơn độ lệch chuẩn giữa fold nên lựa chọn lr "
+                  "không chắc chắn."]
     return "\n".join(lines) + "\n"
 
 

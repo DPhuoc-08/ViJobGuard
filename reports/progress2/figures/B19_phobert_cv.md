@@ -42,3 +42,8 @@ Mô hình: `vinai/phobert-base`, tách từ VnCoreNLP, GPU: Kaggle T4, 1 GPU. M�
 - lr 2e-5: đường trung bình còn tăng ở epoch cuối (đỉnh 0.6838).
 - lr 3e-5: đường trung bình còn tăng ở epoch cuối (đỉnh 0.6921).
 - So với baseline TF-IDF + LR (B8, CV 0.6336), cấu hình chọn cao hơn 0.0585; chênh lệch này chưa so với độ lệch chuẩn giữa fold (0.0159) bằng kiểm định có cặp.
+
+## Hạn chế
+
+- Epoch 4 là biên của lưới epoch (lưới chỉ chạy tới epoch 4) và đường Macro F1 trung bình chưa giảm, nên chưa biết số epoch tốt nhất có lớn hơn không. Không huấn luyện thêm (ngoài kế hoạch #124); báo cáo ghi đây là hạn chế.
+- Lưới chỉ có 2 giá trị lr; chênh giữa các lr nhỏ hơn độ lệch chuẩn giữa fold nên lựa chọn lr không chắc chắn.

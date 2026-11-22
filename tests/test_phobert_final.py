@@ -71,6 +71,7 @@ def _setup(tmp_path, monkeypatch, modes=("perfect", "perfect", "clean")):
         (d / "metrics.json").write_text(json.dumps({"macro_f1": sc["macro_f1"], "sha256": "ab" * 32, "train_seconds": 360.0}))
         cfg = tp.load_config("configs/phobert_final.json")
         (d / "train_log.json").write_text(json.dumps({"config": cfg.__dict__ | {"formats": list(cfg.formats)}, "log_history": []}))
+    write_preds("b8_lr", "val", val["recruitment_id"], _proba(["clean"] * len(val)), preds_dir=preds_dir)
     results = tmp_path / "results.csv"
     results.write_text(RESULTS_HEADER + "2026-11-07,Phước,B8,TF-IDF syllable 1-2gram + LR,,v2,val,0.6548,0.6246-0.6846,,0.7,0.6,0.6,\n",
                        encoding="utf-8")
@@ -119,3 +120,25 @@ def test_kaggle_final_script_command_and_gpu_guard():
     assert "phobert_final" in cmd[2] and "train" in cmd
     assert mod.gpu_line_ok("n_gpu=1, effective batch 16, fp16=True", 16) is True
     assert mod.gpu_line_ok("n_gpu=2, effective batch 32, fp16=True", 16) is False
+
+
+def test_summarize_reports_paired_vs_b8_and_ktc_caveats(tmp_path, monkeypatch):
+    _, preds_dir, ck, results = _setup(tmp_path, monkeypatch)
+    out = pf.summarize(pf.DEFAULT_SEEDS, True, "Khang", "M3v", None, preds_dir, ck, tmp_path / "fig", results)
+    assert set(out["paired"]) == set(pf.DEFAULT_SEEDS) and out["paired"][42]["delta"] > 0
+    md = (tmp_path / "fig" / pf.B19_FINAL_NAME).read_text(encoding="utf-8")
+    assert "paired bootstrap" in md and "sau khi đã có số val" in md and "biên của lưới" in md
+    last = results.read_text(encoding="utf-8").splitlines()[-1]
+    assert "ktc95 KHÔNG phải của trung bình" in last and "ktc95 của seed 42" in last
+
+
+def test_publish_oof_puts_all_oof_files_next_to_val_in_one_model_dir(tmp_path):
+    from src.eval.preds import OOF_KINDS, read_preds
+    train = pd.DataFrame({"recruitment_id": [f"t{i}" for i in range(10)], "label": [LABELS[i % 3] for i in range(10)],
+                          "fold": [i % 5 for i in range(10)]})
+    for kind in OOF_KINDS:
+        write_preds("phobert_lr3e5", kind, train["recruitment_id"], _proba(list(train["label"])), fold=train["fold"], preds_dir=tmp_path)
+    pf.publish_oof(train, "phobert_lr3e5", "phobert", tmp_path)
+    ids, folds = train["recruitment_id"], pd.Series(train["fold"].to_numpy(), index=train["recruitment_id"])
+    for kind in OOF_KINDS:
+        read_preds("phobert", kind, ids, folds, tmp_path)

@@ -12,4 +12,19 @@ Cấu hình chọn bằng CV (M3), không đổi sau khi thấy val: lr 3e-05, 4
 
 KTC 95% bootstrap theo tin của seed 42 (đại diện, `preds/phobert/val.csv`): 0.6586-0.7193. B8 TF-IDF + LR trên val: 0.6548 (KTC 95% 0.6246-0.6846).
 
-Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed, bootstrap trên một seed đại diện) là đề xuất, đang chờ Hiệp xác nhận ở #124.
+## So với B8 trên val (paired bootstrap theo tin, từng seed)
+
+| Seed | Δ Macro F1 (PhoBERT - B8) | KTC 95% của Δ | KTC chứa 0 |
+|---|---|---|---|
+| 42 | +0.0344 | +0.0047 đến +0.0646 | không |
+| 43 | +0.0086 | -0.0210 đến +0.0412 | có |
+| 44 | +0.0264 | -0.0061 đến +0.0555 | có |
+
+Chỉ 1/3 seed có KTC của Δ không chứa 0, nên chưa kết luận PhoBERT tốt hơn B8 trên val chỉ dựa vào một seed; xu hướng là cao hơn.
+
+## Cách báo KTC và hạn chế
+
+- Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed; bootstrap B18 trên seed đại diện) được chốt **sau khi đã có số val**, không phải trước khi chạy như ô 1 của #124 yêu cầu; val không bị chạy lại và cấu hình không đổi. Đang chờ Hiệp xác nhận ở #124; nếu Hiệp chọn cách khác, bảng này tính lại từ `preds/phobert_s*/val.csv`.
+- KTC 95% ở trên chỉ là của seed 42, không phải KTC của trung bình ba seed.
+- Epoch 4 là biên của lưới epoch và đường Macro F1 theo CV chưa giảm (xem B19 phần CV); chưa biết số epoch lớn hơn có tốt hơn không.
+- Val 1.000 tin có nhiễu lớn: độ lệch chuẩn giữa seed (0.0132) lớn hơn chênh giữa hai lr ở bước CV.

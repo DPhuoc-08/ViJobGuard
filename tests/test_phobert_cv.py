@@ -256,7 +256,7 @@ def test_b19_markdown_numbers_come_from_the_data():
     assert "10.0" in md and "50.0" in md                                       # 600 s = 10 phút mỗi fold, tổng 50
     assert "`b` (lr 3e-5), epoch 2" in md
     assert "cao hơn 0.0664" in md                                              # 0.7000 - 0.6336
-    assert "chạy lại" not in md                                                # epoch chọn = 2 = số epoch đã chạy
+    assert "Hạn chế" in md and "chạy lại 5 fold" not in md                                                # epoch chọn = 2 = số epoch đã chạy
     choice["epoch"] = 1
     assert "chạy lại 5 fold" in cv.b19_markdown(models, choice, None, "gpu")
 

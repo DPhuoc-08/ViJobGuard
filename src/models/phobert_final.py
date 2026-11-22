@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 
 from src.data.load import LABELS
-from src.eval.evaluate import append_result, evaluate, f1_per_class, macro_f1
-from src.eval.preds import PREDS_DIR, PROB_COLS, predicted_labels, read_preds, write_preds
+from src.eval.evaluate import append_result, evaluate, f1_per_class, macro_f1, paired_bootstrap
+from src.eval.preds import OOF_KINDS, PREDS_DIR, PROB_COLS, predicted_labels, read_preds, write_preds
 from src.models.train_phobert import Config, load_config, restrict_to_one_gpu, training_kwargs
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +36,8 @@ WEIGHTS_FILE = "model.safetensors"
 DEFAULT_SEEDS = (42, 43, 44)
 REPRESENTATIVE_SEED = 42                # seed đại diện cho preds/phobert/val.csv và KTC bootstrap (B18)
 FINAL_ID = "phobert"
+BASELINE_ID = "b8_lr"                   # hệ gốc cho kiểm định có cặp trên val
+CV_CONFIG_ID = "phobert_lr3e5"         # cấu hình chọn bằng CV (M3), nguồn của preds/phobert/oof*.csv
 
 
 def seed_id(seed: int) -> str:
@@ -82,8 +84,28 @@ def summarize_seeds(scores: dict[int, dict]) -> dict:
     return out
 
 
+def paired_vs_baseline(val: pd.DataFrame, seeds, preds_dir: Path = PREDS_DIR, baseline_id: str = BASELINE_ID) -> dict[int, dict]:
+    """Paired bootstrap trên val của từng seed so với baseline: {seed: {delta, ci_low, ci_high}} (delta = PhoBERT - B8)."""
+    ids = val["recruitment_id"]
+    base = predicted_labels(read_preds(baseline_id, "val", expected_ids=ids, preds_dir=preds_dir))
+    return {s: paired_bootstrap(val["label"].to_numpy(), base,
+                                predicted_labels(read_preds(seed_id(s), "val", expected_ids=ids, preds_dir=preds_dir)))
+            for s in seeds}
+
+
+def publish_oof(train: pd.DataFrame, src_id: str = CV_CONFIG_ID, dst_id: str = FINAL_ID, preds_dir: Path = PREDS_DIR) -> None:
+    """Chép oof, oof_page, oof_post của cấu hình chọn bằng CV sang preds/<dst_id>/ để cùng thư mục với val.csv (định dạng #112).
+    Mỗi file được kiểm với train trước và sau khi ghi."""
+    ids = train["recruitment_id"].astype(str)
+    folds = pd.Series(train["fold"].to_numpy(), index=ids)
+    for kind in OOF_KINDS:
+        df = read_preds(src_id, kind, ids, folds, preds_dir)
+        write_preds(dst_id, kind, df["recruitment_id"], df[list(PROB_COLS)].to_numpy(), fold=df["fold"], preds_dir=preds_dir)
+        read_preds(dst_id, kind, ids, folds, preds_dir)
+
+
 def b19_final_markdown(cfg: dict, scores: dict[int, dict], summary: dict, ci: tuple[float, float], hashes: dict[int, str],
-                       seconds: dict[int, float], baseline: tuple[float, str] | None, gpu: str) -> str:
+                       seconds: dict[int, float], baseline: tuple[float, str] | None, gpu: str, paired: dict[int, dict] | None = None) -> str:
     rows = [f"| {s} | {sc['macro_f1']:.4f} | {sc['f1_clean']:.4f} | {sc['f1_warning']:.4f} | {sc['f1_seeding']:.4f} | "
             f"{seconds[s] / 60:.1f} | `{hashes[s]}` |" for s, sc in scores.items()]
     base = (f"B8 TF-IDF + LR trên val: {baseline[0]:.4f} (KTC 95% {baseline[1]})." if baseline else "")
@@ -100,19 +122,36 @@ def b19_final_markdown(cfg: dict, scores: dict[int, dict], summary: dict, ci: tu
         f"seeding {summary['f1_seeding']:.4f} ± {summary['f1_seeding_std']:.4f}.", "",
         f"KTC 95% bootstrap theo tin của seed {REPRESENTATIVE_SEED} (đại diện, `preds/{FINAL_ID}/val.csv`): "
         f"{ci[0]:.4f}-{ci[1]:.4f}. {base}", "",
-        "Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed, bootstrap trên một seed đại diện) là đề xuất, "
-        "đang chờ Hiệp xác nhận ở #124.", ""])
+        *(_paired_lines(paired) if paired else []),
+        "## Cách báo KTC và hạn chế", "",
+        "- Cách báo KTC khi có ba seed (trung bình ± độ lệch chuẩn giữa seed; bootstrap B18 trên seed đại diện) được chốt "
+        "**sau khi đã có số val**, không phải trước khi chạy như ô 1 của #124 yêu cầu; val không bị chạy lại và cấu hình không đổi. "
+        "Đang chờ Hiệp xác nhận ở #124; nếu Hiệp chọn cách khác, bảng này tính lại từ `preds/phobert_s*/val.csv`.",
+        f"- KTC 95% ở trên chỉ là của seed {REPRESENTATIVE_SEED}, không phải KTC của trung bình ba seed.",
+        "- Epoch 4 là biên của lưới epoch và đường Macro F1 theo CV chưa giảm (xem B19 phần CV); chưa biết số epoch lớn hơn có tốt hơn không.",
+        f"- Val 1.000 tin có nhiễu lớn: độ lệch chuẩn giữa seed ({summary['macro_f1_std']:.4f}) lớn hơn chênh giữa hai lr ở bước CV.", ""])
+
+
+def _paired_lines(paired: dict[int, dict]) -> list[str]:
+    rows = [f"| {s} | {d['delta']:+.4f} | {d['ci_low']:+.4f} đến {d['ci_high']:+.4f} | "
+            f"{'có' if d['ci_low'] <= 0 <= d['ci_high'] else 'không'} |" for s, d in paired.items()]
+    n_clear = sum(not (d["ci_low"] <= 0 <= d["ci_high"]) for d in paired.values())
+    return ["## So với B8 trên val (paired bootstrap theo tin, từng seed)", "",
+            "| Seed | Δ Macro F1 (PhoBERT - B8) | KTC 95% của Δ | KTC chứa 0 |", "|---|---|---|---|", *rows, "",
+            f"Chỉ {n_clear}/{len(paired)} seed có KTC của Δ không chứa 0, nên chưa kết luận PhoBERT tốt hơn B8 trên val "
+            "chỉ dựa vào một seed; xu hướng là cao hơn.", ""]
 
 
 def result_fields(cfg: dict, summary: dict, ci: tuple[float, float], nguoi: str, ma: str, data_version: str) -> dict:
     return dict(
         nguoi=nguoi, ma=ma, phien_ban_du_lieu=data_version, che_do="val",
-        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, {summary['n_seeds']} seed (trung bình)",
+        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, {summary['n_seeds']} seed (trung bình; ktc95 của seed {REPRESENTATIVE_SEED})",
         gia_thuyet="PhoBERT huấn luyện lại trên toàn train vẫn cao hơn baseline B8 trên val (registry M3v)",
         macro_f1=f"{summary['macro_f1']:.4f}", ktc95=f"{ci[0]:.4f}-{ci[1]:.4f}",
         **{f"f1_{k}": f"{summary[f'f1_{k}']:.4f}" for k in LABELS},
-        ghi_chu=(f"trung bình {summary['n_seeds']} seed, std giữa seed {summary['macro_f1_std']:.4f}; "
-                 f"KTC 95% bootstrap theo tin của seed {REPRESENTATIVE_SEED}; batch {cfg['batch_size']}, max_len {cfg['max_len']}"))
+        ghi_chu=(f"macro_f1 và f1_* là trung bình {summary['n_seeds']} seed, std giữa seed {summary['macro_f1_std']:.4f}; "
+                 f"ktc95 KHÔNG phải của trung bình mà là KTC 95% bootstrap theo tin của riêng seed {REPRESENTATIVE_SEED}; "
+                 f"cách báo KTC chốt sau khi có số val; batch {cfg['batch_size']}, max_len {cfg['max_len']}"))
 
 
 # ---------------------------------------------------------------- phần cần torch + GPU
@@ -179,7 +218,8 @@ def run_seed(cfg: Config) -> dict:
 # ---------------------------------------------------------------- gộp trên máy (không cần torch)
 
 def summarize(seeds, log: bool, nguoi: str, ma: str, splits_dir, preds_dir: Path = PREDS_DIR,
-              checkpoints_dir: Path = CHECKPOINTS_DIR, figures_dir: Path = FIGURES_DIR, results: Path = RESULTS_CSV) -> dict:
+              checkpoints_dir: Path = CHECKPOINTS_DIR, figures_dir: Path = FIGURES_DIR, results: Path = RESULTS_CSV,
+              oof_from: str | None = None) -> dict:
     from src.data.split import VERSION, load_data
     val = load_data("val", splits_dir=splits_dir)
     scores, hashes, seconds = {}, {}, {}
@@ -196,12 +236,15 @@ def summarize(seeds, log: bool, nguoi: str, ma: str, splits_dir, preds_dir: Path
     ci = (report["ci_low"], report["ci_high"])
     write_preds(FINAL_ID, "val", rep["recruitment_id"], rep[list(PROB_COLS)].astype(float).to_numpy(), preds_dir=preds_dir)
     cfg = json.loads((Path(checkpoints_dir) / seed_id(seeds[0]) / "train_log.json").read_text(encoding="utf-8"))["config"]
-    md = b19_final_markdown(cfg, scores, summary, ci, hashes, seconds, baseline_val(results), "Kaggle T4, 1 GPU")
+    paired = paired_vs_baseline(val, seeds, preds_dir)
+    if oof_from:
+        publish_oof(load_data("train", splits_dir=splits_dir), oof_from, FINAL_ID, preds_dir)
+    md = b19_final_markdown(cfg, scores, summary, ci, hashes, seconds, baseline_val(results), "Kaggle T4, 1 GPU", paired)
     Path(figures_dir).mkdir(parents=True, exist_ok=True)
     (Path(figures_dir) / B19_FINAL_NAME).write_text(md, encoding="utf-8")
     if log:
         append_result(None, path=results, **result_fields(cfg, summary, ci, nguoi, ma, VERSION))
-    return {"scores": scores, "summary": summary, "ci": ci, "hashes": hashes}
+    return {"scores": scores, "summary": summary, "ci": ci, "hashes": hashes, "paired": paired}
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -218,15 +261,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--log", action="store_true")
     s.add_argument("--nguoi", default="Khang")
     s.add_argument("--ma", default="M3v")
+    s.add_argument("--oof-from", default=CV_CONFIG_ID, help="CV config whose oof*.csv go to preds/phobert/ (default: %(default)s)")
     args = ap.parse_args(argv)
     if args.cmd == "train":
         cfg = load_config(args.config, model_id=seed_id(args.seed), out_dir=f"checkpoints/{seed_id(args.seed)}",
                           seed=args.seed, splits_dir=args.splits_dir, segmented_dir=args.segmented_dir)
         run_seed(cfg)
     else:
-        out = summarize(args.seeds, args.log, args.nguoi, args.ma, args.splits_dir)
+        out = summarize(args.seeds, args.log, args.nguoi, args.ma, args.splits_dir, oof_from=args.oof_from)
         for sd, sc in out["scores"].items():
             print(f"seed {sd}: Macro F1 val {sc['macro_f1']:.4f}  sha256 {out['hashes'][sd]}")
+        for sd, d in out["paired"].items():
+            print(f"seed {sd} vs B8: delta {d['delta']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]")
         sm = out["summary"]
         print(f"mean {sm['macro_f1']:.4f} ± {sm['macro_f1_std']:.4f}; CI seed {REPRESENTATIVE_SEED}: {out['ci'][0]:.4f}-{out['ci'][1]:.4f}")
 
