@@ -193,6 +193,6 @@ def test_pass_agreement_counts_rows_and_renders_section(tmp_path):
     part = {"acc": sample_accuracy(train, b), "phrases": phrase_precision(train, b), "n": 3, "flags_ok": (1, 1)}
     md = render(part, part, rare_precision(tmp_path / "rare_b.csv"), aspect_agreement(make_train(["a", "b"])),
                 agreement=ag)
-    assert "## B6f" in md and "Claude gán lần 2" in md and "| `urgency` | 2/3 |" in md
+    assert "## B6f" in md and "Claude gán hai lượt" in md and "| `urgency` | 2/3 |" in md
     assert "## B6f" not in render(part, part, rare_precision(tmp_path / "rare_b.csv"),
                                   aspect_agreement(make_train(["a", "b"])))
