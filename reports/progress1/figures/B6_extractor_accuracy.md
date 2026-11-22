@@ -140,9 +140,9 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
     "thu phí bảo hiểm" và "nộp tiền phí sửa chữa" là việc của nhân viên (2), "lệ phí hải quan", "phí đào tạo" (phụ
     cấp cho nhân viên), "trả phí nhanh" (hoa hồng).
   - 2 tin đúng: ký quỹ 1 triệu để vào làm, và nộp phí tuyển dụng của kỳ thi tuyển công chức.
-  Đề xuất (chưa áp dụng, chờ Phước quyết định vì đổi từ khóa thì phải đo lại trên một mẫu mới và chạy lại H5, #39):
+  Đề xuất cho phiên bản sau của từ khóa (không áp dụng trong báo cáo này, vì đổi từ khóa thì phải đo lại trên một mẫu mới và chạy lại H5, #39):
   thêm "ko" và "kg" vào danh sách phủ định, nới khoảng cách phủ định lên khoảng 25 ký tự, bỏ "đặt cọc" khi đứng sau
-  "khách hàng"/"hoàn tất thủ tục"/"thưởng". Cho đến khi đó, các kết luận về `fee_request` trong H5 (không khác biệt
+  "khách hàng"/"hoàn tất thủ tục"/"thưởng". Vì vậy, các kết luận về `fee_request` trong H5 (không khác biệt
   giữa các nhãn, V = 0,03) mô tả một đặc trưng phần lớn là nhiễu.
 - **`doc_original` precision 29/30 = 96,7% [83,3; 99,4], nhưng chỉ đúng với nghĩa "đòi có bản gốc".** 29 tin viết "có
   CMND/CCCD gốc" như một điều kiện nhận việc; 1 tin chỉ xin ảnh chụp bản gốc. Không tin nào trong 30 tin nói công ty
