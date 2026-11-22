@@ -188,7 +188,8 @@ def write_epoch_md(path: Path, table: str) -> None:
 
 def cluster_bootstrap_ci(y_true, y_pred, clusters, n: int = N_BOOT, seed: int = 42, alpha: float = 0.05):
     """KTC percentile của Macro F1, lấy mẫu lại theo CỤM (cluster_id) chứ không theo tin: tin gần trùng nằm cùng cụm
-    (và cùng fold) nên lấy mẫu theo tin làm khoảng hẹp hơn thực tế. Cách tính giống src/eval/compare.py."""
+    (và cùng fold) nên lấy mẫu theo tin làm khoảng hẹp hơn thực tế. Lấy mẫu lại theo cluster_id trong fold giữ lại (chỉ cho một fold;
+    compare.py không có KTC cho OOF, chỉ trung bình ± sd qua 5 fold)."""
     from src.eval.evaluate import K, _encode_pair, _f1_from_confusion
 
     t, p = _encode_pair(y_true, y_pred)
@@ -323,6 +324,19 @@ def run(cfg: Config) -> dict:
     return metrics
 
 
+def check_fold_override(cfg_fold: int, cfg_model_id: str, fold: int | None, model_id: str | None, no_log: bool) -> None:
+    """Chạy fold khác fold trong config thì phải có --model-id mới (nếu không ghi đè preds/, checkpoints/ và hình của
+    model_id cũ) và --no-log (dòng results.csv mang mã `ma` của config, mỗi lần chạy mới phải đăng ký registry trước)."""
+    if fold is None or fold == cfg_fold:
+        return
+    if model_id is None or model_id == cfg_model_id:
+        raise ValueError(f"--fold {fold} differs from the config fold {cfg_fold}: also pass a new --model-id "
+                         f"(not '{cfg_model_id}'), or the outputs of that model_id are overwritten")
+    if not no_log:
+        raise ValueError(f"--fold {fold} differs from the config fold {cfg_fold}: also pass --no-log "
+                         f"(the results.csv row would carry the config's code; register new runs in registry.csv first)")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Fine-tune PhoBERT on 4 folds of train, evaluate on the held-out fold.")
     ap.add_argument("--config", required=True, type=Path)
@@ -333,10 +347,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--segmented-dir", dest="segmented_dir", default=None)
     ap.add_argument("--no-log", action="store_true", help="do not append to results.csv")
     args = ap.parse_args(argv)
-    cfg_fold = json.loads(args.config.read_text(encoding="utf-8")).get("fold", 0)
-    if args.fold is not None and args.fold != cfg_fold and not args.no_log:
-        ap.error("--fold khác fold trong config thì thêm --no-log (dòng results.csv mang mã `ma` của config; "
-                 "mỗi lần chạy mới phải đăng ký registry trước)")
+    raw = json.loads(args.config.read_text(encoding="utf-8"))
+    try:
+        check_fold_override(raw.get("fold", 0), raw.get("model_id", DEFAULT_MODEL_ID), args.fold, args.model_id, args.no_log)
+    except ValueError as e:
+        ap.error(str(e))
     cfg = load_config(args.config, fold=args.fold, model_id=args.model_id, out_dir=args.out_dir,
                       splits_dir=args.splits_dir, segmented_dir=args.segmented_dir,
                       log_results=False if args.no_log else None)

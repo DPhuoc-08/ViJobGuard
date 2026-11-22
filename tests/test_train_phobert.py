@@ -217,3 +217,15 @@ def test_fold_files_are_gitignored_but_merged_ones_are_not():
     def ignored(p):
         return subprocess.run(["git", "check-ignore", "-q", p], cwd=root).returncode == 0
     assert ignored("preds/phobert_lr2e5_f3/oof.csv") and not ignored("preds/phobert_lr2e5/oof.csv")
+
+
+def test_other_fold_needs_new_model_id_and_no_log():
+    tp.check_fold_override(0, "phobert_f0", None, None, False)                  # không đổi fold: bình thường
+    tp.check_fold_override(0, "phobert_f0", 0, None, False)
+    tp.check_fold_override(0, "phobert_f0", 2, "phobert_f2", True)              # đủ cả hai điều kiện
+    with pytest.raises(ValueError, match="new --model-id"):
+        tp.check_fold_override(0, "phobert_f0", 2, None, True)                  # quên --model-id: sẽ ghi đè fold 0
+    with pytest.raises(ValueError, match="new --model-id"):
+        tp.check_fold_override(0, "phobert_f0", 2, "phobert_f0", True)
+    with pytest.raises(ValueError, match="--no-log"):
+        tp.check_fold_override(0, "phobert_f0", 2, "phobert_f2", False)
