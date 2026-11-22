@@ -26,7 +26,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data.load import LABELS
 from src.data.split import VERSION, load_data
-from src.eval.evaluate import N_BOOT, RESULTS_CSV, SEED, f1_per_class, macro_f1, paired_bootstrap
+from src.eval.evaluate import RESULTS_CSV, SEED, f1_per_class, macro_f1
 from src.features.risk import KEYWORD_FEATURES, RISK_COLS, extract_risk
 from src.models.run_baseline import LR_PARAMS, _inputs, log_result, run_cv
 
@@ -74,19 +74,19 @@ def run_risk_only_cv(train: pd.DataFrame, seed: int = SEED) -> dict:
             **{f"f1_{lab}": float(np.mean([f[lab] for f in per_class])) for lab in LABELS}, "pred": pred}
 
 
-def compare(train: pd.DataFrame, n: int = N_BOOT, seed: int = SEED) -> dict:
-    """Chạy majority, P0, LR chỉ rủi ro, TF-IDF + rủi ro trên cùng fold; trả về kết quả và hiệu hai so sánh."""
-    y = train["label"].to_numpy()
+def compare(train: pd.DataFrame, seed: int = SEED) -> dict:
+    """Chạy majority, P0, LR chỉ rủi ro, TF-IDF + rủi ro trên cùng fold; trả về kết quả và hiệu hai so sánh.
+
+    Hiệu số là trung bình qua fold và hiệu số từng fold; không có khoảng tin cậy (luật 3 ở #4: bootstrap theo tin
+    cho KTC quá hẹp vì train có các cụm tin gần trùng)."""
     major = run_cv(train, "majority", seed=seed)
     p0 = run_cv(train, "lr", seed=seed)
     only = run_risk_only_cv(train, seed)
     both = run_cv(train, "lr", extra=RiskFeatures(), seed=seed)
 
     def diff(a: dict, b: dict) -> dict:     # b − a
-        d = paired_bootstrap(y, a["pred"], b["pred"], n=n, seed=seed)
-        d["folds"] = np.array(b["fold_scores"]) - np.array(a["fold_scores"])
-        d["mean"] = b["macro_f1"] - a["macro_f1"]
-        return d
+        return {"folds": np.array(b["fold_scores"]) - np.array(a["fold_scores"]),
+                "mean": b["macro_f1"] - a["macro_f1"]}
 
     return {"majority": major, "p0": p0, "risk_only": only, "tfidf_risk": both,
             "a": diff(major, only), "b": diff(p0, both), "only_vs_p0": only["macro_f1"] - p0["macro_f1"]}
@@ -94,11 +94,9 @@ def compare(train: pd.DataFrame, n: int = N_BOOT, seed: int = SEED) -> dict:
 
 def reading(d: dict, what: str) -> str:
     up = int((d["folds"] > 0).sum())
-    text = (f"{what}: delta Macro F1 (mean over folds) = {d['mean']:+.4f}, higher in {up}/5 folds "
-            f"(fold deltas sd {np.std(d['folds'], ddof=1):.4f}). Pooled out-of-fold paired bootstrap {d['delta']:+.4f}, "
-            f"95% CI [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}], ")
-    return text + ("excludes 0 (indicator only: bootstrap is by post and ignores near-duplicate clusters)."
-                   if d["ci_low"] > 0 or d["ci_high"] < 0 else "contains 0: no evidence of a difference.")
+    sd = float(np.std(d["folds"], ddof=1))
+    return (f"{what}: delta Macro F1 (mean over folds) = {d['mean']:+.4f}, higher in {up}/5 folds "
+            f"(fold deltas {d['folds'].min():+.4f} to {d['folds'].max():+.4f}, sd {sd:.4f}); no CI on CV (rule 3, #4).")
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -109,7 +107,6 @@ def main(argv: list[str] | None = None) -> dict:
     parser.add_argument("--no-log", action="store_true", help="dry run: print only, do not write results.csv")
     parser.add_argument("--version", default=VERSION)
     parser.add_argument("--splits-dir", type=Path, default=None)
-    parser.add_argument("--n", type=int, default=N_BOOT, help="bootstrap resamples")
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--results", type=Path, default=RESULTS_CSV, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -123,7 +120,7 @@ def main(argv: list[str] | None = None) -> dict:
 
     train = load_data("train", args.version, args.splits_dir)
     print(f"5-fold CV on train ({len(train):,} posts), `fold` column; every model uses the same folds")
-    out = compare(train, args.n, args.seed)
+    out = compare(train, args.seed)
     for name, key in (("majority", "majority"), ("P0 TF-IDF", "p0"), ("risk only", "risk_only"), ("TF-IDF + risk", "tfidf_risk")):
         res = out[key]
         print(f"{name:<14} Macro F1 = {res['macro_f1']:.4f} +/- {res['std']:.4f}  (folds: "
@@ -137,8 +134,7 @@ def main(argv: list[str] | None = None) -> dict:
     for res, ma, hyp, ref, d, base in ((out["risk_only"], MA_A, args.gia_thuyet_a, "majority", out["a"], out["majority"]),
                                        (out["tfidf_risk"], MA_B, args.gia_thuyet_b, "P0", out["b"], out["p0"])):
         note = (f"{ref} cv {base['macro_f1']:.4f}; delta vs {ref} {d['mean']:+.4f}; fold deltas "
-                + " ".join(f"{x:+.4f}" for x in d["folds"])
-                + f"; pooled OOF paired bootstrap {d['delta']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]")
+                + " ".join(f"{x:+.4f}" for x in d["folds"]) + f"; higher in {int((d['folds'] > 0).sum())}/5 folds")
         delta_p0 = out["only_vs_p0"] if ma == MA_A else d["mean"]
         log_result(res, nguoi=args.nguoi, ma=ma, version=args.version, gia_thuyet=hyp, ghi_chu=note,
                    delta_f1_p0=f"{delta_p0:+.4f}", path=args.results)

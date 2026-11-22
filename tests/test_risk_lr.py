@@ -38,7 +38,7 @@ def test_risk_only_cv_uses_the_fold_column_and_is_deterministic():
 
 def test_compare_gives_both_deltas_against_the_right_baseline():
     train = risky_split()
-    out = compare(train, n=100)
+    out = compare(train)
     assert out["p0"]["fold_scores"] == run_cv(train, "lr")["fold_scores"]
     assert out["majority"]["desc"] == "Dummy most_frequent"
     assert out["tfidf_risk"]["desc"].endswith("extra=RiskFeatures)")
@@ -52,7 +52,7 @@ def test_compare_gives_both_deltas_against_the_right_baseline():
 def test_cli_writes_two_rows_then_refuses_a_duplicate(splits_dir, tmp_path):  # noqa: F811
     results = tmp_path / "results.csv"
     results.write_text(HEADER + "\n", encoding="utf-8")
-    common = ["--splits-dir", str(splits_dir), "--results", str(results), "--n", "100"]
+    common = ["--splits-dir", str(splits_dir), "--results", str(results)]
     with pytest.raises(SystemExit):
         main(common + ["--nguoi", "Hiệp"])                       # thiếu giả thuyết
     main(common + ["--nguoi", "Hiệp", "--gia-thuyet-a", "ha", "--gia-thuyet-b", "hb"])
@@ -60,6 +60,7 @@ def test_cli_writes_two_rows_then_refuses_a_duplicate(splits_dir, tmp_path):  # 
     assert list(rows["ma"]) == [MA_A, MA_B]
     assert list(rows["gia_thuyet"]) == ["ha", "hb"] and set(rows["che_do"]) == {"cv"}
     assert rows["delta_f1_p0"].str.match(r"^[+-]\d\.\d{4}$").all()
+    assert not rows["ghi_chu"].str.contains("bootstrap|\[", regex=True).any()   # luật 3 ở #4: CV không có KTC
     with pytest.raises(SystemExit):
         main(common + ["--nguoi", "Hiệp", "--gia-thuyet-a", "ha", "--gia-thuyet-b", "hb"])
     assert len(pd.read_csv(results)) == 2
