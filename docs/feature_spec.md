@@ -1,10 +1,9 @@
-# Đặc tả đặc trưng rủi ro, v0 (#34)
+# Đặc tả đặc trưng rủi ro, v1 (#34, #37)
 
 Tài liệu này là "hợp đồng" cho `src/features/risk.py` (#35): mỗi đặc trưng có tên cột, định nghĩa, kiểu giá trị,
 regex hoặc từ khóa, ví dụ khớp và không khớp, và nguồn gốc. #35 cài đặt đúng theo đây. #37 (B6) đo precision và
 recall trên 50 tin train; #38 (H5) tính tỉ lệ theo nhãn. Từ khóa chỉ được bổ sung dựa trên train (#37), mỗi lần sửa
-thì tăng phiên bản (v0 → v1) và ghi ở mục 8. Phiên bản của `risk.py` (`SPEC_VERSION`) trùng với phiên bản của spec mà nó cài đặt, nên
-"risk.py v0" luôn là bộ từ khóa của spec v0 và "risk.py v1" là bộ của spec v1.
+thì tăng phiên bản và ghi ở mục 13. Bản hiện tại là **v1**: từ khóa bổ sung sau khi đo B6 (#37). Phiên bản của `risk.py` (`SPEC_VERSION`) trùng với phiên bản của spec mà nó cài đặt, nên "risk.py v0" luôn là bộ từ khóa của spec v0 và "risk.py v1" là bộ của spec v1.
 
 Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViReCAX (dữ liệu không được phát tán, `docs/data_card.md`).
 
@@ -33,7 +32,7 @@ Mọi ví dụ trong tài liệu là **câu tự soạn**, không chép từ ViR
 
 Từ khóa được so trên một bản **gấp** (fold) của `text_base`, tạo bằng cách xử lý **từng ký tự** của văn bản gốc:
 
-1. `đ`, `Đ` → `d`;
+1. `đ`, `Đ` → `d`; `_` → dấu cách (v1: `_` là ký tự từ trong regex, nên `_Nhận việc ngay` không có ranh giới `\b`);
 2. tách dấu (NFKD) và **bỏ mọi dấu ghép** (`ế` → `e`, `𝐊` → `K`, `𝐞̂̉` → `e`);
 3. **sau đó** mới viết thường (`K` → `k`). Thứ tự này bắt buộc: chữ kiểu viết hoa như `𝐓` không có dạng chữ thường,
    nên nếu viết thường trước thì NFKD trả về `T` hoa và `𝐓𝐮𝐲𝐞̂̉𝐧` không khớp `tuyen`;
@@ -117,12 +116,14 @@ là dấu hiệu rủi ro**; tín hiệu rõ hơn là giữ bản gốc (mục 6
 |---|---|
 | **Định nghĩa** | Tin đòi nộp hoặc giữ **bản gốc** giấy tờ, hoặc thế chấp giấy tờ |
 | **Kiểu** | Số đếm |
-| **Khớp** | "Nộp bằng lái **bản gốc** cho quản lý giữ."; "Công ty **giữ lại giấy tờ** trong thời gian thử việc." |
+| **Khớp** | "Nộp bằng lái **bản gốc** cho quản lý giữ."; "Công ty **giữ lại giấy tờ** trong thời gian thử việc."; "Chỉ cần **CMND gốc** là nhận việc." (v1) |
 | **Không khớp** | "Nộp bản sao công chứng, không cần mang giấy tờ khác." |
-| **Nguồn gốc** | Nhóm tự đề xuất (tách từ `doc_request` để có một tín hiệu hẹp hơn) |
+| **Nguồn gốc** | Nhóm tự đề xuất (tách từ `doc_request` để có một tín hiệu hẹp hơn). v1: thêm "<giấy tờ> gốc" sau B6 (#37) |
 
 ```
-\b(?:ban goc|giu (?:lai )?(?:giay to|cccd|cmnd|bang)|the chap)\b
+\b(?:ban goc|giu (?:lai )?(?:giay to|cccd|cmnd|bang)|the chap
+    |(?:cccd|cmnd|cmt|can cuoc(?: cong dan)?|chung minh (?:nhan dan|thu)|ho chieu
+       |so ho khau|giay khai sinh|bang lai(?: xe)?|gplx|giay to) goc)\b
 ```
 
 ## 7. Liên hệ ngoài nền tảng: `offplatform_contact`
@@ -150,11 +151,12 @@ lách bộ lọc (`z.a.l.o`, `Z@lo`) thuộc `obfuscation.py`.
 | **Kiểu** | Số đếm |
 | **Khớp** | "**TUYỂN GẤP** 5 bạn, **đi làm ngay** trong tuần." (2 lần); "**Chỉ còn** 2 suất, **nhanh tay** đăng ký." (2 lần) |
 | **Không khớp** | "Công việc ổn định lâu dài, có lộ trình thăng tiến." |
-| **Nguồn gốc** | "tuyển nhanh", "đi làm ngay": **phần phân tích lỗi của ViReCAX** (mục 6 của paper; các dấu hiệu tinh tế mà mô hình bỏ sót, xem `reports/progress1/figures/B10_novelty_signals.md` của #50, hiện chỉ có trên nhánh `feature/b10-signals`). "hôm nay", "chỉ còn", "nhanh tay", "tuyển gấp": danh sách trong #35. "cần gấp", "vào làm ngay", "nhận việc ngay", "số lượng có hạn": nhóm tự đề xuất, cùng loại |
+| **Nguồn gốc** | "tuyển nhanh", "đi làm ngay": **phần phân tích lỗi của ViReCAX** (mục 6 của paper; các dấu hiệu tinh tế mà mô hình bỏ sót, xem `reports/progress1/figures/B10_novelty_signals.md` của #50, hiện chỉ có trên nhánh `feature/b10-signals`). "hôm nay", "chỉ còn", "nhanh tay", "tuyển gấp": danh sách trong #35. "cần gấp", "vào làm ngay", "nhận việc ngay", "số lượng có hạn": nhóm tự đề xuất, cùng loại. v1, sau B6 (#37): "đi làm luôn", "vào làm luôn", "nhận việc luôn", "nhận gấp" (trừ "nhận gấp đôi") |
 
 ```
 \b(?:tuyen gap|can gap|gap gap|tuyen nhanh|di lam ngay|vao lam ngay|nhan viec ngay|lam ngay
-    |hom nay|chi con|nhanh tay|so luong co han)\b
+    |hom nay|chi con|nhanh tay|so luong co han
+    |di lam luon|vao lam luon|nhan viec luon|nhan gap(?! doi))\b
 ```
 
 ## 9. Từ thúc ép, nhóm hứa hẹn: `promise`
@@ -165,14 +167,14 @@ lách bộ lọc (`z.a.l.o`, `Z@lo`) thuộc `obfuscation.py`.
 | **Kiểu** | Số đếm |
 | **Khớp** | "**Việc nhẹ lương cao**, **không cần vốn**." (2 lần); "Tạo **thu nhập thụ động** mỗi tháng." |
 | **Không khớp** | "Lương cạnh tranh theo năng lực, xét tăng lương mỗi năm." ("lương cao" một mình không tính, vì quá phổ biến) |
-| **Nguồn gốc** | "thu nhập thụ động", "không cần vốn", "việc nhẹ lương cao": danh sách trong #35. "việc nhẹ", "lương khủng", "thu nhập khủng", "kiếm tiền online", "làm giàu", "thu nhập không giới hạn": nhóm tự đề xuất, cùng loại |
+| **Nguồn gốc** | "thu nhập thụ động", "không cần vốn", "việc nhẹ lương cao": danh sách trong #35. "lương khủng", "thu nhập khủng", "kiếm tiền online", "làm giàu", "thu nhập không giới hạn": nhóm tự đề xuất, cùng loại |
 
 ```
-\b(?:thu nhap thu dong|khong (?:can|mat) (?:bo )?von|viec nhe luong cao|viec nhe|luong khung
+\b(?:thu nhap thu dong|khong (?:can|mat) (?:bo )?von|viec nhe luong cao|luong khung
     |thu nhap khung|kiem tien online|lam giau|thu nhap (?:khong gioi han|vo han))\b
 ```
 
-Ghi chú: `viec nhe luong cao` đứng trước `viec nhe` trong mẫu, nên "việc nhẹ lương cao" chỉ tính một lần.
+Ghi chú: v0 có cụm `viec nhe`; v1 bỏ cụm này (#37). Sau khi gấp, "việc nhé" (trợ từ) và "việc nhẹ" cùng thành `viec nhe`; trên train v2 có 54 lần "việc nhẹ" (đa số là "việc nhẹ nhàng", không phải lời hứa thu nhập) và 31 lần "việc nhé".
 
 ## 10. `risk_sentences(text)`
 
@@ -182,7 +184,7 @@ vị trí ký tự bắt đầu và kết thúc trên `text_base` gốc, nội d
 - **Tách câu:** cắt tại `.`, `!`, `?`, xuống dòng, và tại dấu phân cách trường `" | "`. Một câu không bao giờ vượt qua
   ranh giới hai trường. `.`, `!`, `?` chỉ là ranh giới khi đứng trước khoảng trắng hoặc cuối văn bản, để
   `15.000.000`, `TP.HCM`, `zalo.me` không bị cắt giữa chừng; dấu kết câu thuộc về câu đứng trước nó.
-- Một lần khớp thuộc câu chứa ký tự đầu của nó. Trên train v2, cả 6.401 lần khớp đều nằm trọn trong một câu.
+- Một lần khớp thuộc câu chứa ký tự đầu của nó. Trên train v2, cả 6.401 lần khớp (v0) đều nằm trọn trong một câu.
 - Cờ thiếu trường không tạo câu (chúng không nằm trong một câu nội dung).
 - #29 đổi `(start, end)` sang vị trí token PhoBERT để biết câu có nằm sau token thứ 256 không.
 
@@ -196,25 +198,31 @@ vị trí ký tự bắt đầu và kết thúc trên `text_base` gốc, nội d
 
 Các module này cũng nhận đầu vào theo quyết định 1 (`text_base` hoặc các trường mà `build_text()` dùng).
 
-## 12. Kiểm tra trước khi chốt v0 (13/11, train v2, không tách nhãn)
+## 12. Số tin khớp trên train (train v2, không tách nhãn)
 
 Mục đích: bắt mẫu khớp nhầm hàng loạt, **không** dùng để chọn từ khóa theo nhãn (việc đó thuộc #37, #38).
 
-| Đặc trưng | Số tin train có ít nhất 1 lần khớp |
-|---|---|
-| `fee_request` | 123 (1,5%) |
-| `doc_request` | 1.085 (12,9%) |
-| `doc_original` | 38 (0,5%) |
-| `offplatform_contact` | 1.262 (15,0%) |
-| `urgency` | 2.116 (25,1%) |
-| `promise` | 193 (2,3%) |
+Mẫu số: 8.437 tin train. v0 đếm ngày 13/11 khi chốt v0; v1 đếm sau khi bổ sung từ khóa ở #37.
+
+| Đặc trưng | v0 | v1 |
+|---|---|---|
+| `fee_request` | 123 (1,5%) | 120 (1,4%) |
+| `doc_request` | 1.085 (12,9%) | 1.092 (12,9%) |
+| `doc_original` | 38 (0,5%) | 232 (2,7%) |
+| `offplatform_contact` | 1.262 (15,0%) | 1.263 (15,0%) |
+| `urgency` | 2.116 (25,1%) | 2.213 (26,2%) |
+| `promise` | 193 (2,3%) | 103 (1,2%) |
+
+Thay đổi v0 → v1 đến từ: `_` → dấu cách (`fee_request` −3 vì phủ định viết bằng `_` như "không_môi_giới,thu_phí" giờ
+được nhận ra; `doc_request` +7, `offplatform_contact` +1, `urgency` +5); "<giấy tờ> gốc" (`doc_original`); 4 cụm
+gấp gáp mới; bỏ `viec nhe` (`promise`).
 
 - Cả 21 ví dụ ở mục 3–9 cho đúng kết quả (khớp / không khớp) với các mẫu trên; 19 cờ thiếu trường khớp đúng với cột
   rỗng ở mọi tin train.
 - Không từ khóa nào trùng với giá trị của các trường phân loại (`experience`, `education`, `contact_type`,
   `salary_type`, `gender`), nên giá trị như "Làm tại nhà" trong `Hình thức: …` không bị đếm nhầm.
-- `urgency` khớp ở 25,1% tin, cao nhất; các cụm ngắn như "hôm nay", "làm ngay" có thể quá rộng. #37 nên đo precision
-  riêng cho từng cụm của nhóm này trước khi dùng làm đặc trưng.
+- `urgency` khớp ở 26,2% tin (v1), cao nhất. B6 (#37) đo precision theo từng cụm trên 50 tin
+  (`reports/progress1/figures/B6_extractor_accuracy.md`); "hôm nay" không xuất hiện trong mẫu nên chưa đo được.
 
 ## 13. Lịch sử phiên bản
 
@@ -224,3 +232,4 @@ Mục đích: bắt mẫu khớp nhầm hàng loạt, **không** dùng để ch�
 | v0 | 13/11/2026 | Khi cài đặt `risk.py` (#35): ghi rõ quy tắc tách câu ở mục 10 (dấu chấm giữa số, "TP.HCM" không cắt câu). Từ khóa không đổi |
 | v0 | 13/11/2026 | Sửa theo review #34: thứ tự chuẩn hóa ở mục 2 (NFKD, bỏ dấu ghép, rồi mới viết thường); cách ghép regex nhiều dòng; `structured=False` ghi là đề xuất; nguồn B10 ghi rõ nhánh. Từ khóa và số liệu mục 12 không đổi |
 | v0 | 14/11/2026 | Theo review PR #104: bỏ tham số `structured` (đề xuất chưa được hai người phụ trách đồng ý, chưa có nơi dùng); mục 1 và mục 3 ghi lại; đặt tên `risk.py` theo phiên bản spec. Từ khóa và số liệu không đổi |
+| v1 | 13/11/2026 | Sau B6 (#37), chỉ dựa trên train: `_` → dấu cách khi gấp; `doc_original` thêm "<giấy tờ> gốc"; `urgency` thêm "đi làm luôn", "vào làm luôn", "nhận việc luôn", "nhận gấp" (trừ "nhận gấp đôi"); `promise` bỏ `viec nhe`. Số liệu mục 12 cập nhật |
