@@ -82,17 +82,18 @@ def test_summarize_writes_ensemble_val_preds_b19_and_logs_only_with_flag(tmp_pat
     _, preds_dir, ck, results = _setup(tmp_path, monkeypatch)
     out = pf.summarize(pf.DEFAULT_SEEDS, False, "Khang", "M3v", None, preds_dir, ck, tmp_path / "fig", results)
     assert out["summary"]["macro_f1"] == pytest.approx((1 + 1 + out["scores"][44]["macro_f1"]) / 3)
-    ens_df = pd.read_csv(preds_dir / "phobert" / "val.csv")
+    ens_df = pd.read_csv(preds_dir / "phobert_ens" / "val.csv")
     seeds_df = [pd.read_csv(preds_dir / pf.seed_id(s) / "val.csv") for s in pf.DEFAULT_SEEDS]
     mean = sum(d[list(pf.PROB_COLS)].to_numpy() for d in seeds_df) / 3
     assert np.allclose(ens_df[list(pf.PROB_COLS)].to_numpy(), mean, atol=1e-5)
     assert out["ens"]["macro_f1"] == pytest.approx(1.0)
+    assert (preds_dir / "phobert" / "val.csv").read_text() == (preds_dir / "phobert_s42" / "val.csv").read_text()
     md = (tmp_path / "fig" / pf.B19_FINAL_NAME).read_text(encoding="utf-8")
     assert "0.6548" in md and "ab" * 32 in md and "Hiệp" in md
     assert results.read_text(encoding="utf-8").count("M3v") == 0
     pf.summarize(pf.DEFAULT_SEEDS, True, "Khang", "M3v", None, preds_dir, ck, tmp_path / "fig", results)
     last = results.read_text(encoding="utf-8").splitlines()[-1]
-    assert ",M3v," in last and ",val," in last and "ensemble" in last
+    assert ",M3v," in last and ",val," in last and "ensemble" in last and "phobert_ens" in last
 
 
 def test_summarize_stops_when_metrics_json_disagrees_with_val_csv(tmp_path, monkeypatch):

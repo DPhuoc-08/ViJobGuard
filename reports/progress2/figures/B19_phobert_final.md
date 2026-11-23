@@ -10,9 +10,9 @@ Cấu hình chọn bằng CV (M3), không đổi sau khi thấy val: lr 3e-05, 4
 
 **Trung bình ba seed: Macro F1 val 0.6779 ± 0.0132** (độ lệch chuẩn giữa seed, ddof = 1). F1 từng lớp: clean 0.7719 ± 0.0064, warning 0.6108 ± 0.0169, seeding 0.6511 ± 0.0174.
 
-## Ensemble ba seed (trung bình xác suất, `preds/phobert/val.csv`)
+## Ensemble ba seed (trung bình xác suất, `preds/phobert_ens/val.csv`)
 
-Macro F1 val **0.6828**, KTC 95% bootstrap theo tin 0.6536-0.7122. F1 từng lớp: clean 0.7822, warning 0.6106, seeding 0.6556. B8 trên val: 0.6548 (KTC 95% 0.6246-0.6846).
+Macro F1 val **0.6828**, KTC 95% bootstrap theo tin 0.6536-0.7122. F1 từng lớp: clean 0.7822, warning 0.6106, seeding 0.6556. B8 trên val: 0.6548 (KTC 95% 0.6246-0.6846). `preds/phobert/val.csv` là seed 42 (cùng mô hình với `oof*.csv`, vì P1 #126 học nhiệt độ trên OOF rồi áp lên val); ensemble ở `preds/phobert_ens/val.csv`, từng seed ở `preds/phobert_s*/val.csv`.
 
 So với B8 (paired bootstrap theo tin): Δ +0.0280, KTC 95% [-0.0015; +0.0581]. KTC chứa 0 nên chưa viết PhoBERT tốt hơn B8 trên val.
 

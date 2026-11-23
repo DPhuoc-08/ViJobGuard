@@ -34,8 +34,9 @@ RESULTS_CSV = ROOT / "reports" / "progress1" / "results.csv"
 B19_FINAL_NAME = "B19_phobert_final.md"
 WEIGHTS_FILE = "model.safetensors"
 DEFAULT_SEEDS = (42, 43, 44)
-REPRESENTATIVE_SEED = 42                # seed đại diện cũ (val.csv chính thức nay là ensemble ba seed)
+REPRESENTATIVE_SEED = 42                # seed đại diện: preds/phobert/val.csv cùng mô hình với oof*.csv (Phước chốt, #124)
 FINAL_ID = "phobert"
+ENSEMBLE_ID = "phobert_ens"            # ensemble ba seed trên val (số chính cho RQ1)
 BASELINE_ID = "b8_lr"                   # hệ gốc cho kiểm định có cặp trên val
 CV_CONFIG_ID = "phobert_lr3e5"         # cấu hình chọn bằng CV (M3), nguồn của preds/phobert/oof*.csv
 
@@ -160,9 +161,11 @@ def _ensemble_lines(ens: dict, baseline: tuple[float, str] | None) -> list[str]:
     d = ens["paired"]
     contains0 = d["ci_low"] <= 0 <= d["ci_high"]
     base = f" B8 trên val: {baseline[0]:.4f} (KTC 95% {baseline[1]})." if baseline else ""
-    return ["## Ensemble ba seed (trung bình xác suất, `preds/phobert/val.csv`)", "",
+    return [f"## Ensemble ba seed (trung bình xác suất, `preds/{ENSEMBLE_ID}/val.csv`)", "",
             f"Macro F1 val **{ens['macro_f1']:.4f}**, KTC 95% bootstrap theo tin {ens['ci_low']:.4f}-{ens['ci_high']:.4f}. "
-            f"F1 từng lớp: clean {ens['f1_clean']:.4f}, warning {ens['f1_warning']:.4f}, seeding {ens['f1_seeding']:.4f}.{base}", "",
+            f"F1 từng lớp: clean {ens['f1_clean']:.4f}, warning {ens['f1_warning']:.4f}, seeding {ens['f1_seeding']:.4f}.{base} "
+            f"`preds/{FINAL_ID}/val.csv` là seed {REPRESENTATIVE_SEED} (cùng mô hình với `oof*.csv`, vì P1 #126 học nhiệt độ trên OOF rồi áp lên val); "
+            f"ensemble ở `preds/{ENSEMBLE_ID}/val.csv`, từng seed ở `preds/phobert_s*/val.csv`.", "",
             f"So với B8 (paired bootstrap theo tin): Δ {d['delta']:+.4f}, KTC 95% [{d['ci_low']:+.4f}; {d['ci_high']:+.4f}]. "
             + ("KTC chứa 0 nên chưa viết PhoBERT tốt hơn B8 trên val." if contains0 else "KTC không chứa 0."), ""]
 
@@ -192,7 +195,7 @@ def result_fields(cfg: dict, summary: dict, ens: dict, nguoi: str, ma: str, data
     d = ens["paired"]
     ens_row = dict(
         **common,
-        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, ensemble {summary['n_seeds']} seed (trung bình xác suất)",
+        mo_ta=f"PhoBERT-base lr {cfg['lr']:g}, {cfg['epochs']} epoch, train toàn bộ, ensemble {summary['n_seeds']} seed (trung bình xác suất; model_id {ENSEMBLE_ID})",
         macro_f1=f"{ens['macro_f1']:.4f}", ktc95=f"{ens['ci_low']:.4f}-{ens['ci_high']:.4f}",
         **{f"f1_{k}": f"{ens[f'f1_{k}']:.4f}" for k in LABELS},
         ghi_chu=(f"ktc95 là KTC 95% bootstrap theo tin của ensemble; delta vs B8 {d['delta']:+.4f}, "
@@ -279,7 +282,10 @@ def summarize(seeds, log: bool, nguoi: str, ma: str, splits_dir, preds_dir: Path
     summary = summarize_seeds(scores)
     ens_probs = ensemble_probs(seeds, val["recruitment_id"], preds_dir)
     ens = ensemble_report(val, ens_probs, preds_dir)
-    write_preds(FINAL_ID, "val", ens_probs["recruitment_id"], ens_probs[list(PROB_COLS)].to_numpy(), preds_dir=preds_dir)
+    write_preds(ENSEMBLE_ID, "val", ens_probs["recruitment_id"], ens_probs[list(PROB_COLS)].to_numpy(), preds_dir=preds_dir)
+    read_preds(ENSEMBLE_ID, "val", expected_ids=val["recruitment_id"], preds_dir=preds_dir)
+    rep_seed = read_preds(seed_id(REPRESENTATIVE_SEED), "val", expected_ids=val["recruitment_id"], preds_dir=preds_dir)
+    write_preds(FINAL_ID, "val", rep_seed["recruitment_id"], rep_seed[list(PROB_COLS)].astype(float).to_numpy(), preds_dir=preds_dir)
     read_preds(FINAL_ID, "val", expected_ids=val["recruitment_id"], preds_dir=preds_dir)
     cfg = json.loads((Path(checkpoints_dir) / seed_id(seeds[0]) / "train_log.json").read_text(encoding="utf-8"))["config"]
     paired = paired_vs_baseline(val, seeds, preds_dir)
