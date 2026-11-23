@@ -11,6 +11,8 @@ from src.eda.extractor_accuracy import (
     draw_fresh_sample,
     draw_rare_sample,
     draw_sample,
+    kappa,
+    pass_agreement,
     phrase_precision,
     rare_precision,
     read_sheet,
@@ -165,3 +167,32 @@ def test_rare_precision_validates(tmp_path):
     sheet.to_csv(path, index=False)
     out = rare_precision(path).set_index("feature")
     assert out["read"].tolist() == [1, 1, 1] and out["correct"].sum() == 2
+
+
+def test_kappa_perfect_chance_and_degenerate():
+    assert kappa([1, 0, 1, 0], [1, 0, 1, 0]) == pytest.approx(1.0)
+    assert kappa([1, 1, 0, 0], [1, 0, 1, 0]) == pytest.approx(0.0)    # hai bên đồng ý đúng bằng ngẫu nhiên
+    assert math.isnan(kappa([0, 0, 0], [0, 0, 0]))                    # cả hai gán toàn 0: không xác định
+    assert kappa([1, 1, 0, 0], [1, 0, 0, 0]) == pytest.approx(0.5)    # tính tay: po = 0,75, pe = 0,5
+
+
+def test_pass_agreement_counts_rows_and_renders_section(tmp_path):
+    train = make_train(["Tuyển gấp", "Bán hàng", "Kho"])
+    a, b = annotated(train, {0: ["urgency"]}), annotated(train, {0: ["urgency"], 1: ["urgency"]})
+    rare = write_rare_sheet(draw_rare_sample(make_train(["Nộp CMND bản gốc. Thu phí hồ sơ. Thu nhập không giới hạn"] * 2)),
+                            tmp_path / "rare_a.csv")
+    sheet = pd.read_csv(rare, dtype=str, keep_default_na=False)
+    sheet["correct"] = "1"
+    sheet.to_csv(tmp_path / "rare_a.csv", index=False)
+    sheet.loc[sheet.index[0], "correct"] = "0"
+    sheet.to_csv(tmp_path / "rare_b.csv", index=False)
+    ag = pass_agreement(a, b, tmp_path / "rare_a.csv", tmp_path / "rare_b.csv")
+    u = next(r for r in ag["fresh"] if r["feature"] == "urgency")
+    assert (u["agree"], u["n"], u["rows"]) == (2, 3, [2])
+    assert sum(r["n"] - r["agree"] for r in ag["rare"]) == 1
+    part = {"acc": sample_accuracy(train, b), "phrases": phrase_precision(train, b), "n": 3, "flags_ok": (1, 1)}
+    md = render(part, part, rare_precision(tmp_path / "rare_b.csv"), aspect_agreement(make_train(["a", "b"])),
+                agreement=ag)
+    assert "## B6f" in md and "Claude gán hai lượt" in md and "| `urgency` | 2/3 |" in md
+    assert "## B6f" not in render(part, part, rare_precision(tmp_path / "rare_b.csv"),
+                                  aspect_agreement(make_train(["a", "b"])))

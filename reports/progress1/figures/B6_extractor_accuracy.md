@@ -1,19 +1,21 @@
 # B6: Precision và recall của bộ trích xuất `risk.py` v1 (#37)
 
-Giá trị đúng được gán tay theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
+**Người gán:** Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người. Mẫu đầu (B6e) Claude gán một lượt, chỉ dùng để chọn từ khóa. B6a và B6d là số của lượt 2; B6f so hai lượt.
 
-## B6a. Số chính thức: `risk.py` v1 trên mẫu mới 50 tin
+Giá trị đúng được gán theo định nghĩa ở `docs/feature_spec.md` (mục 4–9), theo nghĩa của tin, **trước khi** chạy `risk.py` trên mẫu; bảng gán nhãn không có đầu ra của `risk.py` và không có nhãn tin. Bảng gán nằm ở `data/interim/` (không lên repo). Đặc trưng được nhị phân hóa: `risk.py` có ít nhất 1 lần khớp thì tính là 1. Precision = TP/(TP+FP), recall = TP/(TP+FN), trong ngoặc là KTC Wilson 95% (%). Mẫu số của precision là số tin `risk.py` bắt, của recall là số tin được gán 1.
 
-Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Một người gán (xem Nhận xét).
+## B6a. `risk.py` v1 trên mẫu mới 50 tin (Claude gán hai lượt, lượt 2 không xem lượt 1; chưa có nhãn gán độc lập của người)
+
+Từ khóa v1 đã chốt trước khi lấy mẫu này. Mẫu: `train.sample(n=50, random_state=7)` trên các tin train **không** cùng `cluster_id` với 50 tin của mẫu đầu, nên mẫu không chứa lại một tin đăng lại của mẫu đầu. Mẫu này chưa được dùng để chọn từ khóa. Người gán: Claude hai lượt, số của lượt 2 (xem đầu file).
 
 | Đặc trưng | Gán 1 | `risk.py` bắt | TP | FP | FN | Precision (%) | Recall (%) |
 |---|---|---|---|---|---|---|---|
 | `fee_request` | 0 | 1 | 0 | 1 | 0 | 0/1 = 0,0 [0,0; 79,3] | – |
-| `doc_request` | 9 | 6 | 6 | 0 | 3 | 6/6 = 100,0 [61,0; 100,0] | 6/9 = 66,7 [35,4; 87,9] |
+| `doc_request` | 6 | 6 | 6 | 0 | 0 | 6/6 = 100,0 [61,0; 100,0] | 6/6 = 100,0 [61,0; 100,0] |
 | `doc_original` | 1 | 1 | 1 | 0 | 0 | 1/1 = 100,0 [20,7; 100,0] | 1/1 = 100,0 [20,7; 100,0] |
 | `offplatform_contact` | 11 | 12 | 11 | 1 | 0 | 11/12 = 91,7 [64,6; 98,5] | 11/11 = 100,0 [74,1; 100,0] |
-| `urgency` | 10 | 9 | 9 | 0 | 1 | 9/9 = 100,0 [70,1; 100,0] | 9/10 = 90,0 [59,6; 98,2] |
-| `promise` | 1 | 0 | 0 | 0 | 1 | – | 0/1 = 0,0 [0,0; 79,3] |
+| `urgency` | 9 | 9 | 8 | 1 | 1 | 8/9 = 88,9 [56,5; 98,0] | 8/9 = 88,9 [56,5; 98,0] |
+| `promise` | 4 | 0 | 0 | 0 | 4 | – | 0/4 = 0,0 [0,0; 49,0] |
 
 ## B6b. Precision theo từng cụm từ khớp (mẫu mới)
 
@@ -33,7 +35,7 @@ Mỗi dòng: số tin mẫu có cụm đó (dạng gấp, không dấu) và tron
 | `offplatform_contact` | `ket ban` | 1 | 1 |
 | `urgency` | `di lam ngay` | 7 | 7 |
 | `urgency` | `can gap` | 2 | 2 |
-| `urgency` | `nhan viec ngay` | 2 | 2 |
+| `urgency` | `nhan viec ngay` | 2 | 1 |
 | `urgency` | `tuyen gap` | 2 | 2 |
 
 ## B6c. Cờ thiếu trường so với nhãn khía cạnh, toàn bộ train
@@ -47,7 +49,7 @@ Giá trị đúng: nhãn khía cạnh của ViReCAX bằng `not_mentioned`. Cờ
 | min_salary and max_salary empty | `other_aspect` | 308 | 933 | 302 | 631 (583) | 6 (6) | 302/933 = 32,4 [29,4; 35,4] | 302/308 = 98,1 [95,8; 99,1] |
 | all OTHER fields empty | `other_aspect` | 308 | 44 | 8 | 36 (35) | 300 (258) | 8/44 = 18,2 [9,5; 32,0] | 8/308 = 2,6 [1,3; 5,0] |
 
-## B6d. Precision của đặc trưng hiếm (đọc tay các tin `risk.py` v1 bắt)
+## B6d. Precision của đặc trưng hiếm (đọc các tin `risk.py` v1 bắt; Claude gán hai lượt, lượt 2 không xem lượt 1; chưa có nhãn gán độc lập của người)
 
 Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các tin `risk.py` v1 bắt (lấy hết nếu ít hơn), đọc câu quanh lần khớp đầu tiên và quyết định đó có đúng là tín hiệu của đặc trưng hay không. Recall của ba đặc trưng này **chưa đo được**: tin thật sự có đặc trưng là rất ít (tỉ lệ khớp trên train từ 1,2% đến 2,7%), nên một mẫu 50 tin ngẫu nhiên chỉ chứa vài tin và đo recall cần đọc cả tập train.
 
@@ -55,7 +57,26 @@ Với mỗi đặc trưng: 30 tin train ngẫu nhiên (seed 42) trong số các 
 |---|---|---|---|---|
 | `fee_request` | 120 | 30 | 2 | 2/30 = 6,7 [1,8; 21,3] |
 | `doc_original` | 232 | 30 | 29 | 29/30 = 96,7 [83,3; 99,4] |
-| `promise` | 103 | 30 | 26 | 26/30 = 86,7 [70,3; 94,7] |
+| `promise` | 103 | 30 | 28 | 28/30 = 93,3 [78,7; 98,2] |
+
+## B6f. Độ ổn định giữa hai lượt gán của Claude
+
+Lượt 1 và lượt 2 do cùng một mô hình gán, lượt 2 không xem lượt 1, nên đây chỉ cho biết cách gán có ổn định không, không thay được độ đồng thuận giữa hai người. Kappa là Cohen's kappa ("–" khi cả hai lượt gán toàn một giá trị). Cột "Tin lệch" là số thứ tự trong bảng.
+
+| Mẫu mới | Giống nhau | Kappa | Tin lệch |
+|---|---|---|---|
+| `fee_request` | 50/50 | – | – |
+| `doc_request` | 47/50 | 0,77 | 1, 8, 16 |
+| `doc_original` | 50/50 | 1,00 | – |
+| `offplatform_contact` | 50/50 | 1,00 | – |
+| `urgency` | 49/50 | 0,94 | 3 |
+| `promise` | 47/50 | 0,38 | 22, 44, 45 |
+
+| B6d | Lượt 1 đúng | Lượt 2 đúng | Giống nhau | Dòng lệch (số thứ tự từ 0) |
+|---|---|---|---|---|
+| `fee_request` | 2/30 | 2/30 | 30/30 | – |
+| `doc_original` | 29/30 | 29/30 | 30/30 | – |
+| `promise` | 26/30 | 28/30 | 28/30 | 67, 80 |
 
 ## B6e. Lần đo dùng để sửa từ khóa: mẫu đầu 50 tin (v1 chạy lại, lạc quan)
 
@@ -93,20 +114,24 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
 
 ## Nhận xét
 
-- **Số chính thức (B6a) là của v1 trên mẫu mới, 50 tin.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
-  gán. Kết quả: `urgency` precision 9/9, recall 9/10; `doc_request` precision 6/6, recall 6/9; `offplatform_contact`
-  precision 11/12, recall 11/11; `doc_original` 1/1 và 1/1; `fee_request` và `promise` chưa đo được (xem dưới). Mẫu 50
-  tin chỉ có 1 đến 11 tin được gán 1 cho mỗi đặc trưng nên KTC rất rộng (ví dụ `urgency` recall 9/10 có cận dưới
-  59,6%); các số này cho biết không có lỗi hàng loạt, chưa đủ để so sánh các đặc trưng với nhau.
-- **Lỗi ở mẫu mới (7 ô trên 300):**
-  - 3 tin `doc_request` bị sót vì tên giấy tờ bị tác giả dữ liệu che thành `<XXX>` ("có <XXX> nhận việc đi làm
-    trước, hồ sơ bổ sung sau"). Giá trị đúng được gán theo nghĩa của câu mẫu; từ khóa không thể bắt các tin này, đây
-    là giới hạn của dữ liệu, không phải lỗi từ khóa.
+- **B6a là số của v1 trên mẫu mới, 50 tin, do Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người.** Từ khóa v1 đã chốt trước khi lấy mẫu và không đổi sau khi
+  gán. Kết quả: `urgency` precision 8/9, recall 8/9; `doc_request` precision 6/6, recall 6/6; `offplatform_contact`
+  precision 11/12, recall 11/11; `doc_original` 1/1 và 1/1; `fee_request` chưa đo được (0 tin gán 1); `promise` recall 0/4
+  (xem dưới). Mẫu 50 tin chỉ có 1 đến 11 tin được gán 1 cho mỗi đặc trưng nên KTC rất rộng (ví dụ `urgency` precision
+  8/9 có cận dưới 56,5%); các số này cho biết không có lỗi hàng loạt ở ba đặc trưng có nhiều tin, chưa đủ để so sánh các đặc trưng với nhau.
+- **Lỗi ở mẫu mới (8 ô trên 300):**
+  - 4 tin `promise` bị sót vì không có từ khóa nào bắt lời hứa thu nhập cao dạng khác: "Hoa Hồng 3% (40-60 triệu) + Thưởng
+    nóng (2-4 chỉ vàng)", "thêm doanh số ko giới hạn", "chế độ đãi ngộ hậu hĩnh" kèm lương 50 đến 70 triệu, "hoa hồng 40-80
+    triệu/giao dịch" kèm "không yêu cầu kinh nghiệm". Lượt gán đầu chỉ gán 1 cho tin thứ hai trong bốn tin này; xem B6f.
   - 1 tin `urgency` bị sót: "Tuyển nhân viên kinh doanh Làm Việc Ngay" (v1 có "làm ngay" nhưng không có "làm việc
     ngay").
+  - 1 tin `urgency` khớp nhầm: "Ưu tiên những bạn có thể nhận việc ngay" là điều kiện sẵn sàng đi làm, không ép người
+    xin việc (lượt gán đầu gán 1 cho tin này).
   - 1 tin `offplatform_contact` khớp nhầm: "biết sử dụng zalo" là yêu cầu kỹ năng của người giúp việc, không phải
     kênh liên hệ.
   - 1 tin `fee_request` khớp nhầm: "đặt cọc" là tiền đặt cọc của ca trước trong bàn giao ca lễ tân.
+  - `doc_request` không có lỗi ở lượt này. Lượt đầu gán 1 cho 3 tin chỉ có "có <XXX> nhận việc" (tên giấy tờ bị che); lượt
+    này không gán vì không xác định được giấy tờ nào.
 - **`fee_request` precision rất thấp: 2/30 = 6,7% [1,8; 21,3] (B6d).** 28 tin khớp nhầm, đếm tay theo nguyên nhân:
   - 17 tin là câu phủ định mà bộ phủ định của spec mục 4 không bắt: "ko thu phí" ("ko" không có trong danh sách phủ
     định `khong|mien|free|chua|0d`), "không qua trung gian thu phí", "không nhận bất kỳ lệ phí nào" (từ phủ định cách
@@ -115,27 +140,35 @@ Cờ thiếu trường trên mẫu: 950/950 ô (50 tin × 19 trường) khớp v
     "thu phí bảo hiểm" và "nộp tiền phí sửa chữa" là việc của nhân viên (2), "lệ phí hải quan", "phí đào tạo" (phụ
     cấp cho nhân viên), "trả phí nhanh" (hoa hồng).
   - 2 tin đúng: ký quỹ 1 triệu để vào làm, và nộp phí tuyển dụng của kỳ thi tuyển công chức.
-  Đề xuất (chưa áp dụng, chờ Phước quyết định vì đổi từ khóa thì phải đo lại trên một mẫu mới và chạy lại H5, #39):
+  Đề xuất cho phiên bản sau của từ khóa (không áp dụng trong báo cáo này, vì đổi từ khóa thì phải đo lại trên một mẫu mới và chạy lại H5, #39):
   thêm "ko" và "kg" vào danh sách phủ định, nới khoảng cách phủ định lên khoảng 25 ký tự, bỏ "đặt cọc" khi đứng sau
-  "khách hàng"/"hoàn tất thủ tục"/"thưởng". Cho đến khi đó, các kết luận về `fee_request` trong H5 (không khác biệt
+  "khách hàng"/"hoàn tất thủ tục"/"thưởng". Vì vậy, các kết luận về `fee_request` trong H5 (không khác biệt
   giữa các nhãn, V = 0,03) mô tả một đặc trưng phần lớn là nhiễu.
 - **`doc_original` precision 29/30 = 96,7% [83,3; 99,4], nhưng chỉ đúng với nghĩa "đòi có bản gốc".** 29 tin viết "có
   CMND/CCCD gốc" như một điều kiện nhận việc; 1 tin chỉ xin ảnh chụp bản gốc. Không tin nào trong 30 tin nói công ty
   giữ lại giấy tờ gốc (tín hiệu rủi ro thật sự, spec mục 6). Vì vậy kết luận "doc_original gần như chỉ ở WARNING" của
   H5 nên được hiểu là "yêu cầu mang giấy tờ gốc", không phải "giữ giấy tờ".
-- **`promise` precision 26/30 = 86,7% [70,3; 94,7].** 4 tin sai: "đam mê làm giàu" và "làm giàu bằng đôi chân" là yêu
-  cầu ứng viên, không phải lời hứa; hai tin "thu nhập không giới hạn" có điều kiện rõ ràng ("khi vượt KPI", "nếu chào
-  được shop"). Cụm "thu nhập không giới hạn" chiếm 21 trong 30 tin.
-  Mẫu mới có 1 tin gán 1 mà `risk.py` không bắt ("thêm doanh số ko giới hạn", ca giáp ranh), nên recall chỉ ghi
-  1 tin bị sót trên 1 tin, không có ý nghĩa.
-- **Recall của `fee_request`, `doc_original`, `promise` chưa đo được:** mẫu mới có 0, 1 và 1 tin được gán 1. Muốn đo cần
+- **`promise` precision 28/30 = 93,3% [78,7; 98,2].** 2 tin sai: "đam mê làm giàu" và "làm giàu bằng đôi chân" là yêu
+  cầu ứng viên, không phải lời hứa. Hai tin có "thu nhập không giới hạn" kèm điều kiện ("khi vượt KPI", "nếu chào được
+  shop") lượt này tính đúng (cụm vẫn là lời quảng cáo thu nhập); lượt đầu tính sai, nên số lượt đầu là 26/30. Cụm
+  "thu nhập không giới hạn" chiếm 21 trong 30 tin.
+  Mẫu mới có 4 tin gán 1 mà `risk.py` không bắt (xem lỗi ở mẫu mới), nên recall là 0/4 [0,0; 49,0]; chỉ 4 tin nên
+  chưa kết luận được, nhưng cho thấy nhóm này bắt hẹp: lời hứa chủ yếu thông qua hoa hồng và thưởng bằng số.
+- **Recall của `fee_request`, `doc_original`, `promise` chưa đo được:** mẫu mới có 0, 1 và 4 tin được gán 1 (với `promise` đã đo được 0/4, xem trên). Muốn đo cần
   đọc cả tập train để tìm tin có đặc trưng mà `risk.py` không bắt, ngoài phạm vi issue này.
-- **Người gán:** một người gán cả hai mẫu và bảng B6d là trợ lý AI Claude, theo yêu cầu của Hiệp, trước khi xem đầu
-  ra của `risk.py` và nhãn tin (bảng gán không chứa hai thứ đó). Chưa có người gán thứ hai. Cách gán các ca khó: "đi làm
-  ngay", "nhận việc ngay", "cần gấp" tính `urgency`; lời kêu gọi "gọi ngay", "đăng ký ngay" không tính; yêu cầu bằng lái
-  trong tin tuyển lái xe là điều kiện nghề nên `doc_request` = 0; tên giấy tờ bị che `<XXX>` đọc theo nghĩa câu; hoa hồng
-  bằng số cụ thể (ví dụ "40 đến 60 triệu/giao dịch") không tính `promise`, nhưng "thu nhập không giới hạn" tính, trừ khi
-  có điều kiện rõ ràng; link Google Form không tính `offplatform_contact` (spec chỉ liệt kê kênh nhắn tin).
+- **Người gán:** Claude gán hai lượt (lượt 2 không xem lượt 1); chưa có nhãn gán độc lập của người. Cả ba bảng (mẫu đầu, mẫu mới, B6d) do trợ lý AI Claude gán trước khi xem đầu ra của `risk.py` và nhãn tin (bảng gán không chứa hai thứ đó). Mẫu đầu gán một lượt. Mẫu mới (50 tin) và B6d (90 tin) gán hai lượt: lượt 1 ngày 13–14/11, lượt 2 ngày 20/11. B6a và B6d là số của lượt 2. Không được gọi các số này là "gán tay".
+- **Độ ổn định giữa hai lượt (B6f).** Mẫu mới: `fee_request`, `doc_original`, `offplatform_contact` đồng ý 50/50;
+  `urgency` 49/50 (kappa 0,94); `doc_request` 47/50 (kappa 0,77); `promise` 47/50 nhưng kappa chỉ 0,38 vì cả hai lượt
+  chỉ gán 1 cho vài tin. B6d: `fee_request` và `doc_original` đồng ý 30/30, `promise` 28/30. Nguyên nhân các tin lệch:
+  - `doc_request` (3 tin): tên giấy tờ bị che `<XXX>`; lượt 1 đọc theo nghĩa câu, lượt 2 không gán vì không biết giấy tờ nào.
+  - `urgency` (1 tin): "Ưu tiên những bạn có thể nhận việc ngay"; lượt 1 gán 1, lượt 2 gán 0 (điều kiện sẵn sàng).
+  - `promise` (3 tin mẫu mới, 2 tin B6d): hoa hồng, thưởng bằng số cụ thể và "thu nhập không giới hạn" kèm điều kiện.
+    Lượt 1 không tính hoa hồng bằng số; lượt 2 tính khi tin dùng giọng quảng cáo thu nhập cao. Spec mục 9 chưa chốt
+    ranh giới này; nếu đưa các tin loại này vào `promise` thì phải bổ sung từ khóa v2 và đo lại trên mẫu mới.
+  Cách gán các ca khó: "đi làm
+  ngay", "nhận việc ngay" (lời kêu gọi đi làm) và "cần gấp" tính `urgency`; lời kêu gọi "gọi ngay", "đăng ký ngay" không tính; yêu cầu bằng lái
+  trong tin tuyển lái xe là điều kiện nghề nên `doc_request` = 0; tên giấy tờ bị che `<XXX>` ở lượt 2 không tính; link Google Form
+  không tính `offplatform_contact` (spec chỉ liệt kê kênh nhắn tin).
 - **Lần đo dùng để sửa từ khóa (B6e).** Số v0 đo độc lập trên mẫu đầu với spec v0 (commit `6d27cf2`): `urgency` recall
   16/20 = 80,0%, `promise` precision 2/3, các đặc trưng khác như bảng B6e. Từ khóa v1 được chọn từ các lỗi của mẫu này
   (và ngữ cảnh trên train, không xem nhãn tin), nên bảng B6e không phải ước lượng độc lập.
