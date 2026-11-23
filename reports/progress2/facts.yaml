@@ -9825,186 +9825,396 @@
 - key: B7_cer#t1/r1:syntheticclean/corpus CER %
   value: '7.48'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/corpus CER %
+  value: '7.48'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/corpus CER without diacritics %
   value: '7.17'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/corpus CER without diacritics %
+  value: '7.17'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/images
   value: '141'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/images
+  value: '141'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/mean CER %
   value: '7.36'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/mean CER %
+  value: '7.36'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/median CER %
   value: '6.77'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/median CER %
+  value: '6.77'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/order-free char error %
   value: '6.32'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/order-free char error %
+  value: '6.32'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/reference chars
   value: '99016'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/reference chars
+  value: '99016'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r2:syntheticnoisy/corpus CER %
   value: '16.99'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/corpus CER %
+  value: '16.99'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/corpus CER without diacritics %
   value: '16.56'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/corpus CER without diacritics %
+  value: '16.56'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/images
   value: '141'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/images
+  value: '141'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/mean CER %
   value: '15.56'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/mean CER %
+  value: '15.56'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/median CER %
   value: '8.5'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/median CER %
+  value: '8.5'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/order-free char error %
   value: '15.79'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/order-free char error %
+  value: '15.79'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/reference chars
   value: '99016'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/reference chars
+  value: '99016'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r3:real/corpus CER %
   value: '24.81'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/corpus CER %
+  value: '37.4'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/corpus CER without diacritics %
   value: '23.95'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/corpus CER without diacritics %
+  value: '36.47'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/images
   value: '30'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/images
+  value: '300'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/mean CER %
   value: '25.24'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/mean CER %
+  value: '32.36'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/median CER %
   value: '26.52'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/median CER %
+  value: '31.22'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/order-free char error %
   value: '6.1'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/order-free char error %
+  value: '4.57'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/reference chars
   value: '27855'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/reference chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t2/r1:B7-a/95% CI
   value: '6.11'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/95% CI
+  value: '6.11'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/95% CI/1
   value: '13.24'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/95% CI/1
+  value: '13.24'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/difference (CER points)
   value: '9.51'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/difference (CER points)
+  value: '9.51'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/registry code
   value: '7'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/registry code
+  value: '7'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r2:B7-b/95% CI
   value: '11.24'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/95% CI
+  value: '27.42'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/95% CI/1
   value: '23.82'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/95% CI/1
+  value: '32.25'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/difference (CER points)
   value: '17.33'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/difference (CER points)
+  value: '29.92'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/registry code
   value: '7'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/registry code
+  value: '7'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t3/r1:1.0–1.5°/corpus CER %
   value: '8.23'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/corpus CER %
+  value: '8.23'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/median CER %
   value: '8.35'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/median CER %
+  value: '8.35'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle
   value: '1.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle
+  value: '1.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle/1
   value: '1.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle/1
+  value: '1.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/pages
   value: '30'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/pages
+  value: '30'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r2:1.5–2.0°/corpus CER %
   value: '7.67'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/corpus CER %
+  value: '7.67'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/median CER %
   value: '7.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/median CER %
+  value: '7.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle
   value: '1.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle
+  value: '1.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle/1
   value: '2.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle/1
+  value: '2.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/pages
   value: '34'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/pages
+  value: '34'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r3:2.0–2.5°/corpus CER %
   value: '9.16'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/corpus CER %
+  value: '9.16'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/median CER %
   value: '6.66'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/median CER %
+  value: '6.66'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle
   value: '2.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle
+  value: '2.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle/1
   value: '2.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle/1
+  value: '2.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/pages
   value: '35'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/pages
+  value: '35'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r4:2.5–3.0°/corpus CER %
   value: '35.87'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/corpus CER %
+  value: '35.87'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/median CER %
   value: '25.78'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/median CER %
+  value: '25.78'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle
   value: '2.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle
+  value: '2.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle/1
   value: '3.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle/1
+  value: '3.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/pages
   value: '42'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/pages
+  value: '42'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/pages with CER > 30%
   value: '20'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/pages with CER > 30%
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
   value: '9'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
+  value: '4'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
   value: '10'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
+  value: '10'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
   value: '6'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
+  value: '11'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/2
+  value: '13'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Ảnh
+  value: '181'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
 - key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành sắc)/Số lần
   value: '72'
   source: reports/progress1/figures/B7_cer.md table 4 row 2
 - key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
   value: '4500'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
+  value: '4500'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Số lần
   value: '1'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
   value: '500'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
+  value: '500'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
   value: '3'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
+  value: '3'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Số lần
+  value: '9'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh
+  value: '172'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh/1
+  value: '4'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
 - key: B8_baseline#t1/r10:5/#
   value: '5'
   source: reports/progress1/figures/B8_baseline.md table 1 row 10
@@ -11031,6 +11241,69 @@
 - key: B9_thresholds#t2/r3:warning/removed
   value: '0.412'
   source: reports/progress1/figures/B9_thresholds.md table 2 row 3
+- key: H13_confidence_cer#t1/r1:syntheticclean/95% CI high
+  value: '-0.576'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/95% CI low
+  value: '-0.779'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/Spearman rho
+  value: '-0.689'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/images
+  value: '141'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/median confidence
+  value: '0.891'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/source groups
+  value: '100'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/95% CI high
+  value: '-0.621'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/95% CI low
+  value: '-0.837'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/Spearman rho
+  value: '-0.746'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/images
+  value: '141'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/median confidence
+  value: '0.887'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/source groups
+  value: '100'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r3:real/95% CI high
+  value: '-0.386'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/95% CI low
+  value: '-0.574'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/Spearman rho
+  value: '-0.488'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/images
+  value: '300'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/median confidence
+  value: '0.874'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/source groups
+  value: '300'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
 - key: H2_missing#t1/r10:phone/all
   value: '0.0'
   source: reports/progress1/figures/H2_missing.md table 1 row 10
