@@ -4,7 +4,7 @@ Người ghi: Phước. Mỗi phát hiện ghi số liệu, nguồn (lệnh ho�
 và giới hạn. Dùng để viết mục 3 (Tiền xử lý) và mục 6 (Phát hiện chính) của báo cáo.
 Dữ liệu hiện hành: **v2** (`docs/data_card.md`). Không chép văn bản tin vào file này; ví dụ trong báo cáo phải che SĐT, tên, địa chỉ cụ thể.
 
-Cập nhật lần cuối: T4 04/11/2026.
+Cập nhật lần cuối: T2 09/11/2026.
 
 ---
 
@@ -34,7 +34,7 @@ Cập nhật lần cuối: T4 04/11/2026.
 - Số cặp gần trùng (cosine TF-IDF ký tự 3–5-gram): 7.960 cặp ≥ 0,7; 5.142 cặp ≥ 0,8; 1.487 cặp ≥ 0,9.
 - **Rò rỉ trong bộ chia gốc của ViReCAX:** 17,0% tin val và 17,6% tin test có một tin train giống ≥ 0,7.
 - **Nguồn:** `python -m src.data.dedup`, bảng `figures/B9_thresholds.md`.
-- **Hệ quả:** điểm trên test gốc của paper có thể bị thổi phồng vì mô hình đã gặp các tin đăng lại trong train. → Báo cáo F1 trên cả test gốc và test đã khử trùng (B9, Tuần 7–10).
+- **Hệ quả:** rò rỉ này được đo trực tiếp ở P9: với baseline TF-IDF + LR, chưa có bằng chứng nó làm điểm val tăng. Vẫn khử trùng để val/test không chứa lại tin đã có trong train; Tuần 7 đo lại với PhoBERT.
 
 ## P4. Ngưỡng gần trùng chọn bằng đọc tay: 0,7
 
@@ -107,11 +107,28 @@ Cập nhật lần cuối: T4 04/11/2026.
 - **Hệ quả:** `build_text()` ghi "(trống)" cho trường thiếu, nên mô hình "thấy" được tín hiệu này. Đây là tín hiệu đúng về mặt định nghĩa nhãn, nhưng mô hình có thể dựa quá nhiều vào nó. → Tuần 7: kiểm thử phản thực (CheckList): điền một trường đang trống bằng giá trị hợp lệ, hoặc xóa một trường ở tin CLEAN, rồi xem dự đoán đổi ra sao; so PhoBERT có và không có dấu "(trống)". Phúc có thể dùng các cờ này làm nhóm đặc trưng nền cho `risk.py` (#35, #39).
 - **Giới hạn:** "Không yêu cầu", "Khác" được tính là có điền; nếu coi là thiếu thì tỷ lệ của kinh nghiệm và học vấn sẽ cao hơn.
 
+## P9. Khử trùng gần như không đổi điểm của baseline (B9)
+
+| Quy tắc | Val bị loại | Rò rỉ val | Đọc tay "cùng một tin" | Macro F1 trên val còn lại [KTC 95%] |
+|---|---|---|---|---|
+| Không khử trùng (val gốc) | 0 | | | 0,6574 [0,6291; 0,6839] |
+| Cosine ≥ 0,7 (v2) | 205 | 17,0% | 28/28 | 0,6548 [0,6246; 0,6846] |
+| Cosine ≥ 0,8 | 140 | 11,6% | 20/20 | 0,6524 [0,6221; 0,6810] |
+| Cosine ≥ 0,9 (v1) | 58 | 4,8% | 10/10 | 0,6521 [0,6238; 0,6793] |
+| Cosine ≥ 0,95 | 23 | 1,9% | chưa lấy mẫu | 0,6551 [0,6285; 0,6829] |
+| Hash lỏng (bỏ SĐT, URL, số) | 0 | 0,0% | không có cặp | 0,6574 [0,6291; 0,6839] |
+
+- Hiệu val gốc − val sau khử trùng = +0,0026, KTC 95% (bootstrap có cặp) [−0,0104; +0,0153], chứa 0: **chưa có bằng chứng khác biệt**. Giả thuyết ghi trước khi chạy (điểm trước khử trùng cao hơn) không được ủng hộ.
+- 205 tin bị loại không dễ hơn: Macro F1 0,6613, KTC [0,5919; 0,7219].
+- Một cách giải thích có thể là nhiễu nhãn (P6): 130/205 tin bị loại (63,4%) cùng nhãn với tin train giống nó nhất, thấp hơn độ chính xác của mô hình trên chính các tin này (136/205, 66,3%).
+- **Nguồn:** `python -m src.data.review` → `figures/B9_dedup_thresholds.md`; F1 lấy từ `figures/B9_dedup_f1.md` (#21, val chỉ chạy một lần).
+- **Hệ quả:** ngưỡng 0,7 giữ nguyên vì nó được chọn theo mức rò rỉ và đọc tay, không theo F1. → Tuần 7: đo lại với PhoBERT, vì mô hình sâu có thể nhớ tin trùng khác TF-IDF. Không nên viết trong báo cáo rằng khử trùng "làm giảm điểm".
+- **Giới hạn:** chỉ đo trên val và với một mô hình; KTC rộng khoảng ±0,03 cho từng F1. Đọc tay có một người chấm, các khoảng được lấy mẫu riêng, không lấy mẫu từ 0,95 trở lên.
+
 ---
 
 ## Đang chờ
 
 | Số liệu | Ai | Issue |
 |---|---|---|
-| Macro F1 baseline trên val/test gốc và đã khử trùng (độ thổi phồng do trùng lặp) | Hiệp | #21 → B9 |
 | Kappa giữa Phước và Đạt trên 15 cặp mù | Đạt | #8 |

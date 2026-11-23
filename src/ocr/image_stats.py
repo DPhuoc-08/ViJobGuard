@@ -36,20 +36,22 @@ IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 DARK_THRESHOLD = 128
 METRICS = ("width", "height", "megapixels", "file_kb", "brightness", "contrast", "sharpness")
 NOTES = (
-    "- Độ nét tách ba nhóm rõ nhất: trung vị phương sai Laplacian là 3.817 (dựng sạch), 1.594 (thật) và "
-    "769 (dựng nhiễu). Có 52/141 ảnh dựng nhiễu (36,9%) mờ hơn cả ảnh thật mờ nhất (579), nên nếu chỉ xét "
-    "độ nét thì ảnh thật nằm giữa hai nhóm ảnh dựng, và nhóm dựng nhiễu khắt khe hơn bộ ảnh thật hiện có.\n"
-    "- Độ sáng có hai cụm ở cả ba nhóm: nền tối quanh 48 và nền sáng quanh 235–241, nên trung bình độ sáng "
-    "(189 so với 150) chỉ phản ánh tỉ lệ nền tối: 23,3% ảnh thật (7/30, đều là Facebook chế độ tối) so với "
-    "47,5% ảnh dựng (67/141 trang). Khi báo cáo CER ở B7 cần tách theo nền sáng/tối, nếu không chênh lệch "
-    "giữa ảnh thật và ảnh dựng sẽ lẫn với chênh lệch do nền.\n"
-    "- Ảnh thật đều chụp trên máy tính nên rộng hơn cao (817–1.101 × 743–937 px, 22/30 ảnh cùng cỡ "
-    "1.086 × 919), còn ảnh dựng cao hơn rộng như màn hình điện thoại (640–720 × 960 px; bản nhiễu lớn hơn "
-    "một chút do xoay). Bộ ảnh thật chưa có ảnh chụp từ điện thoại, nên kết quả OCR trên ảnh thật chưa nói "
-    "được gì về loại ảnh đó.\n"
-    "- Hạn chế về độ đa dạng: ảnh thật chỉ có 30 ảnh từ 18 nguồn, 23 ảnh là trang web nền sáng, chữ che "
-    "giấu chỉ có 2 ảnh; ảnh dựng chỉ có 3 mẫu giao diện và 3 font. Số trang có dấu hiệu chữ che giấu "
-    "được đếm bằng luật mô tả bên dưới, chưa phải kết quả gán nhãn người hay ước lượng precision.\n"
+    "- Độ nét tách ba nhóm rõ nhất: trung vị phương sai Laplacian là 3.817 (dựng sạch), 3.077 (thật) và "
+    "769 (dựng nhiễu). 270 ảnh thật mới chụp bằng trình duyệt, lưu PNG không nén mất dữ liệu, nét hơn 30 ảnh cũ "
+    "(trung vị 3.121 so với 1.594). Có 52/141 ảnh dựng nhiễu (36,9%) mờ hơn cả ảnh thật mờ nhất (579), nên xét "
+    "độ nét thì ảnh thật gần nhóm dựng sạch, còn nhóm dựng nhiễu khắt khe hơn bộ ảnh thật hiện có.\n"
+    "- Ảnh thật gần như toàn nền sáng: chỉ 7/300 ảnh (2,3%) nền tối, đều là ảnh Facebook chế độ tối của bộ cũ, "
+    "trung vị độ sáng 238,7; ảnh dựng có 47,5% trang nền tối (67/141). Khi báo cáo CER ở B7 cần tách theo nền "
+    "sáng/tối, nếu không chênh lệch giữa ảnh thật và ảnh dựng sẽ lẫn với chênh lệch do nền; CER ảnh thật nền tối "
+    "chỉ dựa trên 7 ảnh.\n"
+    "- Ảnh thật đều chụp trên máy tính: 270 ảnh mới rộng 1.280 px, cao 763–1.600 px (264/300 ảnh dọc, 202 ảnh "
+    "cùng cỡ 1.280 × 1.600), 30 ảnh cũ nằm ngang (817–1.101 × 743–937 px); ảnh dựng 640–770 × 960–998 px như "
+    "màn hình điện thoại. Ảnh thật có trung vị 2,05 megapixel, gấp khoảng 3 lần ảnh dựng, nên OCR trên ảnh thật "
+    "xử lý nhiều chữ hơn trên mỗi ảnh. Bộ ảnh thật chưa có ảnh chụp từ điện thoại.\n"
+    "- Hạn chế về độ đa dạng: 300 ảnh thật đến từ 43 nguồn (19 website, 24 nhóm/trang Facebook) nhưng 7 trang "
+    "tuyển dụng lớn chiếm 194 ảnh với bố cục lặp lại; 97 ảnh có emoji, chữ che giấu chỉ có 2 ảnh; ảnh dựng chỉ có "
+    "3 mẫu giao diện và 3 font. Số trang có dấu hiệu chữ che giấu được đếm bằng luật mô tả bên dưới, chưa phải "
+    "kết quả gán nhãn người hay ước lượng precision.\n"
 )
 
 

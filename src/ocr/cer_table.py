@@ -1,0 +1,312 @@
+"""Bảng B7: CER theo loại ảnh (#47, mục 4.6 của báo cáo).
+
+    python -m src.ocr.cer_table data/ocr_pairs/b7_runs/<run ảnh dựng> data/ocr_pairs/b7_runs/<run ảnh thật>
+    python -m src.ocr.cer_table <hai run> --data-root <thư mục chứa synthetic_test_v2/ và real/>
+
+Đọc ocr_outputs.csv của các lượt run_ocr.py đã hoàn tất và ghi B7_cer.md: mỗi loại ảnh
+một dòng gồm số ảnh, CER trung bình và trung vị của từng ảnh, CER tính trên cả nhóm
+(tổng số phép sửa / tổng số ký tự đáp án) và CER sau khi bỏ dấu. Ảnh chưa có văn bản
+chuẩn không được tính.
+
+Khi đọc được văn bản chuẩn của lượt chạy (manifest.json của ảnh dựng, hoặc <ảnh>.txt
+cạnh ảnh thật), bảng có thêm hai phần chẩn đoán: sai số ký tự không tính thứ tự (để
+tách lỗi do thứ tự đọc khỏi lỗi đọc sai chữ) và CER ảnh nhiễu theo góc nghiêng.
+Các chẩn đoán này chỉ để mô tả kết quả; không dùng để chọn công cụ hay tham số (#4).
+
+run_status.json ghi đường dẫn tập ảnh trên máy đã chạy. Trên máy khác, tập ảnh được tìm theo phần
+đường dẫn sau `ocr_pairs/` bên trong --data-root (mặc định `data/ocr_pairs` của repo). Không tìm thấy
+văn bản chuẩn, hoặc văn bản chuẩn khác bản đã dùng lúc chạy (số ký tự đã chấm, SHA-256 của manifest),
+thì dừng và báo lỗi, không in ra một bảng thiếu cột.
+"""
+import argparse
+import csv
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+from statistics import mean, median
+
+import numpy as np
+import pandas as pd
+
+from src.eda.missing import md_table
+from src.ocr.cer import normalize_for_cer
+from src.viz.style import FIGURES_DIR
+
+DATA_ROOT = Path(__file__).resolve().parents[2] / "data" / "ocr_pairs"
+ORDER = ("synthetic_clean", "synthetic_noisy", "real")
+ANGLE_BINS = ((1.0, 1.5), (1.5, 2.0), (2.0, 2.5), (2.5, 3.0))
+# Hai so sánh đã ghi giả thuyết trong tab registry trước khi chạy (B7-a, B7-b).
+COMPARISONS = (("B7-a", "synthetic_clean", "synthetic_noisy"), ("B7-b", "synthetic_clean", "real"))
+NOTES = (
+    "- Hai giả thuyết đăng ký trước trong tab `registry` đều đúng: CER tăng từ ảnh dựng sạch (7,48%) sang ảnh "
+    "dựng nhiễu (16,99%; hiệu +9,51 điểm, KTC 95% [+6,11; +13,24]), và ảnh thật (24,81%) cao hơn ảnh dựng sạch "
+    "(hiệu +17,33 điểm, KTC 95% [+11,24; +23,82]); cả hai KTC không chứa 0. Ảnh dựng \"sạch\" hơn ảnh chụp thật (font "
+    "chuẩn, không có giao diện xung quanh, một cột chữ), nên CER trên ảnh dựng chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+    "- Phần lớn CER của ảnh thật đến từ **thứ tự đọc**, không phải từ đọc sai chữ: nếu bỏ qua thứ tự ký tự, sai số "
+    "chỉ còn 6,10% (ảnh dựng sạch 6,32%). `run_ocr.py` ghép các dòng theo hàng ngang trên cả trang, còn văn bản chuẩn "
+    "đọc hết cột trái rồi sang cột phải; 6 ảnh có CER trên 40% đều là trang web nhiều cột. CER ảnh thật vì vậy đo cả "
+    "khả năng đọc đúng bố cục, và cần nêu rõ khi so với ảnh dựng một cột.\n"
+    "- CER ảnh nhiễu tăng chủ yếu do **nghiêng**: với góc dưới 2,5° CER chỉ 7,7–9,2%, gần ảnh sạch; cả 20 trang có CER "
+    "trên 30% đều nghiêng 2,5–3,0°. Khung dòng chữ phát hiện được trên ảnh nhiễu cao hơn bản sạch (trung vị gấp 2,24 "
+    "lần ở 20 trang này, 1,77 lần ở các trang nhiễu còn lại) và mô hình nhận dạng bỏ sót phần lớn chữ (ảnh nhiễu có "
+    "11.166 ký tự bị bỏ sót, ảnh sạch 2.163). Trung vị CER ảnh nhiễu (8,50%) "
+    "vì vậy thấp hơn nhiều so với trung bình (15,56%). Pipeline hiện chưa có bước chỉnh nghiêng; không thêm bước này "
+    "dựa trên kết quả test.\n"
+    "- Lỗi dấu chỉ chiếm phần nhỏ: CER sau khi bỏ dấu giảm 0,3–0,9 điểm ở cả ba loại ảnh. Trên ảnh dựng sạch, 250 trong "
+    "17.240 chữ có dấu được đọc đúng chữ gốc nhưng mất hoặc sai dấu (không tính chữ bị bỏ sót).\n"
+    "- Dấu phân cách trường `|` (do `text_base` ghép các trường) bị đọc thành `[`, `]` hoặc `/` ở cả 1.800 vị trí, "
+    "góp 1,82 điểm CER cho mỗi loại ảnh dựng; ảnh thật gần như không có ký tự này. `₫` không có trong từ điển VietOCR, "
+    "nên 2 chữ `₫` của `real_028` luôn bị tính lỗi.\n"
+    "- 24 chỗ `[?]` trong văn bản chuẩn ảnh thật được chấm như ký tự thường (hàm chấm không coi là ký tự đại diện). "
+    "Ảnh sạch và ảnh nhiễu là hai biến thể của cùng 100 tin; 141 trang không phải 141 tin độc lập.\n"
+)
+EXAMPLES = """| Loại lỗi | Ảnh | Văn bản chuẩn | OCR đọc | Số lần |
+|---|---|---|---|---:|
+| Mất dấu thanh (hỏi) | ảnh thật (`real_010` và 6 ảnh khác) | `TUYỂN DỤNG` | `TUYÊN DỤNG` | 9 trên ảnh thật |
+| Sai dấu thanh (hỏi thành sắc) | ảnh dựng sạch | `Lương tối thiểu:` | `Lương tối thiếu:` | 72 trên ảnh dựng sạch |
+| Đọc sai thành số | ảnh thật (`real_003`, banner khuyến mãi) | `Áp code #500EXTRA` | `Áp code 4500EXTRA` | 1 |
+
+Ví dụ chỉ chép đoạn ngắn có lỗi; các dòng này không chứa tên người hay số điện thoại.
+"""
+
+
+def cer_by_image_type(rows, references=None) -> pd.DataFrame:
+    """Một dòng cho mỗi (loại ảnh, pipeline); chỉ tính các ảnh có văn bản chuẩn.
+
+    Có `references` ({image_id: văn bản chuẩn}) thì thêm cột sai số không tính thứ tự.
+    """
+    scored = [row for row in rows if row.get("reference_chars")]
+    table = []
+    kinds = sorted({row["image_type"] for row in scored},
+                   key=lambda kind: (ORDER.index(kind) if kind in ORDER else len(ORDER), kind))
+    for kind in kinds:
+        for pipeline in dict.fromkeys(row["pipeline"] for row in scored if row["image_type"] == kind):
+            group = [row for row in scored if row["image_type"] == kind and row["pipeline"] == pipeline]
+            chars = sum(int(row["reference_chars"]) for row in group)
+            cers = [float(row["cer"]) for row in group]
+            entry = {"image type": kind, "pipeline": pipeline, "images": len(group),
+                     "reference chars": chars,
+                     "mean CER %": round(mean(cers) * 100, 2),
+                     "median CER %": round(median(cers) * 100, 2),
+                     "corpus CER %": round(sum(int(row["edits"]) for row in group) / chars * 100, 2),
+                     "corpus CER without diacritics %": round(
+                         sum(int(row["edits_no_diacritics"]) for row in group) / chars * 100, 2)}
+            if references and all(row["image_id"] in references for row in group):
+                weights = [len(normalize_for_cer(references[row["image_id"]]).replace(" ", "")) for row in group]
+                errors = [order_free_error(references[row["image_id"]], row["text"]) for row in group]
+                entry["order-free char error %"] = round(
+                    sum(e * w for e, w in zip(errors, weights)) / sum(weights) * 100, 2)
+            table.append(entry)
+    return pd.DataFrame(table).set_index("image type") if table else pd.DataFrame()
+
+
+def order_free_error(reference: str, prediction: str) -> float:
+    """Sai số ký tự khi bỏ qua thứ tự: so hai túi ký tự (sau chuẩn hóa CER, bỏ khoảng trắng).
+
+    Bằng 0 khi OCR đọc đúng mọi ký tự nhưng sai thứ tự dòng/cột; luôn không lớn hơn sai số
+    thực do thứ tự. Chỉ dùng để chẩn đoán, không thay CER.
+    """
+    ref = Counter(normalize_for_cer(reference).replace(" ", ""))
+    hyp = Counter(normalize_for_cer(prediction).replace(" ", ""))
+    total = sum(ref.values())
+    if not total:
+        raise ValueError("The reference text has no scored characters")
+    common = sum((ref & hyp).values())
+    return (max(total, sum(hyp.values())) - common) / total
+
+
+def resolve_dataset(recorded: str, data_root=DATA_ROOT) -> Path:
+    """Thư mục tập ảnh của một lượt chạy trên máy hiện tại.
+
+    Thử `data_root / <phần sau ocr_pairs/>` trước (cùng cấu trúc thư mục của repo), rồi đến đường dẫn đã ghi.
+    """
+    path = Path(recorded)
+    parts = path.parts
+    tail = Path(*parts[parts.index("ocr_pairs") + 1:]) if "ocr_pairs" in parts[:-1] else Path(path.name)
+    for candidate in (Path(data_root) / tail, path):
+        if candidate.is_dir():
+            return candidate
+    raise FileNotFoundError(
+        f"Reference data of this run not found: {recorded} (also looked for {Path(data_root) / tail}). "
+        "Download data/ocr_pairs/ (synthetic_test_v2/, real/) and pass --data-root <that folder>.")
+
+
+def read_references(dataset: Path, references=None) -> tuple[dict, dict, dict]:
+    """({image_id: văn bản chuẩn}, {image_id: |góc nghiêng|}, {image_id: tin nguồn}) đọc từ một tập ảnh."""
+    manifest = dataset / "manifest.json"
+    if manifest.is_file():
+        rows = json.loads(manifest.read_text(encoding="utf-8"))
+        texts = {row["image_id"]: (dataset / row["ground_truth_path"]).read_text(encoding="utf-8")
+                 for row in rows if row.get("ground_truth_path")}
+        angles = {row["image_id"]: abs(float(row["noise"]["angle"])) for row in rows if row.get("noise")}
+        groups = {row["image_id"]: row["source_group_id"] for row in rows if row.get("source_group_id")}
+        return texts, angles, groups
+    folder = Path(references) if references else dataset
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.txt"))}, {}, {}
+
+
+def load_references(status: dict, data_root=DATA_ROOT) -> tuple[dict, dict, dict]:
+    """Văn bản chuẩn, góc nghiêng và tin nguồn của tập ghi trong run_status (xem resolve_dataset)."""
+    config = status.get("config", {})
+    if not config.get("dataset"):
+        raise ValueError("run_status.json has no config.dataset, so the reference texts are unknown")
+    return read_references(resolve_dataset(config["dataset"], data_root), config.get("references"))
+
+
+def check_references(run_name: str, status: dict, rows, references: dict, data_root=DATA_ROOT) -> None:
+    """Dừng nếu văn bản chuẩn đọc được không phải bản đã dùng để chấm lượt chạy này."""
+    expected = status.get("manifest_sha256")
+    manifest = resolve_dataset(status["config"]["dataset"], data_root) / "manifest.json"
+    if expected and manifest.is_file() and hashlib.sha256(manifest.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"{run_name}: manifest.json differs from the one used for this run (SHA-256)")
+    differ = [row["image_id"] for row in rows if row.get("reference_chars") and (
+        row["image_id"] not in references
+        or len(normalize_for_cer(references[row["image_id"]])) != int(row["reference_chars"]))]
+    if differ:
+        raise ValueError(f"{run_name}: reference text missing or different from the scored run for "
+                         f"{len(differ)} image(s): {', '.join(differ[:5])}")
+
+
+def difference_ci(rows, kind_a, kind_b, groups=None, n_resamples=1000, seed=42):
+    """CER cả nhóm của kind_b trừ kind_a, kèm KTC 95% bootstrap: (hiệu, cận dưới, cận trên, có ghép cặp).
+
+    Mỗi lần lấy mẫu lại theo tin nguồn (`groups`; ảnh không có nhóm là một nhóm riêng), nên mọi trang
+    của một tin đi cùng nhau. Hai loại ảnh dùng chung đúng một tập tin nguồn (ảnh sạch và nhiễu) thì
+    được lấy mẫu ghép cặp; nếu không thì mỗi loại được lấy mẫu độc lập.
+    """
+    groups = groups or {}
+
+    def per_group(kind):
+        edits, chars = {}, {}
+        for row in rows:
+            if row["image_type"] == kind and row.get("reference_chars"):
+                key = groups.get(row["image_id"], row["image_id"])
+                edits[key] = edits.get(key, 0) + int(row["edits"])
+                chars[key] = chars.get(key, 0) + int(row["reference_chars"])
+        keys = sorted(edits)
+        return keys, np.array([edits[k] for k in keys]), np.array([chars[k] for k in keys])
+
+    keys_a, edits_a, chars_a = per_group(kind_a)
+    keys_b, edits_b, chars_b = per_group(kind_b)
+    if not keys_a or not keys_b:
+        raise ValueError("Both image types need scored images")
+    paired = keys_a == keys_b
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_resamples):
+        index_a = rng.integers(0, len(keys_a), len(keys_a))
+        index_b = index_a if paired else rng.integers(0, len(keys_b), len(keys_b))
+        diffs.append(edits_b[index_b].sum() / chars_b[index_b].sum() - edits_a[index_a].sum() / chars_a[index_a].sum())
+    low, high = np.percentile(diffs, [2.5, 97.5])
+    diff = edits_b.sum() / chars_b.sum() - edits_a.sum() / chars_a.sum()
+    return float(diff), float(low), float(high), paired
+
+
+def difference_table(rows, groups) -> pd.DataFrame:
+    """Hai so sánh đã đăng ký: hiệu CER cả nhóm (điểm %) và KTC 95% bootstrap 1.000 lần."""
+    kinds = {row["image_type"] for row in rows if row.get("reference_chars")}
+    table = {}
+    for code, kind_a, kind_b in COMPARISONS:
+        if {kind_a, kind_b} <= kinds:
+            diff, low, high, paired = difference_ci(rows, kind_a, kind_b, groups)
+            table[code] = {"comparison": f"{kind_b} − {kind_a}", "difference (CER points)": round(diff * 100, 2),
+                           "95% CI": f"[{low * 100:+.2f}; {high * 100:+.2f}]",
+                           "resampling": "paired by source post" if paired else "independent, by source post / image"}
+    frame = pd.DataFrame(table).T
+    if not frame.empty:
+        frame.index.name = "registry code"
+    return frame
+
+
+def angle_table(rows, angles) -> pd.DataFrame:
+    """CER ảnh dựng nhiễu theo |góc nghiêng|: số trang, CER cả nhóm, trung vị, số trang CER > 30%."""
+    noisy = [row for row in rows if row["image_type"] == "synthetic_noisy" and row.get("reference_chars")
+             and row["image_id"] in angles]
+    table = {}
+    for low, high in ANGLE_BINS:
+        group = [row for row in noisy if low <= angles[row["image_id"]] < high
+                 or (high == ANGLE_BINS[-1][1] and angles[row["image_id"]] == high)]
+        if not group:
+            continue
+        chars = sum(int(row["reference_chars"]) for row in group)
+        table[f"{low:.1f}–{high:.1f}°"] = {
+            "pages": len(group),
+            "corpus CER %": round(sum(int(row["edits"]) for row in group) / chars * 100, 2),
+            "median CER %": round(median(float(row["cer"]) for row in group) * 100, 2),
+            "pages with CER > 30%": sum(float(row["cer"]) > 0.3 for row in group)}
+    frame = pd.DataFrame(table).T
+    if not frame.empty:
+        frame.index.name = "noisy pages by rotation angle"
+        frame = frame.astype({"pages": int, "pages with CER > 30%": int})
+    return frame
+
+
+def load_runs(runs, data_root=DATA_ROOT) -> tuple[list, list, dict, dict, dict]:
+    """Gộp các lượt chạy đã hoàn tất: (dòng, mô tả từng lượt, văn bản chuẩn, góc nghiêng, tin nguồn)."""
+    rows, sources, references, angles, groups = [], [], {}, {}, {}
+    for run in map(Path, runs):
+        status = json.loads((run / "run_status.json").read_text(encoding="utf-8"))
+        if status["status"] != "completed":
+            raise RuntimeError(f"Run is not completed: {run.name} ({status['status']})")
+        with (run / "ocr_outputs.csv").open(encoding="utf-8", newline="") as handle:
+            part = list(csv.DictReader(handle))
+        rows.extend(part)
+        run_refs, run_angles, run_groups = load_references(status, data_root)
+        check_references(run.name, status, part, run_refs, data_root)
+        references.update(run_refs)
+        angles.update(run_angles)
+        groups.update(run_groups)
+        unscored = len({row["image_id"] for row in part if not row.get("reference_chars")})
+        sources.append(f"- `{run.name}`: {status['image_count']} images, {unscored} without reference text; "
+                       f"paddleocr {status['versions'].get('paddleocr')}, vietocr {status['versions'].get('vietocr')}")
+    return rows, sources, references, angles, groups
+
+
+def build_report(rows, sources, references=None, angles=None, notes=None, groups=None) -> str:
+    table = cer_by_image_type(rows, references)
+    if table.empty:
+        raise ValueError("No image with a reference text in the given runs")
+    parts = ["# B7: CER by image type\n\n",
+             "CER (%) after content normalization on both sides (NFC; decorative symbols and leading "
+             "bullets removed; dash variants and whitespace normalized). Mean and median are over images; "
+             "corpus CER is total edits / total reference characters of the group. Order-free char error "
+             "compares the multisets of characters (spaces ignored), so line or column order does not count.\n\n",
+             md_table(table)]
+    differences = difference_table(rows, groups or {})
+    if not differences.empty:
+        parts += ["\nRegistered comparisons, corpus CER difference with a 95% bootstrap CI (1,000 resamples, "
+                  "seed 42; all pages of a source post are resampled together):\n\n", md_table(differences)]
+    by_angle = angle_table(rows, angles or {})
+    if not by_angle.empty:
+        parts += ["\n", md_table(by_angle)]
+    parts += ["\nRuns:\n", "\n".join(sources), "\n"]
+    if notes:
+        parts += ["\n## Ví dụ lỗi tiêu biểu\n\n", EXAMPLES, "\n## Nhận xét\n\n", NOTES]
+    else:
+        parts += ["\n## Nhận xét\n\n",
+                  "- Ảnh dựng \"sạch\" hơn ảnh chụp thật, nên CER trên ảnh dựng chỉ là **cận dưới** "
+                  "của lỗi trên ảnh thật.\n"]
+    return "".join(parts)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Build the B7 CER table from completed run_ocr runs.")
+    parser.add_argument("runs", type=Path, nargs="+")
+    parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
+    parser.add_argument("--with-notes", action="store_true",
+                        help="Add the written commentary and error examples of the 12/11/2026 B7 runs")
+    parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
+                        help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
+    args = parser.parse_args(argv)
+    rows, sources, references, angles, groups = load_runs(args.runs, args.data_root)
+    text = build_report(rows, sources, references, angles, notes=args.with_notes, groups=groups)
+    args.figures_dir.mkdir(parents=True, exist_ok=True)
+    (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")
+    print(text)
+    print(f"Saved B7_cer.md to {args.figures_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

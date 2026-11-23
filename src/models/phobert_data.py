@@ -23,9 +23,11 @@ def get_tokenizer():
     return _tokenizer
 
 
-def phobert_texts(df: pd.DataFrame) -> pd.Series:
-    """Dựng văn bản theo docs/data_card.md rồi tách từ, giữ nguyên dấu phân cách </s>."""
-    return build_texts(df, sep=SEP).map(normalize_p0).map(segmented_fields)
+def phobert_texts(df: pd.DataFrame, input_format: str = "structured") -> pd.Series:
+    """Dựng văn bản theo docs/data_card.md rồi tách từ, giữ nguyên dấu phân cách </s>.
+
+    input_format: "structured" (mặc định, dạng huấn luyện), "page" hoặc "post" (kế hoạch v4, chỉ để dự đoán OOF)."""
+    return build_texts(df, input_format, sep=SEP).map(normalize_p0).map(segmented_fields)
 
 
 def encode(texts, max_len: int = MAX_LEN):

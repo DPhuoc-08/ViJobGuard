@@ -1,0 +1,87 @@
+% Mục 3.4 cho báo cáo chung (Prism ML-Progress), bản LaTeX của reports/progress1/sections/3_1_and_3_4.md (commit dc26e04, đã qua review ở #24).
+% Cần \usepackage{booktabs}. Không có hình.
+% Số liệu: B13_outliers_invalid.md, B2_funnel.md, B9_thresholds.md, B9_manual_review.md, B9_dedup_thresholds.md, findings.md (P3–P7, P9).
+\subsection{Kiểm tra chất lượng dữ liệu}
+Các kiểm tra dưới đây chỉ đánh dấu, không xóa hay sửa tin trong bộ v2: v2 giữ khớp nội dung bản gốc ViReCAX, và lỗi được xử lý ở bước làm đặc trưng. Ngoại lệ duy nhất là việc loại tin val/test gần trùng với train (mục~3.4.2), vì nó làm sai cách đánh giá chứ không chỉ là một giá trị lỗi. Với mỗi vấn đề, nhóm đếm cả số tin và số cụm tin gần trùng chứa chúng, vì một tin đăng lại nhiều lần có thể làm một lỗi trông phổ biến hơn thực tế.
+
+\subsubsection{Ngoại lệ và dữ liệu bất thường}
+Ngoại lệ được xác định bằng quy tắc IQR: giá trị nhỏ hơn $Q_1 - 1{,}5\cdot\mathrm{IQR}$ hoặc lớn hơn $Q_3 + 1{,}5\cdot\mathrm{IQR}$, tính trên các tin có giá trị. Tỉ lệ theo nhãn là số tin ngoại lệ chia cho số tin có giá trị của nhãn đó; cột cuối tính lại khi mỗi cụm tin gần trùng chỉ giữ một tin. Vì \texttt{min\_age} dồn ở 18--20 (IQR $=2$), mọi tuổi tối thiểu từ 24 trở lên đều bị đánh dấu, dù đó là tuổi hợp lệ (ví dụ việc giúp việc nhận người 50--57 tuổi); ngược lại \texttt{max\_age} trải rộng nên không có ngoại lệ nào. Bất thường thật nằm ở \texttt{vacancy} (giá trị giữ chỗ 999 và 3 ô ghi số tiền, xem mục~3.4.3) và ở hai đầu của lương: lương cao lớn nhất 500 triệu/tháng (5 tin), lương thấp nhỏ nhất 0,52 triệu/tháng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ngoại lệ theo quy tắc IQR, train (B13a). Tỉ lệ theo nhãn tính trên số tin có giá trị của nhãn đó.}
+\label{tab:b13a-iqr}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrcc}\toprule
+Biến & Rào dưới & Rào trên & Số tin ngoại lệ (số cụm) & \% tin có giá trị & CLEAN / WARNING / SEEDING (\%) & Một tin mỗi cụm (\%) \\
+\midrule
+\texttt{vacancy} & $-4$ & 12 & 312 (242) & 8,5 & 4,9 / 12,4 / 9,3 & 5,1 / 9,3 / 8,2 \\
+\texttt{min\_age} & 15 & 23 & 764 (752) & 11,5 & 13,1 / 9,0 / 11,0 & 14,0 / 9,9 / 12,2 \\
+\texttt{max\_age} & 2,5 & 86,5 & 0 & 0 & 0 / 0 / 0 & 0 / 0 / 0 \\
+Lương thấp & 2,7 & 11,5 & 676 (590) & 9,3 & 5,5 / 19,0 / 6,6 & 5,7 / 17,6 / 6,2 \\
+Lương cao & $-2{,}5$ & 25,5 & 422 (393) & 6,4 & 3,3 / 10,5 / 8,3 & 3,3 / 11,7 / 8,6 \\
+\bottomrule\end{tabular}}
+\end{table}
+Quy tắc IQR đánh dấu cả giá trị hợp lệ (764 tin \texttt{min\_age}), nên chỉ dùng để sàng lọc; tỉ lệ ngoại lệ cao hơn ở WARNING và vẫn giữ khi mỗi cụm chỉ tính một tin (lương thấp: 17,6\% so với 5,7\% ở CLEAN). Vì ngoại lệ có thể chính là tín hiệu của nhãn, nhóm không xóa chúng mà đề xuất đưa biến số về thang log hoặc cắt ngưỡng, và giữ cờ ``lương bất thường'' làm ứng viên đặc trưng.
+
+\subsubsection{Trùng lặp}
+Quy trình khử trùng đã trình bày ở mục 2.3 và phần đọc tay ở mục 2.4; ở đây chỉ tóm tắt những gì nó cho biết về chất lượng dữ liệu.
+\begin{itemize}
+\item Không có tin trùng hoàn toàn, kể cả khi bỏ số điện thoại, URL và chữ số trước khi so (hash lỏng không bắt được cặp nào).
+\item Tin gần trùng thì rất nhiều: 7.960 cặp có cosine TF-IDF ký tự $\geq 0{,}7$. Đọc tay 28/28 cặp $\geq 0{,}7$ đều là cùng một tin đăng lại (KTC 95\% Wilson 0,88--1,00). Trên toàn bộ 12.054 tin gốc có 794 cụm gồm hơn một tin (2.499 tin); cụm lớn nhất có 157 tin.
+\item Rò rỉ trong bộ chia gốc: 17,0\% tin val và 17,6\% tin test có một tin train giống $\geq 0{,}7$.
+\item Nhiễu nhãn: 35,1\% cặp $\geq 0{,}7$ mang nhãn khác nhau dù là cùng một tin, phần lớn (75\%) là WARNING $\leftrightarrow$ SEEDING.
+\end{itemize}
+Bộ v2 loại 629 tin val/test gần trùng với train (205 val, 424 test); train giữ nguyên, các tin gần trùng được gom thành cụm và CV 5-fold chia theo cụm. Với baseline TF-IDF + LR, chưa có bằng chứng tin trùng làm điểm val bị thổi phồng (hiệu Macro F1 trước $-$ sau $= +0{,}0026$, KTC 95\% $[-0{,}0104;\ +0{,}0153]$ chứa 0), nhưng khử trùng vẫn giữ để val/test không chứa lại tin đã có trong train. Nhiễu nhãn giữa các tin trùng giới hạn độ chính xác ở ranh giới WARNING/SEEDING, nên nhóm sẽ gắn cờ (không xóa) các tin này ở Tuần 7.
+
+\subsubsection{Dữ liệu không hợp lệ}
+Các ngưỡng hợp lệ: tuổi trong $[15, 65]$ (15 là tuổi lao động tối thiểu theo Bộ luật Lao động 2019; 65 cao hơn tuổi nghỉ hưu cao nhất, nam 62 từ năm 2028, nữ 60 từ năm 2035); lương thấp $\leq$ lương cao; lương sau quy đổi nằm trong 0,5--500 triệu/tháng. Không có tin nào có tuổi tối thiểu lớn hơn tuổi tối đa hay lương bằng 0. Hai trường hợp hợp lệ nhưng được ghi chú, không tính là lỗi: 6 tin nhận người 16--17 tuổi (lao động chưa thành niên, hợp pháp với công việc bị hạn chế; cả 6 là WARNING, thuộc 4 cụm) và 6 tin có tuổi tối thiểu bằng tuổi tối đa.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Giá trị không hợp lệ, train (B13b). Ví dụ chỉ gồm trường được kiểm tra.}
+\label{tab:b13b-invalid}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrcl}\toprule
+Vấn đề & Số tin (cụm) & CLEAN / WARNING / SEEDING & Ví dụ \\
+\midrule
+\texttt{vacancy} không phải số & 3 (3) & 1 / 0 / 2 & \texttt{vacancy} = ``7.500.000'' (số tiền nhập nhầm ô) \\
+\texttt{vacancy} = 999 (giá trị giữ chỗ) & 5 (1) & 0 / 4 / 1 & \texttt{vacancy} = ``999'' \\
+Tuổi ngoài $[15, 65]$ & 4 (4) & 2 / 0 / 2 & \texttt{max\_age} = ``70'' \\
+Lương tối thiểu $>$ tối đa & 11 (11) & 2 / 8 / 1 & \texttt{min\_salary} = ``700'', \texttt{max\_salary} = ``15.000.000'', theo ngày \\
+Lương không đọc được: số trần 100--999 theo tháng & 39 (34) & 7 / 31 / 1 & \texttt{min\_salary} = ``250'', \texttt{max\_salary} = ``450'', theo tháng \\
+Lương không đọc được: ngoài 0,5--500 triệu/tháng & 4 (4) & 0 / 4 / 0 & \texttt{min\_salary} = ``5.85'', theo ngày \\
+\bottomrule\end{tabular}}
+\end{table}
+Dữ liệu không hợp lệ rất ít (dưới 1\% số tin) và phần lớn là WARNING (35/43 tin lương không đọc được, 8/11 tin lương ngược), nhưng chưa đủ để kết luận lỗi nhập đi kèm nhãn vì nhiều nhóm chỉ đến từ vài tin gốc (5 tin \texttt{vacancy} = 999 là một tin đăng lại). Ở bước làm đặc trưng, các giá trị này được đổi thành thiếu hoặc cắt ngưỡng (mục~3.4.5) để không làm lệch thang đo của biến số, còn số tin quá ít để dùng riêng làm một đặc trưng.
+
+\subsubsection{Dữ liệu không đồng nhất}
+\begin{itemize}
+\item \texttt{job\_type}: 120 chuỗi khác nhau (kể cả chuỗi trống) nhưng chỉ có 27 nhóm ngành: một tin chọn được nhiều ngành, nối bằng ``;'', và mỗi tổ hợp thành một chuỗi mới (423 tin, 400 cụm). Ngoài ra 7 tin chọn cả 27 nhóm (3 cụm) và 16 tin lặp một nhóm hai lần (11 cụm).
+\item \texttt{location}: 393 chuỗi, gần như đồng nhất: trong các chuỗi không bị che chỉ 2 tin viết khác (chữ thường, ví dụ ``quận Hoàng Mai, Hà Nội'') và 5 tin dùng tên quận cũ (``Quận 2, TP.HCM'' thay vì ``TP. Thủ Đức''). Vấn đề chính là 626 tin (7,4\%) không đọc được tỉnh/thành vì bị ViReCAX che. Con số này khác 14,2\% ở mục~3.1.3 vì 14,2\% đếm tin có \texttt{\textless{}XXX\textgreater{}} ở bất kỳ đâu trong \texttt{location}, kể cả khi tỉnh vẫn đọc được.
+\item Đơn vị lương đổi theo \texttt{salary\_type}: cùng trường \texttt{min\_salary}, lương tháng ghi bằng đồng (``7.000.000''), còn lương giờ hoặc ngày thường ghi số trần theo nghìn (``25'' theo giờ là 25 nghìn đồng). 138 tin ghi ``Theo giờ'' hoặc ``Theo ngày'' nhưng mức lương thực ra là lương tháng.
+\end{itemize}
+Dùng nguyên văn thì \texttt{job\_type} thành 120 hạng mục thưa, trong đó cùng một ngành nằm rải ở nhiều chuỗi, và \texttt{min\_salary} không thể đọc riêng vì đơn vị phụ thuộc \texttt{salary\_type}. Vì vậy ở bước làm đặc trưng, \texttt{job\_type} được tách thành 27 nhóm và lương được đọc bằng cả hai trường qua \texttt{salary.py}; nếu không, mô hình sẽ coi cùng một ngành hay cùng một mức lương là các giá trị khác nhau.
+
+\subsubsection{Tổng hợp cách xử lý}
+\begin{table}[htbp]
+\centering\small
+\caption{Vấn đề chất lượng dữ liệu và cách xử lý (B13c).}
+\label{tab:b13c-handling}
+\begin{tabular}{p{0.27\linewidth}p{0.22\linewidth}p{0.43\linewidth}}\toprule
+Vấn đề & Quy mô (train) & Cách xử lý / kế hoạch \\
+\midrule
+Dữ liệu thiếu & 18,2\% ô; 90,0\% tin & Không điền giá trị giả; ô trống giữ rỗng, văn bản ghép ghi ``(trống)''; Tuần 7 kiểm tra mô hình có dựa quá nhiều vào dấu này \\
+Ngoại lệ IQR & 312--764 tin mỗi biến (trừ \texttt{max\_age}) & Giữ nguyên (IQR chỉ để sàng lọc); đặc trưng số dùng thang log hoặc cắt ngưỡng \\
+Tin gần trùng & 7.960 cặp $\geq 0{,}7$; rò rỉ 17\% val/test & Đã loại 629 tin val/test (v2); train gom cụm, CV chia theo cụm \\
+Nhiễu nhãn giữa tin trùng & 35,1\% cặp $\geq 0{,}7$ & Gắn cờ, không xóa (Tuần 7); kiểm tra tỉ lệ theo nhãn bằng một tin mỗi cụm \\
+\texttt{vacancy} không phải số & 3 tin & Coi là thiếu ở bước đặc trưng \\
+\texttt{vacancy} = 999 & 5 tin (1 cụm) & Đổi thành thiếu ở bước đặc trưng (giá trị giữ chỗ, không phải số người) \\
+Tuổi $>$ 65 & 4 tin & Cắt về 65 ở bước đặc trưng \\
+Lương tối thiểu $>$ tối đa & 11 tin & Hiện \texttt{salary.py} đổi chỗ hai mức; ở 6/11 tin, mức đáng ngờ là số trần 18--32 ở \texttt{min\_salary}, nên kế hoạch là bỏ số trần thay vì đổi chỗ (sửa \texttt{salary.py} ở issue riêng) \\
+Lương không đọc được & 43 tin & Để thiếu (500 có thể là 500 nghìn hay 500 triệu) \\
+\texttt{job\_type} đa lựa chọn & 120 chuỗi / 27 nhóm & Tách theo ``;'', mã hóa multi-hot, bỏ nhóm lặp; tin chọn từ 20 nhóm trở lên coi là ``không rõ ngành'' \\
+\texttt{location} viết khác, tên quận cũ & 2 + 5 tin & Chuẩn hóa chữ hoa/thường, ``Thành phố'' $\rightarrow$ ``TP.''; đổi Quận 2/9 về TP. Thủ Đức \\
+\texttt{location} không rõ tỉnh & 626 tin (7,4\%) & Gán tỉnh ``không rõ''; không khôi phục được vì đã bị che \\
+Đơn vị lương theo \texttt{salary\_type} & 138 tin ghi sai loại & \texttt{salary.py} đọc theo cả hai trường và đọc lại các tin này như lương tháng \\
+\bottomrule\end{tabular}
+\end{table}
+Bảng cho thấy chỉ một vấn đề được xử lý bằng cách bỏ tin (tin val/test gần trùng với train); mọi vấn đề khác được giữ nguyên trong v2 và xử lý ở bước làm đặc trưng. Như vậy mọi cách xử lý nằm trong code làm đặc trưng, áp dụng giống nhau cho train, val và test, và có thể so có hoặc không xử lý bằng CV trên train trước khi chọn.

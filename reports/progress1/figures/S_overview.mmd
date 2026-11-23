@@ -1,0 +1,40 @@
+%%{init: {"flowchart": {"wrappingWidth": 380}}}%%
+%% S_overview: sơ đồ tổng thể ViJobGuard (#52). Nét liền: đã có code (trên main hoặc trong PR chờ duyệt:
+%% obfuscation.py ở #48, B7 ở #47); nét đứt: làm ở Tuần 7.
+%% Số liệu: CER từ B7 (#47), Macro F1 từ B8 (#20).
+%% Dựng lại PNG: npx -y @mermaid-js/mermaid-cli -i S_overview.mmd -o S_overview.png -b white -s 2
+flowchart TB
+    img["<b>Ảnh chụp màn hình</b><br/>tin tuyển dụng trên Facebook, trang tuyển dụng"]
+    txt["<b>Tin dạng văn bản</b><br/>19 trường: tiêu đề, mô tả, lương, liên hệ…"]
+    ocr["<b>OCR</b> · run_ocr.py<br/>PP-OCRv5 tìm dòng chữ + VietOCR đọc chữ<br/>CER: ảnh dựng sạch 7,5% · ảnh thật 24,8% (B7)"]
+    build["<b>build_text()</b> · text.py<br/>ghép các trường theo thứ tự TITLE → DESC → COMPANY → OTHER<br/>trường thiếu ghi (trống)"]
+    clean["<b>clean.py</b><br/>text_base: bỏ HTML, NFC, còn chữ hoa, emoji, chữ kiểu<br/>text (P0): bỏ emoji, chữ thường"]
+    base["<b>Baseline TF-IDF + LR</b><br/>Macro F1 val 0,655 [0,625; 0,685] (B8)"]
+    phobert["<b>PhoBERT</b> · Tuần 7<br/>tách từ VnCoreNLP, ≤ 256 token"]
+    risk["<b>Đặc trưng rủi ro</b> trên text_base<br/>chữ bị che giấu · obfuscation.py<br/>lương lệch so với ngành · salary_deviation.py<br/>từ thúc ép · risk.py (Tuần 7)"]
+    label["<b>Nhãn</b><br/>CLEAN · WARNING · SEEDING"]
+    explain["<b>Kết quả cho người dùng</b><br/>nhãn kèm các tín hiệu rủi ro tìm thấy trong tin"]
+    legend["Nét liền: đã làm · nét đứt: Tuần 7"]
+
+    img --> ocr -->|"văn bản nhận dạng"| build
+    txt --> build --> clean
+    clean -->|text| base
+    clean -.->|text| phobert
+    clean -->|text_base| risk
+    base --> label
+    phobert -.-> label
+    risk -.->|"đặc trưng thêm cho mô hình (Tuần 7)"| base
+    label --> explain
+    risk -->|"giải thích"| explain
+
+    classDef step fill:#eef3fb,stroke:#3b6db3,color:#1b2a41
+    classDef input fill:#f6f6f6,stroke:#888,color:#222
+    classDef plan fill:#ffffff,stroke:#3b6db3,color:#1b2a41,stroke-dasharray: 6 4
+    classDef result fill:#fdf0ec,stroke:#c0583a,color:#4a1d10
+    class img,txt input
+    class ocr,build,clean,base,risk step
+    class phobert plan
+    class label,explain result
+    classDef note fill:#ffffff,stroke:#ffffff,color:#555
+    class legend note
+    explain ~~~ legend

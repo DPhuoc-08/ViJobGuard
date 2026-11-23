@@ -1,0 +1,52 @@
+% Mục 2.4 cho báo cáo chung (Prism ML-Progress), bản LaTeX của reports/progress1/sections/2_4_2_5_and_3_3.md (#40).
+% Cần \usepackage{booktabs}. Không có hình. Số liệu: data_card.md, findings.md (P3--P6), B9_manual_review.md, B11_descriptive.md.
+\subsection{Đảm bảo chất lượng dữ liệu}
+
+\subsubsection{Tiêu chí đánh giá dữ liệu tốt cho học máy}
+Nhóm dùng năm tiêu chí, mỗi tiêu chí gắn với một cách kiểm tra và một kết quả đã đo (Bảng~\ref{tab:q-criteria}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Năm tiêu chí chất lượng dữ liệu, cách kiểm tra và kết quả.}
+\label{tab:q-criteria}
+\begin{tabular}{p{0.15\linewidth}p{0.3\linewidth}p{0.45\linewidth}}\toprule
+Tiêu chí & Cách kiểm tra & Kết quả \\
+\midrule
+Đúng nhãn & Độ đồng thuận giữa người gán nhãn của ViReCAX; so các cặp tin giống nhau & Kappa trung bình của bộ dữ liệu là 0,60; 35,1\% cặp gần trùng mang nhãn khác nhau, 75\% trong số đó là WARNING $\leftrightarrow$ SEEDING \\
+Đủ thông tin & Tỉ lệ ô trống của 19 trường đầu vào (H2, B11) & 18,2\% ô trống; 90,0\% tin trống ít nhất một trường \\
+Không rò rỉ giữa các tập & Đo tin val/test có tin train giống (cosine TF-IDF ký tự $\geq 0{,}7$), rồi loại & Trước khi khử trùng 17,0\% tin val và 17,6\% tin test có tin train giống; bộ v2 loại 629 tin, còn 0 tin như vậy \\
+Nhất quán & Tin trùng, khác nhãn; giá trị ngoài khoảng hợp lệ (B13) & Không có tin trùng hoàn toàn; tin gần trùng đăng lại nhiều lần; nhãn được giữ nguyên, các bất thường chỉ được đánh dấu \\
+Tái lập được & Checksum MD5, seed cố định, lệnh dựng lại bộ chia & \texttt{load\_data()} kiểm tra MD5; \texttt{python -m src.data.split --check} dựng lại v2 và đối chiếu checksum \\
+\bottomrule\end{tabular}
+\end{table}
+Bảng cho thấy bộ dữ liệu không có lỗi nặng ở hai tiêu chí kỹ thuật (rò rỉ và tái lập) sau khi nhóm xử lý, nhưng ba tiêu chí còn lại là giới hạn của dữ liệu: nhãn chỉ đồng thuận ở mức kappa 0,60 (đúng nhãn), nhãn WARNING/SEEDING không nhất quán và dữ liệu thiếu nhiều (đủ thông tin). Vì vậy điểm Macro F1 có trần do nhiễu nhãn, và nhóm báo cáo kèm khoảng tin cậy thay vì chỉ một con số.
+
+\subsubsection{Kiểm tra thủ công: đọc tay các cặp gần trùng}
+Ngưỡng gần trùng không được chọn theo mặc định mà bằng đọc tay. Người chấm đọc từng cặp tin và trả lời ``có phải cùng một tin đăng lại không'', trong hai vòng: vòng 1 chấm 20 cặp có hiện cosine, lấy ở khoảng $[0{,}8;\ 0{,}95)$, nên khoảng $[0{,}7;\ 0{,}8)$ chỉ có 8 cặp, đều từ vòng mù; vòng mù chấm 15 cặp mới ở khoảng $[0{,}5;\ 0{,}8)$ cùng 3 cặp lặp lại, ẩn cosine và mã tin, xáo thứ tự. Tiêu chí: cùng công việc, cùng bên tuyển, và sau khi bỏ phần ``nhãn dán'' (tỉnh, ngày, liên hệ, con số, thứ tự câu) thì là cùng một bài đăng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kết quả đọc tay các cặp gần trùng theo khoảng cosine (B9).}
+\label{tab:b9-manual}
+\begin{tabular}{lcc}\toprule
+Cosine & Chấm ``cùng một tin'' & KTC 95\% (Wilson) \\
+\midrule
+$[0{,}5;\ 0{,}6)$ & 1/3 & 0,06--0,79 \\
+$[0{,}6;\ 0{,}7)$ & 1/4 & 0,05--0,70 \\
+$[0{,}7;\ 0{,}8)$ & 8/8 & 0,68--1,00 \\
+$[0{,}8;\ 0{,}9)$ & 10/10 & 0,72--1,00 \\
+$[0{,}9;\ 0{,}95)$ & 10/10 & 0,72--1,00 \\
+\textbf{$\geq 0{,}7$ (gộp)} & \textbf{28/28} & \textbf{0,88--1,00} \\
+\bottomrule\end{tabular}
+\end{table}
+Mọi cặp có cosine từ 0,7 trở lên đều là cùng một tin (28/28), còn dưới 0,7 thì chỉ 2/7 cặp, nên ngưỡng 0,7 có bằng chứng đọc tay; ngưỡng 0,9 của kế hoạch ban đầu bỏ sót 13,3\% tin val/test của bản v1. Vì vậy nhóm chọn 0,7 để loại tin val/test trùng với train và gom cụm cho CV. Giới hạn: một người chấm, mỗi khoảng chỉ 3--10 cặp (KTC rộng) và 3/3 cặp lặp lại được chấm giống lần đầu.
+
+\subsubsection{Kiểm tra tự động}
+Bốn lớp kiểm tra chạy không cần người:
+\begin{itemize}
+\item \textbf{Kiểm tra cấu trúc khi đọc} (\texttt{src/data/load.py}): đủ 26 cột gốc, nhãn chỉ nằm trong \{clean, warning, seeding\}, \texttt{recruitment\_id} không trùng trong một tập và giữa ba tập; vi phạm thì báo lỗi, không đọc tiếp.
+\item \textbf{Checksum} (\texttt{load\_data()} trong \texttt{src/data/split.py}): mỗi lần đọc bộ v2, file được so với \texttt{MD5SUMS}; sai checksum thì dừng, nên không ai vô tình dùng một file đã bị sửa.
+\item \textbf{Bộ test \texttt{pytest}}: các test trong thư mục \texttt{tests/}, gồm test cho đọc dữ liệu, làm sạch, khử trùng lặp, chia tập, dựng văn bản, đặc trưng và đánh giá; phần lớn test dùng dữ liệu giả, còn test đọc dữ liệu (\texttt{tests/test\_load.py}) chạy trên \texttt{data/raw/} và tự bỏ qua nếu máy không có dữ liệu.
+\item \textbf{Lệnh dựng lại dữ liệu} (\texttt{docs/data\_card.md}): \texttt{python -m src.data.split --check} dựng lại bộ chia từ \texttt{data/raw/} (khoảng 1 phút) và đối chiếu với checksum đã đóng băng; kết quả là ``Rebuilt v2 matches the frozen checksums'' hoặc danh sách file lệch.
+\end{itemize}
+Các kiểm tra này chặn ba loại lỗi: file sai cấu trúc hoặc nhãn lạ, file bị sửa sau khi đóng băng, và kết quả không dựng lại được. Chúng không phát hiện được lỗi nội dung như nhãn không nhất quán hay giá trị bất thường, nên phần đó được xử lý riêng bằng đọc tay (mục 2.4.2) và đánh dấu ở B13 (mục 3.4).

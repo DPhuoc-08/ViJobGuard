@@ -44,8 +44,8 @@ CATEGORY_NAMES = {
 NOTES = (
     "- Che giấu hiếm nhưng tách nhãn: tính mọi mẫu, WARNING 4,12% và SEEDING 3,82% so với CLEAN 2,30%; "
     "không tính chữ kiểu, WARNING 1,37% so với CLEAN 0,41% (KTC Wilson không chồng nhau). Chữ kiểu chiếm "
-    "217/275 tin bị gắn cờ và thường chỉ để làm nổi tiêu đề, nên dùng dòng không tính chữ kiểu khi nói về cố ý "
-    "lách bộ lọc.\n"
+    "217/275 tin bị gắn cờ và thường chỉ để làm nổi tiêu đề, nên báo cáo riêng dòng không tính chữ kiểu; không "
+    "suy ra ý định lách bộ lọc từ các cờ này.\n"
     "- Số điện thoại viết bằng emoji keycap là mẫu phổ biến nhất ngoài chữ kiểu (37 tin; cả loại số tách chữ số "
     "là 38 tin, WARNING 0,90%); các số "
     "này không bị tác giả che như `09XXXXXX08`, nên ví dụ công bố phải che lại.\n"
