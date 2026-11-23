@@ -147,18 +147,20 @@ def plot(points: pd.DataFrame, path: Path) -> Path:
     return save_fig(fig, Path(path).resolve(), close=True)
 
 
-def build_report(points: pd.DataFrame, sources, pipeline=DEFAULT_PIPELINE) -> str:
+def build_report(points: pd.DataFrame, sources, pipeline=DEFAULT_PIPELINE,
+                 registration_commit: str | None = None) -> str:
     table = correlation_table(points)
     if table.empty:
         raise ValueError("No image with a reference text for the selected pipeline")
     empty_state = f"{NO_CONFIDENCE}\n\n" if points["mean_conf"].isna().all() else ""
+    commit_note = f"\nRegistration commit: `{registration_commit}` (`H13`).\n" if registration_commit else ""
     return ("# H13: OCR confidence and CER by image type\n\n"
             f"Pipeline `{pipeline}`. Confidence is the mean recognizer score of the lines of an image; lines "
             "without a score are skipped and images without any scored line are counted, not imputed. "
             "Spearman rho between confidence and CER per image, 95% CI from 1,000 bootstrap resamples of "
             "source groups. Descriptive only: the manual-review threshold of RQ3 is selected on a held-out "
             "part of the real images, not from this table.\n\n"
-            + empty_state + md_table(table) + "\n## Runs\n\n" + "\n".join(sources) + "\n")
+            + empty_state + md_table(table) + "\n## Runs\n\n" + "\n".join(sources) + "\n" + commit_note)
 
 
 def main(argv=None) -> int:
@@ -166,6 +168,8 @@ def main(argv=None) -> int:
     parser.add_argument("runs", type=Path, nargs="+")
     parser.add_argument("--pipeline", default=DEFAULT_PIPELINE)
     parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
+    parser.add_argument("--registration-commit",
+                        help="Optional git commit hash where pre-run hypothesis H13 was registered")
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
                         help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
     parser.add_argument("--reference-provenance", type=Path,
@@ -183,7 +187,7 @@ def main(argv=None) -> int:
     if approved is not None:
         verify_approved_completeness(rows, approved, pipeline=args.pipeline)
     points = image_points(rows, args.pipeline, groups)
-    text = build_report(points, sources, args.pipeline)
+    text = build_report(points, sources, args.pipeline, registration_commit=args.registration_commit)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "H13_confidence_cer.md").write_text(text, encoding="utf-8")
     figure = plot(points, args.figures_dir / "H13_confidence_cer.png")

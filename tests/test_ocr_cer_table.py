@@ -225,3 +225,19 @@ def test_cer_table_checks_reference_sha256_and_reference_provenance(tmp_path):
     (refs / "real_001.txt").write_bytes(b"B   A\r\n")
     with pytest.raises(ValueError, match="on-disk reference bytes differ from recorded reference_sha256"):
         main([str(full_run), "--data-root", str(data_root), "--figures-dir", str(tmp_path / "fig_stale")])
+
+
+def test_bc2_notes_profile_and_registration_commit(tmp_path):
+    write_run(tmp_path / "synthetic", ROWS[:3])
+    write_run(tmp_path / "real", ROWS[3:4])
+    figures = tmp_path / "figures"
+    assert main([str(tmp_path / "synthetic"), str(tmp_path / "real"),
+                 "--figures-dir", str(figures),
+                 "--registration-commit", "33efd46",
+                 "--notes-profile", "bc2"]) == 0
+    report = (figures / "B7_cer.md").read_text(encoding="utf-8")
+    assert "Registration commit: `33efd46` (`B7-300`)." in report
+    assert "Image types per run:" in report
+    assert "- `synthetic`: `synthetic_clean` (2), `synthetic_noisy` (1)" in report
+    assert "- `real`: `real` (1)" in report
+    assert "cận dưới" in report and "## Ví dụ lỗi tiêu biểu" in report

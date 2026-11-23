@@ -1,28 +1,24 @@
-# B7 trên 300 ảnh thật (#47)
+# B7 và H13 trên 300 ảnh thật (#47)
 
-Bộ gộp D3 đã được kiểm định cục bộ và hồ sơ bàn giao ở #46, #119 và
-PR #167. Phước cần xác nhận bộ tham chiếu trước lượt CER300. Kết quả B7/H13
-cho bộ này vẫn đang chờ. Giả thuyết cho lượt mới được ghi ở hai dòng
-`B7-300` và `H13` trong `reports/progress2/registry.csv`.
+Bộ gộp D3 đã được tải lên Google Drive nhóm và kiểm định tải ngược trong #46, #119 và PR #167 (`c5f3c8d`). Hai dòng đăng ký trước `B7-300` và `H13` trong `reports/progress2/registry.csv` được giữ nguyên lịch sử commit (`763f7fe`, `33efd46`), không squash hay ghi đè sau khi chạy.
+
+Lượt đánh giá CER300 (`20261123T134033_006383Z`) đã hoàn tất ngày 23/11/2026 sau commit đăng ký `33efd46`, tạo đủ đầu ra BC2 trong `reports/progress2/figures/` (`B7_cer.md`, `H13_confidence_cer.md`, `H13_confidence_cer.png`) và điền cột `phan_tich` trong `reports/progress2/registry.csv`.
 
 ## Khóa đầu vào trước khi chấm
 
-Tải đủ 300 ảnh gốc từ Drive vào `data/ocr_pairs/real/originals/`. Sau khi bộ gộp D3
-được duyệt ở #46, giữ nguyên thư mục `data/ocr_pairs/real_300_merged/` cùng
-`REFERENCE_PROVENANCE.json` và `TRANSCRIPTS_SHA256SUMS`. Xác minh checksum văn bản
-và lập inventory cho đúng cặp ảnh gốc và văn bản đã duyệt:
+Tải đủ 300 ảnh gốc từ Drive vào `data/ocr_pairs/real/originals/`, giải nén `real_300_merged_20261122.zip` vào `data/ocr_pairs/real_300_merged_20261122/`. Xác minh checksum văn bản và lập inventory cho đúng 300 cặp ảnh gốc và văn bản đã duyệt:
 
 ```bash
-(cd data/ocr_pairs/real_300_merged && sha256sum --check TRANSCRIPTS_SHA256SUMS)
+(cd data/ocr_pairs/real_300_merged_20261122 && sha256sum --check TRANSCRIPTS_SHA256SUMS)
 ```
 
 ```bash
 python -m src.ocr.reference_preflight data/ocr_pairs/real/originals \
-  data/ocr_pairs/real_300_merged/originals --expected 300 \
+  data/ocr_pairs/real_300_merged_20261122/originals --expected 300 \
   --out data/ocr_pairs/b7_real_300_input_inventory.json
 ```
 
-Lệnh dừng khi thiếu ảnh, trùng ID ảnh, thiếu tham chiếu, tham chiếu rỗng, có BOM hoặc chưa NFC. Lưu ý: `reference_preflight`, `reference_review` và `reference_merge` từ chối symlink ở thư mục/tệp đầu vào, nên cần truyền đường dẫn thư mục vật lý gốc (không dùng bản liên kết symlink). Đối chiếu SHA-256 của từng ảnh và văn bản trong inventory với mục `inventory` của `REFERENCE_PROVENANCE.json` và lưu cả hai trên Drive cùng đầu ra. Không tự coi nháp OCR đã sửa tự động là bản đã rà ảnh.
+Lệnh dừng khi thiếu ảnh, trùng ID ảnh, thiếu tham chiếu, tham chiếu rỗng, có BOM hoặc chưa NFC. Lưu ý: `reference_preflight`, `reference_review` và `reference_merge` từ chối symlink ở thư mục/tệp đầu vào, nên cần truyền đường dẫn thư mục vật lý gốc (không dùng bản liên kết symlink). Toàn bộ 300 cặp trong `b7_real_300_input_inventory.json` đối chiếu khớp 300/300 `image_sha256` và `reference_sha256` với `REFERENCE_PROVENANCE.json` (`5bd12db8...`). Không tự coi nháp OCR đã sửa tự động là bản đã rà ảnh.
 
 ## Kiểm và gộp 3 gói bàn giao theo quyết định D3 (#46, #118, #119)
 
@@ -32,7 +28,7 @@ Kiểm riêng từng gói bàn giao khi nhận:
 
 ```bash
 python -m src.ocr.reference_merge \
-  --verify-part Dat=data/ocr_pairs/handoffs/reviewed_dat.zip \
+  --verify-part Dat=data/ocr_pairs/handoffs/reviewed_dat_20261122.zip \
   --images data/ocr_pairs/real/originals \
   --candidates-zip data/ocr_pairs/review_candidates_20261115.zip \
   --report-out data/ocr_pairs/handoffs/verify_dat.json
@@ -44,51 +40,62 @@ Sau khi cả 3 gói đều hợp lệ, gộp cùng 30 bản gốc (`real_001`–
 python -m src.ocr.reference_merge --merge \
   --base-refs data/ocr_pairs/real_v1/originals \
   --images data/ocr_pairs/real/originals \
-  --part Dat=data/ocr_pairs/handoffs/reviewed_dat.zip \
-  --part Khang=data/ocr_pairs/handoffs/reviewed_khang.zip \
-  --part Phuc=data/ocr_pairs/handoffs/reviewed_phuc.zip \
+  --part Dat=data/ocr_pairs/handoffs/reviewed_dat_20261122.zip \
+  --part Khang=data/ocr_pairs/handoffs/reviewed_khang_20261121.zip \
+  --part Phuc=data/ocr_pairs/handoffs/reviewed_phuc_20261122.zip \
   --candidates-zip data/ocr_pairs/review_candidates_20261115.zip \
-  --out data/ocr_pairs/real_300_merged
+  --out data/ocr_pairs/real_300_merged_20261122
 ```
 
 Lệnh gộp kiểm tra cột CSV, khoảng ID từng người, dấu thời gian ISO-8601 có múi giờ, UTF-8 NFC không BOM và SHA-256 khớp cả văn bản lẫn ảnh gốc trước khi ghi `originals/`, `TRANSCRIPTS_SHA256SUMS` và `REFERENCE_PROVENANCE.json` (chỉ lưu hash và số đếm, không lưu nội dung văn bản).
 
-## Lượt đánh giá cuối
+## Lượt đánh giá cuối và tái lập
 
-1. Đủ 300 tham chiếu đã duyệt ở #46; giữ bản 30 ảnh và lượt B7 cũ.
-2. Kiểm tra hai dòng `B7-300` và `H13` đã được commit trước khi chạy. Cố định PP-OCRv5_mobile_det + VietOCR vgg_transformer; không chọn cấu hình bằng CER test.
-3. Chạy OCR trên đúng 300 ảnh với văn bản tham chiếu từ bộ gộp đã duyệt. Dùng lại lượt ảnh dựng `20261112T073342_094944Z`.
+1. Dùng đủ 300 tham chiếu đã duyệt từ `real_300_merged_20261122`; giữ nguyên lượt B7 30 ảnh và `reports/progress1/figures/B7_cer.md` của BC1.
+2. Giữ nguyên lịch sử đăng ký `B7-300` và `H13` (`763f7fe`, `33efd46`). Cố định `PP-OCRv5_mobile_det + VietOCR vgg_transformer`, CPU; không chọn cấu hình bằng CER test.
+3. Lượt ảnh dựng giữ nguyên `20261112T073342_094944Z`. Lượt 300 ảnh thật mới (`20261123T134033_006383Z`) chạy trên 300 ảnh gốc với văn bản chuẩn từ `real_300_merged_20261122/originals`:
 
    ```bash
    python -m src.ocr.run_ocr --dataset data/ocr_pairs/real/originals --image-type real \
-     --references data/ocr_pairs/real_300_merged/originals --output data/ocr_pairs/b7_runs
+     --references data/ocr_pairs/real_300_merged_20261122/originals \
+     --output data/ocr_pairs/b7_runs --torch-threads 6 --paddle-threads 6 --batch-size 8
    ```
-4. Tạo B7 với lượt ảnh thật mới (đặt `REAL_RUN_ID` bằng ID lượt ở bước 3), đối chiếu với `REFERENCE_PROVENANCE.json` và kiểm tra tái lập bằng `--data-root` ở đường dẫn khác:
+4. Tạo `reports/progress2/figures/B7_cer.md` từ hai lượt chạy, đối chiếu `REFERENCE_PROVENANCE.json` và trích commit đăng ký `33efd46` (có thể tải `b7_runs/` cùng dữ liệu về một thư mục khác và truyền `--data-root` để kiểm tra giống hệt từng byte):
 
    ```bash
    python -m src.ocr.cer_table data/ocr_pairs/b7_runs/20261112T073342_094944Z \
-     "data/ocr_pairs/b7_runs/${REAL_RUN_ID}" \
-     --reference-provenance data/ocr_pairs/real_300_merged/REFERENCE_PROVENANCE.json \
-     --figures-dir reports/progress2/figures
+     data/ocr_pairs/b7_runs/20261123T134033_006383Z \
+     --reference-provenance data/ocr_pairs/real_300_merged_20261122/REFERENCE_PROVENANCE.json \
+     --registration-commit 33efd46 --notes-profile bc2 \
+     --data-root data/ocr_pairs --figures-dir reports/progress2/figures
    ```
 
-5. Tạo H13 từ đúng hai lượt đã dùng cho B7:
+5. Tạo `reports/progress2/figures/H13_confidence_cer.md`, `H13_confidence_cer.png` và `h13_points.csv` (dùng cho B21/RQ3, lưu ngoài Git):
 
    ```bash
    python -m src.ocr.confidence_cer data/ocr_pairs/b7_runs/20261112T073342_094944Z \
-     "data/ocr_pairs/b7_runs/${REAL_RUN_ID}" \
-     --reference-provenance data/ocr_pairs/real_300_merged/REFERENCE_PROVENANCE.json \
-     --figures-dir reports/progress2/figures \
-     --points-out "data/ocr_pairs/b7_runs/${REAL_RUN_ID}/h13_points.csv"
+     data/ocr_pairs/b7_runs/20261123T134033_006383Z \
+     --reference-provenance data/ocr_pairs/real_300_merged_20261122/REFERENCE_PROVENANCE.json \
+     --registration-commit 33efd46 \
+     --data-root data/ocr_pairs --figures-dir reports/progress2/figures \
+     --points-out data/ocr_pairs/b7_runs/20261123T134033_006383Z/h13_points.csv
    ```
 
    H13 đối chiếu SHA-256 của ảnh và văn bản đã dùng để chấm từng ảnh thật với
    `REFERENCE_PROVENANCE.json`, xác minh các tệp hiện tại và kiểm tra số ký tự sau chuẩn hóa.
-   Nếu lượt ảnh thật thiếu cột SHA-256, chạy lại bước 3. H13 ghi `H13_confidence_cer.md`, `H13_confidence_cer.png` vào
-   `reports/progress2/figures/`. Độ tin cậy của ảnh là trung bình điểm các dòng; ảnh không có dòng nào có điểm
+   Độ tin cậy của ảnh là trung bình điểm các dòng; ảnh không có dòng nào có điểm
    được đếm riêng, không gán điểm. Spearman và KTC 95% lấy mẫu lại theo tin nguồn. H13 chỉ mô tả, không dùng để
    chọn ngưỡng rà soát của RQ3 (#129).
-6. Rà ví dụ lỗi đã che thông tin cá nhân, tải đầu ra và inventory lên Drive, tải ngược kiểm tra checksum.
-   Giữ `h13_points.csv` cùng lượt chạy riêng để dùng cho B21. Giữ nguyên B7 của BC1.
 
-PR này chuẩn bị kiểm tra tính đầy đủ và công cụ H13, chưa đóng #47. Việc gán nhãn phân loại của #51 không thay thế tham chiếu ký tự của #46.
+## Lưu trữ đầu ra và kiểm chứng Drive (23/11/2026)
+
+- **Thư mục Drive:** [`images_data/data/ocr_pairs/b7_runs/20261123T134033_006383Z/`](https://drive.google.com/drive/folders/129jV6TAvspSi7GaEO672MNGvHJgdckJw) (giữ nguyên hai lượt cũ `20261112T073342_094944Z` và `20261112T075136_991862Z`).
+- **Tệp đã tải lên & SHA-256 kiểm định:**
+  - [`ocr_outputs.csv`](https://drive.google.com/file/d/1mZ_oo8LZLDrbyn8kp3wJF6FfjvaOxqNe/view): `71a39701f17ae55315306d2d3519323eb48a667f2a7830ebd07d6d0519dd3b37`
+  - [`predictions.json`](https://drive.google.com/file/d/1ECDZ7CT46odUQ5YvPNmq7kKTHRnGd19V/view): `7d63ee24d9d1c23dde374cf4584638ae5a601d25ac69b748b829b078cfa69fef`
+  - [`run_status.json`](https://drive.google.com/file/d/16-NpxexjN-zNKOTgCSS24q0nP9zY78hK/view): `4e734741a78c3b17ea47a66a763d37d8ffc01c54c95ed4b964a2f99724d6f12f`
+  - [`h13_points.csv`](https://drive.google.com/file/d/11-B18lN96ukMkEL2vRn0gTM91Zr_8kw4/view): `b841862ffe4f179cfa0af3f42fc6c399ca95914e7be225321410af11b53ca790`
+  - [`b7_real_300_input_inventory.json`](https://drive.google.com/file/d/1FMn4WflwJxxb0LAqXi9SeavvATY4MNtz/view): `679d4fda20e95f9a2974253779997d86f77e1c3315e94c7e80758389dae20fb2`
+  - [`SHA256SUMS`](https://drive.google.com/file/d/1omCf3LrFfK3JGvIkjjC2x4tPCc7T3zQ4/view): `0f0de1102b0018d2ada70c0c404c1f755a9c96774daf322fdb0966ab0b68d2d9`
+
+Việc gán nhãn phân loại của #51 không thay thế tham chiếu ký tự của #46.

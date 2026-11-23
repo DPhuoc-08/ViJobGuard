@@ -185,5 +185,7 @@ def test_provenance_checks_real_run_inputs(tmp_path, case):
             main(args + ["--reference-provenance", str(provenance)])
         assert not figures.exists()
     else:
-        assert main(args + ["--reference-provenance", str(provenance)]) == 0
-        assert (figures / "H13_confidence_cer.md").is_file()
+        assert main(args + ["--reference-provenance", str(provenance),
+                            "--registration-commit", "33efd46"]) == 0
+        report = (figures / "H13_confidence_cer.md").read_text(encoding="utf-8")
+        assert "Registration commit: `33efd46` (`H13`)." in report

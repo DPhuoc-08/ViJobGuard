@@ -74,6 +74,41 @@ EXAMPLES = """| Loại lỗi | Ảnh | Văn bản chuẩn | OCR đọc | Số l�
 
 Ví dụ chỉ chép đoạn ngắn có lỗi; các dòng này không chứa tên người hay số điện thoại.
 """
+NOTES_BC2 = (
+    "- Kết quả chấm theo **CER sau chuẩn hóa nội dung (NFC + bỏ ký hiệu/marker + chuẩn hóa gạch và khoảng trắng)** "
+    "cố định cấu hình `PP-OCRv5_mobile_det + VietOCR vgg_transformer` (#41), không chỉnh pipeline hay ngưỡng "
+    "dựa trên kết quả test.\n"
+    "- Giả thuyết đăng ký trước (`B7-300`, commit `33efd46`) được xác nhận: CER trên `300` ảnh thật "
+    "(trung bình `32,36%`, trung vị `31,22%`, corpus `37,40%`, bỏ dấu `36,47%`) cao hơn rõ rệt so với ảnh dựng "
+    "sạch từ lượt `20261112T073342_094944Z` (trung bình `7,36%`, trung vị `6,77%`, corpus `7,48%`; hiệu `B7-b`: "
+    "`+29,92` điểm CER, KTC 95% bootstrap `[+27,42; +32,25]`, không chứa `0`) và ảnh dựng nhiễu (corpus `16,99%`; "
+    "hiệu `B7-a`: `+9,51` điểm `[+6,11; +13,24]`). Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, "
+    "không có giao diện xung quanh), nên CER trên ảnh dựng chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+    "- Phần lớn CER trên ảnh thật đến từ **thứ tự đọc nhiều cột**, không phải đọc sai chữ: nếu bỏ qua thứ tự "
+    "ký tự (`order-free char error`), sai số trên cả `300` ảnh thật chỉ còn **`4,57%`** (thấp hơn ảnh dựng sạch "
+    "`6,32%` và ảnh dựng nhiễu `15,79%`). Phân tách theo nguồn ảnh: `228` ảnh website tuyển dụng (thường có nhiều cột) "
+    "cho corpus CER `42,34%` (trung bình `39,66%`, trung vị `40,75%`) nhưng sai số không tính thứ tự chỉ là `4,03%` "
+    "và chiếm `117/118` ảnh thật có CER trên `40%`; ngược lại, `72` ảnh Facebook một cột chỉ có corpus CER `12,00%` "
+    "(trung bình `9,22%`, trung vị `5,95%`, không tính thứ tự `7,36%`). Khối `30` ảnh đầu (`real_001`–`real_030`) khớp "
+    "lượt BC1 (`24,81%` corpus CER), còn `270` ảnh sau (`real_031`–`real_300`) có `205/270` ảnh website nên kéo "
+    "corpus CER chung lên `37,40%`.\n"
+    "- Dòng ảnh dựng dùng lại lượt `20261112T073342_094944Z` (`141` trang sạch + `141` trang nhiễu từ `100` tin v2): "
+    "cả `20` trang nhiễu có CER trên `30%` đều nghiêng `2,5–3,0°` (corpus `35,87%`), còn dưới `2,5°` chỉ `7,67–9,16%`.\n"
+    "- Giới hạn tham chiếu và từ điển: `403` dấu `[?]` trên `174/300` tệp văn bản chuẩn (`1.209` trong `594.010` ký tự "
+    "đã chấm) vẫn bị chấm như ký tự thường theo quy tắc hiện hành. Lỗi dấu thanh chỉ đóng góp `0,93` điểm CER trên ảnh "
+    "thật (`37,40%` → `36,47%`). Hai ký tự ngoài từ điển VietOCR là `₫` (`9` vị trí trên `5` ảnh thật `real_028`, "
+    "`048`, `159`, `172`, `231`, hay bị đọc thành `đ` hoặc `g`) và gạch ngang `–` (`317` lần trong tham chiếu thật, "
+    "thường ra `?` trước chuẩn hóa), còn dấu phân cách `|` của `text_base` ảnh hưởng `1.800` vị trí trên ảnh dựng.\n"
+)
+EXAMPLES_BC2 = """| Loại lỗi | Ảnh | Văn bản chuẩn | OCR đọc | Số lần |
+|---|---|---|---|---:|
+| Mất dấu thanh (hỏi) | ảnh thật (`real_010`, `real_011`, `real_013`) | `TUYỂN DỤNG` | `TUYÊN DỤNG` | 4 trên ảnh thật |
+| Sai dấu thanh (hỏi thành huyền) | ảnh thật (`real_181`) | `Lương tối thiểu` | `Lương tối thiều` | 1 trên ảnh thật |
+| Đọc sai thành số | ảnh thật (`real_003`, banner khuyến mãi) | `Áp code #500EXTRA` | `Áp code 4500EXTRA` | 1 trên ảnh thật |
+| Ký tự ngoài từ điển (`₫`) | ảnh thật (`real_172` và 4 ảnh khác) | `20m-28m ₫/month` | `20m-28m đ/month` | 9 trên ảnh thật |
+
+Ví dụ chỉ chép đoạn ngắn có lỗi; các dòng này không chứa tên người hay số điện thoại.
+"""
 
 
 def cer_by_image_type(rows, references=None) -> pd.DataFrame:
@@ -398,7 +433,21 @@ def load_runs(runs, data_root=DATA_ROOT, *, verify_run=None) -> tuple[list, list
     return rows, sources, references, angles, groups
 
 
-def build_report(rows, sources, references=None, angles=None, notes=None, groups=None) -> str:
+def _describe_run_types(runs) -> list[str]:
+    """Liệt kê phân bố loại ảnh và số ảnh theo từng thư mục lượt chạy."""
+    lines = []
+    for run in map(Path, runs):
+        with (run / "ocr_outputs.csv").open(encoding="utf-8", newline="") as handle:
+            counts = Counter(row["image_type"] for row in csv.DictReader(handle) if row.get("reference_chars"))
+        if counts:
+            summary = ", ".join(f"`{k}` ({counts[k]})" for k in sorted(
+                counts, key=lambda kind: (ORDER.index(kind) if kind in ORDER else len(ORDER), kind)))
+            lines.append(f"- `{run.name}`: {summary}")
+    return lines
+
+
+def build_report(rows, sources, references=None, angles=None, notes=None, groups=None,
+                 registration_commit: str | None = None, run_type_lines: list[str] | None = None) -> str:
     table = cer_by_image_type(rows, references)
     if table.empty:
         raise ValueError("No image with a reference text in the given runs")
@@ -416,8 +465,15 @@ def build_report(rows, sources, references=None, angles=None, notes=None, groups
     if not by_angle.empty:
         parts += ["\n", md_table(by_angle)]
     parts += ["\nRuns:\n", "\n".join(sources), "\n"]
-    if notes:
+    if registration_commit:
+        parts += [f"\nRegistration commit: `{registration_commit}` (`B7-300`).\n"]
+    if run_type_lines:
+        parts += ["\nImage types per run:\n", "\n".join(run_type_lines), "\n"]
+    profile = "bc1" if notes is True else notes
+    if profile == "bc1":
         parts += ["\n## Ví dụ lỗi tiêu biểu\n\n", EXAMPLES, "\n## Nhận xét\n\n", NOTES]
+    elif profile == "bc2":
+        parts += ["\n## Ví dụ lỗi tiêu biểu\n\n", EXAMPLES_BC2, "\n## Nhận xét\n\n", NOTES_BC2]
     else:
         parts += ["\n## Nhận xét\n\n",
                   "- Ảnh dựng \"sạch\" hơn ảnh chụp thật, nên CER trên ảnh dựng chỉ là **cận dưới** "
@@ -431,6 +487,10 @@ def main(argv=None) -> int:
     parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
     parser.add_argument("--with-notes", action="store_true",
                         help="Add the written commentary and error examples of the 12/11/2026 B7 runs")
+    parser.add_argument("--notes-profile", choices=("bc1", "bc2"),
+                        help="Select written commentary profile ('bc1' for 30-image report, 'bc2' for 300-image report)")
+    parser.add_argument("--registration-commit",
+                        help="Optional git commit hash where pre-run hypothesis B7-300 was registered")
     parser.add_argument("--data-root", type=Path, default=DATA_ROOT,
                         help="Folder holding synthetic_test_v2/ and real/ (default: data/ocr_pairs of the repo)")
     parser.add_argument("--reference-provenance", type=Path,
@@ -444,7 +504,10 @@ def main(argv=None) -> int:
     rows, sources, references, angles, groups = load_runs(args.runs, args.data_root, verify_run=verify_run)
     if approved is not None:
         verify_approved_completeness(rows, approved)
-    text = build_report(rows, sources, references, angles, notes=args.with_notes, groups=groups)
+    profile = args.notes_profile or ("bc1" if args.with_notes else None)
+    run_type_lines = _describe_run_types(args.runs) if profile == "bc2" else None
+    text = build_report(rows, sources, references, angles, notes=profile, groups=groups,
+                        registration_commit=args.registration_commit, run_type_lines=run_type_lines)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")
     print(text)
