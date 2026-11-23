@@ -52,6 +52,11 @@ READER_LABELS = (*LABELS, UNSURE)
 PRED_MIN_FLAG_RATE = 0.05
 PRED_MIN_WS_SHARE = 0.50
 PRED_MIN_READER_DIFF = 0.30
+# Mốc tham chiếu (không phải mẫu đối chứng): độ đồng thuận người gán của ViReCAX (paper mục IAA, 250 mẫu) và
+# số tin mỗi nhãn của toàn bộ ViReCAX (train + dev + test của paper). Xem paper_summary.md mục 3.6, 3.7.
+VIRECAX_KAPPA = 0.60
+VIRECAX_KAPPA_PAIRS = (0.41, 0.77)        # κ giữa từng cặp người gán
+VIRECAX_LABEL_COUNTS = {"clean": 5188, "warning": 3950, "seeding": 2916}
 
 
 # ---------------------------------------------------------------- confident learning
@@ -308,6 +313,14 @@ render();
 """
 
 
+def implied_disagreement(kappa: float, counts: dict = VIRECAX_LABEL_COUNTS) -> float:
+    """Tỉ lệ bất đồng giữa hai người gán ứng với Cohen's κ, giả sử cả hai có phân bố nhãn như `counts`:
+    p_o = κ(1 − p_e) + p_e, p_e = Σ_k π_k², nên 1 − p_o = (1 − κ)(1 − p_e)."""
+    total = sum(counts.values())
+    p_e = sum((v / total) ** 2 for v in counts.values())
+    return (1 - kappa) * (1 - p_e)
+
+
 def score_review(sheet: pd.DataFrame, key: pd.DataFrame) -> dict:
     m = sheet.merge(key, on="stt", validate="one_to_one")
     lab = m["nhan_nguoi_doc"].astype(str).str.strip().str.lower()
@@ -318,8 +331,10 @@ def score_review(sheet: pd.DataFrame, key: pd.DataFrame) -> dict:
     diff = int(((lab != m["nhan_goc"]) & (lab != UNSURE)).sum())          # "không rõ" không tính là khác (thận trọng)
     unsure = int((lab == UNSURE).sum())
     agree_sugg = int((lab == m["nhan_goi_y"]).sum())
+    differs = (lab != m["nhan_goc"]) & (lab != UNSURE)
     return {"n": n, "diff": diff, "unsure": unsure, "agree_suggested": agree_sugg, "ci": wilson(diff, n),
-            "ci_sugg": wilson(agree_sugg, n)}
+            "ci_sugg": wilson(agree_sugg, n), "diff_to_suggested": int((differs & (lab == m["nhan_goi_y"])).sum()),
+            "reader_counts": {k: int((lab == k).sum()) for k in READER_LABELS}}
 
 
 # ---------------------------------------------------------------- báo cáo
@@ -366,7 +381,32 @@ def model_section(model_id: str, res: dict, group: np.ndarray, cluster: np.ndarr
     return "\n".join(lines), {"checks": checks, "rate": rate, "ws_share": ws_share, "diff": (diff, lo, hi)}
 
 
-def report(sections: list[str], checks: dict, jac: dict, review: dict | None) -> str:
+def reference_lines(review: dict, train_shares: dict) -> list[str]:
+    """Mốc tham chiếu từ κ của ViReCAX và các hạn chế của phần đọc tay."""
+    lo, _ = review["ci"]
+    ref = implied_disagreement(VIRECAX_KAPPA)
+    r_lo, r_hi = sorted(implied_disagreement(k) for k in VIRECAX_KAPPA_PAIRS)
+    seeding = review["reader_counts"]["seeding"] / review["n"]
+    return ["## Mốc tham chiếu (không phải mẫu đối chứng)", "",
+            f"- Người gán của ViReCAX đạt κ = {_f(VIRECAX_KAPPA, 2)} trên 250 mẫu; với phân bố nhãn của toàn bộ ViReCAX "
+            f"({', '.join(f'{k} {_n(v)}' for k, v in VIRECAX_LABEL_COUNTS.items())}), mức này ứng với khoảng "
+            f"**{_pct(ref)}** tin bị hai người gán bất đồng: 1 − p_o = (1 − κ)(1 − Σπ_k²). Với κ giữa từng cặp người gán "
+            f"({_f(VIRECAX_KAPPA_PAIRS[0], 2)}–{_f(VIRECAX_KAPPA_PAIRS[1], 2)}): {_pct(r_lo)}–{_pct(r_hi)}.",
+            f"- Cận dưới KTC của tỉ lệ khác nhãn trên tin bị gắn cờ ({_pct(lo)}) "
+            f"{'cao hơn' if lo > r_hi else 'không cao hơn'} cận trên của khoảng này ({_pct(r_hi)}).",
+            f"- Trong {review['diff']} tin người đọc khác nhãn gốc, {review['diff_to_suggested']} tin người đọc chọn đúng "
+            "nhãn mô hình gợi ý.", "",
+            "## Hạn chế", "",
+            "- Một người đọc; không có mẫu đối chứng gồm tin không bị gắn cờ, nên chưa so trực tiếp được với chọn ngẫu nhiên. "
+            "Mốc κ ở trên là của người gán khác, theo guideline của ViReCAX, chỉ để tham chiếu.",
+            f"- Người đọc gán SEEDING cho {_pct(seeding)} số tin, so với {_pct(train_shares['seeding'])} tin SEEDING trong train "
+            "(mẫu đọc lấy từ tin bị gắn cờ nên phân bố có thể khác train).",
+            "- Cờ có thể đến từ lỗi của mô hình chứ không phải nhãn sai; đối chiếu cặp tin đăng lại khác nhãn ở trên "
+            "không phụ thuộc người đọc.", ""]
+
+
+def report(sections: list[str], checks: dict, jac: dict, review: dict | None,
+           train_shares: dict | None = None) -> str:
     out = ["# B23. Độ tin cậy nhãn (confident learning trên xác suất OOF của train)", "",
            "Sinh bằng `python -m src.eval.label_quality`. Đăng ký trước: registry.csv dòng P2. Chỉ train và OOF; "
            "không đọc val/test. Chỉ gắn cờ, không xóa, không huấn luyện lại. Bảng chỉ có số đếm, không có nội dung tin.", ""]
@@ -383,6 +423,8 @@ def report(sections: list[str], checks: dict, jac: dict, review: dict | None) ->
                 f"[{_pct(slo)}; {_pct(shi)}].", ""]
     else:
         out += ["Chưa đọc. Chạy `python -m src.eval.label_quality score` sau khi điền `data/interim/p2_blind.csv`.", ""]
+    if review and train_shares:
+        out += reference_lines(review, train_shares)
     out += ["## Đối chiếu với dự đoán đã đăng ký", ""]
     for model_id, ch in checks.items():
         out += [f"- {model_id}: (1) ≥ {_pct(PRED_MIN_FLAG_RATE)} tin bị gắn cờ: {_verdict(ch['rate'])}. "
@@ -417,7 +459,8 @@ def run(models: list[str], preds_dir: Path = PREDS_DIR, pairs_path: Path = NEAR_
                       "self_confidence": res["self_conf"].round(6), "flag": res["flag"].astype(int)}).to_csv(out, index=False)
         print(f"{model_id}: {int(res['flag'].sum())} / {res['n']} flagged; wrote {out}")
     jac = {(a, b): jaccard(flags[a], flags[b]) for i, a in enumerate(models) for b in models[i + 1:]}
-    fig.write_text(report(sections, checks, jac, review), encoding="utf-8")
+    shares = train["label"].value_counts(normalize=True).to_dict()
+    fig.write_text(report(sections, checks, jac, review, shares), encoding="utf-8")
     print(f"wrote {fig}")
     return {"train": train, "results": results}
 

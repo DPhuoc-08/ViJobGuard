@@ -115,3 +115,20 @@ def test_score_review_counts_unsure_as_not_different():
     sheet.loc[0, "nhan_nguoi_doc"] = "spam"
     with pytest.raises(ValueError, match="nhan_nguoi_doc"):
         lq.score_review(sheet, key)
+
+
+def test_implied_disagreement_matches_kappa_definition():
+    counts = {"clean": 50, "warning": 30, "seeding": 20}
+    p_e = .5 ** 2 + .3 ** 2 + .2 ** 2
+    assert lq.implied_disagreement(0.6, counts) == pytest.approx(1 - (0.6 * (1 - p_e) + p_e))
+    assert lq.implied_disagreement(1.0, counts) == pytest.approx(0)
+    assert lq.implied_disagreement(0.6) == pytest.approx(0.2596, abs=1e-3)      # ViReCAX: khoảng 26%
+
+
+def test_reference_lines_compare_ci_with_kappa_range():
+    review = {"n": 50, "diff": 31, "ci": (0.482, 0.741), "diff_to_suggested": 24,
+              "reader_counts": {"clean": 13, "warning": 14, "seeding": 23, "khong_ro": 0}}
+    text = "\n".join(lq.reference_lines(review, {"seeding": 0.24}))
+    assert "cao hơn cận trên" in text and "46,0%" in text and "24 tin" in text
+    review["ci"] = (0.30, 0.6)
+    assert "không cao hơn" in "\n".join(lq.reference_lines(review, {"seeding": 0.24}))
