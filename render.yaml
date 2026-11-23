@@ -1,0 +1,16 @@
+# Render Blueprint cho app ViJobGuard (#115). Gói free: 512 MB RAM, ngủ sau 15 phút không có truy cập.
+# Trọng số KHÔNG nằm trong repo: app tải từ repo private trên Hugging Face lúc khởi động.
+# HF_TOKEN là token CHỈ ĐỌC repo model, nhập tay trên dashboard Render (sync: false), không commit.
+services:
+  - type: web
+    name: vijobguard
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: HF_MODEL_REPO
+        value: DPhuoc-08/vijobguard-models
+      - key: HF_TOKEN
+        sync: false

@@ -80,6 +80,24 @@ def normalize_p0(s: str) -> str:
     return NEWLINES_RE.sub("\n", s).strip()
 
 
+def preprocess_free_text(s: str) -> str:
+    """Văn bản tự do (người dùng dán vào app, hoặc đầu ra OCR) → văn bản P0 cho mô hình.
+
+    Không đi qua build_text(): đặt cả tin vào trường body và ghi "(trống)" cho 18 trường còn
+    lại làm mô hình B8 đoán gần hết là WARNING (Macro F1 OOF trên train 0,3126, 89% dự đoán
+    WARNING), vì "(trống)" là tín hiệu thiếu trường rất mạnh (plan-to-w10 v4, mục 5).
+    Mọi nơi đưa văn bản tự do vào mô hình (app, predict(), RQ3 cả hai nhánh OCR và bản chép)
+    phải dùng đúng hàm này.
+    """
+    return normalize_p0(clean_value(s))
+
+
+def format_texts(df: pd.DataFrame, input_format: str = "structured", **build_kwargs) -> pd.Series:
+    """Văn bản P0 của một dạng đầu vào ("structured", "page", "post"), dựng từ các trường đã làm
+    sạch nền trong file split. Với "structured" kết quả trùng cột `text` của file split."""
+    return build_texts(df, input_format=input_format, **build_kwargs).map(normalize_p0)
+
+
 def clean_fields(df: pd.DataFrame) -> pd.DataFrame:
     """Làm sạch nền mọi trường nội dung; tuổi "18.0" → "18"."""
     out = df.copy()

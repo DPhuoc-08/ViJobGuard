@@ -1,0 +1,118 @@
+# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v1, CHƯA ĐÓNG BĂNG.
+# v1 (T6 20/11): thêm tiêu chí của kế hoạch v4 (dạng đầu vào): ANA-02, MTH-08 mới; REQ-08, PRO-03, THE-06 mở rộng.
+# Quy trình (qa/README.md §3): nháp → chạy thử bằng Sonnet trên bản nháp BC2 để tìm chỗ mơ hồ → sửa câu chữ →
+# Phước duyệt → đóng băng: `shasum -a 256 qa/criteria/bc2.yaml > qa/criteria/SHA256SUMS`. Khi SHA256SUMS tồn tại,
+# hook ở IntroML/.claude chặn agent sửa thư mục này; muốn đổi phải ra phiên bản mới do Phước duyệt.
+#
+# Nguồn (mã dùng trong `source`):
+#   MLP  = IntroML/ml-project.pdf (Bước 4, Bước 5 trang 2; mốc Tuần 10 và tiêu chí trang 3; liêm chính trang 4)
+#   PROP = IntroML/proposal.pdf (mục 2 RQ1–RQ3, mục 4, mục 5)
+#   PLAN = IntroML/plan-to-w10.md (luật nhóm mục 4, giao thức đánh giá mục 5, quyết định D2 ở mục 9: BC2 không có kết quả test)
+#   BC1  = báo cáo tiến độ 1 đã nộp
+#
+# Tài liệu được chấm (khóa dùng trong `location` của verdict; đường dẫn tương đối với repo, ghi đè bằng --doc):
+documents:
+  REPORT: ../bao-cao-tien-do-2.pdf          # bản PDF xuất từ Prism; với lượt lỗi cài là qa-private/mutants/<run>/report.txt
+  BC1: ../bao-cao-tien-do-1.pdf             # bản BC1 đã nộp (Phước đặt file)
+  FACTS: reports/progress2/facts.yaml
+  RESULTS: reports/progress1/results.csv
+  REGISTRY: reports/progress2/registry.csv
+  MECH: ../qa-private/out/mech-latest.json  # output của mech_check chạy trên REPORT
+#
+# Quy ước cho người chấm:
+#   - Verdict PASS bắt buộc trích NGUYÊN VĂN (evidence) và location bắt đầu bằng một khóa ở trên, ví dụ "REPORT §5.2".
+#   - check_by: script = lấy từ MECH (trích dòng của MECH làm evidence); reviewer = người chấm đọc và trích;
+#     both = script tính, người chấm phán đoán; user = chỉ Phước xác nhận được → verdict UNVERIFIED kèm lý do.
+#   - "Mô hình" = một họ mô hình khác nhau về bản chất (TF-IDF+LR, TF-IDF+SVM, PhoBERT, PhoBERT+đặc trưng).
+#     Hai cấu hình tham số của cùng một họ không tính là hai mô hình.
+#   - Không có thông tin thì UNVERIFIED, không đoán PASS. Không phải tìm cho đủ số lỗi nào.
+
+meta: {doc: BC2, version: 1, drafted: 2026-11-20, status: draft, approved_by_user: null, frozen: null}
+
+criteria:
+# ------------------------------------------------------------ REQ: yêu cầu của thầy cho Tuần 10
+- {id: REQ-01, group: requirement, check_by: reviewer, requirement: "Thử nghiệm và so sánh ít nhất 3 mô hình",
+   pass_if: "Có một bảng so sánh chứa ≥ 3 họ mô hình, cùng tập dữ liệu (v2), cùng độ đo (Macro F1) và cùng chế độ (CV và val)", source: "MLP Bước 4"}
+- {id: REQ-02, group: requirement, check_by: reviewer, requirement: "Lý giải lựa chọn mô hình",
+   pass_if: "Mỗi họ mô hình có ít nhất một câu nêu vì sao chọn, gắn với đặc điểm bài toán hoặc dữ liệu (ví dụ PhoBERT vì tiếng Việt cần tách từ; LR vì là baseline mạnh của n-gram), có trích dẫn", source: "MLP Bước 4"}
+- {id: REQ-03, group: requirement, check_by: reviewer, requirement: "Trình bày quá trình huấn luyện và các thông số",
+   pass_if: "Mỗi mô hình có bảng hoặc đoạn liệt kê tham số cuối cùng (ví dụ n-gram, C, class_weight; lr, epoch, batch, max_len, seed), phần cứng và thời gian huấn luyện; transformer có đường loss train/val", source: "MLP Bước 4"}
+- {id: REQ-04, group: requirement, check_by: reviewer, requirement: "Độ đo phù hợp, định nghĩa đúng",
+   pass_if: "Macro F1 được định nghĩa là trung bình F1 của các lớp với trọng số bằng nhau (không theo số mẫu); có thêm P/R/F1 từng lớp và accuracy; có lý do chọn Macro F1 gắn với phân bố nhãn", source: "MLP Bước 5; PROP mục 5"}
+- {id: REQ-05, group: requirement, check_by: reviewer, requirement: "Ma trận nhầm lẫn",
+   pass_if: "Mọi mô hình trong bảng so sánh chính đều có ma trận nhầm lẫn (gộp một hình được), và văn bản nhận xét ít nhất một cặp lớn nhầm nhiều nhất bằng số", source: "MLP Bước 5"}
+- {id: REQ-06, group: requirement, check_by: reviewer, requirement: "Tinh chỉnh tham số",
+   pass_if: "Nêu không gian tham số đã thử của từng họ, cách chọn (5-fold CV theo cột fold) và cấu hình được chọn kèm điểm CV", source: "MLP Bước 5"}
+- {id: REQ-07, group: requirement, check_by: reviewer, requirement: "Phân tích kết quả, không chỉ liệt kê số",
+   pass_if: "Có mục phân tích lỗi với số đếm theo loại lỗi và 3–5 ví dụ đã che thông tin, và ít nhất một giải thích nguyên nhân được kiểm bằng số liệu", source: "MLP Bước 5, tiêu chí 'phân tích kết quả sâu sắc'"}
+- {id: REQ-08, group: requirement, check_by: reviewer, requirement: "Đã chọn được mô hình tốt nhất",
+   pass_if: "Nêu rõ một mô hình được chọn, luật chọn (val Macro F1; KTC hiệu số chứa 0 thì chọn theo ràng buộc triển khai) và áp dụng luật đó đúng với số trong bảng; nêu mô hình được chọn chạy được trên văn bản tự do (nếu là mô hình kết hợp thì nêu bản dùng cho app là biến thể bỏ cờ thiếu trường và ghi cả hai số)", source: "MLP mốc Tuần 10; PLAN mục 5 (luật G2, v4)"}
+# ------------------------------------------------------------ PRO: cam kết trong proposal
+- {id: PRO-01, group: proposal, check_by: reviewer, requirement: "RQ1 có câu trả lời",
+   pass_if: "Có hiệu số Macro F1 PhoBERT − TF-IDF+LR kèm KTC 95% paired bootstrap và câu kết luận đúng với KTC", source: "PROP mục 2 (1)"}
+- {id: PRO-02, group: proposal, check_by: reviewer, requirement: "RQ2 có câu trả lời và ablation",
+   pass_if: "Có hiệu số PhoBERT+đặc trưng − PhoBERT kèm KTC, và bảng ablation bỏ lần lượt từng nhóm đặc trưng (trên CV)", source: "PROP mục 2 (2), mục 5"}
+- {id: PRO-03, group: proposal, check_by: reviewer, requirement: "RQ3 đủ hai vế",
+   pass_if: "Có (a) ảnh hưởng của OCR lên dự đoán (tỉ lệ đổi dự đoán giữa văn bản OCR và bản chép) và (b) phân tích độ tin cậy OCR có giúp nhận ra ca cần rà soát thủ công không, với ngưỡng chọn trên dữ liệu không thuộc test; nếu dùng ảnh dựng thì ghi rõ ảnh dựng vẽ từ dạng có cấu trúc nên chỉ đo nhiễu OCR, không đo việc mất cấu trúc", source: "PROP mục 2 (3), mục 5; PLAN mục 9 (D11)"}
+- {id: PRO-04, group: proposal, check_by: reviewer, requirement: "CER theo loại ảnh",
+   pass_if: "Có CER của ảnh dựng sạch, ảnh dựng nhiễu và ảnh thật (300 ảnh) kèm số ảnh mỗi loại, và ghi rõ CER ảnh dựng chỉ là cận dưới", source: "PROP mục 5"}
+- {id: PRO-05, group: proposal, check_by: reviewer, requirement: "Phân tích tin cần cảnh báo bị đoán là ít bất thường",
+   pass_if: "Có số lượng và tỉ lệ tin WARNING/SEEDING bị đoán thành CLEAN của mô hình được chọn, kèm nhận xét nguyên nhân", source: "PROP mục 5"}
+- {id: PRO-06, group: proposal, check_by: reviewer, requirement: "Dự đoán chưa đủ chắc chắn theo ngưỡng validation kích hoạt rà soát thủ công",
+   pass_if: "Có đường rủi ro–độ phủ (hoặc bảng tương đương); ngưỡng độ chắc của mô hình được chọn trên OOF của CV theo một tiêu chí nêu rõ (không chọn trên val hay test); báo cáo trên val tỉ lệ tin bị chuyển rà soát và Macro F1 trên phần được giữ lại", source: "PROP mục 5; PLAN mục 3 (P1)"}
+- {id: PRO-07, group: proposal, check_by: reviewer, requirement: "Hiệu chuẩn xác suất",
+   pass_if: "Mọi mô hình trong bảng so sánh chính có ECE (nêu số bin) và biểu đồ độ tin cậy; nếu dùng temperature scaling thì nhiệt độ được fit trên OOF, không trên val", source: "PROP mục 5 ('nếu đủ thời gian'); PLAN mục 3 (P1)"}
+- {id: ANA-01, group: analysis, check_by: reviewer, requirement: "Độ tin cậy nhãn",
+   pass_if: "Có số tin bị gắn cờ nhãn đáng ngờ theo cặp nhãn, phương pháp gắn cờ có trích dẫn (confident learning), tỉ lệ xác nhận nhãn sai khi đọc tay một mẫu có cỡ nêu rõ; nêu rõ tin bị gắn cờ không bị xóa và không dùng để huấn luyện lại", source: "MLP tiêu chí 'phân tích kết quả sâu sắc'; PLAN mục 3 (P2)"}
+- {id: ANA-02, group: analysis, check_by: reviewer, requirement: "Độ bền theo dạng đầu vào (B24)",
+   pass_if: "Định nghĩa ba dạng đầu vào (có cấu trúc, trang tuyển dụng, bài đăng); có bảng Macro F1 trên OOF của mọi mô hình trong bảng so sánh chính ở ba dạng (mô hình kết hợp ở dạng phụ là biến thể bỏ cờ thiếu trường), kèm hiệu số so với dạng có cấu trúc và độ bất định của hiệu số; có hiệu chuẩn hoặc tỉ lệ chuyển rà soát của ngưỡng P1 trên dạng phụ; ghi rõ dạng phụ là mô phỏng để kiểm tra độ bền, không phải hiệu năng thực tế; không có số của dạng phụ trên val", source: "PROP mục 1, 2; PLAN mục 3 (P1, v4), mục 5"}
+# ------------------------------------------------------------ MTH: tính đúng đắn của phương pháp
+- {id: MTH-01, group: method, check_by: reviewer, requirement: "Không dùng test để chọn; BC2 chưa có kết quả test",
+   pass_if: "Không có câu nào cho thấy tham số, ngưỡng, epoch, đặc trưng hay mô hình được chọn bằng tập test; không có số Macro F1 trên test (test mở khóa sau BC2 theo D2)", source: "PLAN mục 5, mục 9 (D2); PROP mục 5"}
+- {id: MTH-02, group: method, check_by: reviewer, requirement: "CV đúng cách",
+   pass_if: "Ghi rõ 5-fold theo cột fold có sẵn (gom theo cluster_id) và mọi thống kê học từ dữ liệu (TF-IDF, trung vị lương, từ khóa, scaler) được học lại trong từng fold", source: "PLAN mục 5"}
+- {id: MTH-03, group: method, check_by: both, requirement: "Val chạy một lần cho mỗi cấu hình đã chọn",
+   pass_if: "MECH M2-protocol là PASS và báo cáo không có hai số val khác nhau cho cùng một cấu hình", source: "PLAN mục 5"}
+- {id: MTH-04, group: method, check_by: reviewer, requirement: "Câu chữ đúng với khoảng tin cậy",
+   pass_if: "Mọi câu 'tốt hơn/vượt/cải thiện/kém hơn' giữa hai mô hình đi kèm KTC không chứa 0; KTC chứa 0 thì câu là 'chưa có bằng chứng khác biệt'. Xét mọi dòng [claim] trong MECH M4-wording", source: "PLAN mục 5"}
+- {id: MTH-05, group: method, check_by: reviewer, requirement: "Transformer chạy nhiều seed",
+   pass_if: "PhoBERT và PhoBERT+đặc trưng báo cáo ≥ 3 seed dưới dạng trung bình ± độ lệch chuẩn, và nêu cách tính KTC khi có nhiều seed", source: "PLAN mục 5"}
+- {id: MTH-06, group: method, check_by: reviewer, requirement: "AI không làm đáp án; có ghi chỗ dùng AI",
+   pass_if: "Nhãn chuẩn, bản chép chuẩn và số đo của bộ trích đặc trưng đều do người làm; có đoạn nêu chỗ đã dùng công cụ AI. Không có câu nào cho thấy AI gán nhãn chuẩn", source: "PLAN mục 4.5"}
+- {id: MTH-07, group: method, check_by: script, requirement: "Giả thuyết đăng ký trước khi chạy",
+   pass_if: "MECH M2-registry là PASS", source: "PLAN mục 4.3"}
+- {id: MTH-08, group: method, check_by: reviewer, requirement: "Văn bản tự do đi qua cùng pipeline, không thêm tên trường",
+   pass_if: "Báo cáo mô tả cách văn bản tự do (văn bản OCR, bản chép ảnh thật, văn bản người dùng nhập) được đưa vào mô hình: cùng chuẩn hóa P0, không ghép tên trường hay '(trống)' cho các trường không có; không có chỗ nào cho thấy văn bản tự do bị ghép vào một trường rồi điền '(trống)' cho các trường còn lại", source: "PROP mục 5 ('văn bản trích xuất đi qua cùng pipeline phân loại'); PLAN mục 5 (v4)"}
+# ------------------------------------------------------------ THE: cơ sở lý thuyết (30% 'chiều sâu lý thuyết')
+- {id: THE-01, group: theory, check_by: reviewer, requirement: "TF-IDF và hồi quy logistic / SVM",
+   pass_if: "Có công thức TF-IDF, hàm mục tiêu hoặc quyết định của LR (softmax/one-vs-rest) và của SVM tuyến tính, ý nghĩa của C và class_weight; có trích dẫn", source: "MLP tiêu chí 1"}
+- {id: THE-02, group: theory, check_by: reviewer, requirement: "Transformer, PhoBERT, fine-tune",
+   pass_if: "Giải thích self-attention ở mức khái niệm, vì sao PhoBERT cần tách từ (VnCoreNLP), giới hạn 256 token và cách xử lý, cách fine-tune cho phân loại (token đầu + lớp phân loại); có trích dẫn", source: "MLP tiêu chí 1"}
+- {id: THE-03, group: theory, check_by: reviewer, requirement: "Ghép đặc trưng với transformer",
+   pass_if: "Mô tả cách ghép vector đặc trưng với biểu diễn của PhoBERT (sơ đồ hoặc công thức), cách chuẩn hóa đặc trưng và vì sao học trên fold train; có trích dẫn nguồn của phương pháp", source: "MLP tiêu chí 1; PROP mục 5"}
+- {id: THE-04, group: theory, check_by: reviewer, requirement: "OCR và CER",
+   pass_if: "Mô tả hai bước phát hiện vùng chữ và nhận dạng chữ của pipeline đã dùng, công thức CER (khoảng cách chỉnh sửa / số ký tự tham chiếu); có trích dẫn", source: "MLP tiêu chí 1"}
+- {id: THE-06, group: theory, check_by: reviewer, requirement: "Hiệu chuẩn, dự đoán có lựa chọn, confident learning",
+   pass_if: "Có định nghĩa ECE (công thức theo bin), temperature scaling (chia logit cho T), đường rủi ro–độ phủ, và ý tưởng confident learning (ngưỡng theo lớp trên xác suất OOF), và khái niệm dịch chuyển phân bố đầu vào (dataset shift) cùng ảnh hưởng của nó tới độ chắc của mô hình; có trích dẫn", source: "MLP tiêu chí 1; PLAN mục 3 (P1, P2, v4)"}
+- {id: THE-05, group: theory, check_by: reviewer, requirement: "Khoảng tin cậy bootstrap",
+   pass_if: "Giải thích bootstrap 1.000 lần và paired bootstrap cho hiệu số, và cách đọc KTC chứa 0", source: "MLP tiêu chí 1; PLAN mục 5"}
+# ------------------------------------------------------------ CON: nhất quán
+- {id: CON-01, group: consistency, check_by: script, requirement: "Mọi số có nguồn",
+   pass_if: "MECH M3-numbers là PASS (mọi số khớp FACTS hoặc danh sách cho phép) và M3-facts-fresh là PASS", source: "PLAN mục 4.7"}
+- {id: CON-02, group: consistency, check_by: reviewer, requirement: "Nhất quán với BC1",
+   pass_if: "Số tin train/val/test (8.437/1.000/1.988), định nghĩa ba nhãn, phiên bản dữ liệu v2 và kết quả baseline B8 (val 0,6548) trùng với BC1; khác thì có câu giải thích thay đổi", source: "BC1; PLAN mục 4.7"}
+- {id: CON-03, group: consistency, check_by: both, requirement: "Hình, bảng, tham chiếu sạch",
+   pass_if: "MECH M4-wording không có mục [internal-code], [plan-jargon], [broken-ref]; mọi hình và bảng được nhắc trong văn bản bằng số", source: "PLAN mục 4.7"}
+- {id: CON-04, group: consistency, check_by: reviewer, requirement: "Không mâu thuẫn trong nội bộ báo cáo",
+   pass_if: "Cùng một đại lượng có cùng giá trị ở mọi chỗ (bảng, văn, kết luận); kết luận cuối không nói điều mà các mục kết quả không chứng minh", source: "PLAN mục 4.7"}
+# ------------------------------------------------------------ ETH, ACA, GEN
+- {id: ETH-01, group: ethics, check_by: both, requirement: "Che thông tin cá nhân",
+   pass_if: "MECH M5-privacy là PASS và mọi ví dụ tin tuyển dụng là đoạn trích ngắn đã che SĐT, tên người, địa chỉ; không có tin ViReCAX đầy đủ", source: "PLAN; User Agreement ViReCAX"}
+- {id: ETH-02, group: ethics, check_by: reviewer, requirement: "Nhãn không phải kết luận pháp lý",
+   pass_if: "Có câu nêu CLEAN/WARNING/SEEDING là mức độ bất thường theo ViReCAX, không khẳng định một tin là lừa đảo", source: "PROP mục 2, 6.2"}
+- {id: ACA-01, group: integrity, check_by: reviewer, requirement: "Trích dẫn phương pháp và công cụ",
+   pass_if: "Có trích dẫn cho ViReCAX, PhoBERT, VnCoreNLP, scikit-learn, PaddleOCR, VietOCR, bootstrap, và cho mọi đoạn code hoặc phương pháp mượn được nêu trong báo cáo", source: "MLP Quy định chung"}
+- {id: GEN-01, group: general, check_by: both, requirement: "Thông tin chung đúng",
+   pass_if: "Trang bìa có mã môn CSC14005, tên đề tài, GVHD TS. Bùi Tiến Lên, đủ 5 thành viên kèm MSSV; MECH không có [wrong-course-code]", source: "PROP trang bìa"}
+- {id: GEN-02, group: general, check_by: both, requirement: "Định dạng số kiểu Việt Nam",
+   pass_if: "Dấu phẩy thập phân, dấu chấm hàng nghìn; MECH M4-wording không có [english-decimal]", source: "PLAN; quy ước BC1"}
