@@ -1,7 +1,8 @@
 """Đặc trưng rủi ro v1 (#35, #37): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v1 (#34, #37).
 
-Đầu vào là văn bản đã ghép, cột `text_base` (quyết định 1 của spec): lúc huấn luyện đọc từ train.csv, lúc chạy app
-thì tin của người dùng đi qua clean.py → build_text() → hàm ở đây. Không học gì từ dữ liệu hay từ nhãn, nên không có
+Đầu vào là văn bản đã ghép, cột `text_base` (quyết định 1 của spec): lúc huấn luyện đọc từ train.csv. Văn bản tự do
+(app, OCR) KHÔNG đi qua build_text() (xem src/data/text.py, plan-to-w10 v4 mục 5): không có tên trường nên các cột
+`missing_*` không có nghĩa, chỉ dùng được các cột số đếm. Không học gì từ dữ liệu hay từ nhãn, nên không có
 bước fit và dùng được nguyên trong mọi fold CV.
 
 Đầu ra của `extract_risk` (một dòng mỗi tin, giữ index):

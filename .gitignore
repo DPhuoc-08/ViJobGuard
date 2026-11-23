@@ -7,9 +7,12 @@
 *.pkl
 *.zip
 !reports/progress1/results.csv
+!reports/progress2/registry.csv
 
-# Mô hình, cache
+# Mô hình, cache (trọng số chỉ ở repo private trên Hugging Face Hub)
 checkpoints/
+/models/
+*.joblib
 *.pt
 *.bin
 *.safetensors
@@ -27,3 +30,10 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# File dự đoán của các mô hình (#112): chỉ id và xác suất, không có văn bản
+!preds/**/*.csv
+
+# File dự đoán của MỘT fold (preds/<id>_f<k>/, do train_phobert.py ghi): trung gian, không commit;
+# chỉ preds/<id>/ đã gộp đủ 5 fold (phobert_cv) mới đúng định dạng #112 và được commit
+preds/*_f[0-4]/

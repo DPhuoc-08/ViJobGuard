@@ -1,0 +1,56 @@
+# CI (#113, E2): chạy trên mọi PR vào main: pytest rồi các kiểm cơ học của qa/ (giao thức, registry, riêng tư).
+# Dữ liệu ViReCAX không có trên CI (data/ không lên repo), nên các test cần data/ tự bỏ qua như khi chạy trên máy khác.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    # Mặc định chỉ có opened/synchronize/reopened. PR xếp chồng đổi base sang main phát sự kiện "edited",
+    # nên phải thêm vào, nếu không check bắt buộc "test" đứng ở "Expected" cho đến khi có commit mới.
+    # Sửa tiêu đề/mô tả cũng chạy lại (không lọc, để một lần bỏ qua không bị tính là xanh); concurrency hủy lần cũ.
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # M2-registry dùng git blame để so thời điểm commit của registry.csv và results.csv
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # khớp README.md và docs/ocr_render.md
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-app.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # torch bản CPU (nhỏ hơn nhiều bản CUDA mặc định); requirements.txt sau đó coi torch là đã đủ
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          # App (#115): cài sau để các phiên bản cố định của app (scikit-learn trùng bản xuất mô hình) được giữ;
+          # thiếu thì tests/test_app.py tự bỏ qua và CI không kiểm được app
+          pip install -r requirements-app.txt
+
+      - name: pytest
+        run: python -m pytest -q
+
+      - name: Mechanical checks (protocol, registry, privacy)
+        run: python -m qa.scripts.mech_check --only protocol,registry,privacy --out "$RUNNER_TEMP/mech.json"

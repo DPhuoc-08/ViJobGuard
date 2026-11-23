@@ -13,7 +13,7 @@ Các biến lệch phải và có ngoại lệ, nên nhóm dùng tương quan h�
 \caption{Hệ số tương quan Spearman giữa 7 biến số của train, theo từng cặp (H10).}
 \label{fig:h10-corr}
 \end{figure}
-Chỉ lương thấp và lương cao tương quan rõ ($\rho = 0{,}60$ trên 6.364 cặp); các cặp còn lại đều có $|\rho|$ dưới 0,36, trong đó cặp lớn nhất là \texttt{vacancy} với số từ của \texttt{body} (0,35). Vì vậy các biến số gần như độc lập, và khi đưa vào mô hình tuyến tính, nhóm không cần bỏ biến nào vì tương quan.
+Chỉ lương thấp và lương cao tương quan rõ ($\rho = 0{,}60$ trên 6.364 cặp); các cặp còn lại đều có $|\rho|$ dưới 0,36, trong đó cặp dương lớn nhất là \texttt{vacancy} với số từ của \texttt{body} (0,35) và cặp âm lớn nhất là \texttt{min\_age} với \texttt{vacancy} ($-0{,}29$). Vì vậy các biến số chỉ tương quan yếu với nhau, và khi đưa vào mô hình tuyến tính, nhóm không cần bỏ biến nào vì tương quan.
 
 \subsubsection{Multicollinearity}
 Hệ số phóng đại phương sai (VIF) đo mức một biến giải thích được bởi các biến còn lại; ngưỡng cảnh báo VIF $> 5$. VIF tính trên 2.564 tin (30,4\% train) có đủ cả 7 giá trị, hai cách: trên giá trị gốc và trên hạng.
@@ -58,6 +58,6 @@ Hạng & Thuộc tính & Loại & Độ mạnh & Một tin mỗi cụm \\
 10 & \texttt{experience} & phân loại & 0,208 & 0,212 \\
 \bottomrule\end{tabular}
 \end{table}
-Năm hạng đầu đều là cờ thiếu trường (độ mạnh 0,27--0,35), còn các thuộc tính nội dung yếu hơn: kinh nghiệm 0,21, nhóm ngành mạnh nhất là ``Lái xe, phụ xe'' chỉ 0,14; mọi độ mạnh đều dưới 0,35, tức quan hệ yếu đến vừa. Vì WARNING được định nghĩa là tin thiếu thông tin, mô hình có thể học ``đường tắt'' này thay vì học nội dung: hồi quy logistic chỉ dùng 19 cờ thiếu đã đạt Macro F1 0,478 so với 0,201 của cách đoán lớp đa số (CV 5-fold, H2).
+Năm hạng đầu đều là cờ thiếu trường (độ mạnh 0,27--0,35), còn các thuộc tính nội dung yếu hơn: kinh nghiệm 0,21, nhóm ngành mạnh nhất là ``Lái xe, phụ xe'' chỉ 0,14; trên toàn train mọi độ mạnh đều dưới 0,35 (chỉ cột ``một tin mỗi cụm'' có một giá trị 0,355), tức quan hệ yếu đến vừa. Vì WARNING được định nghĩa là tin thiếu thông tin, mô hình có thể học ``đường tắt'' này thay vì học nội dung: hồi quy logistic chỉ dùng 19 cờ thiếu đã đạt Macro F1 0,478 so với 0,201 của cách đoán lớp đa số (CV 5-fold, H2).
 
 Hai lưu ý khi đọc bảng. Số trường trống (hạng 6) là tổng của 19 cờ thiếu nên không độc lập với các cờ ở trên. Khi mỗi cụm tin gần trùng chỉ giữ một tin, các độ mạnh thay đổi không quá 0,05 và các cờ thiếu lương, công ty, tuổi vẫn đứng đầu, nên thứ hạng không do tin đăng lại.

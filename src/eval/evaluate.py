@@ -186,7 +186,7 @@ def _is_blank(value) -> bool:
 
 
 def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta_vs_p0: bool = False,
-                  **fields) -> dict:
+                  allow_test: bool = False, **fields) -> dict:
     """Ghi một dòng vào reports/progress1/results.csv (mỗi lần chạy một dòng).
 
     report (từ evaluate(), alpha phải là 0,05) điền macro_f1, ktc95, f1_*. Các cột còn lại truyền
@@ -200,6 +200,7 @@ def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta
     Nếu report có delta: delta và KTC của nó luôn được ghi thêm vào ghi_chu; cột delta_f1_p0 chỉ
     được điền khi delta_vs_p0=True (hệ gốc truyền vào evaluate() đúng là P0).
 
+    allow_test chỉ dành cho src/eval/lock.py: che_do="test" bị từ chối nếu không có nó.
     Báo ValueError (và không ghi gì) nếu: tên cột lạ, thiếu cột bắt buộc (None, NaN, chuỗi rỗng đều
     tính là thiếu), che_do khác cv/val, alpha khác 0,05. Trả về dòng đã ghi.
     """
@@ -228,11 +229,13 @@ def append_result(report: dict | None = None, *, path: Path = RESULTS_CSV, delta
     unknown = set(row) - set(header)
     if unknown:
         raise ValueError(f"unknown columns {sorted(unknown)}; expected {header}")
-    required = REQUIRED_COLS + (REQUIRED_VAL_COLS if row.get("che_do") == "val" else ())
+    required = REQUIRED_COLS + (REQUIRED_VAL_COLS if row.get("che_do") in ("val", "test") else ())
     missing = [c for c in required if _is_blank(row.get(c))]
     if missing:
         raise ValueError(f"missing required columns {missing}")
-    if row["che_do"] not in MODES:
+    if row["che_do"] == "test" and allow_test:
+        pass                                    # chỉ src/eval/lock.py được ghi dòng test (#114)
+    elif row["che_do"] not in MODES:
         raise ValueError(f"che_do must be one of {MODES}, got {row['che_do']!r} (test is not used for evaluation)")
 
     needs_newline = not path.read_bytes().endswith(b"\n")

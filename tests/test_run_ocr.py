@@ -69,3 +69,48 @@ def test_output_row_adds_cer_columns_when_a_reference_exists():
                      detection_s=0, shared_crop_s=0, recognition_s=0, reference="Không thu phí\n")
     assert row["edits"] == 2 and row["edits_no_diacritics"] == 0
     assert row["cer"] == pytest.approx(2/13) and row["cer_no_diacritics"] == 0
+
+
+def test_batch_cli_uses_shared_engine_and_preserves_artifacts(monkeypatch, tmp_path):
+    import sys
+    from PIL import Image
+    import src.ocr.run_ocr as cli
+    from src.ocr.engine import OCREngine
+    from tests.test_ocr_pipeline import Detector, Recognizer
+
+    dataset = tmp_path / "images"
+    dataset.mkdir()
+    Image.new("RGB", (100, 60), (190, 40, 10)).save(dataset / "synthetic.png")
+    class PaddleRecognizer:
+        def __init__(self):
+            self.crops = []
+        def predict(self, paths, batch_size):
+            assert batch_size == 2
+            for path in paths:
+                self.crops.append(np.array(Image.open(path)))
+                yield {"res": {"rec_text": "SYNTHETIC", "rec_score": 0.9}}
+    detector, viet, paddle = Detector(), Recognizer(), PaddleRecognizer()
+    engine = OCREngine(detector, viet, {"paddle:latin_PP-OCRv3_mobile_rec": paddle}, batch_size=2)
+    monkeypatch.setattr(cli, "load_engine", lambda settings: engine)
+    monkeypatch.setattr(cli, "missing_assets", lambda *a: [])
+    monkeypatch.setattr(cli.importlib.util, "find_spec", lambda name: True)
+    monkeypatch.setattr(sys, "argv", ["run_ocr", "--dataset", str(dataset), "--output", str(tmp_path / "runs"),
+        "--rec-model", "latin_PP-OCRv3_mobile_rec", "--batch-size", "2"])
+    assert cli.main() == 0
+    output, = (tmp_path / "runs").iterdir()
+    status = json.loads((output / "run_status.json").read_text())
+    assert status["status"] == "completed" and status["completed_images"] == 1
+    assert detector.inputs == [str(dataset / "synthetic.png")]
+    records = json.loads((output / "predictions.json").read_text())
+    assert [r["pipeline"] for r in records] == ["paddle:latin_PP-OCRv3_mobile_rec", "vietocr:vgg_transformer"]
+    assert [line["reading_order"] for line in records[1]["lines"]] == [0, 1, 2]
+    assert [line["confidence"] for line in records[1]["lines"]] == [0.8, None, 0.6]
+    for a, b in zip(paddle.crops, sum(viet.batches, []), strict=True):
+        np.testing.assert_array_equal(a, b)
+    assert len(list((output / "lines/synthetic").glob("*.png"))) == 3
+    with (output / "ocr_outputs.csv").open() as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 2 and all("cer" not in r for r in rows)
+    assert rows[1]["text"] == "Line 0\nLine 1\nLine 2"
+    assert all(float(r["runtime_s"]) == pytest.approx(
+        float(r["detection_s"]) + float(r["shared_crop_s"]) + float(r["recognition_s"])) for r in rows)
