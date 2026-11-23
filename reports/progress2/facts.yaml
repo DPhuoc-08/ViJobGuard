@@ -9069,6 +9069,759 @@
 - key: B5_ngrams#t3/r9:9/z
   value: '7.1'
   source: reports/progress1/figures/B5_ngrams.md table 3 row 9
+- key: B6_extractor_accuracy#t1/r1:feerequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r2:docrequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Gán 1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/TP
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/risk.py bắt
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r3:docoriginal/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/TP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Gán 1
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/1
+  value: '12'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/1
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/TP
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/risk.py bắt
+  value: '12'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r5:urgency/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Gán 1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/risk.py bắt
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r6:promise/FN
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Gán 1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/risk.py bắt
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t2/r10:offplatformcontact/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 10
+- key: B6_extractor_accuracy#t2/r10:offplatformcontact/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 10
+- key: B6_extractor_accuracy#t2/r11:urgency/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 11
+- key: B6_extractor_accuracy#t2/r11:urgency/Số tin có cụm
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 11
+- key: B6_extractor_accuracy#t2/r12:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 12
+- key: B6_extractor_accuracy#t2/r12:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 12
+- key: B6_extractor_accuracy#t2/r13:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 13
+- key: B6_extractor_accuracy#t2/r13:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 13
+- key: B6_extractor_accuracy#t2/r14:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 14
+- key: B6_extractor_accuracy#t2/r14:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 14
+- key: B6_extractor_accuracy#t2/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 1
+- key: B6_extractor_accuracy#t2/r1:feerequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 1
+- key: B6_extractor_accuracy#t2/r2:docrequest/Gán 1
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 2
+- key: B6_extractor_accuracy#t2/r2:docrequest/Số tin có cụm
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 2
+- key: B6_extractor_accuracy#t2/r3:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 3
+- key: B6_extractor_accuracy#t2/r3:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 3
+- key: B6_extractor_accuracy#t2/r4:docrequest/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 4
+- key: B6_extractor_accuracy#t2/r4:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 4
+- key: B6_extractor_accuracy#t2/r5:docrequest/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 5
+- key: B6_extractor_accuracy#t2/r5:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 5
+- key: B6_extractor_accuracy#t2/r6:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 6
+- key: B6_extractor_accuracy#t2/r6:docoriginal/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 6
+- key: B6_extractor_accuracy#t2/r7:offplatformcontact/Gán 1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 7
+- key: B6_extractor_accuracy#t2/r7:offplatformcontact/Số tin có cụm
+  value: '10'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 7
+- key: B6_extractor_accuracy#t2/r8:offplatformcontact/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 8
+- key: B6_extractor_accuracy#t2/r8:offplatformcontact/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 8
+- key: B6_extractor_accuracy#t2/r9:offplatformcontact/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 9
+- key: B6_extractor_accuracy#t2/r9:offplatformcontact/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 9
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FN (cụm)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FN (cụm)/1
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FP (cụm)
+  value: '53'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FP (cụm)/1
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)
+  value: '1066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/1
+  value: '1119'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)
+  value: '1066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/1
+  value: '1085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Số tin có cờ
+  value: '1.119'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Số tin notmentioned
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/TP
+  value: '1.066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FN (cụm)
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FN (cụm)/1
+  value: '937'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FP (cụm)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FP (cụm)/1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/1
+  value: '1085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Số tin có cờ
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Số tin notmentioned
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FN (cụm)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FN (cụm)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FP (cụm)
+  value: '631'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FP (cụm)/1
+  value: '583'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/1
+  value: '933'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/1
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Số tin có cờ
+  value: '933'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Số tin notmentioned
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/TP
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FN (cụm)
+  value: '300'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FN (cụm)/1
+  value: '258'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FP (cụm)
+  value: '36'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FP (cụm)/1
+  value: '35'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/1
+  value: '44'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/1
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Số tin có cờ
+  value: '44'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Số tin notmentioned
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Số tin train bị bắt
+  value: '120'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Số tin train bị bắt
+  value: '232'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Số tin train bị bắt
+  value: '103'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Đúng
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t5/r1:feerequest/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 1
+- key: B6_extractor_accuracy#t5/r1:feerequest/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 1
+- key: B6_extractor_accuracy#t5/r2:docrequest/Giống nhau
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r2:docrequest/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r2:docrequest/Tin lệch/2
+  value: '16'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r3:docoriginal/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
+- key: B6_extractor_accuracy#t5/r3:docoriginal/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
+- key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
+- key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
+- key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau
+  value: '49'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r5:urgency/Tin lệch
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r6:promise/Giống nhau
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t5/r6:promise/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t5/r6:promise/Tin lệch/2
+  value: '45'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t6/r1:feerequest/Giống nhau
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 1 đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 2 đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Giống nhau
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 1 đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 2 đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r3:promise/Dòng lệch (số thứ tự từ 0)/1
+  value: '80'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Giống nhau
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 1 đúng
+  value: '26'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 2 đúng
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t7/r1:feerequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/risk.py bắt
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r2:docrequest/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/TP
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/risk.py bắt
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r3:docoriginal/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/TP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Gán 1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/risk.py bắt
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r5:urgency/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Gán 1
+  value: '20'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/1
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/1
+  value: '20'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/TP
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/risk.py bắt
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r6:promise/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/TP
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/risk.py bắt
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t8/r10:urgency/Gán 1
+  value: '5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 10
+- key: B6_extractor_accuracy#t8/r10:urgency/Số tin có cụm
+  value: '5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 10
+- key: B6_extractor_accuracy#t8/r11:urgency/Gán 1
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 11
+- key: B6_extractor_accuracy#t8/r11:urgency/Số tin có cụm
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 11
+- key: B6_extractor_accuracy#t8/r12:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 12
+- key: B6_extractor_accuracy#t8/r12:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 12
+- key: B6_extractor_accuracy#t8/r13:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 13
+- key: B6_extractor_accuracy#t8/r13:urgency/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 13
+- key: B6_extractor_accuracy#t8/r14:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 14
+- key: B6_extractor_accuracy#t8/r14:urgency/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 14
+- key: B6_extractor_accuracy#t8/r15:promise/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 15
+- key: B6_extractor_accuracy#t8/r15:promise/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 15
+- key: B6_extractor_accuracy#t8/r16:promise/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 16
+- key: B6_extractor_accuracy#t8/r16:promise/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 16
+- key: B6_extractor_accuracy#t8/r1:docrequest/Gán 1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 1
+- key: B6_extractor_accuracy#t8/r1:docrequest/Số tin có cụm
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 1
+- key: B6_extractor_accuracy#t8/r2:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 2
+- key: B6_extractor_accuracy#t8/r2:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 2
+- key: B6_extractor_accuracy#t8/r3:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 3
+- key: B6_extractor_accuracy#t8/r3:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 3
+- key: B6_extractor_accuracy#t8/r4:docrequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 4
+- key: B6_extractor_accuracy#t8/r4:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 4
+- key: B6_extractor_accuracy#t8/r5:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 5
+- key: B6_extractor_accuracy#t8/r5:docoriginal/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 5
+- key: B6_extractor_accuracy#t8/r6:offplatformcontact/Gán 1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 6
+- key: B6_extractor_accuracy#t8/r6:offplatformcontact/Số tin có cụm
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 6
+- key: B6_extractor_accuracy#t8/r7:offplatformcontact/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 7
+- key: B6_extractor_accuracy#t8/r7:offplatformcontact/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 7
+- key: B6_extractor_accuracy#t8/r8:urgency/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 8
+- key: B6_extractor_accuracy#t8/r8:urgency/Số tin có cụm
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 8
+- key: B6_extractor_accuracy#t8/r9:urgency/Gán 1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 9
+- key: B6_extractor_accuracy#t8/r9:urgency/Số tin có cụm
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 9
 - key: B7_cer#t1/r1:syntheticclean/corpus CER %
   value: '7.48'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
@@ -11328,78 +12081,87 @@
 - key: results#23:P0_currency/cv/macro_f1
   value: '0.6209'
   source: reports/progress1/results.csv line 23
-- key: results#24:H6/cv/f1_clean
+- key: results#24:RQ2a/cv/delta_f1_p0
+  value: '-0.1269'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_clean
+  value: '0.6647'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_seeding
+  value: '0.2397'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_warning
+  value: '0.5787'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/macro_f1
+  value: '0.4944'
+  source: reports/progress1/results.csv line 24
+- key: results#25:RQ2b/cv/f1_clean
+  value: '0.7303'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/f1_seeding
+  value: '0.5243'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/f1_warning
+  value: '0.6216'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/macro_f1
+  value: '0.6254'
+  source: reports/progress1/results.csv line 25
+- key: results#26:H6/cv/f1_clean
   value: '0.7812'
-  source: reports/progress1/results.csv line 24
-- key: results#24:H6/cv/f1_seeding
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/f1_seeding
   value: '0.6463'
-  source: reports/progress1/results.csv line 24
-- key: results#24:H6/cv/f1_warning
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/f1_warning
   value: '0.6741'
-  source: reports/progress1/results.csv line 24
-- key: results#24:H6/cv/ktc95/0
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/ktc95/0
   value: '0.6706'
-  source: reports/progress1/results.csv line 24
-- key: results#24:H6/cv/ktc95/1
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/ktc95/1
   value: '-0.7230'
-  source: reports/progress1/results.csv line 24
-- key: results#24:H6/cv/macro_f1
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/macro_f1
   value: '0.7005'
-  source: reports/progress1/results.csv line 24
-- key: results#25:M3/cv/f1_clean
+  source: reports/progress1/results.csv line 26
+- key: results#27:M3/cv/f1_clean
   value: '0.7717'
-  source: reports/progress1/results.csv line 25
-- key: results#25:M3/cv/f1_seeding
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/f1_seeding
   value: '0.6619'
-  source: reports/progress1/results.csv line 25
-- key: results#25:M3/cv/f1_warning
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/f1_warning
   value: '0.6177'
-  source: reports/progress1/results.csv line 25
-- key: results#25:M3/cv/macro_f1
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/macro_f1
   value: '0.6838'
-  source: reports/progress1/results.csv line 25
-- key: results#26:M3/cv/f1_clean
+  source: reports/progress1/results.csv line 27
+- key: results#28:M3/cv/f1_clean
   value: '0.7762'
-  source: reports/progress1/results.csv line 26
-- key: results#26:M3/cv/f1_seeding
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/f1_seeding
   value: '0.6679'
-  source: reports/progress1/results.csv line 26
-- key: results#26:M3/cv/f1_warning
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/f1_warning
   value: '0.6321'
-  source: reports/progress1/results.csv line 26
-- key: results#26:M3/cv/macro_f1
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/macro_f1
   value: '0.6921'
-  source: reports/progress1/results.csv line 26
-- key: results#27:M3v/val/f1_clean
+  source: reports/progress1/results.csv line 28
+- key: results#29:M3v/val/f1_clean
   value: '0.7719'
-  source: reports/progress1/results.csv line 27
-- key: results#27:M3v/val/f1_seeding
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/f1_seeding
   value: '0.6511'
-  source: reports/progress1/results.csv line 27
-- key: results#27:M3v/val/f1_warning
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/f1_warning
   value: '0.6108'
-  source: reports/progress1/results.csv line 27
-- key: results#27:M3v/val/macro_f1
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/macro_f1
   value: '0.6779'
-  source: reports/progress1/results.csv line 27
-- key: results#28:M3v/val/f1_clean
-  value: '0.7822'
-  source: reports/progress1/results.csv line 28
-- key: results#28:M3v/val/f1_seeding
-  value: '0.6556'
-  source: reports/progress1/results.csv line 28
-- key: results#28:M3v/val/f1_warning
-  value: '0.6106'
-  source: reports/progress1/results.csv line 28
-- key: results#28:M3v/val/ktc95/0
-  value: '0.6536'
-  source: reports/progress1/results.csv line 28
-- key: results#28:M3v/val/ktc95/1
-  value: '-0.7122'
-  source: reports/progress1/results.csv line 28
-- key: results#28:M3v/val/macro_f1
-  value: '0.6828'
-  source: reports/progress1/results.csv line 28
+  source: reports/progress1/results.csv line 29
 - key: results#2:H2-missing-lr/cv/f1_clean
   value: '0.5040'
   source: reports/progress1/results.csv line 2
@@ -11412,6 +12174,24 @@
 - key: results#2:H2-missing-lr/cv/macro_f1
   value: '0.4775'
   source: reports/progress1/results.csv line 2
+- key: results#30:M3v/val/f1_clean
+  value: '0.7822'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/f1_seeding
+  value: '0.6556'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/f1_warning
+  value: '0.6106'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/ktc95/0
+  value: '0.6536'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/ktc95/1
+  value: '-0.7122'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/macro_f1
+  value: '0.6828'
+  source: reports/progress1/results.csv line 30
 - key: results#3:B8/cv/f1_clean
   value: '0.7274'
   source: reports/progress1/results.csv line 3
