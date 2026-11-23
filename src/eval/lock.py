@@ -202,7 +202,7 @@ def run_test(nguoi: str, ma: str, gia_thuyet: str, *, manifest_path: Path = MANI
                 raise LockError(f"model {m['model_id']!r} ({fmt}): predictor returned shape {proba.shape}, "
                                 f"expected ({len(features)}, {len(LABELS)})")
             if not np.isfinite(proba).all() or (proba < 0).any() or (proba > 1).any() or (np.abs(proba.sum(axis=1) - 1) > 1e-3).any():
-                raise ValueError(f"model {m['model_id']!r} ({fmt}): probabilities must be in [0, 1] and sum to 1 on every row")
+                raise LockError(f"model {m['model_id']!r} ({fmt}): probabilities must be in [0, 1] and sum to 1 on every row")
             probas[m["model_id"], fmt] = proba
             preds[m["model_id"], fmt] = np.asarray(LABELS, dtype=object)[proba.argmax(axis=1)]   # hòa: nhãn đứng trước
 
