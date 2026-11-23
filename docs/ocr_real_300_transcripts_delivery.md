@@ -42,4 +42,18 @@ python -m src.ocr.reference_merge --verify-part Phuc=reviewed_phuc_20261122.zip 
 >
 > **Hạn chế về đối chiếu độc lập:** đợt kiểm định độc lập ngày 22/11 chỉ lấy mẫu 6 ảnh trong khoảng `real_031–120`; hai phần `real_121–210` (#118) và `real_211–300` (#119) chưa có đối chiếu độc lập.
 >
-> **Trạng thái ngày 23/11:** Phước đã xác nhận bàn giao #119, giao Đạt quyết định cách ghi nhận nguồn gốc AI trên BC2 và đồng ý tải bộ 300 bản lên Drive nhóm; bộ gộp cục bộ đã sẵn sàng tải lên Drive (giữ nguyên toàn bộ hash trên) trước khi chạy #47.
+> **Trạng thái ngày 23/11:** Phước đã xác nhận bàn giao #119, giao Đạt quyết định cách ghi nhận nguồn gốc AI trên BC2 và đồng ý tải bộ 300 bản lên Drive nhóm. **Đã hoàn tất tải bộ 300 bản lên Drive nhóm ngày 23/11/2026** và tải ngược kiểm tra khớp từng byte toàn bộ `8/8` tệp (`sha256sum --check TRANSCRIPTS_SHA256SUMS` đạt `300/300 OK`, `reference_preflight --expected 300` đạt `300/300`), giữ nguyên quyền `Restricted` 4 tài khoản, không tạo bản trùng, sẵn sàng chạy #47.
+
+## Vị trí và kiểm chứng trên Drive nhóm (23/11/2026)
+
+- **Thư mục đích:** [`images_data/data/ocr_pairs/real/`](https://drive.google.com/drive/folders/1rH6o2sBGaZHlbdLN2UXQpzzaZ38ECEvL) (giữ nguyên ID thư mục và quyền `Restricted` 4 tài khoản hiện có; giữ nguyên các tệp v1 và `reviewed_khang_20261121.zip`).
+- **Liên kết từng tệp đã tải lên / cập nhật phiên bản (tải ngược ngày 23/11 khớp 100% SHA-256 cục bộ ở trên):**
+  - [`real_300_merged_20261122.zip`](https://drive.google.com/file/d/1q3RC-pCjAVrpGVUSmSHZECitqvvvWh3t/view) (`518.103` B, `1ccffce54b7ba95cc9713dcc249fd11f4ad0bd4fbd6259c1f1dd723d30fec0a1`)
+  - [`reviewed_dat_20261122.zip`](https://drive.google.com/file/d/1YVN0tL8O28hJDHDjPYXIVG19RKszWNSs/view) (`153.980` B, `ce9c4d1428f7a520fc210106c7027001617e94c4eae173998dffac6b156a48d0`)
+  - [`reviewed_khang_20261121.zip`](https://drive.google.com/file/d/1WLxJKGRYpwSRPrbfumVeYm2CmGhYIuvC/view) (`155.358` B, `fbccae2a7411d91d27af10495d8abf0759208e276ed807ee66a40553215ac68b`, bản gốc do Khang tải ngày 21/11)
+  - [`reviewed_phuc_20261122.zip`](https://drive.google.com/file/d/1rVbabmc8I-NhWGYMqM4Ui0BTn3nynwsY/view) (`123.266` B, `fb746129c3ef3a5f090a72f3e5c0cd21cb4c083ccb5113288b5528d55bd469aa`)
+  - [`TRANSCRIPTS_SHA256SUMS`](https://drive.google.com/file/d/18N7E3K99C9ied1o4e5HgZqyTSGba4DXm/view) (thay thế phiên bản 3 cùng ID, `faecbabbd254ebddbbe1bcda1f671c800e9b7a15cb7d9824bd8460915860bf35`)
+  - [`REFERENCE_PROVENANCE.json`](https://drive.google.com/file/d/1tW08l72e8BR5Og9maJlLTEWMjaPCphi9/view) (`5bd12db8539df71dcbf8132c37a335d6963d1cad716d25ee4374c64f688841ae`)
+  - [`PREFLIGHT_INVENTORY_300.json`](https://drive.google.com/file/d/1-rTjIIVgpVeFPCslnARq_Q4ZY-ebmMO4/view) (`679d4fda20e95f9a2974253779997d86f77e1c3315e94c7e80758389dae20fb2`)
+  - [`TRANSCRIPTS.md`](https://drive.google.com/file/d/1iLpVB1dlt0AXZgHMra9WFd0uDB-2hkzk/view) (thay thế phiên bản 3 cùng ID, khớp từng byte cục bộ `bd782d74ef59372205b81082ad1c44ddec1b589c3e0af4c5e0dc1c96bbb50343`)
+- **Kiểm tra giải nén từ bản tải ngược `real_300_merged_20261122.zip`:** `sha256sum --check TRANSCRIPTS_SHA256SUMS` đạt **300/300 OK**; `python -m src.ocr.reference_preflight ... --expected 300` đối chiếu với 300 ảnh gốc đạt **300/300 OK**.
