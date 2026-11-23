@@ -1,0 +1,9 @@
+registry_ma: P1
+selected_on: oof (train, 5-fold)
+n_bins: 15
+models:
+  b8_lr:
+    temperature: 0.760625
+    tau: 0.492819
+    budget: 0.2
+    n_oof: 8437
