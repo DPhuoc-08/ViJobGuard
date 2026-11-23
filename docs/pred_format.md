@@ -20,7 +20,7 @@ preds/<model_id>/test_post.csv   # cùng mô hình, đầu vào dạng post
   `predictor` được gọi ba lần trong cùng lần mở khóa, bảng B24 bản cuối đọc ba file này.
   Nhãn test chỉ lấy bằng `lock.read_test_labels()`, xác suất test bằng `lock.read_test_preds(model_id, input_format)` (mặc định `structured`); cả hai từ chối khi
   `reports/progress2/test_lock.yaml` chưa có. B18 bản cuối, H12 (#136) và ΔMacro F1 OCR (#129) dùng hai hàm này, không đọc test ở chỗ khác.
-- Mỗi file chỉ có id và xác suất, **không có văn bản và không có nhãn thật**. Nhãn thật lấy từ `data/splits/v2/` lúc so sánh.
+- Mỗi file chỉ có id và xác suất, **không có văn bản và không có nhãn thật**. Nhãn thật của `oof` và `val` lấy từ `data/splits/v2/` lúc so sánh; nhãn test chỉ lấy qua `lock.read_test_labels()`.
 - `.gitignore` có ngoại lệ `!preds/**/*.csv`, nên các file này được commit.
 
 ## Cột
