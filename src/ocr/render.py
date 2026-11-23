@@ -32,7 +32,7 @@ VIETNAMESE = "ẮẰẲẴẶẤẦẨẪẬẾỀỂỄỆỐỒỔỖỘỚỜ
 FONT_FILES = ("dejavusans.ttf", "liberationsans-regular.ttf", "liberationserif-regular.ttf",
               "lato-regular.ttf", "arial.ttf", "tahoma.ttf", "verdana.ttf")
 FONT_DIRS = (Path("/usr/share/fonts/truetype"), Path("/usr/local/share/fonts"),
-             Path.home() / ".local/share/fonts", Path("C:/Windows/Fonts"),
+             Path.home() / ".local/share/fonts", Path("/usr/share/fonts"), Path("C:/Windows/Fonts"),
              Path("/Library/Fonts"), Path("/System/Library/Fonts/Supplemental"),
              Path.home() / "Library/Fonts")
 
