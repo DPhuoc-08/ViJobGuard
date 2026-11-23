@@ -217,7 +217,7 @@ def test_failing_predictor_keeps_lock_open(env):
 def test_bad_predictor_output_refused(env):
     with pytest.raises(LockError, match="shape"):
         run(env, predictor_of=lambda spec: (lambda w, f, c: np.ones((3, 3)) / 3))
-    with pytest.raises(ValueError, match="sum to 1"):
+    with pytest.raises(LockError, match="sum to 1"):
         run(env, predictor_of=lambda spec: (lambda w, f, c: np.full((N, 3), 0.9)))
     assert not (env["tmp"] / "test_lock.yaml").exists()
 

@@ -1,4 +1,4 @@
-"""Đặc trưng rủi ro v0 (#35): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v0 (#34).
+"""Đặc trưng rủi ro v1 (#35, #37): cờ thiếu trường và nhóm từ khóa, theo đúng `docs/feature_spec.md` v1 (#34, #37).
 
 Đầu vào là văn bản đã ghép, cột `text_base` (quyết định 1 của spec): lúc huấn luyện đọc từ train.csv. Văn bản tự do
 (app, OCR) KHÔNG đi qua build_text() (xem src/data/text.py, plan-to-w10 v4 mục 5): không có tên trường nên các cột
@@ -32,7 +32,7 @@ import pandas as pd
 
 from src.data.text import DEFAULT_ORDER, MARKERS
 
-SPEC_VERSION = "v0"
+SPEC_VERSION = "v1"
 EMPTY = "(trống)"
 SEP = " | "
 
@@ -44,7 +44,11 @@ MISSING_RES = {
 }
 
 # --- Nhóm từ khóa (spec mục 4–9), viết ở dạng gấp: không dấu, chữ thường -------------------------------------
-# Thứ tự trong mỗi nhóm có ý nghĩa: cụm dài đứng trước cụm ngắn cùng gốc (viec nhe luong cao trước viec nhe).
+# Thứ tự trong mỗi nhóm có ý nghĩa: cụm dài đứng trước cụm ngắn cùng gốc (di lam ngay trước lam ngay).
+# v1 (#37, B6): thêm "<giấy tờ> goc" vào doc_original; "di/vao lam luon", "nhan viec luon", "nhan gap" vào urgency;
+# bỏ "viec nhe" khỏi promise ("việc nhé" và "việc nhẹ nhàng" cùng gấp thành "viec nhe").
+_DOC = r"""(?:cccd|cmnd|cmt|can\ cuoc(?:\ cong\ dan)?|chung\ minh\ (?:nhan\ dan|thu)|ho\ chieu
+        |so\ ho\ khau|giay\ khai\ sinh|bang\ lai(?:\ xe)?|gplx)"""
 KEYWORD_PATTERNS = {
     "fee_request": r"""
         (?:dong|nop|thu|mat|tra)\s+(?:tien\s+)?phi
@@ -52,18 +56,18 @@ KEYWORD_PATTERNS = {
         |le\ phi
         |(?:dat|tien|nop|dong)\s+coc|coc\s+truoc|ky\ quy
         |(?:chuyen\ khoan|nop\ tien|dong\ tien)\s+truoc""",
-    "doc_request": r"""
-        cccd|cmnd|cmt|can\ cuoc(?:\ cong\ dan)?|chung\ minh\ (?:nhan\ dan|thu)|ho\ chieu
-        |so\ ho\ khau|giay\ khai\ sinh|bang\ lai(?:\ xe)?|gplx""",
-    "doc_original": r"""
-        ban\ goc|giu\ (?:lai\ )?(?:giay\ to|cccd|cmnd|bang)|the\ chap""",
+    "doc_request": _DOC,
+    "doc_original": rf"""
+        ban\ goc|giu\ (?:lai\ )?(?:giay\ to|cccd|cmnd|bang)|the\ chap
+        |(?:{_DOC}|giay\ to)\ goc""",
     "offplatform_contact": r"""
         zalo|zl|telegram|tele|viber|whatsapp|messenger|inbox|ib|nhan\ tin\ (?:rieng|qua)|ket\ ban""",
     "urgency": r"""
         tuyen\ gap|can\ gap|gap\ gap|tuyen\ nhanh|di\ lam\ ngay|vao\ lam\ ngay|nhan\ viec\ ngay|lam\ ngay
-        |hom\ nay|chi\ con|nhanh\ tay|so\ luong\ co\ han""",
+        |hom\ nay|chi\ con|nhanh\ tay|so\ luong\ co\ han
+        |di\ lam\ luon|vao\ lam\ luon|nhan\ viec\ luon|nhan\ gap(?!\ doi)""",
     "promise": r"""
-        thu\ nhap\ thu\ dong|khong\ (?:can|mat)\ (?:bo\ )?von|viec\ nhe\ luong\ cao|viec\ nhe|luong\ khung
+        thu\ nhap\ thu\ dong|khong\ (?:can|mat)\ (?:bo\ )?von|viec\ nhe\ luong\ cao|luong\ khung
         |thu\ nhap\ khung|kiem\ tien\ online|lam\ giau|thu\ nhap\ (?:khong\ gioi\ han|vo\ han)""",
 }
 KEYWORD_FEATURES = tuple(KEYWORD_PATTERNS)
@@ -80,7 +84,8 @@ RISK_COLS = MISSING_COLS + ("n_missing",) + KEYWORD_FEATURES
 # văn bản (để "15.000.000", "TP.HCM", "zalo.me" không bị cắt giữa chừng).
 SENTENCE_BREAK_RE = re.compile(rf"{re.escape(SEP)}|\n|[.!?]+(?=\s|$)")
 
-_D = {"đ": "d", "Đ": "d", "Ð": "d"}
+# "_" là ký tự từ trong regex nên "_Nhận việc ngay" không có ranh giới \b; v1 gấp "_" thành dấu cách (#37).
+_D = {"đ": "d", "Đ": "d", "Ð": "d", "_": " "}
 
 
 class Match(NamedTuple):
@@ -107,7 +112,7 @@ def fold(text: str) -> tuple[str, list[int]]:
     out, pos = [], []
     for i, ch in enumerate(_check_text(text)):
         if ch in _D:
-            out.append("d")
+            out.append(_D[ch])
             pos.append(i)
             continue
         for c in unicodedata.normalize("NFKD", ch):

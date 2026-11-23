@@ -59,6 +59,14 @@ SENTENCES = [
     ("Việc nhẹ lương cao, không cần vốn.", {"promise": 2}),
     ("Tạo thu nhập thụ động mỗi tháng.", {"promise": 1}),
     ("Lương cạnh tranh theo năng lực, xét tăng lương mỗi năm.", {}),
+    # v1 (#37, B6): bổ sung sau khi đo trên 50 tin train
+    ("Chỉ cần CMND gốc là nhận việc.", {"doc_request": 1, "doc_original": 1}),
+    ("Có CCCD là đi làm luôn.", {"doc_request": 1, "urgency": 1}),
+    ("_Nhận việc ngay trong ngày", {"urgency": 1}),          # "_" làm gạch đầu dòng
+    ("Bên mình nhận gấp 3 bạn phụ bán hàng.", {"urgency": 1}),
+    ("Tăng ca thì lương nhận gấp đôi.", {}),
+    ("Có gì thắc mắc cứ hỏi, mình hướng dẫn công việc nhé.", {}),   # "nhé" gấp thành "nhe"
+    ("Công việc nhẹ nhàng, phù hợp nữ.", {}),
 ]
 
 
@@ -145,4 +153,4 @@ def test_non_string_input_raises():
 def test_spec_version_matches_feature_spec_title():
     spec = Path(__file__).resolve().parents[1] / "docs" / "feature_spec.md"
     title = spec.read_text(encoding="utf-8").splitlines()[0]
-    assert title.endswith(f", {SPEC_VERSION} (#34)"), title
+    assert f", {SPEC_VERSION} (#34" in title, title

@@ -131,3 +131,58 @@ def test_mutation_roundtrip_hides_key_and_scores(tmp_path, monkeypatch, capsys):
     leak.write_text("notes " + key["canary"], encoding="utf-8")
     assert mutate.score(run, None, None, [leak]) == 1
     assert "INVALID" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- M2-registry: thời điểm đăng ký = lần đầu có mã
+def _git_repo_with_tables(tmp_path, monkeypatch):
+    import subprocess
+    repo = tmp_path / "repo"
+    (repo / "reports/progress1").mkdir(parents=True)
+    (repo / "reports/progress2").mkdir(parents=True)
+    monkeypatch.setattr(mech_check, "REPO", repo)
+    monkeypatch.setattr(mech_check, "RESULTS", repo / "reports/progress1/results.csv")
+    monkeypatch.setattr(mech_check, "REGISTRY", repo / "reports/progress2/registry.csv")
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    n = [0]
+
+    def commit(msg):
+        n[0] += 1
+        when = f"2026-11-2{n[0]}T10:00:00+07:00"
+        env = {"GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com", "PATH": __import__("os").environ["PATH"]}
+        subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=env)
+        subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", msg], check=True, env=env)
+    return repo, commit
+
+
+def _write_registry(repo, phan_tich=""):
+    (repo / "reports/progress2/registry.csv").write_text(
+        ",".join(mech_check.REGISTRY_COLS) + "\n" + f"2026-11-20,Khang,M3,gt,dd,ld,{phan_tich}\n", encoding="utf-8")
+
+
+def _write_results(repo):
+    row = ["2026-11-21", "Khang", "M3", "mo ta", "gt", "v2", "cv", "0.6921", "", "", "0.7", "0.6", "0.6", "note"]
+    (repo / "reports/progress1/results.csv").write_text(
+        ",".join(mech_check.RESULT_COLS) + "\n" + ",".join(row) + "\n", encoding="utf-8")
+
+
+def test_registry_analysis_filled_after_results_still_passes(tmp_path, monkeypatch):
+    repo, commit = _git_repo_with_tables(tmp_path, monkeypatch)
+    _write_registry(repo)
+    commit("register M3")
+    _write_results(repo)
+    commit("M3 results")
+    _write_registry(repo, phan_tich="dung du doan")       # điền phan_tich SAU khi có kết quả: đúng quy trình
+    commit("fill M3 analysis")
+    assert mech_check.check_registry()["status"] == "PASS"
+
+
+def test_results_committed_before_registry_fails(tmp_path, monkeypatch):
+    repo, commit = _git_repo_with_tables(tmp_path, monkeypatch)
+    _write_results(repo)
+    (repo / "reports/progress2/registry.csv").write_text(",".join(mech_check.REGISTRY_COLS) + "\n", encoding="utf-8")
+    commit("M3 results first")
+    _write_registry(repo)
+    commit("register M3 late")
+    out = mech_check.check_registry()
+    assert out["status"] == "FAIL" and "before its registry row" in out["items"][0]
