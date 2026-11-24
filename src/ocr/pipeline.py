@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from statistics import fmean
 
 import numpy as np
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from src.ocr.engine import EngineConfig, load_engine
 
@@ -31,6 +31,46 @@ class ImageLimits:
     def __post_init__(self):
         if min(self.max_bytes, self.max_pixels, self.max_dimension) < 1:
             raise ValueError("Image limits must be positive")
+
+
+def _has_valid_exif_orientation(image) -> bool:
+    """Return True only when a single valid EXIF orientation tag (1..8) is present."""
+    raw = image.info.get("exif")
+    if isinstance(raw, (bytes, bytearray, memoryview)) and len(raw) > 0:
+        data = bytes(raw)
+        if data.startswith(b"Exif\x00\x00"):
+            data = data[6:]
+        if len(data) < 8 or data[:2] not in (b"II", b"MM"):
+            return False
+        endian = "<" if data[:2] == b"II" else ">"
+        magic, ifd0_offset = struct.unpack(endian + "HI", data[2:8])
+        if magic != 42 or not (8 <= ifd0_offset <= len(data) - 2):
+            return False
+        (num_entries,) = struct.unpack(endian + "H", data[ifd0_offset:ifd0_offset + 2])
+        pos = ifd0_offset + 2
+        seen_orientation = False
+        valid_orientation = False
+        for _ in range(num_entries):
+            if pos + 12 > len(data):
+                return False
+            tag, field_type, count = struct.unpack(endian + "HHI", data[pos:pos + 8])
+            if tag == 0x0112:
+                if seen_orientation or count != 1 or field_type != 3:
+                    return False
+                (val,) = struct.unpack(endian + "H", data[pos + 8:pos + 10])
+                if not 1 <= val <= 8:
+                    return False
+                seen_orientation = True
+                valid_orientation = True
+            pos += 12
+        if not valid_orientation:
+            return False
+    try:
+        orientation = image.getexif().get(0x0112)
+    except (OSError, SyntaxError, ValueError, struct.error,
+            TypeError, KeyError, IndexError, OverflowError, ZeroDivisionError):
+        return False
+    return isinstance(orientation, int) and not isinstance(orientation, bool) and 1 <= orientation <= 8
 
 
 def decode_image(image_bytes, limits=ImageLimits()):
@@ -57,7 +97,18 @@ def decode_image(image_bytes, limits=ImageLimits()):
                 image.verify()
             with Image.open(io.BytesIO(data)) as image:
                 image.load()  # Image.open is lazy; reject truncated pixels before loading models.
-                return np.array(image.convert("RGB"))
+                transposed = image
+                if _has_valid_exif_orientation(image):
+                    try:
+                        transposed = ImageOps.exif_transpose(image)
+                    except (OSError, SyntaxError, ValueError, struct.error,
+                            TypeError, KeyError, IndexError, OverflowError, ZeroDivisionError):
+                        transposed = image
+                try:
+                    return np.array(transposed.convert("RGB"))
+                finally:
+                    if transposed is not image:
+                        transposed.close()
     except OCRInputError:
         raise
     except (Image.DecompressionBombWarning, Image.DecompressionBombError):

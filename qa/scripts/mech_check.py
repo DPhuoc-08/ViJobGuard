@@ -121,6 +121,30 @@ def _blame_times(path: Path) -> dict[int, dt.datetime] | None:
     return times
 
 
+def _first_added_times(path: Path, key: str = "ma") -> dict[str, dt.datetime] | None:
+    """Với mỗi giá trị cột `key`: thời điểm của commit ĐẦU TIÊN mà file có một dòng mang giá trị đó.
+
+    Dùng cho registry.csv thay cho blame: điền `phan_tich` sau khi có kết quả (đúng quy trình) sửa lại dòng,
+    nên blame cho thời điểm của lần sửa, làm dòng registry trông như đăng ký SAU dòng kết quả. Thời điểm cần so
+    là lúc giả thuyết lần đầu xuất hiện. None nếu file chưa được theo dõi bởi git."""
+    rel = str(path.relative_to(REPO))
+    out = subprocess.run(["git", "-C", str(REPO), "log", "--reverse", "--format=%H %ct", "--", rel],
+                         capture_output=True, text=True)
+    if out.returncode != 0 or not out.stdout.strip():
+        return None
+    first: dict[str, dt.datetime] = {}
+    for line in out.stdout.splitlines():
+        sha, ct = line.split()
+        show = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{rel}"], capture_output=True, text=True)
+        if show.returncode != 0:            # commit xóa file
+            continue
+        for row in csv.DictReader(show.stdout.splitlines()):
+            v = (row.get(key) or "").strip()
+            if v and v not in first:
+                first[v] = dt.datetime.fromtimestamp(int(ct))
+    return first
+
+
 def check_registry():
     _, rows = _read_csv(RESULTS)
     new = [(i, r) for i, r in enumerate(rows, 2) if r["ngay"] and dt.date.fromisoformat(r["ngay"]) >= REGISTRY_FROM]
@@ -131,21 +155,21 @@ def check_registry():
                    [f"line {i}: {r['ma']}" for i, r in new])
     cols, reg = _read_csv(REGISTRY)
     items = [] if cols == REGISTRY_COLS else [f"registry.csv columns {cols} != {REGISTRY_COLS}"]
-    rt, gt = _blame_times(RESULTS), _blame_times(REGISTRY)
+    # results: blame (lúc dòng kết quả được commit); registry: lúc mã `ma` lần đầu có trong registry.csv,
+    # để việc điền phan_tich sau khi chạy không làm check báo sai
+    rt, gt = _blame_times(RESULTS), _first_added_times(REGISTRY)
     if rt is None or gt is None:
         return res("M2-registry", "UNVERIFIED", "registry.csv or results.csv not tracked by git yet", items)
-    first_reg = {}
-    for j, g in enumerate(reg, 2):
-        first_reg.setdefault(g["ma"], j)
+    in_registry = {g["ma"] for g in reg}
     unverified = []
     for i, r in new:
-        j = first_reg.get(r["ma"])
-        if j is None:
+        if r["ma"] not in in_registry:
             items.append(f"results line {i} ({r['ma']}): no registry row with the same ma")
-        elif gt.get(j) is None or rt.get(i) is None:
-            unverified.append(f"results line {i} / registry line {j}: not committed yet")
-        elif gt[j] > rt[i]:
-            items.append(f"results line {i} ({r['ma']}) committed {rt[i]} before its registry row ({gt[j]})")
+        elif gt.get(r["ma"]) is None or rt.get(i) is None:
+            unverified.append(f"results line {i} ({r['ma']}): result or registry row not committed yet")
+        elif gt[r["ma"]] > rt[i]:
+            items.append(f"results line {i} ({r['ma']}) committed {rt[i]} before its registry row "
+                         f"was first committed ({gt[r['ma']]})")
     status = "FAIL" if items else ("UNVERIFIED" if unverified else "PASS")
     return res("M2-registry", status, f"{len(new)} result rows checked against registry", items + unverified)
 

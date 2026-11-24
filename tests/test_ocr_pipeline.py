@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from src.ocr.engine import EngineConfig, OCREngine
-from src.ocr.pipeline import ImageLimits, OCRInputError, OCRPipeline, OCRRuntimeError
+from src.ocr.engine import EngineConfig, OCREngine, _warp_perspective_numpy
+from src.ocr.pipeline import ImageLimits, OCRInputError, OCRPipeline, OCRRuntimeError, decode_image
 
 
 def image_bytes(size=(100, 60), fmt="PNG"):
@@ -96,6 +96,125 @@ def test_skewed_region_rectification_preserves_rgb_corners():
     for target, source in [((0, 0), (10, 10)), ((0, -1), (15, 60)),
                            ((-1, 0), (40, 5)), ((-1, -1), (45, 55))]:
         np.testing.assert_array_equal(crop[target], rgb[source])
+
+
+@pytest.mark.parametrize("src_pts", [
+    [[10, 10], [62, 14], [52, 46], [5, 38]],      # genuinely non-parallel perspective quad (g, h != 0)
+    [[-4, -2], [103, 5], [96, 62], [2, 55]],      # skewed quad extending outside bounds (BORDER_REPLICATE)
+])
+def test_warp_perspective_numpy_matches_cv2(src_pts):
+    cv2 = pytest.importorskip("cv2")
+    yy, xx = np.indices((60, 100))
+    blocks = ((xx // 3 + yy // 3) % 2) * 48
+    rgb = np.stack([xx * 2, yy * 3, blocks], axis=2).astype(np.uint8)
+    width, height = 50, 30
+    src = np.float32(src_pts)
+    dst = np.float32([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]])
+    expected = cv2.warpPerspective(
+        rgb, cv2.getPerspectiveTransform(src, dst), (width, height),
+        flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    actual = _warp_perspective_numpy(rgb, src, dst, width, height)
+    assert actual.shape == expected.shape == (height, width, 3)
+    assert actual.dtype == expected.dtype == np.uint8
+    max_abs_diff = int(np.max(np.abs(actual.astype(np.int16) - expected.astype(np.int16))))
+    assert max_abs_diff <= 2
+
+
+def test_decode_image_applies_exif_orientation():
+    yy, xx = np.indices((20, 40))
+    raw = np.stack([xx * 5, yy * 10, xx + yy], axis=2).astype(np.uint8)
+    exif = Image.Exif()
+    exif[0x0112] = 6  # 90 deg CW: stored 40x20 landscape -> 20x40 portrait (shape 40x20x3)
+    png_out = io.BytesIO()
+    Image.fromarray(raw, "RGB").save(png_out, format="PNG", exif=exif)
+    png_bytes = png_out.getvalue()
+    with Image.open(io.BytesIO(png_bytes)) as raw_png:
+        assert raw_png.size == (40, 20) and raw_png.getexif().get(0x0112) == 6
+    rgb = decode_image(png_bytes)
+    assert rgb.shape == (40, 20, 3)
+    np.testing.assert_array_equal(rgb, np.rot90(raw, k=-1))
+    np.testing.assert_array_equal(rgb[0, -1], raw[0, 0])
+    np.testing.assert_array_equal(rgb[0, 0], raw[-1, 0])
+
+    quad = np.zeros((20, 40, 3), dtype=np.uint8)
+    quad[:10, :20] = (240, 20, 20)   # top-left -> rotates 90 deg CW to top-right
+    quad[10:, :20] = (20, 240, 20)   # bottom-left -> rotates 90 deg CW to top-left
+    jpeg_out = io.BytesIO()
+    Image.fromarray(quad, "RGB").save(jpeg_out, format="JPEG", exif=exif, quality=95)
+    jpeg_bytes = jpeg_out.getvalue()
+    with Image.open(io.BytesIO(jpeg_bytes)) as raw_jpeg:
+        assert raw_jpeg.size == (40, 20) and raw_jpeg.getexif().get(0x0112) == 6
+    jpeg_rgb = decode_image(jpeg_bytes)
+    assert jpeg_rgb.shape == (40, 20, 3)
+    assert jpeg_rgb[2, -3, 0] > 200 and jpeg_rgb[2, -3, 1] < 50
+    assert jpeg_rgb[2, 2, 1] > 200 and jpeg_rgb[2, 2, 0] < 50
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
+@pytest.mark.parametrize("orient", [0, 9])
+def test_invalid_exif_orientation_returns_unrotated_image(fmt, orient):
+    pipeline, loads, _, _ = make_pipeline()
+    raw = np.zeros((20, 40, 3), dtype=np.uint8)
+    raw[:, :20] = (240, 20, 20)
+    raw[:, 20:] = (20, 20, 240)
+    exif = Image.Exif()
+    exif[0x0112] = orient
+    out = io.BytesIO()
+    Image.fromarray(raw, "RGB").save(out, format=fmt, exif=exif)
+    data = out.getvalue()
+
+    rgb = decode_image(data)
+    assert rgb.shape == (20, 40, 3)
+    if fmt == "PNG":
+        np.testing.assert_array_equal(rgb, raw)
+    else:
+        assert rgb[10, 5, 0] > 200 and rgb[10, 35, 2] > 200
+    result = pipeline.ocr_image(data)
+    assert result["lines"] and len(loads) == 1
+
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG"])
+@pytest.mark.parametrize("entries", [
+    [struct.pack("<HHII", 0x0112, 3, 0, 0)],                                  # count=0 (omitted by Pillow getexif())
+    [struct.pack("<HHI", 0x0112, 3, 2) + struct.pack("<HH", 6, 9)],           # count=2 [6, 9] (would rotate if coerced to 6)
+    [struct.pack("<HHI", 0x0112, 2, 2) + b"6\x00\x00\x00"],                   # wrong field type (ASCII instead of SHORT)
+    [struct.pack("<HHII", 0x0112, 3, 1, 6), struct.pack("<HHII", 0x0112, 3, 1, 1)],  # duplicate 0x0112 tag
+])
+def test_malformed_exif_orientation_falls_back_to_unrotated_image(fmt, entries):
+    raw = np.zeros((20, 40, 3), dtype=np.uint8)
+    raw[:, :20] = (20, 220, 20)
+    raw[:, 20:] = (20, 20, 220)
+    header = b"II\x2a\x00\x08\x00\x00\x00"
+    tiff = header + struct.pack("<H", len(entries)) + b"".join(entries) + struct.pack("<I", 0)
+    out = io.BytesIO()
+    Image.fromarray(raw, "RGB").save(out, format=fmt, exif=b"Exif\x00\x00" + tiff)
+
+    rgb = decode_image(out.getvalue())
+    assert rgb.shape == (20, 40, 3)
+    if fmt == "PNG":
+        np.testing.assert_array_equal(rgb, raw)
+    else:
+        assert rgb[10, 5, 1] > 180 and rgb[10, 35, 2] > 180
+
+
+def test_malformed_exif_tag_falls_back_to_unrotated_image():
+    pipeline, loads, _, _ = make_pipeline()
+    # Build a TIFF/EXIF payload with Orientation=6 and tag 0x011A (XResolution) stored as ASCII (type 2),
+    # which triggers Pillow's TypeError during exif_transpose re-serialization and must fall back cleanly.
+    raw = np.full((20, 40, 3), (100, 120, 140), dtype=np.uint8)
+    header = b"II\x2a\x00\x08\x00\x00\x00"
+    entry_orient = struct.pack("<HHII", 0x0112, 3, 1, 6)          # SHORT Orientation=6
+    entry_bad_xres = struct.pack("<HHII", 0x011A, 2, 4, 0x00414243)  # ASCII "CBA\0" for RATIONAL XResolution
+    tiff = header + struct.pack("<H", 2) + entry_orient + entry_bad_xres + struct.pack("<I", 0)
+    out = io.BytesIO()
+    Image.fromarray(raw, "RGB").save(out, format="PNG", exif=b"Exif\x00\x00" + tiff)
+    data = out.getvalue()
+
+    rgb = decode_image(data)
+    assert rgb.shape == (20, 40, 3)
+    np.testing.assert_array_equal(rgb, raw)
+    pipeline.ocr_image(data)
+    assert len(loads) == 1
 
 
 def test_no_detections_and_all_missing_confidences():

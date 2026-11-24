@@ -48,12 +48,10 @@ def fold_features(fit: pd.DataFrame, held: pd.DataFrame, groups, formats=("struc
 
 
 def phobert_texts(df: pd.DataFrame, input_format: str = "structured") -> pd.Series:
-    """Văn bản cho PhoBERT ở một dạng đầu vào, cùng cách dựng với #159: build_texts(sep=SEP) → P0 → tách từ."""
-    from src.data.clean import normalize_p0
-    from src.data.text import build_texts
-    from src.prep.segment import SEP, segmented_fields
-
-    return build_texts(df, input_format=input_format, sep=SEP).map(normalize_p0).map(segmented_fields)
+    """Văn bản cho PhoBERT ở một dạng đầu vào: dùng đúng hàm của PhoBERT (phobert_data, #159) để hai mô hình
+    nhận cùng văn bản."""
+    from src.models.phobert_data import phobert_texts as _phobert_texts
+    return _phobert_texts(df, input_format)
 
 
 # ---------------------------------------------------------------- phần cần torch
