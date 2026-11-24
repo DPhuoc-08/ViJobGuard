@@ -7,3 +7,6 @@ Dự đoán out-of-fold trên 8,437 tin train: mô hình của từng fold dự 
 | `b8_lr` | structured | 0.6336 ± 0.0157 | — | — |
 | `b8_lr` | page | 0.6152 ± 0.0160 | -0.0184 ± 0.0049 | 5/5 |
 | `b8_lr` | post | 0.5665 ± 0.0137 | -0.0670 ± 0.0112 | 5/5 |
+| `phobert` | structured | 0.6921 ± 0.0159 | — | — |
+| `phobert` | page | 0.6533 ± 0.0224 | -0.0388 ± 0.0124 | 5/5 |
+| `phobert` | post | 0.6130 ± 0.0116 | -0.0790 ± 0.0066 | 5/5 |
