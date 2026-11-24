@@ -144,3 +144,100 @@ def test_difference_ci_resamples_shared_posts_together_and_other_sets_independen
     assert difference_ci(rows, "synthetic_clean", "synthetic_noisy", groups, seed=42) == (diff, low, high, paired)
     diff, low, high, paired = difference_ci(rows, "synthetic_clean", "real", groups, seed=42)
     assert not paired and diff == pytest.approx(0.25) and low == pytest.approx(0.25) and high == pytest.approx(0.25)
+
+
+def test_missing_separate_references_raises_file_not_found_with_data_root_hint(tmp_path):
+    data_root = tmp_path / "ocr_pairs"
+    dataset = data_root / "real" / "originals"
+    dataset.mkdir(parents=True)
+    (dataset / "real_001.png").write_bytes(b"img")
+    status = dict(config=dict(dataset="/other/ocr_pairs/real/originals",
+                              references="/other/ocr_pairs/missing_merged/originals"))
+    with pytest.raises(FileNotFoundError, match="--data-root"):
+        load_references(status, data_root)
+
+
+def test_cer_table_checks_reference_sha256_and_reference_provenance(tmp_path):
+    import hashlib
+    from src.ocr.reference_preflight import inventory
+
+    data_root = tmp_path / "ocr_pairs"
+    dataset = data_root / "real" / "originals"
+    refs = data_root / "real_300_merged" / "originals"
+    dataset.mkdir(parents=True)
+    refs.mkdir(parents=True)
+    (dataset / "real_001.webp").write_bytes(b"img1")
+    (dataset / "real_002.png").write_bytes(b"img2")
+    (refs / "real_001.txt").write_bytes(b"A   B\r\n")
+    (refs / "real_002.txt").write_bytes(b"C   D\r\n")
+
+    inv = inventory(dataset, refs, 2)
+    provenance = refs.parent / "REFERENCE_PROVENANCE.json"
+    provenance.write_text(json.dumps({"inventory": inv}), encoding="utf-8")
+
+    r1 = {**row("real_001", "real", 3, 0, 0), "text": "A B",
+          "image_sha256": inv[0]["image_sha256"], "reference_sha256": inv[0]["reference_sha256"]}
+    r2 = {**row("real_002", "real", 3, 0, 0), "text": "C D",
+          "image_sha256": inv[1]["image_sha256"], "reference_sha256": inv[1]["reference_sha256"]}
+
+    def make_run(name, run_rows):
+        run = tmp_path / name
+        write_run(run, run_rows, dataset=dataset)
+        status_path = run / "run_status.json"
+        st = json.loads(status_path.read_bytes())
+        st["config"].update(dataset="/old/ocr_pairs/real/originals",
+                            references="/old/ocr_pairs/real_300_merged/originals")
+        status_path.write_text(json.dumps(st), encoding="utf-8")
+        return run
+
+    # Complete approved run succeeds with --reference-provenance
+    full_run = make_run("full_run", [r1, r2])
+    figures = tmp_path / "figures_ok"
+    assert main([str(full_run), "--data-root", str(data_root), "--figures-dir", str(figures),
+                 "--reference-provenance", str(provenance)]) == 0
+    assert (figures / "B7_cer.md").is_file()
+
+    # Partial real run (missing real_002) rejected by --reference-provenance
+    partial_run = make_run("partial_run", [r1])
+    with pytest.raises(ValueError, match="Approved real inventory incomplete"):
+        main([str(partial_run), "--data-root", str(data_root), "--figures-dir", str(tmp_path / "fig_partial"),
+              "--reference-provenance", str(provenance)])
+
+    # Unapproved matching on-disk transcript (same length) passes legacy check but rejected by --reference-provenance
+    alt_refs = data_root / "alt_refs" / "originals"
+    alt_refs.mkdir(parents=True)
+    (alt_refs / "real_001.txt").write_bytes(b"B   A\r\n")
+    (alt_refs / "real_002.txt").write_bytes(b"C   D\r\n")
+    r1_unapproved = {**r1, "reference_sha256": hashlib.sha256(b"B   A\r\n").hexdigest()}
+    unapproved_run = tmp_path / "unapproved_run"
+    write_run(unapproved_run, [r1_unapproved, r2], dataset=dataset)
+    st_path = unapproved_run / "run_status.json"
+    st = json.loads(st_path.read_bytes())
+    st["config"].update(dataset="/old/ocr_pairs/real/originals",
+                        references="/old/ocr_pairs/alt_refs/originals")
+    st_path.write_text(json.dumps(st), encoding="utf-8")
+    assert main([str(unapproved_run), "--data-root", str(data_root), "--figures-dir", str(tmp_path / "fig_legacy")]) == 0
+    with pytest.raises(ValueError, match="run reference_sha256 does not match"):
+        main([str(unapproved_run), "--data-root", str(data_root), "--figures-dir", str(tmp_path / "fig_unapproved"),
+              "--reference-provenance", str(provenance)])
+
+    # On-disk stale same-length transcript caught by check_references() even without --reference-provenance
+    (refs / "real_001.txt").write_bytes(b"B   A\r\n")
+    with pytest.raises(ValueError, match="on-disk reference bytes differ from recorded reference_sha256"):
+        main([str(full_run), "--data-root", str(data_root), "--figures-dir", str(tmp_path / "fig_stale")])
+
+
+def test_bc2_notes_profile_and_registration_commit(tmp_path):
+    write_run(tmp_path / "synthetic", ROWS[:3])
+    write_run(tmp_path / "real", ROWS[3:4])
+    figures = tmp_path / "figures"
+    assert main([str(tmp_path / "synthetic"), str(tmp_path / "real"),
+                 "--figures-dir", str(figures),
+                 "--registration-commit", "33efd46",
+                 "--notes-profile", "bc2"]) == 0
+    report = (figures / "B7_cer.md").read_text(encoding="utf-8")
+    assert "Registration commit: `33efd46` (`B7-300`)." in report
+    assert "Image types per run:" in report
+    assert "- `synthetic`: `synthetic_clean` (2), `synthetic_noisy` (1)" in report
+    assert "- `real`: `real` (1)" in report
+    assert "cận dưới" in report and "## Ví dụ lỗi tiêu biểu" in report

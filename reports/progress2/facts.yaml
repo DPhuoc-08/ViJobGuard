@@ -7428,6 +7428,474 @@
 - key: B18_compare#t2/r1:b8lr/R warning
   value: '0.5700'
   source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Batch
+  value: '16'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Epoch
+  value: '4'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Mô hình
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Seed
+  value: '42'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Warmup
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/Weight decay
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/lr
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r1:phobertlr2e5/maxlen
+  value: '256'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Batch
+  value: '16'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Epoch
+  value: '4'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Seed
+  value: '42'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Warmup
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/Weight decay
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/lr
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t1/r2:phobertlr3e5/maxlen
+  value: '256'
+  source: reports/progress2/figures/B19_phobert_cv.md table 1 row 2
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Fold 0
+  value: '6.0'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Fold 1
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Fold 2
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Fold 3
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Fold 4
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Mô hình
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r1:phobertlr2e5/Tổng
+  value: '30.3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 1
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Fold 0
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Fold 1
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Fold 2
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Fold 3
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Fold 4
+  value: '6.1'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t2/r2:phobertlr3e5/Tổng
+  value: '30.5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 2 row 2
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 1
+  value: '0.6067'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 1/1
+  value: '0.0160'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 2
+  value: '0.6700'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 2/1
+  value: '0.0181'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 3
+  value: '0.6818'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 3/1
+  value: '0.0204'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 4
+  value: '0.6838'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Epoch 4/1
+  value: '0.0170'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Mô hình
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r1:phobertlr2e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 1
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 1
+  value: '0.6151'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 1/1
+  value: '0.0264'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 2
+  value: '0.6736'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 2/1
+  value: '0.0318'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 3
+  value: '0.6824'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 3/1
+  value: '0.0185'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 4
+  value: '0.6921'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Epoch 4/1
+  value: '0.0159'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t3/r2:phobertlr3e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 3 row 2
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/F1 clean
+  value: '0.7717'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/F1 seeding
+  value: '0.6619'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/F1 warning
+  value: '0.6177'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Fold 0
+  value: '0.7050'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Fold 1
+  value: '0.6851'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Fold 2
+  value: '0.6947'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Fold 3
+  value: '0.6633'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Fold 4
+  value: '0.6707'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Mô hình
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Trung bình ± std
+  value: '0.6838'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r1:phobertlr2e5/Trung bình ± std/1
+  value: '0.0170'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 1
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/F1 clean
+  value: '0.7762'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/F1 seeding
+  value: '0.6679'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/F1 warning
+  value: '0.6321'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Fold 0
+  value: '0.7137'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Fold 1
+  value: '0.6916'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Fold 2
+  value: '0.7009'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Fold 3
+  value: '0.6748'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Fold 4
+  value: '0.6793'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Mô hình/1
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Trung bình ± std
+  value: '0.6921'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_cv#t4/r2:phobertlr3e5/Trung bình ± std/1
+  value: '0.0159'
+  source: reports/progress2/figures/B19_phobert_cv.md table 4 row 2
+- key: B19_phobert_final#t1/r1:42/F1 clean
+  value: '0.7785'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/F1 seeding
+  value: '0.6618'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/F1 warning
+  value: '0.6274'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/Huấn luyện (phút)
+  value: '7.1'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/Macro F1 val
+  value: '0.6892'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số
+  value: '1'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/1
+  value: '54'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/10
+  value: '1'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/11
+  value: '63'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/12
+  value: '9'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/13
+  value: '35'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/14
+  value: '712'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/15
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/16
+  value: '76'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/17
+  value: '30'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/18
+  value: '58'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/2
+  value: '348747'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/3
+  value: '84'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/4
+  value: '53'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/5
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/6
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/7
+  value: '45'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/8
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/SHA-256 trọng số/9
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r1:42/Seed
+  value: '42'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 1
+- key: B19_phobert_final#t1/r2:43/F1 clean
+  value: '0.7657'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/F1 seeding
+  value: '0.6310'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/F1 warning
+  value: '0.5936'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/Huấn luyện (phút)
+  value: '7.2'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/Macro F1 val
+  value: '0.6634'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/1
+  value: '88492'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/10
+  value: '475008946753'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/2
+  value: '1606'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/3
+  value: '495017'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/4
+  value: '645802984'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/5
+  value: '93'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/6
+  value: '55'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/7
+  value: '4'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/8
+  value: '6'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/SHA-256 trọng số/9
+  value: '7'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r2:43/Seed
+  value: '43'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 2
+- key: B19_phobert_final#t1/r3:44/F1 clean
+  value: '0.7715'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/F1 seeding
+  value: '0.6605'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/F1 warning
+  value: '0.6115'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/Huấn luyện (phút)
+  value: '7.2'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/Macro F1 val
+  value: '0.6812'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/1
+  value: '167'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/10
+  value: '27'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/11
+  value: '2717213'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/12
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/13
+  value: '5'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/14
+  value: '78686'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/15
+  value: '78'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/2
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/3
+  value: '49'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/4
+  value: '1456'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/5
+  value: '624'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/6
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/7
+  value: '15912'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/8
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/SHA-256 trọng số/9
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t1/r3:44/Seed
+  value: '44'
+  source: reports/progress2/figures/B19_phobert_final.md table 1 row 3
+- key: B19_phobert_final#t2/r1:42/KTC 95% của Δ
+  value: '0.0047'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 1
+- key: B19_phobert_final#t2/r1:42/KTC 95% của Δ/1
+  value: '0.0646'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 1
+- key: B19_phobert_final#t2/r1:42/Seed
+  value: '42'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 1
+- key: B19_phobert_final#t2/r1:42/Δ Macro F1 (PhoBERT - B8)
+  value: '0.0344'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 1
+- key: B19_phobert_final#t2/r2:43/KTC 95% của Δ
+  value: '-0.0210'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 2
+- key: B19_phobert_final#t2/r2:43/KTC 95% của Δ/1
+  value: '0.0412'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 2
+- key: B19_phobert_final#t2/r2:43/Seed
+  value: '43'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 2
+- key: B19_phobert_final#t2/r2:43/Δ Macro F1 (PhoBERT - B8)
+  value: '0.0086'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 2
+- key: B19_phobert_final#t2/r3:44/KTC 95% của Δ
+  value: '-0.0061'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
+- key: B19_phobert_final#t2/r3:44/KTC 95% của Δ/1
+  value: '0.0555'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
+- key: B19_phobert_final#t2/r3:44/Seed
+  value: '44'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
+- key: B19_phobert_final#t2/r3:44/Δ Macro F1 (PhoBERT - B8)
+  value: '0.0264'
+  source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
 - key: B24_formats_cv#t1/r1:b8lr/Macro F1 CV
   value: '0.6336'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 1
@@ -8601,189 +9069,1152 @@
 - key: B5_ngrams#t3/r9:9/z
   value: '7.1'
   source: reports/progress1/figures/B5_ngrams.md table 3 row 9
+- key: B6_extractor_accuracy#t1/r1:feerequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r2:docrequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Gán 1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/TP
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/risk.py bắt
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r3:docoriginal/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/TP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Gán 1
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/1
+  value: '12'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/1
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/TP
+  value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/risk.py bắt
+  value: '12'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r5:urgency/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Gán 1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/risk.py bắt
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r6:promise/FN
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Gán 1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/risk.py bắt
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t2/r10:offplatformcontact/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 10
+- key: B6_extractor_accuracy#t2/r10:offplatformcontact/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 10
+- key: B6_extractor_accuracy#t2/r11:urgency/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 11
+- key: B6_extractor_accuracy#t2/r11:urgency/Số tin có cụm
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 11
+- key: B6_extractor_accuracy#t2/r12:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 12
+- key: B6_extractor_accuracy#t2/r12:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 12
+- key: B6_extractor_accuracy#t2/r13:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 13
+- key: B6_extractor_accuracy#t2/r13:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 13
+- key: B6_extractor_accuracy#t2/r14:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 14
+- key: B6_extractor_accuracy#t2/r14:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 14
+- key: B6_extractor_accuracy#t2/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 1
+- key: B6_extractor_accuracy#t2/r1:feerequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 1
+- key: B6_extractor_accuracy#t2/r2:docrequest/Gán 1
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 2
+- key: B6_extractor_accuracy#t2/r2:docrequest/Số tin có cụm
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 2
+- key: B6_extractor_accuracy#t2/r3:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 3
+- key: B6_extractor_accuracy#t2/r3:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 3
+- key: B6_extractor_accuracy#t2/r4:docrequest/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 4
+- key: B6_extractor_accuracy#t2/r4:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 4
+- key: B6_extractor_accuracy#t2/r5:docrequest/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 5
+- key: B6_extractor_accuracy#t2/r5:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 5
+- key: B6_extractor_accuracy#t2/r6:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 6
+- key: B6_extractor_accuracy#t2/r6:docoriginal/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 6
+- key: B6_extractor_accuracy#t2/r7:offplatformcontact/Gán 1
+  value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 7
+- key: B6_extractor_accuracy#t2/r7:offplatformcontact/Số tin có cụm
+  value: '10'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 7
+- key: B6_extractor_accuracy#t2/r8:offplatformcontact/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 8
+- key: B6_extractor_accuracy#t2/r8:offplatformcontact/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 8
+- key: B6_extractor_accuracy#t2/r9:offplatformcontact/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 9
+- key: B6_extractor_accuracy#t2/r9:offplatformcontact/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 2 row 9
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FN (cụm)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FN (cụm)/1
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FP (cụm)
+  value: '53'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/FP (cụm)/1
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)
+  value: '1066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/1
+  value: '1119'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)
+  value: '1066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/1
+  value: '1085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Số tin có cờ
+  value: '1.119'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Số tin notmentioned
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/TP
+  value: '1.066'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FN (cụm)
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FN (cụm)/1
+  value: '937'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FP (cụm)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/FP (cụm)/1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/1
+  value: '1085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Số tin có cờ
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Số tin notmentioned
+  value: '1.085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FN (cụm)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FN (cụm)/1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FP (cụm)
+  value: '631'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/FP (cụm)/1
+  value: '583'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/1
+  value: '933'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/1
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Số tin có cờ
+  value: '933'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Số tin notmentioned
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/TP
+  value: '302'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FN (cụm)
+  value: '300'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FN (cụm)/1
+  value: '258'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FP (cụm)
+  value: '36'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/FP (cụm)/1
+  value: '35'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/1
+  value: '44'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/1
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Số tin có cờ
+  value: '44'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Số tin notmentioned
+  value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Số tin train bị bắt
+  value: '120'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Số tin train bị bắt
+  value: '232'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Số tin train bị bắt
+  value: '103'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Số tin đã đọc
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Đúng
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t5/r1:feerequest/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 1
+- key: B6_extractor_accuracy#t5/r1:feerequest/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 1
+- key: B6_extractor_accuracy#t5/r2:docrequest/Giống nhau
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r2:docrequest/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r2:docrequest/Tin lệch/2
+  value: '16'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r3:docoriginal/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
+- key: B6_extractor_accuracy#t5/r3:docoriginal/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
+- key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
+- key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
+- key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau
+  value: '49'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r5:urgency/Tin lệch
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r6:promise/Giống nhau
+  value: '47'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t5/r6:promise/Giống nhau/1
+  value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t5/r6:promise/Tin lệch/2
+  value: '45'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t6/r1:feerequest/Giống nhau
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 1 đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 2 đúng
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r1:feerequest/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 1
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Giống nhau
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 1 đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 2 đúng
+  value: '29'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r2:docoriginal/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 2
+- key: B6_extractor_accuracy#t6/r3:promise/Dòng lệch (số thứ tự từ 0)/1
+  value: '80'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Giống nhau
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Giống nhau/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 1 đúng
+  value: '26'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 1 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 2 đúng
+  value: '28'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t6/r3:promise/Lượt 2 đúng/1
+  value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 6 row 3
+- key: B6_extractor_accuracy#t7/r1:feerequest/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/TP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r1:feerequest/risk.py bắt
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 1
+- key: B6_extractor_accuracy#t7/r2:docrequest/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/FP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/TP
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/risk.py bắt
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r3:docoriginal/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/TP
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/risk.py bắt
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Gán 1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/TP
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/risk.py bắt
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r5:urgency/FN
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Gán 1
+  value: '20'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/1
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/1
+  value: '20'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/TP
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/risk.py bắt
+  value: '19'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r6:promise/FN
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/FP
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/TP
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/risk.py bắt
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t8/r10:urgency/Gán 1
+  value: '5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 10
+- key: B6_extractor_accuracy#t8/r10:urgency/Số tin có cụm
+  value: '5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 10
+- key: B6_extractor_accuracy#t8/r11:urgency/Gán 1
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 11
+- key: B6_extractor_accuracy#t8/r11:urgency/Số tin có cụm
+  value: '3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 11
+- key: B6_extractor_accuracy#t8/r12:urgency/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 12
+- key: B6_extractor_accuracy#t8/r12:urgency/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 12
+- key: B6_extractor_accuracy#t8/r13:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 13
+- key: B6_extractor_accuracy#t8/r13:urgency/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 13
+- key: B6_extractor_accuracy#t8/r14:urgency/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 14
+- key: B6_extractor_accuracy#t8/r14:urgency/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 14
+- key: B6_extractor_accuracy#t8/r15:promise/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 15
+- key: B6_extractor_accuracy#t8/r15:promise/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 15
+- key: B6_extractor_accuracy#t8/r16:promise/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 16
+- key: B6_extractor_accuracy#t8/r16:promise/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 16
+- key: B6_extractor_accuracy#t8/r1:docrequest/Gán 1
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 1
+- key: B6_extractor_accuracy#t8/r1:docrequest/Số tin có cụm
+  value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 1
+- key: B6_extractor_accuracy#t8/r2:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 2
+- key: B6_extractor_accuracy#t8/r2:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 2
+- key: B6_extractor_accuracy#t8/r3:docrequest/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 3
+- key: B6_extractor_accuracy#t8/r3:docrequest/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 3
+- key: B6_extractor_accuracy#t8/r4:docrequest/Gán 1
+  value: '0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 4
+- key: B6_extractor_accuracy#t8/r4:docrequest/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 4
+- key: B6_extractor_accuracy#t8/r5:docoriginal/Gán 1
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 5
+- key: B6_extractor_accuracy#t8/r5:docoriginal/Số tin có cụm
+  value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 5
+- key: B6_extractor_accuracy#t8/r6:offplatformcontact/Gán 1
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 6
+- key: B6_extractor_accuracy#t8/r6:offplatformcontact/Số tin có cụm
+  value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 6
+- key: B6_extractor_accuracy#t8/r7:offplatformcontact/Gán 1
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 7
+- key: B6_extractor_accuracy#t8/r7:offplatformcontact/Số tin có cụm
+  value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 7
+- key: B6_extractor_accuracy#t8/r8:urgency/Gán 1
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 8
+- key: B6_extractor_accuracy#t8/r8:urgency/Số tin có cụm
+  value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 8
+- key: B6_extractor_accuracy#t8/r9:urgency/Gán 1
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 9
+- key: B6_extractor_accuracy#t8/r9:urgency/Số tin có cụm
+  value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 8 row 9
 - key: B7_cer#t1/r1:syntheticclean/corpus CER %
   value: '7.48'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/corpus CER %
+  value: '7.48'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/corpus CER without diacritics %
   value: '7.17'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/corpus CER without diacritics %
+  value: '7.17'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/images
   value: '141'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/images
+  value: '141'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/mean CER %
   value: '7.36'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/mean CER %
+  value: '7.36'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/median CER %
   value: '6.77'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/median CER %
+  value: '6.77'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/order-free char error %
   value: '6.32'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/order-free char error %
+  value: '6.32'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r1:syntheticclean/reference chars
   value: '99016'
   source: reports/progress1/figures/B7_cer.md table 1 row 1
+- key: B7_cer#t1/r1:syntheticclean/reference chars
+  value: '99016'
+  source: reports/progress2/figures/B7_cer.md table 1 row 1
 - key: B7_cer#t1/r2:syntheticnoisy/corpus CER %
   value: '16.99'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/corpus CER %
+  value: '16.99'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/corpus CER without diacritics %
   value: '16.56'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/corpus CER without diacritics %
+  value: '16.56'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/images
   value: '141'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/images
+  value: '141'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/mean CER %
   value: '15.56'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/mean CER %
+  value: '15.56'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/median CER %
   value: '8.5'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/median CER %
+  value: '8.5'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/order-free char error %
   value: '15.79'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/order-free char error %
+  value: '15.79'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r2:syntheticnoisy/reference chars
   value: '99016'
   source: reports/progress1/figures/B7_cer.md table 1 row 2
+- key: B7_cer#t1/r2:syntheticnoisy/reference chars
+  value: '99016'
+  source: reports/progress2/figures/B7_cer.md table 1 row 2
 - key: B7_cer#t1/r3:real/corpus CER %
   value: '24.81'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/corpus CER %
+  value: '37.4'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/corpus CER without diacritics %
   value: '23.95'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/corpus CER without diacritics %
+  value: '36.47'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/images
   value: '30'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/images
+  value: '300'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/mean CER %
   value: '25.24'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/mean CER %
+  value: '32.36'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/median CER %
   value: '26.52'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/median CER %
+  value: '31.22'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/order-free char error %
   value: '6.1'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/order-free char error %
+  value: '4.57'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t1/r3:real/reference chars
   value: '27855'
   source: reports/progress1/figures/B7_cer.md table 1 row 3
+- key: B7_cer#t1/r3:real/reference chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 1 row 3
 - key: B7_cer#t2/r1:B7-a/95% CI
   value: '6.11'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/95% CI
+  value: '6.11'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/95% CI/1
   value: '13.24'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/95% CI/1
+  value: '13.24'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/difference (CER points)
   value: '9.51'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/difference (CER points)
+  value: '9.51'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r1:B7-a/registry code
   value: '7'
   source: reports/progress1/figures/B7_cer.md table 2 row 1
+- key: B7_cer#t2/r1:B7-a/registry code
+  value: '7'
+  source: reports/progress2/figures/B7_cer.md table 2 row 1
 - key: B7_cer#t2/r2:B7-b/95% CI
   value: '11.24'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/95% CI
+  value: '27.42'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/95% CI/1
   value: '23.82'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/95% CI/1
+  value: '32.25'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/difference (CER points)
   value: '17.33'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/difference (CER points)
+  value: '29.92'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t2/r2:B7-b/registry code
   value: '7'
   source: reports/progress1/figures/B7_cer.md table 2 row 2
+- key: B7_cer#t2/r2:B7-b/registry code
+  value: '7'
+  source: reports/progress2/figures/B7_cer.md table 2 row 2
 - key: B7_cer#t3/r1:1.0–1.5°/corpus CER %
   value: '8.23'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/corpus CER %
+  value: '8.23'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/median CER %
   value: '8.35'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/median CER %
+  value: '8.35'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle
   value: '1.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle
+  value: '1.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle/1
   value: '1.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/noisy pages by rotation angle/1
+  value: '1.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/pages
   value: '30'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/pages
+  value: '30'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r1:1.0–1.5°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 1
+- key: B7_cer#t3/r1:1.0–1.5°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 1
 - key: B7_cer#t3/r2:1.5–2.0°/corpus CER %
   value: '7.67'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/corpus CER %
+  value: '7.67'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/median CER %
   value: '7.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/median CER %
+  value: '7.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle
   value: '1.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle
+  value: '1.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle/1
   value: '2.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/noisy pages by rotation angle/1
+  value: '2.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/pages
   value: '34'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/pages
+  value: '34'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r2:1.5–2.0°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 2
+- key: B7_cer#t3/r2:1.5–2.0°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 2
 - key: B7_cer#t3/r3:2.0–2.5°/corpus CER %
   value: '9.16'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/corpus CER %
+  value: '9.16'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/median CER %
   value: '6.66'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/median CER %
+  value: '6.66'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle
   value: '2.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle
+  value: '2.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle/1
   value: '2.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/noisy pages by rotation angle/1
+  value: '2.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/pages
   value: '35'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/pages
+  value: '35'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r3:2.0–2.5°/pages with CER > 30%
   value: '0'
   source: reports/progress1/figures/B7_cer.md table 3 row 3
+- key: B7_cer#t3/r3:2.0–2.5°/pages with CER > 30%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 3
 - key: B7_cer#t3/r4:2.5–3.0°/corpus CER %
   value: '35.87'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/corpus CER %
+  value: '35.87'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/median CER %
   value: '25.78'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/median CER %
+  value: '25.78'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle
   value: '2.5'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle
+  value: '2.5'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle/1
   value: '3.0'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/noisy pages by rotation angle/1
+  value: '3.0'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/pages
   value: '42'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/pages
+  value: '42'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t3/r4:2.5–3.0°/pages with CER > 30%
   value: '20'
   source: reports/progress1/figures/B7_cer.md table 3 row 4
+- key: B7_cer#t3/r4:2.5–3.0°/pages with CER > 30%
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 3 row 4
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
   value: '9'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
+  value: '4'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
   value: '10'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
+  value: '10'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
   value: '6'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
+  value: '11'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/2
+  value: '13'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Ảnh
+  value: '181'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
 - key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành sắc)/Số lần
   value: '72'
   source: reports/progress1/figures/B7_cer.md table 4 row 2
 - key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
   value: '4500'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
+  value: '4500'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Số lần
   value: '1'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
   value: '500'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
+  value: '500'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
   value: '3'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
+  value: '3'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Số lần
+  value: '9'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh
+  value: '172'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh/1
+  value: '4'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
 - key: B8_baseline#t1/r10:5/#
   value: '5'
   source: reports/progress1/figures/B8_baseline.md table 1 row 10
@@ -9810,6 +11241,69 @@
 - key: B9_thresholds#t2/r3:warning/removed
   value: '0.412'
   source: reports/progress1/figures/B9_thresholds.md table 2 row 3
+- key: H13_confidence_cer#t1/r1:syntheticclean/95% CI high
+  value: '-0.576'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/95% CI low
+  value: '-0.779'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/Spearman rho
+  value: '-0.689'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/images
+  value: '141'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/median confidence
+  value: '0.891'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r1:syntheticclean/source groups
+  value: '100'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/95% CI high
+  value: '-0.621'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/95% CI low
+  value: '-0.837'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/Spearman rho
+  value: '-0.746'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/images
+  value: '141'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/median confidence
+  value: '0.887'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r2:syntheticnoisy/source groups
+  value: '100'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 2
+- key: H13_confidence_cer#t1/r3:real/95% CI high
+  value: '-0.386'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/95% CI low
+  value: '-0.574'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/Spearman rho
+  value: '-0.488'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/images
+  value: '300'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/images without confidence
+  value: '0'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/median confidence
+  value: '0.874'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
+- key: H13_confidence_cer#t1/r3:real/source groups
+  value: '300'
+  source: reports/progress2/figures/H13_confidence_cer.md table 1 row 3
 - key: H2_missing#t1/r10:phone/all
   value: '0.0'
   source: reports/progress1/figures/H2_missing.md table 1 row 10
@@ -10389,6 +11883,33 @@
 - key: H4_salary_status#t1/r6:unreadable/warning
   value: '26.9'
   source: reports/progress1/figures/H4_salary_status.md table 1 row 6
+- key: H6_phobert_loss#t1/r1:1/Epoch
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 1
+- key: H6_phobert_loss#t1/r1:1/Loss fold 0
+  value: '0.8636'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 1
+- key: H6_phobert_loss#t1/r1:1/Macro F1 fold 0
+  value: '0.6296'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 1
+- key: H6_phobert_loss#t1/r2:2/Epoch
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 2
+- key: H6_phobert_loss#t1/r2:2/Loss fold 0
+  value: '0.7327'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 2
+- key: H6_phobert_loss#t1/r2:2/Macro F1 fold 0
+  value: '0.6816'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 2
+- key: H6_phobert_loss#t1/r3:3/Epoch
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 3
+- key: H6_phobert_loss#t1/r3:3/Loss fold 0
+  value: '0.7078'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 3
+- key: H6_phobert_loss#t1/r3:3/Macro F1 fold 0
+  value: '0.7005'
+  source: reports/progress2/figures/H6_phobert_loss.md table 1 row 3
 - key: H8_label_dist#t1/r1:train/clean
   value: '3654'
   source: reports/progress1/figures/H8_label_dist.md table 1 row 1
@@ -10833,6 +12354,87 @@
 - key: results#23:P0_currency/cv/macro_f1
   value: '0.6209'
   source: reports/progress1/results.csv line 23
+- key: results#24:RQ2a/cv/delta_f1_p0
+  value: '-0.1269'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_clean
+  value: '0.6647'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_seeding
+  value: '0.2397'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/f1_warning
+  value: '0.5787'
+  source: reports/progress1/results.csv line 24
+- key: results#24:RQ2a/cv/macro_f1
+  value: '0.4944'
+  source: reports/progress1/results.csv line 24
+- key: results#25:RQ2b/cv/f1_clean
+  value: '0.7303'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/f1_seeding
+  value: '0.5243'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/f1_warning
+  value: '0.6216'
+  source: reports/progress1/results.csv line 25
+- key: results#25:RQ2b/cv/macro_f1
+  value: '0.6254'
+  source: reports/progress1/results.csv line 25
+- key: results#26:H6/cv/f1_clean
+  value: '0.7812'
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/f1_seeding
+  value: '0.6463'
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/f1_warning
+  value: '0.6741'
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/ktc95/0
+  value: '0.6706'
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/ktc95/1
+  value: '-0.7230'
+  source: reports/progress1/results.csv line 26
+- key: results#26:H6/cv/macro_f1
+  value: '0.7005'
+  source: reports/progress1/results.csv line 26
+- key: results#27:M3/cv/f1_clean
+  value: '0.7717'
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/f1_seeding
+  value: '0.6619'
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/f1_warning
+  value: '0.6177'
+  source: reports/progress1/results.csv line 27
+- key: results#27:M3/cv/macro_f1
+  value: '0.6838'
+  source: reports/progress1/results.csv line 27
+- key: results#28:M3/cv/f1_clean
+  value: '0.7762'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/f1_seeding
+  value: '0.6679'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/f1_warning
+  value: '0.6321'
+  source: reports/progress1/results.csv line 28
+- key: results#28:M3/cv/macro_f1
+  value: '0.6921'
+  source: reports/progress1/results.csv line 28
+- key: results#29:M3v/val/f1_clean
+  value: '0.7719'
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/f1_seeding
+  value: '0.6511'
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/f1_warning
+  value: '0.6108'
+  source: reports/progress1/results.csv line 29
+- key: results#29:M3v/val/macro_f1
+  value: '0.6779'
+  source: reports/progress1/results.csv line 29
 - key: results#2:H2-missing-lr/cv/f1_clean
   value: '0.5040'
   source: reports/progress1/results.csv line 2
@@ -10845,6 +12447,24 @@
 - key: results#2:H2-missing-lr/cv/macro_f1
   value: '0.4775'
   source: reports/progress1/results.csv line 2
+- key: results#30:M3v/val/f1_clean
+  value: '0.7822'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/f1_seeding
+  value: '0.6556'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/f1_warning
+  value: '0.6106'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/ktc95/0
+  value: '0.6536'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/ktc95/1
+  value: '-0.7122'
+  source: reports/progress1/results.csv line 30
+- key: results#30:M3v/val/macro_f1
+  value: '0.6828'
+  source: reports/progress1/results.csv line 30
 - key: results#3:B8/cv/f1_clean
   value: '0.7274'
   source: reports/progress1/results.csv line 3
