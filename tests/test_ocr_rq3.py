@@ -460,3 +460,87 @@ def test_selection_out_refuses_to_overwrite_existing_file_or_symlink(saved_selec
         main([*args, "--select-only", "--target-recall", "0.8", "--seed", "0", "--select-frac", "0.8",
               "--selection-out", str(dangling)])
     assert dangling.is_symlink() and not missing_target.exists()
+
+
+def test_b21_of_order_free_bins_and_source_type_tables(tmp_path):
+    from src.ocr.rq3 import (attach_order_free_errors, attach_real_source_types,
+                             order_free_flip_table, source_flip_table)
+
+    pts = pd.DataFrame([
+        dict(image_id="real_001", image_type="real", group="g1", mean_conf=0.95, cer=0.45),
+        dict(image_id="real_002", image_type="real", group="g2", mean_conf=0.90, cer=0.40),
+        dict(image_id="real_003", image_type="real", group="g3", mean_conf=0.80, cer=0.08),
+        dict(image_id="real_004", image_type="real", group="g4", mean_conf=0.60, cer=0.18),
+    ])
+    points_path = tmp_path / "points.csv"
+    pts.to_csv(points_path, index=False)
+
+    refs_dir = tmp_path / "refs"
+    refs_dir.mkdir()
+    # real_001: transposed columns -> high CER in points, 0.0 order-free error
+    (refs_dir / "real_001.txt").write_text("tuyen dung nhan vien kinh doanh", encoding="utf-8")
+    # real_002: 2 of 25 non-space chars wrong -> 8% order-free error (5% <= order-free < 10%)
+    (refs_dir / "real_002.txt").write_text("abcdefghijklmnopqrstuvwxy", encoding="utf-8")
+    # real_003: exact match -> 0% order-free error (< 5%)
+    (refs_dir / "real_003.txt").write_text("cong ty tnhh abc tuyen gap", encoding="utf-8")
+    # real_004: 5 of 20 chars wrong -> 25% order-free error (>= 10%)
+    (refs_dir / "real_004.txt").write_text("0123456789abcdefghij", encoding="utf-8")
+
+    ocr_csv = tmp_path / "ocr_outputs.csv"
+    pd.DataFrame([
+        dict(image_id="real_001", pipeline="vietocr:vgg_transformer", image_type="real",
+             text="kinh doanh nhan vien tuyen dung"),
+        dict(image_id="real_002", pipeline="vietocr:vgg_transformer", image_type="real",
+             text="abcdefghijklmnopqrstuvwxz"[:-1] + "zz"),
+        dict(image_id="real_003", pipeline="vietocr:vgg_transformer", image_type="real",
+             text="cong ty tnhh abc tuyen gap"),
+        dict(image_id="real_004", pipeline="vietocr:vgg_transformer", image_type="real",
+             text="0123456789abcdezzzzz"),
+    ]).to_csv(ocr_csv, index=False)
+
+    # Include UTF-8 BOM in real_meta.csv just like data/ocr_pairs/real/real_meta.csv.
+    real_meta = tmp_path / "real_meta.csv"
+    real_meta.write_text(
+        "\ufeffimage_id,source_type\n"
+        "real_001,recruitment_website\n"
+        "real_002,recruitment_website\n"
+        "real_003,facebook_post\n"
+        "real_004,facebook_post\n",
+        encoding="utf-8",
+    )
+
+    loaded = load_points(points_path)
+    enriched = attach_real_source_types(attach_order_free_errors(loaded, ocr_csv, refs_dir), real_meta)
+    assert enriched["order_free_cer"].iloc[0] == pytest.approx(0.0)
+    assert 0.05 <= enriched["order_free_cer"].iloc[1] < 0.10
+    assert enriched["order_free_cer"].iloc[2] == pytest.approx(0.0)
+    assert enriched["order_free_cer"].iloc[3] >= 0.10
+
+    flips = {"b8_lr": pd.Series([False, False, False, True], index=enriched.index)}
+    of_tbl = order_free_flip_table(enriched, flips, [0.05, 0.10]).loc["`b8_lr`"]
+    assert of_tbl["order-free < 5%"] == "0/2 (0.0%)"
+    assert of_tbl["5% ≤ order-free < 10%"] == "0/1 (0.0%)"
+    assert of_tbl["order-free ≥ 10%"] == "1/1 (100.0%)"
+
+    src_tbl = source_flip_table(enriched, flips).loc["`b8_lr`"]
+    assert src_tbl["recruitment_website flip % [95% CI]"].startswith("0/2 (0.0% [")
+    assert src_tbl["facebook_post flip % [95% CI]"].startswith("1/2 (50.0% [")
+
+    preds_dir = tmp_path / "preds"
+    write_model_predictions(preds_dir, "b8_lr", enriched["image_id"].tolist(), {"real_004"})
+    figures = tmp_path / "figures"
+    assert main([
+        "--points", str(points_path),
+        "--preds-dir", str(preds_dir),
+        "--models", "b8_lr",
+        "--tau", "b8_lr=0.7",
+        "--ocr-csv", str(ocr_csv),
+        "--references", str(refs_dir),
+        "--real-meta", str(real_meta),
+        "--figures-dir", str(figures),
+    ]) == 0
+    report = (figures / "B21_ocr_flip.md").read_text(encoding="utf-8")
+    assert "## Supplementary analysis (B21-of): order-free character error and image source" in report
+    assert "order-free < 5%" in report
+    assert "recruitment_website flip % [95% CI]" in report
+    assert "facebook_post flip % [95% CI]" in report

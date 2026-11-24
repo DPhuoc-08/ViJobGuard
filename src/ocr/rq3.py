@@ -9,18 +9,23 @@ Quy trình hai bước để ghi giá trị ngưỡng τ vào `reports/progress2
 
 2. Đánh giá một lần trên phần đánh giá bằng đúng τ đã đăng ký và ghi `B21_ocr_flip.md`:
        python -m src.ocr.rq3 --points <points.csv> --preds-dir <preds_rq3> \
-           --models b8_lr svm phobert --selection-manifest <selection.json>
+           --models b8_lr svm phobert --selection-manifest <selection.json> \
+           [--ocr-csv <ocr_outputs.csv> --references <originals_dir>] [--real-meta <real_meta.csv>]
 
-Đầu vào, không chứa văn bản (giao thức v4):
+Đầu vào, không chứa văn bản trong bảng đầu ra (giao thức v4):
 - `--points`: CSV theo ảnh do `python -m src.ocr.confidence_cer ... --points-out` ghi (image_id, image_type, group,
-  mean_conf, cer). Chỉ dùng các dòng `image_type == "real"`. `group` là tin nguồn; ảnh cùng tin luôn đi cùng nhau.
+  mean_conf, cer; có thể kèm cột tùy chọn `order_free_cer` và `source_type` cho phân tích phụ `B21-of`). Chỉ dùng các
+  dòng `image_type == "real"`. `group` là tin nguồn; ảnh cùng tin luôn đi cùng nhau.
+- Tùy chọn cho phân tích bổ sung `B21-of` (đăng ký ngày 2026-11-24 sau B7-300, trước khi có dự đoán RQ3): truyền
+  `--ocr-csv` + `--references` để tính `order_free_cer` từng ảnh thật, và `--real-meta` để gắn `source_type`
+  (`recruitment_website` / `facebook_post`) mà không sửa bảng chính `B21`.
 - `--preds-dir/<model_id>/reference.csv` và `ocr.csv`: dự đoán của cùng một mô hình đã cố định trên bản chép chuẩn và
   trên văn bản OCR của từng ảnh, cột đúng thứ tự `image_id,p_clean,p_warning,p_seeding`.
   Script sinh hai file này PHẢI đưa cả hai nhánh (bản chép chuẩn và văn bản OCR) qua `preprocess_free_text()`
   (hàm `prepare_free_texts()` bên dưới), KHÔNG đi qua `build_text()`. Với mô hình kết hợp, dùng biến thể bỏ cờ thiếu
   trường (plan-to-w10 v4). Nhãn dự đoán là argmax, hòa thì lấy nhãn đứng trước (giống `docs/pred_format.md`).
 
-Bảng B21 gồm hai phần:
+Bảng B21 gồm hai phần chính (và mục bổ sung `B21-of` khi có dữ liệu chẩn đoán):
 1. Tỉ lệ đổi dự đoán theo mô hình trên toàn bộ ảnh thật, KTC 95% bootstrap 1.000 lần theo tin nguồn, và theo các khoảng
    CER cố định trước (`--cer-bins`). Đổi dự đoán không đồng nghĩa dự đoán sai; Macro F1 cần nhãn phân loại chuẩn.
 2. Ngưỡng rà soát theo từng mô hình trên phần đánh giá: ảnh có điểm OCR q < τ hoặc thiếu điểm được chuyển người rà.
@@ -29,10 +34,14 @@ Bảng B21 gồm hai phần:
    kỳ vọng bắt được x% ca đổi dự đoán; KTC 95% chứa 0 nghĩa là chưa có bằng chứng độ tin cậy OCR hiệu quả hơn rà
    ngẫu nhiên), và tỉ lệ đổi dự đoán trong phần tự động. Mỗi mô hình có ngưỡng τ riêng; app triển khai dùng τ của mô
    hình được chọn ở G2.
+3. Phân tích bổ sung `B21-of` (không thay thế `B21`): tỉ lệ đổi dự đoán theo các khoảng sai số ký tự không tính thứ tự
+   (`--order-free-bins`, mặc định `< 5%`, `5%–10%`, `>= 10%`) và/hoặc tách theo loại nguồn ảnh (`recruitment_website`,
+   `facebook_post`) kèm KTC 95% bootstrap theo tin nguồn.
 
 Không dùng ảnh dựng ở #45 (văn bản lấy từ tập test) để chọn ngưỡng; ΔMacro F1 trên ảnh dựng từ test chỉ tính sau G4 (#136).
 """
 import argparse
+import csv
 import json
 import math
 import os
@@ -52,6 +61,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
 PRED_COLUMNS = ("image_id", *PROB_COLS)
 SOURCES = ("reference", "ocr")
+DEFAULT_PIPELINE = "vietocr:vgg_transformer"
+DEFAULT_ORDER_FREE_BINS = (0.05, 0.10)
+PREFERRED_SOURCE_ORDER = ("recruitment_website", "facebook_post")
 N_BOOT = 1000
 SEED = 42
 
@@ -107,12 +119,17 @@ def read_image_preds(path: Path, image_ids: Iterable[str] | None = None) -> pd.S
     return pd.Series(predicted_labels(frame), index=df["image_id"], name="label")
 
 
-def _read_real_points(path: Path) -> pd.DataFrame:
-    columns = ["image_id", "group", "mean_conf", "cer"]
+def _read_real_points(path: Path, *, include_optional: bool = False) -> pd.DataFrame:
+    base_columns = ["image_id", "group", "mean_conf", "cer"]
     df = pd.read_csv(path, dtype=str)
-    missing = {"image_type", *columns} - set(df.columns)
+    missing = {"image_type", *base_columns} - set(df.columns)
     if missing:
         raise ValueError(f"{path}: missing columns {sorted(missing)}")
+    columns = list(base_columns)
+    if include_optional:
+        for extra in ("order_free_cer", "source_type"):
+            if extra in df.columns:
+                columns.append(extra)
     real = df.loc[df["image_type"] == "real", columns].reset_index(drop=True)
     if real.empty:
         raise ValueError(f"{path}: no real image")
@@ -125,19 +142,91 @@ def _validate_points(points: pd.DataFrame) -> pd.DataFrame:
     if points["image_id"].duplicated().any():
         raise ValueError("Found duplicated image_id among real images")
     points = points.copy()
-    for column in ("mean_conf", "cer"):
+    numeric_cols = ["mean_conf", "cer"] + (["order_free_cer"] if "order_free_cer" in points.columns else [])
+    for column in numeric_cols:
         try:
             points[column] = points[column].astype(float)
         except (TypeError, ValueError):
             raise ValueError(f"{column} must contain numbers or blanks") from None
         if np.isinf(points[column]).any():
             raise ValueError(f"{column} must contain finite numbers or blanks")
+    if "order_free_cer" in points.columns:
+        if points["order_free_cer"].isna().any() or (points["order_free_cer"] < 0).any():
+            raise ValueError("order_free_cer must contain finite non-negative numbers for all real images")
+    if "source_type" in points.columns:
+        raw_sources = points["source_type"].fillna("").astype(str).str.strip()
+        if (raw_sources == "").any():
+            raise ValueError("source_type must be non-empty for all real images")
+        points["source_type"] = raw_sources
     return points
 
 
 def load_points(path: Path) -> pd.DataFrame:
-    """Điểm theo ảnh thật: image_id, group, mean_conf (có thể trống), cer."""
-    return _validate_points(_read_real_points(path))
+    """Điểm theo ảnh thật: image_id, group, mean_conf (có thể trống), cer (kèm cột tùy chọn B21-of nếu có)."""
+    return _validate_points(_read_real_points(path, include_optional=True))
+
+
+def attach_order_free_errors(
+    points: pd.DataFrame,
+    ocr_csv: Path,
+    references_dir: Path,
+    *,
+    pipeline: str = DEFAULT_PIPELINE,
+    reference_provenance: Path | None = None,
+) -> pd.DataFrame:
+    """Tính `order_free_cer` từng ảnh thật từ `ocr_outputs.csv` và thư mục văn bản tham chiếu."""
+    from src.ocr.cer_table import order_free_error
+    from src.ocr.rq3_predict import load_real_ocr_pairs
+
+    image_ids, ref_texts, ocr_texts = load_real_ocr_pairs(
+        ocr_csv,
+        references_dir,
+        pipeline=pipeline,
+        reference_provenance=reference_provenance,
+    )
+    by_id = {
+        ident: order_free_error(ref_text, ocr_text)
+        for ident, ref_text, ocr_text in zip(image_ids, ref_texts, ocr_texts)
+    }
+    wanted = set(points["image_id"])
+    missing = sorted(wanted - set(by_id))
+    if missing:
+        raise ValueError(f"ocr_outputs.csv missing {len(missing)} real image_id(s) from points")
+    out = points.copy()
+    out["order_free_cer"] = [float(by_id[ident]) for ident in out["image_id"]]
+    return _validate_points(out)
+
+
+def attach_real_source_types(points: pd.DataFrame, real_meta_csv: Path) -> pd.DataFrame:
+    """Gắn `source_type` (ví dụ `recruitment_website`, `facebook_post`) từ `real_meta.csv`."""
+    real_meta_csv = Path(real_meta_csv)
+    if real_meta_csv.is_symlink():
+        raise ValueError("Symlink not allowed for real_meta.csv")
+    if not real_meta_csv.is_file():
+        raise ValueError(f"Missing real_meta.csv: {real_meta_csv}")
+    with real_meta_csv.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = set(reader.fieldnames or ())
+        if not {"image_id", "source_type"}.issubset(fields):
+            raise ValueError(f"{real_meta_csv}: missing required columns image_id and/or source_type")
+        source_by_id: dict[str, str] = {}
+        for row in reader:
+            ident = (row.get("image_id") or "").strip()
+            stype = (row.get("source_type") or "").strip()
+            if not ident:
+                raise ValueError(f"{real_meta_csv}: empty image_id")
+            if ident in source_by_id:
+                raise ValueError(f"{real_meta_csv}: duplicate image_id {ident}")
+            if not stype:
+                raise ValueError(f"{real_meta_csv}: empty source_type for {ident}")
+            source_by_id[ident] = stype
+    wanted = set(points["image_id"])
+    missing = sorted(wanted - set(source_by_id))
+    if missing:
+        raise ValueError(f"{real_meta_csv}: missing {len(missing)} real image_id(s) from points")
+    out = points.copy()
+    out["source_type"] = [source_by_id[ident] for ident in out["image_id"]]
+    return _validate_points(out)
 
 
 def flips_for_model(points: pd.DataFrame, model_dir: Path, *, subset: bool = False) -> pd.Series:
@@ -220,17 +309,22 @@ def group_bootstrap_gain_over_random(review: pd.Series, flip: pd.Series, groups:
     return float(low), float(high)
 
 
-def cer_bin_labels(edges) -> list[str]:
+def metric_bin_labels(edges, metric: str = "CER") -> list[str]:
     bounds = [0.0, *edges, math.inf]
-    return [f"CER < {bounds[1]:.0%}" if i == 0 else
-            (f"CER ≥ {bounds[i]:.0%}" if math.isinf(bounds[i + 1]) else f"{bounds[i]:.0%} ≤ CER < {bounds[i + 1]:.0%}")
+    return [f"{metric} < {bounds[1]:.0%}" if i == 0 else
+            (f"{metric} ≥ {bounds[i]:.0%}" if math.isinf(bounds[i + 1])
+             else f"{bounds[i]:.0%} ≤ {metric} < {bounds[i + 1]:.0%}")
             for i in range(len(bounds) - 1)]
 
 
-def flip_table(points: pd.DataFrame, flips: dict, cer_edges) -> pd.DataFrame:
-    """Một dòng mỗi mô hình: số ảnh, số ảnh đổi dự đoán, tỉ lệ % [KTC 95%], và k/n (%) trong từng khoảng CER."""
-    edges = sorted(cer_edges)
-    bins = pd.cut(points["cer"], [-math.inf, *edges, math.inf], right=False, labels=cer_bin_labels(edges))
+def cer_bin_labels(edges) -> list[str]:
+    return metric_bin_labels(edges, metric="CER")
+
+
+def _flip_table_by_bins(points: pd.DataFrame, flips: dict, column: str, edges, metric: str) -> pd.DataFrame:
+    sorted_edges = sorted(edges)
+    bins = pd.cut(points[column], [-math.inf, *sorted_edges, math.inf], right=False,
+                  labels=metric_bin_labels(sorted_edges, metric=metric))
     rows = []
     for model, flag in flips.items():
         low, high = group_bootstrap_rate(flag, points["group"])
@@ -239,6 +333,44 @@ def flip_table(points: pd.DataFrame, flips: dict, cer_edges) -> pd.DataFrame:
         for label in bins.cat.categories:
             part = flag[bins == label]
             row[label] = f"{int(part.sum())}/{len(part)}" + (f" ({100 * part.mean():.1f}%)" if len(part) else "")
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("model")
+
+
+def flip_table(points: pd.DataFrame, flips: dict, cer_edges) -> pd.DataFrame:
+    """Một dòng mỗi mô hình: số ảnh, số ảnh đổi dự đoán, tỉ lệ % [KTC 95%], và k/n (%) trong từng khoảng CER."""
+    return _flip_table_by_bins(points, flips, "cer", cer_edges, metric="CER")
+
+
+def order_free_flip_table(points: pd.DataFrame, flips: dict, order_free_edges=DEFAULT_ORDER_FREE_BINS) -> pd.DataFrame:
+    """Bảng phụ B21-of: tỉ lệ đổi dự đoán theo các khoảng sai số ký tự không tính thứ tự."""
+    if "order_free_cer" not in points.columns:
+        raise ValueError("points must contain order_free_cer for order_free_flip_table")
+    return _flip_table_by_bins(points, flips, "order_free_cer", order_free_edges, metric="order-free")
+
+
+def source_flip_table(points: pd.DataFrame, flips: dict) -> pd.DataFrame:
+    """Bảng phụ B21-of: tỉ lệ đổi dự đoán tách theo loại nguồn ảnh kèm KTC 95% bootstrap theo tin nguồn."""
+    if "source_type" not in points.columns:
+        raise ValueError("points must contain source_type for source_flip_table")
+    present = list(dict.fromkeys(points["source_type"]))
+    ordered_sources = [s for s in PREFERRED_SOURCE_ORDER if s in present] + sorted(
+        s for s in present if s not in PREFERRED_SOURCE_ORDER
+    )
+    rows = []
+    for model, flag in flips.items():
+        row: dict[str, object] = {"model": f"`{model}`", "images": len(flag), "flips": int(flag.sum())}
+        for stype in ordered_sources:
+            mask = points["source_type"] == stype
+            part = flag[mask]
+            sub_groups = points.loc[mask, "group"]
+            if len(part):
+                low, high = group_bootstrap_rate(part, sub_groups)
+                row[f"{stype} flip % [95% CI]"] = (
+                    f"{int(part.sum())}/{len(part)} ({100 * part.mean():.1f}% [{100 * low:.1f}, {100 * high:.1f}])"
+                )
+            else:
+                row[f"{stype} flip % [95% CI]"] = "0/0"
         rows.append(row)
     return pd.DataFrame(rows).set_index("model")
 
@@ -357,38 +489,56 @@ def evaluation_threshold_table(points: pd.DataFrame, flips: dict, taus: dict[str
     return pd.DataFrame(rows).set_index("model")
 
 
-def build_report(points, flips, cer_edges, taus: dict[str, float | None], selection_fraction: float, seed: int) -> str:
+def build_report(points, flips, cer_edges, taus: dict[str, float | None], selection_fraction: float, seed: int,
+                 *, order_free_edges=DEFAULT_ORDER_FREE_BINS) -> str:
     flip_part = flip_table(points, flips, cer_edges)
     review_part = evaluation_threshold_table(points, flips, taus, selection_fraction, seed)
     select = split_groups(points["group"], selection_fraction, seed)
     n_eval_images = int((~select).sum())
     n_eval_groups = int(points.loc[~select, "group"].nunique())
     groups = points["group"].nunique()
-    return ("# B21: OCR-induced prediction flips and the OCR-confidence review threshold (real images)\n\n"
-            f"{len(points)} real images from {groups} source groups. Both the human-transcript branch and the OCR "
-            "branch are normalized with `preprocess_free_text()` (never `build_text()`); combined models use the "
-            "variant without missing-field flags. A flip is a different predicted label on the OCR text than on the "
-            "human transcript for the same frozen model; a flip is not necessarily an error. 95% CI from "
-            f"{N_BOOT:,} bootstrap resamples of source groups, seed {SEED}.\n\n"
-            + md_table(flip_part.reset_index().set_index("model")) +
-            "\n## Manual-review threshold (evaluation split)\n\n"
-            "Images whose mean OCR confidence q is below tau, or that have no confidence, go to manual review. Source "
-            f"groups were split with seed {seed} and selection fraction {selection_fraction!r}. The evaluation split "
-            f"contains {n_eval_images} images from {n_eval_groups} source groups. Each available tau was selected "
-            "exclusively on the selection split (`--select-only`), recorded in `reports/progress2/registry.csv`, and "
-            "applied once here to the evaluation split. Reviewing x% of images at random catches x% of flips in "
-            "expectation, so `gain vs random pp = flips caught % - review %` measures the lift in percentage points "
-            "over a random-review baseline; if its 95% CI includes 0, there is no evidence that OCR confidence "
-            "outperforms random review. 95% CIs for flips caught and gain vs random use 1,000 bootstrap resamples of "
-            "source groups. Models with zero selection flips show N/A for tau and threshold-based metrics. "
-            "The deployed app uses the tau of the winning model selected at G2.\n\n"
-            + md_table(review_part) + "\n")
+    sections = [
+        "# B21: OCR-induced prediction flips and the OCR-confidence review threshold (real images)\n\n"
+        f"{len(points)} real images from {groups} source groups. Both the human-transcript branch and the OCR "
+        "branch are normalized with `preprocess_free_text()` (never `build_text()`); combined models use the "
+        "variant without missing-field flags. A flip is a different predicted label on the OCR text than on the "
+        "human transcript for the same frozen model; a flip is not necessarily an error. 95% CI from "
+        f"{N_BOOT:,} bootstrap resamples of source groups, seed {SEED}.\n\n"
+        + md_table(flip_part.reset_index().set_index("model")) +
+        "\n## Manual-review threshold (evaluation split)\n\n"
+        "Images whose mean OCR confidence q is below tau, or that have no confidence, go to manual review. Source "
+        f"groups were split with seed {seed} and selection fraction {selection_fraction!r}. The evaluation split "
+        f"contains {n_eval_images} images from {n_eval_groups} source groups. Each available tau was selected "
+        "exclusively on the selection split (`--select-only`), recorded in `reports/progress2/registry.csv`, and "
+        "applied once here to the evaluation split. Reviewing x% of images at random catches x% of flips in "
+        "expectation, so `gain vs random pp = flips caught % - review %` measures the lift in percentage points "
+        "over a random-review baseline; if its 95% CI includes 0, there is no evidence that OCR confidence "
+        "outperforms random review. 95% CIs for flips caught and gain vs random use 1,000 bootstrap resamples of "
+        "source groups. Models with zero selection flips show N/A for tau and threshold-based metrics. "
+        "The deployed app uses the tau of the winning model selected at G2.\n\n"
+        + md_table(review_part) + "\n"
+    ]
+    has_of = "order_free_cer" in points.columns
+    has_src = "source_type" in points.columns
+    if has_of or has_src:
+        supp = [
+            "\n## Supplementary analysis (B21-of): order-free character error and image source\n\n"
+            "Supplementary breakdown registered on 2026-11-24 (`B21-of`) after observing B7-300 (where multi-column "
+            "website reading order inflates standard CER while order-free character error stays low) and before "
+            "generating RQ3 predictions. Primary conclusions follow `B21` above.\n\n"
+        ]
+        if has_of:
+            supp.append(md_table(order_free_flip_table(points, flips, order_free_edges)) + "\n")
+        if has_src:
+            supp.append(md_table(source_flip_table(points, flips)) + "\n")
+        sections.append("".join(supp))
+    return "".join(sections)
 
 
 def parse_edges(text: str) -> list[float]:
     edges = sorted(float(v) for v in text.split(",") if v.strip())
     if not edges or edges[0] <= 0 or len(set(edges)) != len(edges):
-        raise argparse.ArgumentTypeError("--cer-bins needs distinct positive CER cut points, e.g. 0.1,0.25")
+        raise argparse.ArgumentTypeError("Cut points must be distinct positive numbers, e.g. 0.1,0.25")
     return edges
 
 
@@ -466,6 +616,18 @@ def main(argv=None) -> int:
                         help="Fraction of source groups for selection (default: 0.5 or the manifest value)")
     parser.add_argument("--seed", type=int, help=f"Split seed (default: {SEED} or the manifest value)")
     parser.add_argument("--cer-bins", type=parse_edges, default=[0.1, 0.25])
+    parser.add_argument("--order-free-bins", type=parse_edges, default=list(DEFAULT_ORDER_FREE_BINS),
+                        help="Supplementary B21-of cut points for order-free char error (default: 0.05,0.10)")
+    parser.add_argument("--ocr-csv", type=Path,
+                        help="Optional completed run_ocr ocr_outputs.csv to compute order_free_cer for B21-of")
+    parser.add_argument("--references", type=Path,
+                        help="Optional directory of approved <image_id>.txt files (required with --ocr-csv)")
+    parser.add_argument("--pipeline", default=DEFAULT_PIPELINE,
+                        help=f"OCR pipeline filter when --ocr-csv is provided (default: {DEFAULT_PIPELINE})")
+    parser.add_argument("--reference-provenance", type=Path,
+                        help="Optional REFERENCE_PROVENANCE.json when --ocr-csv is provided")
+    parser.add_argument("--real-meta", type=Path,
+                        help="Optional real_meta.csv to break down flips by source_type for B21-of")
     parser.add_argument("--figures-dir", type=Path, default=FIGURES_DIR)
     args = parser.parse_args(argv)
     for model in args.models:
@@ -477,6 +639,12 @@ def main(argv=None) -> int:
         parser.error("--selection-out requires --select-only")
     if not args.select_only and not (args.tau or args.selection_manifest):
         parser.error("Specify --select-only (Step 1), or --tau or --selection-manifest (Step 2)")
+    if (args.ocr_csv is None) != (args.references is None):
+        parser.error("--ocr-csv and --references must be supplied together")
+    if args.reference_provenance is not None and args.ocr_csv is None:
+        parser.error("--reference-provenance requires --ocr-csv and --references")
+    if args.select_only and (args.ocr_csv is not None or args.real_meta is not None):
+        parser.error("--ocr-csv, --references, and --real-meta are Step 2 evaluation options, not --select-only")
 
     seed = SEED if args.seed is None else args.seed
     frac = 0.5 if args.select_frac is None else args.select_frac
@@ -485,7 +653,7 @@ def main(argv=None) -> int:
             parser.error("--select-only requires --target-recall")
         if args.selection_out is not None and os.path.lexists(args.selection_out):
             raise FileExistsError(f"Refusing to overwrite existing selection output: {args.selection_out}")
-        points = _read_real_points(args.points)
+        points = _read_real_points(args.points, include_optional=False)
         selected = split_groups(points["group"], frac, seed)
         taus, summary = _select_thresholds(points.loc[selected], args.preds_dir, args.models, args.target_recall)
         manifest_args = ""
@@ -516,7 +684,7 @@ def main(argv=None) -> int:
         taus = manifest["taus"]
         if args.tau is not None and parse_taus(args.tau, args.models) != taus:
             raise ValueError("--tau does not match the selection manifest")
-        points = _read_real_points(args.points)
+        points = _read_real_points(args.points, include_optional=True)
         selected = split_groups(points["group"], frac, seed)
         for field, expected in _split_group_lists(points["group"], selected).items():
             saved = manifest.get(field)
@@ -529,8 +697,18 @@ def main(argv=None) -> int:
         except ValueError as exc:
             parser.error(str(exc))
         points = load_points(args.points)
+    if args.ocr_csv is not None:
+        points = attach_order_free_errors(
+            points,
+            args.ocr_csv,
+            args.references,
+            pipeline=args.pipeline,
+            reference_provenance=args.reference_provenance,
+        )
+    if args.real_meta is not None:
+        points = attach_real_source_types(points, args.real_meta)
     flips = {model: flips_for_model(points, args.preds_dir / model) for model in args.models}
-    text = build_report(points, flips, args.cer_bins, taus, frac, seed)
+    text = build_report(points, flips, args.cer_bins, taus, frac, seed, order_free_edges=args.order_free_bins)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B21_ocr_flip.md").write_text(text, encoding="utf-8")
     print(text)
