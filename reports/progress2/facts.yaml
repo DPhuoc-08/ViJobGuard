@@ -12144,6 +12144,36 @@
 - key: P1_select#t1/r1:b8lr/τ
   value: '0.4928'
   source: reports/progress2/figures/P1_select.md table 1 row 1
+- key: P1_select#t1/r2:phobert/AURC
+  value: '0.1578'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/Brier sau
+  value: '0.4115'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/Brier trước
+  value: '0.4308'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/ECE sau
+  value: '0.0312'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/ECE trước
+  value: '0.1050'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/NLL sau
+  value: '0.7160'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/NLL trước
+  value: '0.7555'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/T
+  value: '1.429'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/Tỉ lệ rà trên OOF
+  value: '20.0'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r2:phobert/τ
+  value: '0.5869'
+  source: reports/progress2/figures/P1_select.md table 1 row 2
 - key: manual:virecax_t1_phobert_macro_f1
   value: '55.56'
   source: paper.pdf (Nguyen et al., 2026), bảng kết quả Task 1, dòng PhoBERT; chép lại ở paper_summary.md
