@@ -34,6 +34,19 @@ File `oof.csv` của một fold chỉ có tin của fold đó nên không qua `p
 4. Tải `metrics.json`, `train_log.json`, `H6_phobert_loss.png`, dòng `results.csv`, `preds/phobert_f0/oof.csv` (chỉ giữ ở Drive) và thư mục `model/` về Drive. Không đưa dữ liệu hay trọng số lên GitHub.
 Chạy thử nhanh (không dùng làm số liệu): thêm `"debug_rows": 24, "log_results": false` vào cấu hình.
 
+# PhoBERT CV 5 fold, chọn cấu hình (`phobert_cv.py`, `scripts/run_phobert_cv_kaggle.py`, #124, B19)
+
+Lưới: lr ∈ {2e-5, 3e-5} (`configs/phobert_cv_lr2e5.json`, `configs/phobert_cv_lr3e5.json`), mỗi lr chạy 5 fold, 4 epoch, đánh giá fold giữ lại mỗi epoch, `formats` đủ ba dạng, `save_model=false`. Giả thuyết và luật chọn nằm ở dòng `M3` của `reports/progress2/registry.csv` (**commit dòng này trước khi chạy**).
+```bash
+# 1) Kaggle (GPU): chạy lần lượt fold 0-4 của từng cấu hình; fold đã có metrics.json thì bỏ qua, chạy lại được
+python scripts/run_phobert_cv_kaggle.py --splits-dir /kaggle/input/datasets/trndykhng/vijobguard-v2-data     --segmented-dir /kaggle/input/datasets/trndykhng/vijobguard-segmented
+# 2) Chép preds/<id>_f<k>/ và checkpoints/<id>_f<k>/{metrics.json,train_log.json} về repo, rồi (không cần GPU):
+python -m src.models.phobert_cv --models phobert_lr2e5 phobert_lr3e5            # gộp, chọn, ghi B19_phobert_cv.md
+python -m src.models.phobert_cv --models phobert_lr2e5 phobert_lr3e5 --log      # thêm mỗi cấu hình một dòng che_do=cv
+python -m src.eval.preds phobert_lr2e5                                          # kiểm định dạng #112 (oof, oof_page, oof_post)
+```
+`phobert_cv` gộp 5 file fold thành `preds/<id>/{oof,oof_page,oof_post}.csv`, tính Macro F1 từng fold từ file OOF đã gộp (và đối chiếu epoch cuối trong log), lập đường Macro F1 theo epoch (trung bình ± std, ddof = 1), chọn (lr, epoch) cao nhất, hòa trong 0,002 thì lr thấp rồi epoch ít. Epoch chọn khác 4 thì phải chạy lại 5 fold với `epochs` bằng epoch đó (lịch giảm lr phụ thuộc tổng số epoch). Chỉ đọc train, không đọc val và test. Mỗi lần chạy trên Kaggle phải in `n_gpu=1, effective batch 16` (script dừng nếu khác).
+
 # Mô hình kết hợp PhoBERT + đặc trưng rủi ro (`hybrid.py`, #116; chạy ở #125)
 
 `src/features/build_matrix.py`: `FeatureMatrix(groups=...)` sinh 4 nhóm đặc trưng (`missing`, `salary`, `keyword`, `obfuscation`, đúng bốn nhóm ablation của M4). `fit` trên phần train của fold (từ vựng obfuscation, trung vị lương theo ngành, scaler), `transform(df, input_format=...)` cho fold giữ lại ở dạng `structured`/`page`/`post`, `transform_free_text(texts)` cho app và OCR (không qua `build_text()`). Nhóm `missing` chỉ có ở `structured`; dạng `post` và văn bản tự do không thấy trường lương.
