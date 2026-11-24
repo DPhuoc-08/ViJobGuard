@@ -348,6 +348,21 @@ def _pct(x: float) -> str:
     return f"{100 * x:.1f}%".replace(".", ",")
 
 
+def _ei(x) -> str:
+    """Số nguyên trong bảng figures: kiểu Anh (8,437), vì facts.py đọc bảng theo kiểu Anh."""
+    return f"{int(x):,}"
+
+
+def _ef(x: float, d: int = 4) -> str:
+    """Số thập phân trong bảng figures: kiểu Anh (0.6548)."""
+    return f"{x:.{d}f}"
+
+
+def _ep(x: float) -> str:
+    """Tỉ lệ trong bảng figures: kiểu Anh (19.8%)."""
+    return f"{100 * x:.1f}%"
+
+
 def _n(x) -> str:
     """Số nguyên kiểu Việt: dấu chấm ngăn hàng nghìn (8.437)."""
     return f"{int(x):,}".replace(",", ".")
@@ -375,7 +390,7 @@ def model_section(model_id: str, res: dict, group: np.ndarray, cluster: np.ndarr
              "|---|" + "---:|" * (len(LABELS) + 1)]
     for i, lab in enumerate(LABELS):
         off = c[i].sum() - c[i, i]
-        lines.append(f"| {lab} | " + " | ".join(_n(v) for v in c[i]) + f" | {_n(off)} |")
+        lines.append(f"| {lab} | " + " | ".join(_ei(v) for v in c[i]) + f" | {_ei(off)} |")
     noise = 1 - np.trace(q)
     lines += ["", f"Bị gắn cờ: **{_n(flag.sum())} / {_n(n)} tin ({_pct(rate)})**; trong đó cặp WARNING↔SEEDING "
               f"{_n((flag & ws).sum())} ({_pct(ws_share)} số cờ).",
@@ -384,7 +399,11 @@ def model_section(model_id: str, res: dict, group: np.ndarray, cluster: np.ndarr
               f"bị gắn cờ {_pct(flag[group].mean())}; nhóm B {_n((~group).sum())} tin, {_pct(flag[~group].mean())}. "
               f"Hiệu A − B = {_f(diff)} [{_f(lo)}; {_f(hi)}] (bootstrap theo cụm, {N_BOOT} lần).", ""]
     checks = {"rate": rate >= PRED_MIN_FLAG_RATE, "ws": ws_share >= PRED_MIN_WS_SHARE, "pairs": lo > 0}
-    return "\n".join(lines), {"checks": checks, "rate": rate, "ws_share": ws_share, "diff": (diff, lo, hi)}
+    pairs = {(LABELS[i], LABELS[j]): int(c[i, j]) for i in range(len(LABELS)) for j in range(len(LABELS)) if i != j}
+    summary = {"n": n, "flagged": int(flag.sum()), "rate": rate, "ws_n": int((flag & ws).sum()), "ws_share": ws_share,
+               "noise": float(noise), "a_n": int(group.sum()), "a_rate": float(flag[group].mean()),
+               "b_n": int((~group).sum()), "b_rate": float(flag[~group].mean()), "diff": (diff, lo, hi), "pairs": pairs}
+    return "\n".join(lines), {"checks": checks, **summary}
 
 
 def reference_lines(review: dict, train_shares: dict) -> list[str]:
@@ -411,11 +430,48 @@ def reference_lines(review: dict, train_shares: dict) -> list[str]:
             "không phụ thuộc người đọc.", ""]
 
 
+def summary_tables(summaries: dict, jac: dict, review: dict | None, train_shares: dict | None) -> list[str]:
+    """Các số chính của B23 đặt trong bảng (kiểu Anh) để facts.py lấy được và báo cáo dẫn được."""
+    out = ["## Bảng tóm tắt", "",
+           "| Mô hình | Số tin | Bị gắn cờ | Tỉ lệ gắn cờ | Cờ WARNING↔SEEDING | Tỉ lệ WARNING↔SEEDING trong số cờ | "
+           "Nhiễu ước lượng (Q) | Nhóm A (tin) | Tỉ lệ cờ nhóm A | Nhóm B (tin) | Tỉ lệ cờ nhóm B | Hiệu A − B | "
+           "KTC 95% thấp | KTC 95% cao |",
+           "|---|" + "---:|" * 13]
+    for m, v in summaries.items():
+        d, lo, hi = v["diff"]
+        out.append(f"| {m} | {_ei(v['n'])} | {_ei(v['flagged'])} | {_ep(v['rate'])} | {_ei(v['ws_n'])} | "
+                   f"{_ep(v['ws_share'])} | {_ep(v['noise'])} | {_ei(v['a_n'])} | {_ep(v['a_rate'])} | {_ei(v['b_n'])} | "
+                   f"{_ep(v['b_rate'])} | {_ef(d)} | {_ef(lo)} | {_ef(hi)} |")
+    out += ["", "Số tin bị gắn cờ theo cặp nhãn (nhãn gốc → nhãn gợi ý):", "",
+            "| Nhãn gốc → gợi ý | " + " | ".join(summaries) + " |", "|---|" + "---:|" * len(summaries)]
+    for pair in next(iter(summaries.values()))["pairs"]:
+        out.append(f"| {pair[0]} → {pair[1]} | " + " | ".join(_ei(v["pairs"][pair]) for v in summaries.values()) + " |")
+    if jac:
+        out += ["", "| Cặp mô hình | Jaccard | Cùng gắn cờ (tin) | Mốc ngẫu nhiên |", "|---|---:|---:|---:|"]
+        out += [f"| {a} – {b} | {_ef(v['j'], 3)} | {_ei(v['both'])} | {_ef(v['chance'], 3)} |" for (a, b), v in jac.items()]
+    if review:
+        lo, hi = review["ci"]
+        seed_reader = review["reader_counts"]["seeding"] / review["n"]
+        out += ["", "| Đọc tay mù | Số tin | Khác nhãn gốc | Tỉ lệ khác | KTC Wilson thấp | KTC Wilson cao | "
+                "Khác nhãn gốc và trùng nhãn gợi ý | Tỉ lệ SEEDING của người đọc | Tỉ lệ SEEDING trong train |",
+                "|---|" + "---:|" * 8,
+                f"| b8_lr | {review['n']} | {review['diff']} | {_ep(review['diff'] / review['n'])} | {_ep(lo)} | {_ep(hi)} | "
+                f"{review['diff_to_suggested']} | {_ep(seed_reader)} | "
+                f"{_ep(train_shares['seeding']) if train_shares else ''} |",
+                "", "Mốc tham chiếu từ κ của ViReCAX (tỉ lệ bất đồng suy ra = (1 − κ)(1 − Σπ_k²)):", "",
+                "| κ | Nguồn | Bất đồng suy ra |", "|---:|---|---:|",
+                f"| {_ef(VIRECAX_KAPPA, 2)} | κ cuối, 250 mẫu | {_ep(implied_disagreement(VIRECAX_KAPPA))} |"]
+        out += [f"| {_ef(k, 2)} | κ giữa từng cặp người gán | {_ep(implied_disagreement(k))} |" for k in VIRECAX_KAPPA_PAIRS]
+    return out + [""]
+
+
 def report(sections: list[str], checks: dict, jac: dict, review: dict | None,
-           train_shares: dict | None = None) -> str:
+           train_shares: dict | None = None, summaries: dict | None = None) -> str:
     out = ["# B23. Độ tin cậy nhãn (confident learning trên xác suất OOF của train)", "",
            "Sinh bằng `python -m src.eval.label_quality`. Đăng ký trước: registry.csv dòng P2. Chỉ train và OOF; "
            "không đọc val/test. Chỉ gắn cờ, không xóa, không huấn luyện lại. Bảng chỉ có số đếm, không có nội dung tin.", ""]
+    if summaries:
+        out += summary_tables(summaries, jac, review, train_shares)
     out += sections
     if jac:
         out += ["## Trùng giữa các mô hình", ""]
@@ -453,7 +509,7 @@ def run(models: list[str], preds_dir: Path = PREDS_DIR, pairs_path: Path = NEAR_
     group = mismatched_pair_posts(train, pairs)
     cluster = train["cluster_id"].to_numpy()
     ids = train["recruitment_id"].astype(str)
-    sections, checks, flags, results = [], {}, {}, {}
+    sections, checks, flags, results, summaries = [], {}, {}, {}, {}
     for model_id in models:
         df = read_preds(model_id, "oof", expected_ids=ids, preds_dir=preds_dir).set_index("recruitment_id")
         proba = df.loc[ids, list(PROB_COLS)].to_numpy(dtype=float)
@@ -461,6 +517,7 @@ def run(models: list[str], preds_dir: Path = PREDS_DIR, pairs_path: Path = NEAR_
         text, summary = model_section(model_id, res, group, cluster)
         sections.append(text)
         checks[model_id] = summary["checks"]
+        summaries[model_id] = summary
         flags[model_id] = res["flag"]
         results[model_id] = res
         out = INTERIM_DIR / f"p2_flags_{model_id}.csv"                       # id + nhãn, không có nội dung; gitignored
@@ -472,7 +529,7 @@ def run(models: list[str], preds_dir: Path = PREDS_DIR, pairs_path: Path = NEAR_
                     "chance": chance_jaccard(int(flags[a].sum()), int(flags[b].sum()), len(ids))}
            for i, a in enumerate(models) for b in models[i + 1:]}
     shares = train["label"].value_counts(normalize=True).to_dict()
-    fig.write_text(report(sections, checks, jac, review, shares), encoding="utf-8")
+    fig.write_text(report(sections, checks, jac, review, shares, summaries), encoding="utf-8")
     print(f"wrote {fig}")
     return {"train": train, "results": results}
 

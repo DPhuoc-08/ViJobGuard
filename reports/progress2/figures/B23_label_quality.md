@@ -2,6 +2,40 @@
 
 Sinh bằng `python -m src.eval.label_quality`. Đăng ký trước: registry.csv dòng P2. Chỉ train và OOF; không đọc val/test. Chỉ gắn cờ, không xóa, không huấn luyện lại. Bảng chỉ có số đếm, không có nội dung tin.
 
+## Bảng tóm tắt
+
+| Mô hình | Số tin | Bị gắn cờ | Tỉ lệ gắn cờ | Cờ WARNING↔SEEDING | Tỉ lệ WARNING↔SEEDING trong số cờ | Nhiễu ước lượng (Q) | Nhóm A (tin) | Tỉ lệ cờ nhóm A | Nhóm B (tin) | Tỉ lệ cờ nhóm B | Hiệu A − B | KTC 95% thấp | KTC 95% cao |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| b8_lr | 8,437 | 1,672 | 19.8% | 515 | 30.8% | 28.1% | 719 | 32.7% | 7,718 | 18.6% | 0.1407 | 0.1057 | 0.1799 |
+| phobert | 8,437 | 1,732 | 20.5% | 544 | 31.4% | 24.7% | 719 | 32.8% | 7,718 | 19.4% | 0.1344 | 0.0979 | 0.1755 |
+
+Số tin bị gắn cờ theo cặp nhãn (nhãn gốc → nhãn gợi ý):
+
+| Nhãn gốc → gợi ý | b8_lr | phobert |
+|---|---:|---:|
+| clean → warning | 213 | 214 |
+| clean → seeding | 315 | 249 |
+| warning → clean | 423 | 544 |
+| warning → seeding | 362 | 361 |
+| seeding → clean | 206 | 181 |
+| seeding → warning | 153 | 183 |
+
+| Cặp mô hình | Jaccard | Cùng gắn cờ (tin) | Mốc ngẫu nhiên |
+|---|---:|---:|---:|
+| b8_lr – phobert | 0.383 | 942 | 0.112 |
+
+| Đọc tay mù | Số tin | Khác nhãn gốc | Tỉ lệ khác | KTC Wilson thấp | KTC Wilson cao | Khác nhãn gốc và trùng nhãn gợi ý | Tỉ lệ SEEDING của người đọc | Tỉ lệ SEEDING trong train |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| b8_lr | 50 | 31 | 62.0% | 48.2% | 74.1% | 24 | 46.0% | 23.9% |
+
+Mốc tham chiếu từ κ của ViReCAX (tỉ lệ bất đồng suy ra = (1 − κ)(1 − Σπ_k²)):
+
+| κ | Nguồn | Bất đồng suy ra |
+|---:|---|---:|
+| 0.60 | κ cuối, 250 mẫu | 26.0% |
+| 0.41 | κ giữa từng cặp người gán | 38.3% |
+| 0.77 | κ giữa từng cặp người gán | 14.9% |
+
 ## b8_lr
 
 Ngưỡng theo lớp t: clean 0,504, warning 0,495, seeding 0,471.
@@ -11,9 +45,9 @@ Ma trận chung tin cậy C (hàng: nhãn gốc, cột: nhãn gợi ý; số tin
 
 | Nhãn gốc | gợi ý clean | gợi ý warning | gợi ý seeding | Bị gắn cờ |
 |---|---:|---:|---:|---:|
-| clean | 1.959 | 213 | 315 | 528 |
-| warning | 423 | 1.262 | 362 | 785 |
-| seeding | 206 | 153 | 1.005 | 359 |
+| clean | 1,959 | 213 | 315 | 528 |
+| warning | 423 | 1,262 | 362 | 785 |
+| seeding | 206 | 153 | 1,005 | 359 |
 
 Bị gắn cờ: **1.672 / 8.437 tin (19,8%)**; trong đó cặp WARNING↔SEEDING 515 (30,8% số cờ).
 Tỉ lệ nhiễu ước lượng từ Q (tổng ngoài đường chéo): 28,1%.
@@ -29,9 +63,9 @@ Ma trận chung tin cậy C (hàng: nhãn gốc, cột: nhãn gợi ý; số tin
 
 | Nhãn gốc | gợi ý clean | gợi ý warning | gợi ý seeding | Bị gắn cờ |
 |---|---:|---:|---:|---:|
-| clean | 2.634 | 214 | 249 | 463 |
-| warning | 544 | 1.414 | 361 | 905 |
-| seeding | 181 | 183 | 1.245 | 364 |
+| clean | 2,634 | 214 | 249 | 463 |
+| warning | 544 | 1,414 | 361 | 905 |
+| seeding | 181 | 183 | 1,245 | 364 |
 
 Bị gắn cờ: **1.732 / 8.437 tin (20,5%)**; trong đó cặp WARNING↔SEEDING 544 (31,4% số cờ).
 Tỉ lệ nhiễu ước lượng từ Q (tổng ngoài đường chéo): 24,7%.
