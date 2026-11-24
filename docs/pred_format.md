@@ -20,7 +20,7 @@ preds/<model_id>/test_post.csv   # cùng mô hình, đầu vào dạng post
   `predictor` được gọi ba lần trong cùng lần mở khóa, bảng B24 bản cuối đọc ba file này.
   Nhãn test chỉ lấy bằng `lock.read_test_labels()`, xác suất test bằng `lock.read_test_preds(model_id, input_format)` (mặc định `structured`); cả hai từ chối khi
   `reports/progress2/test_lock.yaml` chưa có. B18 bản cuối, H12 (#136) và ΔMacro F1 OCR (#129) dùng hai hàm này, không đọc test ở chỗ khác.
-- Mỗi file chỉ có id và xác suất, **không có văn bản và không có nhãn thật**. Nhãn thật lấy từ `data/splits/v2/` lúc so sánh.
+- Mỗi file chỉ có id và xác suất, **không có văn bản và không có nhãn thật**. Nhãn thật của `oof` và `val` lấy từ `data/splits/v2/` lúc so sánh; nhãn test chỉ lấy qua `lock.read_test_labels()`.
 - `.gitignore` có ngoại lệ `!preds/**/*.csv`, nên các file này được commit.
 
 ## Cột
@@ -52,6 +52,12 @@ rồi tách từ như cũ. Chỉ dự đoán, không huấn luyện thêm, và p
   kiểm cả hai file nếu có (không bắt buộc với mô hình chưa có).
 - So sánh: `python -m src.eval.compare --kind oof_page --models ...` (cùng dạng, khác mô hình);
   `python -m src.eval.compare --formats --models ...` (cùng mô hình, ba dạng, hiệu số ghép cặp theo fold → `B24_formats_cv.md`).
+
+## Ghi chú cho `preds/phobert/` (#124)
+
+- `oof.csv`, `oof_page.csv`, `oof_post.csv` là của **một cấu hình, một seed** (lr 3e-5, 4 epoch, seed 42), chọn bằng CV 5 fold.
+- `val.csv` là **seed 42**, cùng mô hình với `oof*.csv` (Phước chốt ở #124: #126 học nhiệt độ trên OOF rồi áp lên val và test, nên val phải cùng loại xác suất với OOF).
+- Ensemble ba seed (trung bình xác suất, cách Hiệp chốt ở #124 sau khi có số val) nằm ở `preds/phobert_ens/val.csv` và là số chính cho RQ1; dự đoán từng seed ở `preds/phobert_s{42,43,44}/val.csv`.
 
 ## Nhãn dự đoán
 

@@ -147,6 +147,12 @@ def jaccard(a: np.ndarray, b: np.ndarray) -> float:
     return float((a & b).sum() / union) if union else float("nan")
 
 
+def chance_jaccard(k_a: int, k_b: int, n: int) -> float:
+    """Jaccard kỳ vọng (xấp xỉ) nếu hai tập cùng cỡ k_a, k_b được chọn ngẫu nhiên độc lập trong n tin."""
+    inter = k_a * k_b / n
+    return inter / (k_a + k_b - inter)
+
+
 # ---------------------------------------------------------------- đọc tay mù
 def blind_sample(train: pd.DataFrame, res: dict, n: int = N_BLIND, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(bảng đọc, khóa). Bảng đọc chỉ có số thứ tự và nội dung tin (dạng trang, bỏ trường trống)."""
@@ -412,7 +418,11 @@ def report(sections: list[str], checks: dict, jac: dict, review: dict | None,
            "không đọc val/test. Chỉ gắn cờ, không xóa, không huấn luyện lại. Bảng chỉ có số đếm, không có nội dung tin.", ""]
     out += sections
     if jac:
-        out += ["## Trùng giữa các mô hình", ""] + [f"- Jaccard tập cờ {a} và {b}: {_f(v, 3)}" for (a, b), v in jac.items()] + [""]
+        out += ["## Trùng giữa các mô hình", ""]
+        for (a, b), v in jac.items():
+            out.append(f"- Jaccard tập cờ {a} và {b}: **{_f(v['j'], 3)}**; cả hai cùng gắn cờ {_n(v['both'])} tin. "
+                       f"Mốc nếu hai tập cùng cỡ chọn ngẫu nhiên: {_f(v['chance'], 3)}.")
+        out.append("")
     out += ["## Đọc tay mù (50 tin bị gắn cờ của b8_lr, seed 42)", ""]
     if review:
         lo, hi = review["ci"]
@@ -458,7 +468,9 @@ def run(models: list[str], preds_dir: Path = PREDS_DIR, pairs_path: Path = NEAR_
                       "suggested": [LABELS[j] if j >= 0 else "" for j in res["suggested"]],
                       "self_confidence": res["self_conf"].round(6), "flag": res["flag"].astype(int)}).to_csv(out, index=False)
         print(f"{model_id}: {int(res['flag'].sum())} / {res['n']} flagged; wrote {out}")
-    jac = {(a, b): jaccard(flags[a], flags[b]) for i, a in enumerate(models) for b in models[i + 1:]}
+    jac = {(a, b): {"j": jaccard(flags[a], flags[b]), "both": int((flags[a] & flags[b]).sum()),
+                    "chance": chance_jaccard(int(flags[a].sum()), int(flags[b].sum()), len(ids))}
+           for i, a in enumerate(models) for b in models[i + 1:]}
     shares = train["label"].value_counts(normalize=True).to_dict()
     fig.write_text(report(sections, checks, jac, review, shares), encoding="utf-8")
     print(f"wrote {fig}")

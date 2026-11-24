@@ -132,3 +132,11 @@ def test_reference_lines_compare_ci_with_kappa_range():
     assert "cao hơn cận trên" in text and "46,0%" in text and "24 tin" in text
     review["ci"] = (0.30, 0.6)
     assert "không cao hơn" in "\n".join(lq.reference_lines(review, {"seeding": 0.24}))
+
+
+def test_chance_jaccard_matches_simulation():
+    rng = np.random.default_rng(0)
+    n, ka, kb = 2000, 400, 500
+    sims = [lq.jaccard(np.isin(np.arange(n), rng.choice(n, ka, replace=False)),
+                       np.isin(np.arange(n), rng.choice(n, kb, replace=False))) for _ in range(200)]
+    assert lq.chance_jaccard(ka, kb, n) == pytest.approx(np.mean(sims), abs=0.01)
