@@ -22,14 +22,54 @@ Việc so sánh gồm hai phần.
 \hline
 Mô hình & Cấu hình & Macro F1 (trung bình $\pm$ độ lệch chuẩn) & F1 CLEAN & F1 WARNING & F1 SEEDING \\
 \hline
-{TF-IDF + hồi quy logistic} & {n-gram 1 và 2, $C=1$, cân bằng} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
-{PhoBERT} & {tốc độ học $2\cdot10^{-5}$, 4 epoch} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
-{PhoBERT} & {tốc độ học $3\cdot10^{-5}$, 4 epoch} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{TF-IDF + hồi quy logistic} & {n-gram 1 và 2, $C=1$, cân bằng} & {0,6336 $\pm$ 0,0157} & {0,7148} & {0,6081} & {0,5778} \\
+{PhoBERT} & {tốc độ học $2\cdot10^{-5}$, 4 epoch} & {0,6838 $\pm$ 0,0170} & {0,7717} & {0,6177} & {0,6619} \\
+{PhoBERT} & {tốc độ học $3\cdot10^{-5}$, 4 epoch} & {0,6921 $\pm$ 0,0159} & {0,7762} & {0,6321} & {0,6679} \\
 \hline
 \end{tabular}}
 \end{center}
 
-[chờ điền: hiệu số từng fold, số fold PhoBERT cao hơn, đường Macro F1 theo epoch và đường loss của cấu hình được chọn]
+Cấu hình PhoBERT được chọn (tốc độ học $3\cdot10^{-5}$) có điểm cao hơn mô hình cơ sở ở cả năm fold, với hiệu số như sau.
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllllll}
+\hline
+Fold & 0 & 1 & 2 & 3 & 4 & Trung bình $\pm$ độ lệch chuẩn \\
+\hline
+{$\Delta_k$} & {+0,0612} & {+0,0552} & {+0,0606} & {+0,0465} & {+0,0691} & {+0,0585 $\pm$ 0,0084} \\
+\hline
+\end{tabular}}
+\end{center}
+
+Hiệu số trung bình theo lớp là +0,0614 ở CLEAN, +0,0241 ở WARNING và +0,0901 ở SEEDING: trên cross-validation, phần chênh lớn nhất nằm ở SEEDING và nhỏ nhất ở WARNING. Đây là so sánh mô tả, không kèm kiểm định.
+
+Hai tốc độ học của PhoBERT chênh nhau ít hơn độ lệch chuẩn giữa các fold, nên việc chọn tốc độ học không chắc chắn.
+
+\textbf{Quá trình huấn luyện.} Bảng dưới đây và hình \ref{fig:rq1-loss} lấy trung bình năm fold của cấu hình được chọn. Loss huấn luyện của mỗi epoch là trung bình các mốc ghi log trong epoch đó nên là giá trị gần đúng.
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\hline
+Epoch & Loss huấn luyện & Loss fold giữ lại & Macro F1 fold giữ lại \\
+\hline
+{1} & {0,9436} & {0,8385 $\pm$ 0,0334} & {0,6151 $\pm$ 0,0264} \\
+{2} & {0,7748} & {0,7471 $\pm$ 0,0492} & {0,6736 $\pm$ 0,0318} \\
+{3} & {0,6612} & {0,7449 $\pm$ 0,0391} & {0,6824 $\pm$ 0,0185} \\
+{4} & {0,5623} & {0,7555 $\pm$ 0,0293} & {0,6921 $\pm$ 0,0159} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/H6_phobert_loss_cv.png}
+\caption{Loss và Macro F1 theo epoch của PhoBERT, trung bình năm fold}
+\label{fig:rq1-loss}
+\end{figure}
+
+Loss huấn luyện giảm đều qua bốn epoch. Loss trên fold giữ lại gần như không đổi từ epoch 2 và nhích lên ở epoch 4, mức tăng này nhỏ hơn độ lệch giữa các fold; Macro F1 thì vẫn tăng. Vì vậy chưa thể nói huấn luyện thêm epoch sẽ có lợi hay có hại.
 
 \subsubsection{Kết quả trên validation}
 
@@ -39,24 +79,55 @@ Mô hình & Cấu hình & Macro F1 (trung bình $\pm$ độ lệch chuẩn) & F1
 \hline
 Mô hình & Macro F1 [khoảng tin cậy 95\%] & F1 CLEAN & F1 WARNING & F1 SEEDING \\
 \hline
-{TF-IDF + hồi quy logistic} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
-{PhoBERT, trung bình ba hạt giống} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
-{PhoBERT, mô hình gộp ba hạt giống} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{TF-IDF + hồi quy logistic} & {0,6548 [0,6246; 0,6846]} & {0,7239} & {0,6239} & {0,6166} \\
+{PhoBERT, trung bình ba hạt giống} & {0,6779 $\pm$ 0,0132 (độ lệch chuẩn giữa hạt giống)} & {0,7719} & {0,6108} & {0,6511} \\
+{PhoBERT, mô hình gộp ba hạt giống} & {0,6828 [0,6536; 0,7122]} & {0,7822} & {0,6106} & {0,6556} \\
 \hline
 \end{tabular}}
 \end{center}
 
-[chờ điền: hiệu số mô hình gộp trừ mô hình cơ sở kèm khoảng tin cậy paired bootstrap; ma trận nhầm lẫn; các cặp lớp bị nhầm nhiều nhất]
+Ba hạt giống cho Macro F1 lần lượt 0,6892; 0,6634 và 0,6812. Độ dao động này lớn hơn chênh lệch giữa hai tốc độ học ở bước cross-validation.
+
+Hiệu số Macro F1 của mô hình gộp trừ mô hình cơ sở là +0,0280, khoảng tin cậy 95\% theo paired bootstrap là [-0,0015; +0,0581]. Khoảng này chứa 0 nên trên validation \textbf{chưa có bằng chứng khác biệt} giữa hai mô hình.
+
+\textbf{Ma trận nhầm lẫn.} Hình \ref{fig:rq1-confusion} cho thấy số tin theo nhãn thật và nhãn dự đoán trên validation.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/B19_phobert_confusion.png}
+\caption{Ma trận nhầm lẫn trên validation của mô hình cơ sở và PhoBERT gộp ba hạt giống}
+\label{fig:rq1-confusion}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & PhoBERT gộp \\
+\hline
+{WARNING thành CLEAN} & {83 (27,0\%)} & {85 (27,7\%)} \\
+{WARNING thành SEEDING} & {49 (16,0\%)} & {66 (21,5\%)} \\
+{SEEDING thành CLEAN} & {57 (23,2\%)} & {44 (17,9\%)} \\
+{SEEDING thành WARNING} & {29 (11,8\%)} & {24 (9,8\%)} \\
+{CLEAN thành WARNING} & {50 (11,2\%)} & {24 (5,4\%)} \\
+{CLEAN thành SEEDING} & {64 (14,3\%)} & {53 (11,9\%)} \\
+\hline
+\end{tabular}
+\end{center}
+
+Ở cả hai mô hình, lỗi chiếm tỉ lệ lớn nhất là WARNING bị đoán thành CLEAN. PhoBERT gộp đoán đúng CLEAN 82,8\% và SEEDING 72,4\% số tin, so với 74,5\% và 65,0\% của mô hình cơ sở; ngược lại, ở WARNING con số là 50,8\% so với 57,0\%, phần lớn do nhiều tin WARNING bị chuyển sang SEEDING hơn. Các tỉ lệ theo lớp này không kèm khoảng tin cậy nên chỉ là mô tả.
 
 \subsubsection{Trả lời RQ1}
 
-[chờ điền: câu kết luận đúng với khoảng tin cậy, nhận xét riêng cho WARNING và SEEDING, độ dao động giữa các hạt giống]
+Với dữ liệu và thiết lập hiện tại, \textbf{chưa có bằng chứng} PhoBERT tinh chỉnh đạt Macro F1 khác mô hình cơ sở một cách có ý nghĩa thống kê trên validation: hiệu số +0,0280 có khoảng tin cậy chứa 0. Trên cross-validation, PhoBERT có điểm cao hơn ở cả năm fold, nhưng phần này không có kiểm định và điểm của cấu hình được chọn có thể hơi lạc quan.
+
+Riêng hai lớp khó, kết quả không cùng chiều. Ở SEEDING, F1 của PhoBERT cao hơn trên cả cross-validation (0,6679 so với 0,5778) và validation (0,6556 so với 0,6166). Ở WARNING, F1 cao hơn một ít trên cross-validation (0,6321 so với 0,6081) nhưng thấp hơn trên validation (0,6106 so với 0,6239). Đồ án không tính khoảng tin cậy cho F1 từng lớp, nên không rút kết luận thống kê cho riêng lớp nào.
 
 \subsubsection{Giới hạn của phép so sánh}
 
 \begin{itemize}
 \item Mô hình cơ sở dùng toàn bộ văn bản, còn PhoBERT chỉ thấy 256 token đầu.
 \item Lưới tham số của PhoBERT nhỏ và giá trị được chọn nằm ở biên số epoch.
+\item Cùng năm fold vừa dùng để chọn cấu hình PhoBERT vừa dùng để báo điểm cross-validation.
 \item Cách báo khoảng tin cậy qua mô hình gộp được quyết định sau khi đã có số validation.
 \item Tập validation nhỏ (1.000 tin) nên khoảng tin cậy rộng.
 \item Số trong bài báo ViReCAX được đo trên cách chia dữ liệu khác, trước khi khử trùng lặp, nên không so trực tiếp với các số ở đây.

@@ -8028,6 +8028,264 @@
 - key: B19_phobert_final#t2/r3:44/Δ Macro F1 (PhoBERT - B8)
   value: '0.0264'
   source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
+- key: B19_phobert_rq1#t1/r1:0/Fold
+  value: '0'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 1
+- key: B19_phobert_rq1#t1/r1:0/Hiệu số (PhoBERT - LR)
+  value: '0.0612'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 1
+- key: B19_phobert_rq1#t1/r1:0/b8lr
+  value: '0.6525'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 1
+- key: B19_phobert_rq1#t1/r1:0/phobertlr3e5
+  value: '0.7137'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 1
+- key: B19_phobert_rq1#t1/r2:1/Fold
+  value: '1'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 2
+- key: B19_phobert_rq1#t1/r2:1/Hiệu số (PhoBERT - LR)
+  value: '0.0552'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 2
+- key: B19_phobert_rq1#t1/r2:1/b8lr
+  value: '0.6364'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 2
+- key: B19_phobert_rq1#t1/r2:1/phobertlr3e5
+  value: '0.6916'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 2
+- key: B19_phobert_rq1#t1/r3:2/Fold
+  value: '2'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 3
+- key: B19_phobert_rq1#t1/r3:2/Hiệu số (PhoBERT - LR)
+  value: '0.0606'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 3
+- key: B19_phobert_rq1#t1/r3:2/b8lr
+  value: '0.6403'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 3
+- key: B19_phobert_rq1#t1/r3:2/phobertlr3e5
+  value: '0.7009'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 3
+- key: B19_phobert_rq1#t1/r4:3/Fold
+  value: '3'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 4
+- key: B19_phobert_rq1#t1/r4:3/Hiệu số (PhoBERT - LR)
+  value: '0.0465'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 4
+- key: B19_phobert_rq1#t1/r4:3/b8lr
+  value: '0.6283'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 4
+- key: B19_phobert_rq1#t1/r4:3/phobertlr3e5
+  value: '0.6748'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 4
+- key: B19_phobert_rq1#t1/r5:4/Fold
+  value: '4'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 5
+- key: B19_phobert_rq1#t1/r5:4/Hiệu số (PhoBERT - LR)
+  value: '0.0691'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 5
+- key: B19_phobert_rq1#t1/r5:4/b8lr
+  value: '0.6102'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 5
+- key: B19_phobert_rq1#t1/r5:4/phobertlr3e5
+  value: '0.6793'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 5
+- key: B19_phobert_rq1#t1/r6:Trung bình/Hiệu số (PhoBERT - LR)
+  value: '0.0585'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 6
+- key: B19_phobert_rq1#t1/r6:Trung bình/b8lr
+  value: '0.6336'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 6
+- key: B19_phobert_rq1#t1/r6:Trung bình/phobertlr3e5
+  value: '0.6921'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 6
+- key: B19_phobert_rq1#t1/r7:Độ lệch chuẩn/Hiệu số (PhoBERT - LR)
+  value: '0.0084'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 7
+- key: B19_phobert_rq1#t1/r7:Độ lệch chuẩn/b8lr
+  value: '0.0157'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 7
+- key: B19_phobert_rq1#t1/r7:Độ lệch chuẩn/phobertlr3e5
+  value: '0.0159'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 1 row 7
+- key: B19_phobert_rq1#t2/r1:clean/Hiệu số
+  value: '0.0614'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 1
+- key: B19_phobert_rq1#t2/r1:clean/b8lr
+  value: '0.7148'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 1
+- key: B19_phobert_rq1#t2/r1:clean/phobertlr3e5
+  value: '0.7762'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 1
+- key: B19_phobert_rq1#t2/r2:warning/Hiệu số
+  value: '0.0241'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 2
+- key: B19_phobert_rq1#t2/r2:warning/b8lr
+  value: '0.6081'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 2
+- key: B19_phobert_rq1#t2/r2:warning/phobertlr3e5
+  value: '0.6321'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 2
+- key: B19_phobert_rq1#t2/r3:seeding/Hiệu số
+  value: '0.0901'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 3
+- key: B19_phobert_rq1#t2/r3:seeding/b8lr
+  value: '0.5778'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 3
+- key: B19_phobert_rq1#t2/r3:seeding/phobertlr3e5
+  value: '0.6679'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 2 row 3
+- key: B19_phobert_rq1#t3/r1:42/Hạt giống
+  value: '42'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 1
+- key: B19_phobert_rq1#t3/r1:42/Macro F1 val
+  value: '0.6892'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 1
+- key: B19_phobert_rq1#t3/r2:43/Hạt giống
+  value: '43'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 2
+- key: B19_phobert_rq1#t3/r2:43/Macro F1 val
+  value: '0.6634'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 2
+- key: B19_phobert_rq1#t3/r3:44/Hạt giống
+  value: '44'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 3
+- key: B19_phobert_rq1#t3/r3:44/Macro F1 val
+  value: '0.6812'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 3
+- key: B19_phobert_rq1#t3/r4:Trung bình/Macro F1 val
+  value: '0.6779'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 4
+- key: B19_phobert_rq1#t3/r5:Độ lệch chuẩn/Macro F1 val
+  value: '0.0132'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 3 row 5
+- key: B19_phobert_rq1#t4/r1:phobertens - b8lr/Giá trị
+  value: '0.0280'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 4 row 1
+- key: B19_phobert_rq1#t4/r1:phobertens - b8lr/Hiệu số
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 4 row 1
+- key: B19_phobert_rq1#t4/r1:phobertens - b8lr/KTC 95% dưới
+  value: '-0.0015'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 4 row 1
+- key: B19_phobert_rq1#t4/r1:phobertens - b8lr/KTC 95% trên
+  value: '0.0581'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 4 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/Mô hình, nhãn thật
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán clean
+  value: '333'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán clean/1
+  value: '74.5'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán seeding
+  value: '64'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán seeding/1
+  value: '14.3'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán warning
+  value: '50'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r1:b8lr, clean/đoán warning/1
+  value: '11.2'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 1
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/Mô hình, nhãn thật
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán clean
+  value: '83'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán clean/1
+  value: '27.0'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán seeding
+  value: '49'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán seeding/1
+  value: '16.0'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán warning
+  value: '175'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r2:b8lr, warning/đoán warning/1
+  value: '57.0'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 2
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/Mô hình, nhãn thật
+  value: '8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán clean
+  value: '57'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán clean/1
+  value: '23.2'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán seeding
+  value: '160'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán seeding/1
+  value: '65.0'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán warning
+  value: '29'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r3:b8lr, seeding/đoán warning/1
+  value: '11.8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 3
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán clean
+  value: '370'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán clean/1
+  value: '82.8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán seeding
+  value: '53'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán seeding/1
+  value: '11.9'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán warning
+  value: '24'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r4:phobertens, clean/đoán warning/1
+  value: '5.4'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 4
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán clean
+  value: '85'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán clean/1
+  value: '27.7'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán seeding
+  value: '66'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán seeding/1
+  value: '21.5'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán warning
+  value: '156'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r5:phobertens, warning/đoán warning/1
+  value: '50.8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 5
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán clean
+  value: '44'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán clean/1
+  value: '17.9'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán seeding
+  value: '178'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán seeding/1
+  value: '72.4'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán warning
+  value: '24'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
+- key: B19_phobert_rq1#t5/r6:phobertens, seeding/đoán warning/1
+  value: '9.8'
+  source: reports/progress2/figures/B19_phobert_rq1.md table 5 row 6
 - key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
   value: '1672'
   source: reports/progress2/figures/B23_label_quality.md table 1 row 1
@@ -12489,6 +12747,78 @@
 - key: H6_phobert_loss#t1/r3:3/Macro F1 fold 0
   value: '0.7005'
   source: reports/progress2/figures/H6_phobert_loss.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r1:1/Epoch
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r1:1/Loss fold giữ lại (± sd)
+  value: '0.8385'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r1:1/Loss fold giữ lại (± sd)/1
+  value: '0.0334'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r1:1/Loss huấn luyện
+  value: '0.9436'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r1:1/Macro F1 fold giữ lại (± sd)
+  value: '0.6151'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r1:1/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0264'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 1
+- key: H6_phobert_loss_cv#t1/r2:2/Epoch
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r2:2/Loss fold giữ lại (± sd)
+  value: '0.7471'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r2:2/Loss fold giữ lại (± sd)/1
+  value: '0.0492'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r2:2/Loss huấn luyện
+  value: '0.7748'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r2:2/Macro F1 fold giữ lại (± sd)
+  value: '0.6736'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r2:2/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0318'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 2
+- key: H6_phobert_loss_cv#t1/r3:3/Epoch
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r3:3/Loss fold giữ lại (± sd)
+  value: '0.7449'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r3:3/Loss fold giữ lại (± sd)/1
+  value: '0.0391'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r3:3/Loss huấn luyện
+  value: '0.6612'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r3:3/Macro F1 fold giữ lại (± sd)
+  value: '0.6824'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r3:3/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0185'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 3
+- key: H6_phobert_loss_cv#t1/r4:4/Epoch
+  value: '4'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
+- key: H6_phobert_loss_cv#t1/r4:4/Loss fold giữ lại (± sd)
+  value: '0.7555'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
+- key: H6_phobert_loss_cv#t1/r4:4/Loss fold giữ lại (± sd)/1
+  value: '0.0293'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
+- key: H6_phobert_loss_cv#t1/r4:4/Loss huấn luyện
+  value: '0.5623'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
+- key: H6_phobert_loss_cv#t1/r4:4/Macro F1 fold giữ lại (± sd)
+  value: '0.6921'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
+- key: H6_phobert_loss_cv#t1/r4:4/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0159'
+  source: reports/progress2/figures/H6_phobert_loss_cv.md table 1 row 4
 - key: H8_label_dist#t1/r1:train/clean
   value: '3654'
   source: reports/progress1/figures/H8_label_dist.md table 1 row 1
