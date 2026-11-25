@@ -8028,6 +8028,255 @@
 - key: B19_phobert_final#t2/r3:44/Δ Macro F1 (PhoBERT - B8)
   value: '0.0264'
   source: reports/progress2/figures/B19_phobert_final.md table 2 row 3
+- key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
+  value: '1672'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Cờ WARNING↔SEEDING
+  value: '515'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Hiệu A − B
+  value: '0.1407'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/KTC 95% cao
+  value: '0.1799'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/KTC 95% thấp
+  value: '0.1057'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Nhiễu ước lượng (Q)
+  value: '28.1'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Nhóm A (tin)
+  value: '719'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Nhóm B (tin)
+  value: '7718'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Số tin
+  value: '8437'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Tỉ lệ WARNING↔SEEDING trong số cờ
+  value: '30.8'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Tỉ lệ cờ nhóm A
+  value: '32.7'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Tỉ lệ cờ nhóm B
+  value: '18.6'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r1:b8lr/Tỉ lệ gắn cờ
+  value: '19.8'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 1
+- key: B23_label_quality#t1/r2:phobert/Bị gắn cờ
+  value: '1732'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Cờ WARNING↔SEEDING
+  value: '544'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Hiệu A − B
+  value: '0.1344'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/KTC 95% cao
+  value: '0.1755'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/KTC 95% thấp
+  value: '0.0979'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Nhiễu ước lượng (Q)
+  value: '24.7'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Nhóm A (tin)
+  value: '719'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Nhóm B (tin)
+  value: '7718'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Số tin
+  value: '8437'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Tỉ lệ WARNING↔SEEDING trong số cờ
+  value: '31.4'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Tỉ lệ cờ nhóm A
+  value: '32.8'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Tỉ lệ cờ nhóm B
+  value: '19.4'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t1/r2:phobert/Tỉ lệ gắn cờ
+  value: '20.5'
+  source: reports/progress2/figures/B23_label_quality.md table 1 row 2
+- key: B23_label_quality#t2/r1:clean → warning/b8lr
+  value: '213'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 1
+- key: B23_label_quality#t2/r1:clean → warning/phobert
+  value: '214'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 1
+- key: B23_label_quality#t2/r2:clean → seeding/b8lr
+  value: '315'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 2
+- key: B23_label_quality#t2/r2:clean → seeding/phobert
+  value: '249'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 2
+- key: B23_label_quality#t2/r3:warning → clean/b8lr
+  value: '423'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 3
+- key: B23_label_quality#t2/r3:warning → clean/phobert
+  value: '544'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 3
+- key: B23_label_quality#t2/r4:warning → seeding/b8lr
+  value: '362'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 4
+- key: B23_label_quality#t2/r4:warning → seeding/phobert
+  value: '361'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 4
+- key: B23_label_quality#t2/r5:seeding → clean/b8lr
+  value: '206'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 5
+- key: B23_label_quality#t2/r5:seeding → clean/phobert
+  value: '181'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 5
+- key: B23_label_quality#t2/r6:seeding → warning/b8lr
+  value: '153'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 6
+- key: B23_label_quality#t2/r6:seeding → warning/phobert
+  value: '183'
+  source: reports/progress2/figures/B23_label_quality.md table 2 row 6
+- key: B23_label_quality#t3/r1:b8lr – phobert/Cùng gắn cờ (tin)
+  value: '942'
+  source: reports/progress2/figures/B23_label_quality.md table 3 row 1
+- key: B23_label_quality#t3/r1:b8lr – phobert/Cặp mô hình
+  value: '8'
+  source: reports/progress2/figures/B23_label_quality.md table 3 row 1
+- key: B23_label_quality#t3/r1:b8lr – phobert/Jaccard
+  value: '0.383'
+  source: reports/progress2/figures/B23_label_quality.md table 3 row 1
+- key: B23_label_quality#t3/r1:b8lr – phobert/Mốc ngẫu nhiên
+  value: '0.112'
+  source: reports/progress2/figures/B23_label_quality.md table 3 row 1
+- key: B23_label_quality#t4/r1:b8lr/KTC Wilson cao
+  value: '74.1'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/KTC Wilson thấp
+  value: '48.2'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Khác nhãn gốc
+  value: '31'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Khác nhãn gốc và trùng nhãn gợi ý
+  value: '24'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Số tin
+  value: '50'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Tỉ lệ SEEDING của người đọc
+  value: '46.0'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Tỉ lệ SEEDING trong train
+  value: '23.9'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Tỉ lệ khác
+  value: '62.0'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t4/r1:b8lr/Đọc tay mù
+  value: '8'
+  source: reports/progress2/figures/B23_label_quality.md table 4 row 1
+- key: B23_label_quality#t5/r1:0.60/Bất đồng suy ra
+  value: '26.0'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 1
+- key: B23_label_quality#t5/r1:0.60/Nguồn
+  value: '250'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 1
+- key: B23_label_quality#t5/r1:0.60/κ
+  value: '0.60'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 1
+- key: B23_label_quality#t5/r2:0.41/Bất đồng suy ra
+  value: '38.3'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 2
+- key: B23_label_quality#t5/r2:0.41/κ
+  value: '0.41'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 2
+- key: B23_label_quality#t5/r3:0.77/Bất đồng suy ra
+  value: '14.9'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 3
+- key: B23_label_quality#t5/r3:0.77/κ
+  value: '0.77'
+  source: reports/progress2/figures/B23_label_quality.md table 5 row 3
+- key: B23_label_quality#t6/r1:clean/Bị gắn cờ
+  value: '528'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 1
+- key: B23_label_quality#t6/r1:clean/gợi ý clean
+  value: '1959'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 1
+- key: B23_label_quality#t6/r1:clean/gợi ý seeding
+  value: '315'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 1
+- key: B23_label_quality#t6/r1:clean/gợi ý warning
+  value: '213'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 1
+- key: B23_label_quality#t6/r2:warning/Bị gắn cờ
+  value: '785'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 2
+- key: B23_label_quality#t6/r2:warning/gợi ý clean
+  value: '423'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 2
+- key: B23_label_quality#t6/r2:warning/gợi ý seeding
+  value: '362'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 2
+- key: B23_label_quality#t6/r2:warning/gợi ý warning
+  value: '1262'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 2
+- key: B23_label_quality#t6/r3:seeding/Bị gắn cờ
+  value: '359'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 3
+- key: B23_label_quality#t6/r3:seeding/gợi ý clean
+  value: '206'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 3
+- key: B23_label_quality#t6/r3:seeding/gợi ý seeding
+  value: '1005'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 3
+- key: B23_label_quality#t6/r3:seeding/gợi ý warning
+  value: '153'
+  source: reports/progress2/figures/B23_label_quality.md table 6 row 3
+- key: B23_label_quality#t7/r1:clean/Bị gắn cờ
+  value: '463'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 1
+- key: B23_label_quality#t7/r1:clean/gợi ý clean
+  value: '2634'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 1
+- key: B23_label_quality#t7/r1:clean/gợi ý seeding
+  value: '249'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 1
+- key: B23_label_quality#t7/r1:clean/gợi ý warning
+  value: '214'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 1
+- key: B23_label_quality#t7/r2:warning/Bị gắn cờ
+  value: '905'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 2
+- key: B23_label_quality#t7/r2:warning/gợi ý clean
+  value: '544'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 2
+- key: B23_label_quality#t7/r2:warning/gợi ý seeding
+  value: '361'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 2
+- key: B23_label_quality#t7/r2:warning/gợi ý warning
+  value: '1414'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 2
+- key: B23_label_quality#t7/r3:seeding/Bị gắn cờ
+  value: '364'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 3
+- key: B23_label_quality#t7/r3:seeding/gợi ý clean
+  value: '181'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 3
+- key: B23_label_quality#t7/r3:seeding/gợi ý seeding
+  value: '1245'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 3
+- key: B23_label_quality#t7/r3:seeding/gợi ý warning
+  value: '183'
+  source: reports/progress2/figures/B23_label_quality.md table 7 row 3
 - key: B24_formats_cv#t1/r1:b8lr/Macro F1 CV
   value: '0.6336'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 1
