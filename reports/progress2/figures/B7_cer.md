@@ -22,6 +22,32 @@ Registered comparisons, corpus CER difference with a 95% bootstrap CI (1,000 res
 | 2.0–2.5° | 35 | 9.16 | 6.66 | 0 |
 | 2.5–3.0° | 42 | 35.87 | 25.78 | 20 |
 
+Real images by source type (`real_meta.csv`):
+
+| real source type | images | reference chars | mean CER % | median CER % | corpus CER % | corpus CER without diacritics % | order-free char error % | images with CER > 40% |
+|---|---|---|---|---|---|---|---|---|
+| recruitment_website | 228 | 497299 | 39.66 | 40.75 | 42.34 | 41.32 | 4.03 | 116 |
+| public_facebook_recruitment_page | 65 | 90326 | 9.18 | 5.71 | 12.13 | 11.68 | 7.51 | 2 |
+| public_facebook_recruitment_group | 7 | 6385 | 9.62 | 10.38 | 10.15 | 9.55 | 5.33 | 0 |
+| facebook (all) | 72 | 96711 | 9.22 | 5.95 | 12.0 | 11.54 | 7.36 | 2 |
+
+Real images by collection block:
+
+| real image block | images | website images | reference chars | mean CER % | median CER % | corpus CER % | corpus CER without diacritics % | order-free char error % | images with CER > 40% |
+|---|---|---|---|---|---|---|---|---|---|
+| real_001–030 | 30 | 23 | 27855 | 25.24 | 26.52 | 24.81 | 23.95 | 6.1 | 6 |
+| real_031–300 | 270 | 205 | 566155 | 33.15 | 31.54 | 38.02 | 37.09 | 4.5 | 112 |
+
+Reference and vocabulary diagnostics:
+
+| diagnostic item | scope | occurrences | affected images | scored chars | CER gap (points) |
+|---|---|---|---|---|---|
+| illegible marker [?] in transcripts | real | 403 | 174 | 1209 | 0.0 |
+| diacritic error contribution | real | 5531 | 299 | 594010 | 0.93 |
+| out-of-vocabulary currency sign ₫ | real | 9 | 5 | 9 | 0.0 |
+| en-dash before normalization | real | 317 | 124 | 317 | 0.0 |
+| pipe field separator in text_base | synthetic_clean | 1800 | 139 | 1800 | 0.0 |
+
 Runs:
 - `20261112T073342_094944Z`: 282 images, 0 without reference text; paddleocr 3.7.0, vietocr 0.3.13
 - `20261123T134033_006383Z`: 300 images, 0 without reference text; paddleocr 3.7.0, vietocr 0.3.13
@@ -46,7 +72,7 @@ Ví dụ chỉ chép đoạn ngắn có lỗi; các dòng này không chứa tê
 ## Nhận xét
 
 - Kết quả chấm theo **CER sau chuẩn hóa nội dung (NFC + bỏ ký hiệu/marker + chuẩn hóa gạch và khoảng trắng)** cố định cấu hình `PP-OCRv5_mobile_det + VietOCR vgg_transformer` (#41), không chỉnh pipeline hay ngưỡng dựa trên kết quả test.
-- Giả thuyết đăng ký trước (`B7-300`, commit `33efd46`) được xác nhận: CER trên `300` ảnh thật (trung bình `32,36%`, trung vị `31,22%`, corpus `37,40%`, bỏ dấu `36,47%`) cao hơn rõ rệt so với ảnh dựng sạch từ lượt `20261112T073342_094944Z` (trung bình `7,36%`, trung vị `6,77%`, corpus `7,48%`; hiệu `B7-b`: `+29,92` điểm CER, KTC 95% bootstrap `[+27,42; +32,25]`, không chứa `0`) và ảnh dựng nhiễu (corpus `16,99%`; hiệu `B7-a`: `+9,51` điểm `[+6,11; +13,24]`). Ảnh dựng "sạch" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), nên CER trên ảnh dựng chỉ là **cận dưới** của lỗi trên ảnh thật.
-- Phần lớn CER trên ảnh thật đến từ **thứ tự đọc nhiều cột**, không phải đọc sai chữ: nếu bỏ qua thứ tự ký tự (`order-free char error`), sai số trên cả `300` ảnh thật chỉ còn **`4,57%`** (thấp hơn ảnh dựng sạch `6,32%` và ảnh dựng nhiễu `15,79%`). Phân tách theo nguồn ảnh: `228` ảnh website tuyển dụng (thường có nhiều cột) cho corpus CER `42,34%` (trung bình `39,66%`, trung vị `40,75%`) nhưng sai số không tính thứ tự chỉ là `4,03%` và chiếm `117/118` ảnh thật có CER trên `40%`; ngược lại, `72` ảnh Facebook một cột chỉ có corpus CER `12,00%` (trung bình `9,22%`, trung vị `5,95%`, không tính thứ tự `7,36%`). Khối `30` ảnh đầu (`real_001`–`real_030`) khớp lượt BC1 (`24,81%` corpus CER), còn `270` ảnh sau (`real_031`–`real_300`) có `205/270` ảnh website nên kéo corpus CER chung lên `37,40%`.
-- Dòng ảnh dựng dùng lại lượt `20261112T073342_094944Z` (`141` trang sạch + `141` trang nhiễu từ `100` tin v2): cả `20` trang nhiễu có CER trên `30%` đều nghiêng `2,5–3,0°` (corpus `35,87%`), còn dưới `2,5°` chỉ `7,67–9,16%`.
-- Giới hạn tham chiếu và từ điển: `403` dấu `[?]` trên `174/300` tệp văn bản chuẩn (`1.209` trong `594.010` ký tự đã chấm) vẫn bị chấm như ký tự thường theo quy tắc hiện hành. Lỗi dấu thanh chỉ đóng góp `0,93` điểm CER trên ảnh thật (`37,40%` → `36,47%`). Hai ký tự ngoài từ điển VietOCR là `₫` (`9` vị trí trên `5` ảnh thật `real_028`, `048`, `159`, `172`, `231`, hay bị đọc thành `đ` hoặc `g`) và gạch ngang `–` (`317` lần trong tham chiếu thật, thường ra `?` trước chuẩn hóa), còn dấu phân cách `|` của `text_base` ảnh hưởng `1.800` vị trí trên ảnh dựng.
+- Giả thuyết đăng ký trước (`B7-300`, commit `33efd46`) được xác nhận: CER trên `300` ảnh thật (trung bình `32,36%`, trung vị `31,22%`, corpus `37,40%`, bỏ dấu `36,47%`) cao hơn rõ rệt so với ảnh dựng sạch (trung bình `7,36%`, trung vị `6,77%`, corpus `7,48%`; hiệu `B7-b`: `+29,92` điểm CER, KTC 95% bootstrap `[+27,42; +32,25]`, không chứa `0`) và ảnh dựng nhiễu (corpus `16,99%`; hiệu `B7-a`: `+9,51` điểm `[+6,11; +13,24]`). Ảnh dựng "sạch" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.
+- Phần lớn CER trên ảnh thật đến từ **thứ tự đọc nhiều cột**, không phải đọc sai chữ: sai số không tính thứ tự ký tự trên toàn bộ ảnh thật chỉ là **`4,57%`**: trên bảng phân tách theo nguồn ảnh, `recruitment_website` (`228` ảnh) có corpus CER `42,34%` nhưng sai số không tính thứ tự chỉ `4,03%`, trong khi nhóm `facebook (all)` (`72` ảnh) có corpus CER `12,00%` và sai số không tính thứ tự `7,36%` (chi tiết theo khối ảnh xem bảng trên).
+- Trên ảnh dựng nhiễu, sai số tăng tập trung ở nhóm góc nghiêng lớn nhất trong khi các mức nghiêng nhỏ có CER gần ảnh dựng sạch (xem bảng phân tách theo góc nghiêng ở trên).
+- Giới hạn tham chiếu và từ điển: các dấu `[?]` trong văn bản chuẩn vẫn được chấm như ký tự thường theo quy tắc hiện hành; lỗi dấu thanh chỉ đóng góp một phần nhỏ vào corpus CER ảnh thật, còn một số ký tự ngoài từ điển VietOCR (`₫`, gạch ngang dài) và dấu phân cách trường của `text_base` trên ảnh dựng được thống kê chi tiết ở bảng chẩn đoán phía trên.

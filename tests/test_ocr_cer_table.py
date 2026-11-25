@@ -241,3 +241,104 @@ def test_bc2_notes_profile_and_registration_commit(tmp_path):
     assert "- `synthetic`: `synthetic_clean` (2), `synthetic_noisy` (1)" in report
     assert "- `real`: `real` (1)" in report
     assert "cận dưới" in report and "## Ví dụ lỗi tiêu biểu" in report
+
+
+def test_real_source_and_block_tables_are_computed_from_data(tmp_path):
+    from src.ocr.cer_table import real_block_table, real_source_table, reference_diagnostics_table
+
+    refs = {
+        "real_001": "Cột trái lương 10 triệu ₫ – Cột phải tuyển gấp [?]",
+        "real_002": "Trang web tuyển nhân viên văn phòng",
+        "real_031": "Bài đăng Facebook một cột tuyển nhân viên",
+        "real_032": "Nhóm Facebook tuyển cộng tác viên",
+        "synth_001": "Tiêu đề | Lương 8 triệu",
+    }
+    norm_lens = {k: len(k_norm) for k, k_norm in (
+        (ident, __import__("src.ocr.cer", fromlist=["normalize_for_cer"]).normalize_for_cer(txt))
+        for ident, txt in refs.items()
+    )}
+    # real_001: swapped columns -> high CER (50%), 0% order-free error
+    r1 = {**row("real_001", "real", norm_lens["real_001"], norm_lens["real_001"] // 2, norm_lens["real_001"] // 2 - 1),
+          "text": "Cột phải tuyển gấp [?] – Cột trái lương 10 triệu ₫"}
+    # real_002: exact match -> 0% CER, 0% order-free error
+    r2 = {**row("real_002", "real", norm_lens["real_002"], 0, 0), "text": refs["real_002"]}
+    # real_031: 4 edits -> small CER, non-zero order-free
+    r31 = {**row("real_031", "real", norm_lens["real_031"], 4, 3),
+           "text": refs["real_031"][:-4] + "zzzz"}
+    # real_032: exact match -> 0% CER
+    r32 = {**row("real_032", "real", norm_lens["real_032"], 0, 0), "text": refs["real_032"]}
+    s1 = {**row("synth_001", "synthetic_clean", norm_lens["synth_001"], 1, 1), "text": "Tiêu đề / Lương 8 triệu"}
+
+    source_types = {
+        "real_001": "recruitment_website",
+        "real_002": "recruitment_website",
+        "real_031": "public_facebook_recruitment_page",
+        "real_032": "public_facebook_recruitment_group",
+    }
+    rows = [s1, r1, r2, r31, r32]
+
+    by_src = real_source_table(rows, refs, source_types)
+    assert list(by_src.index) == [
+        "recruitment_website",
+        "public_facebook_recruitment_page",
+        "public_facebook_recruitment_group",
+        "facebook (all)",
+    ]
+    web = by_src.loc["recruitment_website"]
+    assert web["images"] == 2
+    assert web["images with CER > 40%"] == 1
+    assert web["order-free char error %"] == 0.0
+    expected_web_corpus = round((norm_lens["real_001"] // 2) / (norm_lens["real_001"] + norm_lens["real_002"]) * 100, 2)
+    assert web["corpus CER %"] == expected_web_corpus
+
+    fb_all = by_src.loc["facebook (all)"]
+    assert fb_all["images"] == 2
+    assert fb_all["images with CER > 40%"] == 0
+    expected_fb_corpus = round(4 / (norm_lens["real_031"] + norm_lens["real_032"]) * 100, 2)
+    assert fb_all["corpus CER %"] == expected_fb_corpus
+
+    by_blk = real_block_table(rows, refs, source_types)
+    assert list(by_blk.index) == ["real_001–030", "real_031–300"]
+    assert by_blk.loc["real_001–030", "images"] == 2
+    assert by_blk.loc["real_001–030", "website images"] == 2
+    assert by_blk.loc["real_031–300", "images"] == 2
+    assert by_blk.loc["real_031–300", "website images"] == 0
+
+    diag = reference_diagnostics_table(rows, refs)
+    assert diag.loc["illegible marker [?] in transcripts", "occurrences"] == 1
+    assert diag.loc["out-of-vocabulary currency sign ₫", "occurrences"] == 1
+    assert diag.loc["en-dash before normalization", "occurrences"] == 1
+    assert diag.loc["pipe field separator in text_base", "occurrences"] == 1
+
+    # End-to-end CLI check with real_meta.csv (including UTF-8 BOM) under --data-root
+    data_root = tmp_path / "ocr_pairs"
+    real_dir = data_root / "real" / "originals"
+    real_dir.mkdir(parents=True)
+    for ident in ("real_001", "real_002", "real_031", "real_032"):
+        (real_dir / f"{ident}.png").write_bytes(b"img")
+        (real_dir / f"{ident}.txt").write_text(refs[ident], encoding="utf-8")
+    (data_root / "real" / "real_meta.csv").write_text(
+        "\ufeffimage_id,source_type\n"
+        + "".join(f"{k},{v}\n" for k, v in source_types.items()),
+        encoding="utf-8",
+    )
+    synth_dir = data_root / "synth"
+    synth_dir.mkdir(parents=True)
+    (synth_dir / "synth_001.txt").write_text(refs["synth_001"], encoding="utf-8")
+    write_run(tmp_path / "run_synth", [s1], dataset=synth_dir)
+    write_run(tmp_path / "run_real", [r1, r2, r31, r32], dataset=real_dir)
+    figures = tmp_path / "figures_bc2"
+    assert main([
+        str(tmp_path / "run_synth"),
+        str(tmp_path / "run_real"),
+        "--data-root", str(data_root),
+        "--figures-dir", str(figures),
+        "--registration-commit", "33efd46",
+        "--notes-profile", "bc2",
+    ]) == 0
+    md = (figures / "B7_cer.md").read_text(encoding="utf-8")
+    assert "Real images by source type (`real_meta.csv`):" in md
+    assert "Real images by collection block:" in md
+    assert "Reference and vocabulary diagnostics:" in md
+    assert f"| recruitment_website | 2 |" in md
+    assert "42,34%" not in md  # proves numbers come from data, not hardcoded constants
