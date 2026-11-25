@@ -12852,6 +12852,51 @@
 - key: P1_select#t1/r2:phobert/τ
   value: '0.5869'
   source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: manual:bert_finetune_batch_large
+  value: '32'
+  source: 'Devlin et al. 2019, phụ lục A.3: batch 16, 32; lr 5e-5, 3e-5, 2e-5; epochs 2, 3, 4'
+- key: manual:bert_finetune_batch_small
+  value: '16'
+  source: Devlin et al. 2019, phụ lục A.3
+- key: manual:bert_mlm_mask_percent
+  value: '15'
+  source: 'Devlin et al. 2019 (BERT), mục 3.1 Task #1'
+- key: manual:bert_mlm_mask_token_percent
+  value: '80'
+  source: 'Devlin et al. 2019, mục 3.1: 80% [MASK], 10% random, 10% unchanged'
+- key: manual:phobert_base_hidden_size
+  value: '768'
+  source: 'vinai/phobert-base config.json: hidden_size'
+- key: manual:phobert_base_intermediate_size
+  value: '3072'
+  source: 'vinai/phobert-base config.json: intermediate_size'
+- key: manual:phobert_base_max_positions
+  value: '258'
+  source: 'vinai/phobert-base config.json: max_position_embeddings'
+- key: manual:phobert_base_num_heads
+  value: '12'
+  source: 'vinai/phobert-base config.json: num_attention_heads'
+- key: manual:phobert_base_num_layers
+  value: '12'
+  source: 'huggingface.co/vinai/phobert-base/blob/main/config.json: num_hidden_layers (xem 2026-11-25)'
+- key: manual:phobert_cv_tie_tolerance
+  value: '0.002'
+  source: 'reports/progress2/registry.csv, dòng M3: hòa trong 0,002'
+- key: manual:phobert_pretrain_corpus_gb
+  value: '20'
+  source: 'PhoBERT paper, mục 2 Pre-training data: 20GB'
+- key: manual:phobert_pretrain_max_len
+  value: '256'
+  source: 'PhoBERT paper, mục 2 Optimization: maximum length 256 subword tokens'
+- key: manual:phobert_pretrain_sentences_million
+  value: '145'
+  source: 'PhoBERT paper, mục 2: 145M word-segmented sentences'
+- key: manual:phobert_vocab_subwords
+  value: '64000'
+  source: 'Nguyen & Tuan Nguyen 2020 (PhoBERT), mục 2: 64K subword types; config.json: vocab_size 64001'
+- key: manual:vietnamese_multi_syllable_word_types_percent
+  value: '85'
+  source: PhoBERT paper, chú thích 1 (dẫn Thang et al. 2008)
 - key: manual:virecax_t1_phobert_macro_f1
   value: '55.56'
   source: paper.pdf (Nguyen et al., 2026), bảng kết quả Task 1, dòng PhoBERT; chép lại ở paper_summary.md

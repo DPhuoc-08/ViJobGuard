@@ -1,0 +1,63 @@
+\subsection{RQ1: PhoBERT so với mô hình cơ sở TF-IDF kết hợp hồi quy logistic}
+\label{sec:rq1}
+
+Câu hỏi nghiên cứu thứ nhất: trên dữ liệu đã khử trùng lặp, PhoBERT tinh chỉnh có đạt Macro F1 cao hơn mô hình TF-IDF kết hợp hồi quy logistic một cách có ý nghĩa thống kê không, đặc biệt ở hai lớp khó là WARNING và SEEDING?
+
+\subsubsection{Cách so sánh}
+
+Hai mô hình dùng cùng phiên bản dữ liệu, cùng năm fold và cùng độ đo Macro F1. Mô hình cơ sở dùng n-gram một và hai âm tiết, $C=1$ và trọng số lớp cân bằng, là cấu hình được chọn bằng cross-validation. Mô hình PhoBERT là cấu hình ở mục \ref{sec:phobert-method}. Giả thuyết cho bước chọn cấu hình và bước đánh giá trên validation được ghi vào sổ đăng ký trước khi huấn luyện.
+
+Việc so sánh gồm hai phần.
+
+\begin{itemize}
+\item \textbf{Trên cross-validation:} báo trung bình và độ lệch chuẩn của Macro F1 giữa năm fold, cùng hiệu số từng fold $\Delta_k=F_k^{\mathrm{PhoBERT}}-F_k^{\mathrm{LR}}$. Phần này không báo khoảng tin cậy bootstrap, vì tập huấn luyện còn các cụm tin gần trùng và năm mô hình theo fold không độc lập với nhau.
+\item \textbf{Trên validation:} báo Macro F1 và F1 từng lớp, khoảng tin cậy 95\% bằng bootstrap 1.000 lần theo tin, và khoảng tin cậy của hiệu số bằng paired bootstrap, trong đó mỗi lần lấy mẫu lại dùng cùng các tin cho cả hai mô hình. Nếu khoảng tin cậy của hiệu số chứa 0 thì kết luận là “chưa có bằng chứng khác biệt”.
+\end{itemize}
+
+\subsubsection{Kết quả trên cross-validation}
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llllll}
+\hline
+Mô hình & Cấu hình & Macro F1 (trung bình $\pm$ độ lệch chuẩn) & F1 CLEAN & F1 WARNING & F1 SEEDING \\
+\hline
+{TF-IDF + hồi quy logistic} & {n-gram 1 và 2, $C=1$, cân bằng} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{PhoBERT} & {tốc độ học $2\cdot10^{-5}$, 4 epoch} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{PhoBERT} & {tốc độ học $3\cdot10^{-5}$, 4 epoch} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+[chờ điền: hiệu số từng fold, số fold PhoBERT cao hơn, đường Macro F1 theo epoch và đường loss của cấu hình được chọn]
+
+\subsubsection{Kết quả trên validation}
+
+\begin{center}\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllll}
+\hline
+Mô hình & Macro F1 [khoảng tin cậy 95\%] & F1 CLEAN & F1 WARNING & F1 SEEDING \\
+\hline
+{TF-IDF + hồi quy logistic} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{PhoBERT, trung bình ba hạt giống} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+{PhoBERT, mô hình gộp ba hạt giống} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} & {[chờ điền]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+[chờ điền: hiệu số mô hình gộp trừ mô hình cơ sở kèm khoảng tin cậy paired bootstrap; ma trận nhầm lẫn; các cặp lớp bị nhầm nhiều nhất]
+
+\subsubsection{Trả lời RQ1}
+
+[chờ điền: câu kết luận đúng với khoảng tin cậy, nhận xét riêng cho WARNING và SEEDING, độ dao động giữa các hạt giống]
+
+\subsubsection{Giới hạn của phép so sánh}
+
+\begin{itemize}
+\item Mô hình cơ sở dùng toàn bộ văn bản, còn PhoBERT chỉ thấy 256 token đầu.
+\item Lưới tham số của PhoBERT nhỏ và giá trị được chọn nằm ở biên số epoch.
+\item Cách báo khoảng tin cậy qua mô hình gộp được quyết định sau khi đã có số validation.
+\item Tập validation nhỏ (1.000 tin) nên khoảng tin cậy rộng.
+\item Số trong bài báo ViReCAX được đo trên cách chia dữ liệu khác, trước khi khử trùng lặp, nên không so trực tiếp với các số ở đây.
+\end{itemize}
