@@ -606,6 +606,29 @@ def _vn_signed(value: float, decimals: int = 2) -> str:
     return f"{rounded:+.{decimals}f}".replace(".", ",")
 
 
+def _format_b7a_sentence(clean_row: pd.Series, noisy_row: pd.Series,
+                         diff_a: float, low_a: float, high_a: float) -> str:
+    ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
+    noisy_c = _vn_num(noisy_row["corpus CER %"])
+    clean_c = _vn_num(clean_row["corpus CER %"])
+    diff_s = _vn_signed(diff_a)
+    if low_a > 0:
+        return (
+            f"Ảnh dựng nhiễu có CER cao hơn ảnh dựng sạch (corpus `{noisy_c}%` so với `{clean_c}%`; "
+            f"hiệu `B7-a`: `{diff_s}` điểm, KTC 95% bootstrap `{ci_a_vn}`, không chứa `0`)."
+        )
+    if high_a < 0:
+        return (
+            f"Ảnh dựng nhiễu có CER thấp hơn ảnh dựng sạch (corpus `{noisy_c}%` so với `{clean_c}%`; "
+            f"hiệu `B7-a`: `{diff_s}` điểm, KTC 95% bootstrap `{ci_a_vn}`, cận trên nhỏ hơn 0)."
+        )
+    return (
+        f"So sánh ảnh dựng nhiễu với ảnh dựng sạch (corpus `{noisy_c}%` so với `{clean_c}%`; "
+        f"hiệu `B7-a`: `{diff_s}` điểm, KTC 95% bootstrap `{ci_a_vn}`, khoảng tin cậy chứa 0): "
+        "chưa đủ bằng chứng ảnh nhiễu khác ảnh sạch."
+    )
+
+
 def build_notes_bc2(table: pd.DataFrame, differences: pd.DataFrame, by_angle: pd.DataFrame,
                     by_source: pd.DataFrame, by_block: pd.DataFrame, diagnostics: pd.DataFrame,
                     registration_commit: str | None = None) -> str:
@@ -617,85 +640,63 @@ def build_notes_bc2(table: pd.DataFrame, differences: pd.DataFrame, by_angle: pd
         "dựa trên kết quả test.\n"
     ]
     ci_bounds = differences.attrs.get("ci_bounds", {})
-    if {"synthetic_clean", "real"} <= set(table.index) and "B7-b" in differences.index:
+    has_b7b = {"synthetic_clean", "real"} <= set(table.index) and "B7-b" in differences.index
+    has_b7a = {"synthetic_clean", "synthetic_noisy"} <= set(table.index) and "B7-a" in differences.index
+    lower_bound_sentence = (
+        "Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), "
+        "nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật."
+    )
+    if has_b7b:
         real_row = table.loc["real"]
         clean_row = table.loc["synthetic_clean"]
         diff_b, low_b, high_b = ci_bounds["B7-b"]
         ci_vn = f"[{low_b:+.2f}; {high_b:+.2f}]".replace(".", ",")
-        has_noisy = "synthetic_noisy" in table.index and "B7-a" in differences.index
+        sentences = []
         if low_b > 0:
-            noisy_clause = ""
-            if has_noisy:
-                noisy_row = table.loc["synthetic_noisy"]
-                diff_a, low_a, high_a = ci_bounds["B7-a"]
-                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
-                if low_a > 0 and float(real_row["corpus CER %"]) > float(noisy_row["corpus CER %"]):
-                    noisy_clause = (
-                        f" và ảnh dựng nhiễu (corpus `{_vn_num(noisy_row['corpus CER %'])}%`; "
-                        f"hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
-                    )
-                else:
-                    noisy_clause = (
-                        f" (ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%`; "
-                        f"hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
-                    )
-            lines.append(
-                f"- Giả thuyết đăng ký trước (`B7-300`{commit_str}) được xác nhận: CER trên "
+            sentences.append(
+                f"Giả thuyết đăng ký trước (`B7-300`{commit_str}) được xác nhận: CER trên "
                 f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
                 f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
                 f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) cao hơn rõ rệt so với ảnh dựng sạch "
                 f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
                 f"corpus `{_vn_num(clean_row['corpus CER %'])}%`; hiệu `B7-b`: "
-                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, không chứa `0`)"
-                f"{noisy_clause}. Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung "
-                "quanh), nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, không chứa `0`)."
             )
         elif high_b < 0:
-            noisy_note = ""
-            if has_noisy:
-                noisy_row = table.loc["synthetic_noisy"]
-                diff_a, low_a, high_a = ci_bounds["B7-a"]
-                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
-                noisy_note = (
-                    f"; ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%` "
-                    f"(hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
-                )
-            lines.append(
-                f"- Kết quả ngược chiều giả thuyết đăng ký trước (`B7-300`{commit_str}): CER trên "
+            sentences.append(
+                f"Kết quả ngược chiều giả thuyết đăng ký trước (`B7-300`{commit_str}): CER trên "
                 f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
                 f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
                 f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) thấp hơn ảnh dựng sạch "
                 f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
                 f"corpus `{_vn_num(clean_row['corpus CER %'])}%`; hiệu `B7-b`: "
-                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, cận trên nhỏ hơn 0{noisy_note}).\n"
+                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, cận trên nhỏ hơn 0)."
             )
         else:
-            noisy_note = ""
-            if has_noisy:
-                noisy_row = table.loc["synthetic_noisy"]
-                diff_a, low_a, high_a = ci_bounds["B7-a"]
-                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
-                noisy_note = (
-                    f"; ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%` "
-                    f"(hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
-                )
-            lines.append(
-                f"- Giả thuyết đăng ký trước (`B7-300`{commit_str}): trên "
+            sentences.append(
+                f"Giả thuyết đăng ký trước (`B7-300`{commit_str}): trên "
                 f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
                 f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
                 f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) so với ảnh dựng sạch "
                 f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
                 f"corpus `{_vn_num(clean_row['corpus CER %'])}%`), hiệu `B7-b` là "
                 f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}` "
-                f"(khoảng tin cậy chứa 0, chưa đủ bằng chứng giả thuyết đúng{noisy_note}). Ảnh dựng \"sạch\" hơn ảnh "
-                "chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), nên CER trên ảnh dựng (cả sạch "
-                "lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+                "(khoảng tin cậy chứa 0, chưa đủ bằng chứng giả thuyết đúng)."
             )
-    else:
-        lines.append(
-            "- Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), "
-            "nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+        if has_b7a:
+            diff_a, low_a, high_a = ci_bounds["B7-a"]
+            sentences.append(_format_b7a_sentence(clean_row, table.loc["synthetic_noisy"], diff_a, low_a, high_a))
+        if high_b >= 0:
+            sentences.append(lower_bound_sentence)
+        lines.append("- " + " ".join(sentences) + "\n")
+    elif has_b7a:
+        diff_a, low_a, high_a = ci_bounds["B7-a"]
+        b7a_sentence = _format_b7a_sentence(
+            table.loc["synthetic_clean"], table.loc["synthetic_noisy"], diff_a, low_a, high_a
         )
+        lines.append(f"- {b7a_sentence} {lower_bound_sentence}\n")
+    else:
+        lines.append(f"- {lower_bound_sentence}\n")
 
     if "real" in table.index and "order-free char error %" in table.columns:
         real_of_val = float(table.loc["real", "order-free char error %"])

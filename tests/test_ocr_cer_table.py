@@ -412,3 +412,53 @@ def test_bc2_notes_reflect_ci_containing_zero_and_opposite_direction(tmp_path):
     assert "được xác nhận" not in md_rev
     assert "không chứa `0`" not in md_rev
     assert "không chứa 0" not in md_rev
+
+    # Case 3: B7-b CI strictly > 0 (confirmed), while B7-a CI contains 0 (inconclusive);
+    # B7-b sentence must NOT mention B7-a, and B7-a sentence must print the inconclusive branch.
+    import re
+    synth_mixed = (
+        [row(f"sc{i}", "synthetic_clean", 100, 5 if i % 2 == 0 else 15, 5) for i in range(10)]
+        + [row(f"sn{i}", "synthetic_noisy", 100, 15 if i % 2 == 0 else 5, 5) for i in range(10)]
+    )
+    real_high = [row(f"rh{i}", "real", 100, 45, 42) for i in range(10)]
+    write_run(tmp_path / "synth_b7a_tie", synth_mixed)
+    write_run(tmp_path / "real_b7b_pos", real_high)
+    fig_split = tmp_path / "fig_split"
+    assert main([
+        str(tmp_path / "synth_b7a_tie"),
+        str(tmp_path / "real_b7b_pos"),
+        "--figures-dir", str(fig_split),
+        "--registration-commit", "33efd46",
+        "--notes-profile", "bc2",
+    ]) == 0
+    md_split = (fig_split / "B7_cer.md").read_text(encoding="utf-8")
+    notes_section = md_split.split("## Nhận xét\n\n", 1)[1]
+    second_bullet = notes_section.splitlines()[1].removeprefix("- ")
+    sentences = re.split(r"(?<=\.)\s+", second_bullet)
+    b7b_sentence = next(s for s in sentences if "B7-b" in s)
+    b7a_sentence = next(s for s in sentences if "B7-a" in s)
+    assert "được xác nhận" in b7b_sentence
+    assert "không chứa `0`" in b7b_sentence
+    assert "B7-a" not in b7b_sentence
+    assert "ảnh dựng nhiễu" not in b7b_sentence
+    assert "chưa đủ bằng chứng ảnh nhiễu khác ảnh sạch" in b7a_sentence
+    assert "được xác nhận" not in b7a_sentence
+    assert "không chứa `0`" not in b7a_sentence
+
+    # Case 4: B7-a CI strictly < 0 (noisy lower CER than clean)
+    synth_rev_a = (
+        [row(f"sca{i}", "synthetic_clean", 100, 25, 22) for i in range(6)]
+        + [row(f"sna{i}", "synthetic_noisy", 100, 3, 3) for i in range(6)]
+    )
+    write_run(tmp_path / "synth_b7a_neg", synth_rev_a)
+    fig_neg_a = tmp_path / "fig_neg_a"
+    assert main([
+        str(tmp_path / "synth_b7a_neg"),
+        str(tmp_path / "real_b7b_pos"),
+        "--figures-dir", str(fig_neg_a),
+        "--registration-commit", "33efd46",
+        "--notes-profile", "bc2",
+    ]) == 0
+    md_neg_a = (fig_neg_a / "B7_cer.md").read_text(encoding="utf-8")
+    assert "Ảnh dựng nhiễu có CER thấp hơn ảnh dựng sạch" in md_neg_a
+    assert "cận trên nhỏ hơn 0" in md_neg_a
