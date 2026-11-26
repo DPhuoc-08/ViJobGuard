@@ -7,3 +7,8 @@ models:
     tau: 0.492819
     budget: 0.2
     n_oof: 8437
+  phobert:
+    temperature: 1.429043
+    tau: 0.586876
+    budget: 0.2
+    n_oof: 8437
