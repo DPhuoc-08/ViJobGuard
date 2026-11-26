@@ -525,6 +525,19 @@ def test_b21_of_order_free_bins_and_source_type_tables(tmp_path):
     src_tbl = source_flip_table(enriched, flips).loc["`b8_lr`"]
     assert src_tbl["recruitment_website flip % [95% CI]"].startswith("0/2 (0.0% [")
     assert src_tbl["facebook_post flip % [95% CI]"].startswith("1/2 (50.0% [")
+    assert "facebook (all) flip % [95% CI]" not in src_tbl
+
+    split_fb = enriched.copy()
+    split_fb["source_type"] = [
+        "recruitment_website",
+        "recruitment_website",
+        "public_facebook_recruitment_page",
+        "public_facebook_recruitment_group",
+    ]
+    split_fb_tbl = source_flip_table(split_fb, flips).loc["`b8_lr`"]
+    assert split_fb_tbl["public_facebook_recruitment_page flip % [95% CI]"].startswith("0/1 (0.0% [")
+    assert split_fb_tbl["public_facebook_recruitment_group flip % [95% CI]"].startswith("1/1 (100.0% [")
+    assert split_fb_tbl["facebook (all) flip % [95% CI]"].startswith("1/2 (50.0% [")
 
     preds_dir = tmp_path / "preds"
     write_model_predictions(preds_dir, "b8_lr", enriched["image_id"].tolist(), {"real_004"})

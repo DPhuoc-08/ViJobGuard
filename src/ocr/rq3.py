@@ -63,7 +63,12 @@ PRED_COLUMNS = ("image_id", *PROB_COLS)
 SOURCES = ("reference", "ocr")
 DEFAULT_PIPELINE = "vietocr:vgg_transformer"
 DEFAULT_ORDER_FREE_BINS = (0.05, 0.10)
-PREFERRED_SOURCE_ORDER = ("recruitment_website", "facebook_post")
+PREFERRED_SOURCE_ORDER = (
+    "recruitment_website",
+    "public_facebook_recruitment_page",
+    "public_facebook_recruitment_group",
+    "facebook_post",
+)
 N_BOOT = 1000
 SEED = 42
 
@@ -357,6 +362,7 @@ def source_flip_table(points: pd.DataFrame, flips: dict) -> pd.DataFrame:
     ordered_sources = [s for s in PREFERRED_SOURCE_ORDER if s in present] + sorted(
         s for s in present if s not in PREFERRED_SOURCE_ORDER
     )
+    fb_sources = [s for s in ordered_sources if "facebook" in str(s).lower()]
     rows = []
     for model, flag in flips.items():
         row: dict[str, object] = {"model": f"`{model}`", "images": len(flag), "flips": int(flag.sum())}
@@ -371,6 +377,15 @@ def source_flip_table(points: pd.DataFrame, flips: dict) -> pd.DataFrame:
                 )
             else:
                 row[f"{stype} flip % [95% CI]"] = "0/0"
+        if len(fb_sources) >= 2:
+            fb_mask = points["source_type"].astype(str).str.lower().str.contains("facebook")
+            fb_part = flag[fb_mask]
+            fb_groups = points.loc[fb_mask, "group"]
+            low, high = group_bootstrap_rate(fb_part, fb_groups)
+            row["facebook (all) flip % [95% CI]"] = (
+                f"{int(fb_part.sum())}/{len(fb_part)} "
+                f"({100 * fb_part.mean():.1f}% [{100 * low:.1f}, {100 * high:.1f}])"
+            )
         rows.append(row)
     return pd.DataFrame(rows).set_index("model")
 
