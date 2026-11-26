@@ -196,8 +196,20 @@ def plot_risk_coverage(curves: dict, budget: float, path: Path):
 
 
 # ---------------------------------------------------------------- hai bước
+def registered(out: Path = THRESHOLDS) -> dict:
+    """T, τ đã ghi trong p1_thresholds.yaml (rỗng nếu chưa có file)."""
+    return yaml.safe_load(out.read_text(encoding="utf-8"))["models"] if out.exists() else {}
+
+
 def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DIR, fig_dir: Path = FIG_DIR,
            out: Path = THRESHOLDS, train: pd.DataFrame | None = None) -> dict:
+    """Chọn T, τ trên OOF. Mô hình đã có trong yaml phải được truyền lại (để H14, H15, P1_select.md đủ mọi mô hình)
+    và phải ra đúng T, τ đã ghi; mô hình mới được thêm vào, không mô hình nào bị xóa hay đổi."""
+    old = registered(out)
+    missing = [m for m in old if m not in models]
+    if missing:
+        raise ValueError(f"{out.name} already registers {missing}; pass them too so figures cover every model "
+                         "(their T and tau must not change)")
     if train is None:
         from src.data.split import load_data
         train = load_data("train")
@@ -220,11 +232,24 @@ def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DI
     fig_dir.mkdir(parents=True, exist_ok=True)
     plot_reliability(rel, fig_dir / "H14_calibration.png")
     plot_risk_coverage(curves, budget, fig_dir / "H15_risk_coverage.png")
+    for m, prev in old.items():
+        now = chosen[m]
+        if (now["temperature"], now["tau"], now["budget"]) != (prev["temperature"], prev["tau"], prev["budget"]):
+            raise ValueError(f"{m}: recomputed T/tau {now['temperature']}/{now['tau']} differ from registered "
+                             f"{prev['temperature']}/{prev['tau']}; registered values may not change")
+    merged = {**old, **{m: chosen[m] for m in models if m not in old}}
     out.write_text(yaml.safe_dump({"registry_ma": "P1", "selected_on": "oof (train, 5-fold)", "n_bins": N_BINS,
-                                   "models": chosen}, sort_keys=False), encoding="utf-8")
+                                   "models": merged}, sort_keys=False), encoding="utf-8")
     table = pd.DataFrame(rows)
     (fig_dir / "P1_select.md").write_text(select_markdown(table, budget), encoding="utf-8")
     return {"table": table, "chosen": chosen}
+
+
+EVALUATE_FILE = {"b8_lr": "P1_evaluate.md"}       # B8 đánh giá trước (21/11) nên giữ tên file cũ
+
+
+def evaluate_file(model_id: str, fig_dir: Path = FIG_DIR) -> Path:
+    return fig_dir / EVALUATE_FILE.get(model_id, f"P1_evaluate_{model_id}.md")
 
 
 def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_dir: Path = PREDS_DIR,
@@ -234,10 +259,17 @@ def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_
         raise RuntimeError(f"{thresholds.name} is not committed (or changed after commit); commit the selected T and tau "
                            "before evaluating on val")
     reg = yaml.safe_load(thresholds.read_text(encoding="utf-8"))["models"]
+    done = [m for m in models if evaluate_file(m, fig_dir).exists()]
+    if done:
+        raise RuntimeError(f"{done} already evaluated on val ({', '.join(evaluate_file(m, fig_dir).name for m in done)}); "
+                           "each model is evaluated once, delete nothing and do not rerun")
     if train is None or val is None:
         from src.data.split import load_data
         train, val = load_data("train"), load_data("val")
     rows = []
+    for m in models:
+        if m not in reg:
+            raise ValueError(f"{m} has no registered temperature/tau in {thresholds.name}")
     for m in models:
         if m not in reg:
             raise ValueError(f"{m} has no registered temperature/tau in {thresholds.name}")
@@ -254,7 +286,8 @@ def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_
             rows.append(r)
     table = pd.DataFrame(rows)
     fig_dir.mkdir(parents=True, exist_ok=True)
-    (fig_dir / "P1_evaluate.md").write_text(evaluate_markdown(table), encoding="utf-8")
+    for m in models:                                    # mỗi mô hình một file, để không phải chạy lại mô hình đã đánh giá
+        evaluate_file(m, fig_dir).write_text(evaluate_markdown(table[table["model"] == m]), encoding="utf-8")
     return {"table": table}
 
 

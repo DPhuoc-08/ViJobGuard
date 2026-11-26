@@ -117,7 +117,7 @@ def test_select_then_evaluate_flow(tmp_path):
     t = ev["table"]
     assert list(t["data"]) == ["val", "oof (post)"]          # oof_page không có thì bỏ qua
     assert (t["ece_after"] < t["ece_before"]).iloc[0]
-    assert "Hơn ngẫu nhiên" in (tmp_path / "fig" / "P1_evaluate.md").read_text(encoding="utf-8")
+    assert "Hơn ngẫu nhiên" in (tmp_path / "fig" / "P1_evaluate_m.md").read_text(encoding="utf-8")
 
 
 def test_evaluate_refuses_uncommitted_thresholds(tmp_path):
@@ -129,3 +129,52 @@ def test_evaluate_refuses_uncommitted_thresholds(tmp_path):
             cal.evaluate_registered(["m"], probe, tmp_path, tmp_path)
     finally:
         probe.unlink()
+
+
+def _two_models(tmp_path):
+    tr, va = _fake_splits()
+    preds = tmp_path / "preds"
+    for i, m in enumerate(("a", "b")):
+        write_preds(m, "oof", tr["recruitment_id"], _fake_preds(tr, 2.0 + i, 10 + i), fold=tr["fold"], preds_dir=preds)
+        write_preds(m, "val", va["recruitment_id"], _fake_preds(va, 2.0 + i, 20 + i), preds_dir=preds)
+    return tr, va, preds
+
+
+def test_select_adds_models_without_changing_registered_ones(tmp_path):
+    tr, va, preds = _two_models(tmp_path)
+    out, fig = tmp_path / "p1.yaml", tmp_path / "fig"
+    cal.select(["a"], 0.2, preds, fig, out, train=tr)
+    first = cal.registered(out)["a"]
+    with pytest.raises(ValueError, match="already registers"):
+        cal.select(["b"], 0.2, preds, fig, out, train=tr)            # thiếu "a" thì từ chối
+    cal.select(["a", "b"], 0.2, preds, fig, out, train=tr)
+    reg = cal.registered(out)
+    assert list(reg) == ["a", "b"] and reg["a"] == first
+    with pytest.raises(ValueError, match="may not change"):
+        cal.select(["a", "b"], 0.3, preds, fig, out, train=tr)       # đổi ngân sách làm đổi τ của "a"
+    assert cal.registered(out)["a"] == first                          # file không bị ghi khi từ chối
+
+
+def test_evaluate_runs_once_per_model(tmp_path):
+    tr, va, preds = _two_models(tmp_path)
+    out, fig = tmp_path / "p1.yaml", tmp_path / "fig"
+    cal.select(["a", "b"], 0.2, preds, fig, out, train=tr)
+    kw = dict(n=50, require_commit=False, train=tr, val=va)
+    cal.evaluate_registered(["a"], out, preds, fig, **kw)
+    before = cal.evaluate_file("a", fig).read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match="already evaluated"):
+        cal.evaluate_registered(["a", "b"], out, preds, fig, **kw)
+    assert not cal.evaluate_file("b", fig).exists()                   # từ chối trước khi đọc val
+    cal.evaluate_registered(["b"], out, preds, fig, **kw)
+    assert cal.evaluate_file("a", fig).read_text(encoding="utf-8") == before
+    assert cal.evaluate_file("b_lr", fig).name == "P1_evaluate_b_lr.md"
+    assert cal.evaluate_file("b8_lr", fig).name == "P1_evaluate.md"
+
+
+def test_evaluate_rejects_unregistered_model_before_reading_val(tmp_path):
+    tr, va, preds = _two_models(tmp_path)
+    out = tmp_path / "p1.yaml"
+    cal.select(["a"], 0.2, preds, tmp_path / "fig", out, train=tr)
+    with pytest.raises(ValueError, match="no registered"):
+        cal.evaluate_registered(["a", "b"], out, preds, tmp_path / "fig", n=50, require_commit=False, train=tr, val=va)
+    assert not cal.evaluate_file("a", tmp_path / "fig").exists()
