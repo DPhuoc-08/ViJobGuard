@@ -11,6 +11,19 @@ Loss huấn luyện của một epoch là trung bình các mốc ghi log (mỗi 
 
 ![Loss theo epoch](H6_phobert_loss_cv.png)
 
+## Thay đổi từ epoch 3 sang epoch 4 trong từng fold
+
+| Fold | Đổi loss giữ lại | Đổi Macro F1 |
+|---|---|---|
+| 0 | +0.0241 | +0.0071 |
+| 1 | +0.0069 | +0.0066 |
+| 2 | +0.0167 | +0.0088 |
+| 3 | -0.0180 | +0.0090 |
+| 4 | +0.0232 | +0.0169 |
+| Trung bình | +0.0106 | +0.0097 |
+
+Số fold loss tăng: 4/5; số fold Macro F1 tăng: 5/5.
+
 ## Nhận xét
 
-Loss huấn luyện giảm đều, còn loss trên fold giữ lại gần như phẳng từ epoch 2 và nhích lên ở epoch 4 (mức tăng nhỏ hơn độ lệch giữa fold), trong khi Macro F1 vẫn tăng. Đây là dấu hiệu nên thận trọng nếu huấn luyện thêm epoch và nên hiệu chuẩn xác suất trước khi dùng ngưỡng.
+Loss huấn luyện giảm đều, còn loss giữ lại ở epoch cuối tăng ở phần lớn fold trong khi Macro F1 vẫn tăng ở mọi fold (bảng trên). Hai dấu hiệu ngược chiều nên chưa kết luận được huấn luyện thêm có lợi hay hại; xác suất nên được hiệu chuẩn.

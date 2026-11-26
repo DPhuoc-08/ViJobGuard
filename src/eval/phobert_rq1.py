@@ -18,7 +18,7 @@ import numpy as np
 
 from src.data.load import LABELS
 from src.eval.compare import OUT_DIR, aligned_labels, plot_confusion_grid
-from src.eval.evaluate import confusion, f1_per_class, macro_f1, paired_bootstrap
+from src.eval.evaluate import bootstrap_ci, confusion, f1_per_class, macro_f1, paired_bootstrap
 
 BASE, CV_MODEL, VAL_MODEL = "b8_lr", "phobert_lr3e5", "phobert_ens"
 TABLE_NAME = "B19_phobert_rq1.md"
@@ -26,16 +26,17 @@ CONFUSION_NAME = "B19_phobert_confusion.png"
 LOSS_NAME = "H6_phobert_loss_cv"
 FOLDS = range(5)
 SEEDS = (42, 43, 44)
+LOW_LR_MODEL = "phobert_lr2e5"
 TITLES = {BASE: "TF-IDF + LR", VAL_MODEL: "PhoBERT (gộp 3 seed)"}       # tên trên hình, không dùng mã nội bộ
 NOTES = (
-    "PhoBERT có Macro F1 cao hơn ở cả năm fold khi cross-validation, nhưng trên val khoảng tin cậy của hiệu số "
-    "chứa 0 nên chưa có bằng chứng khác biệt. Trên val, PhoBERT nhận ra CLEAN và SEEDING nhiều tin hơn nhưng "
-    "WARNING ít tin hơn, nên bước phân tích lỗi cần xem riêng lớp WARNING."
+    "PhoBERT có Macro F1 cao hơn ở cả năm fold khi cross-validation. Trên val, kết quả phụ thuộc hạt giống và cách "
+    "gộp: KTC của hiệu số không chứa 0 với hạt giống 42 nhưng chứa 0 với hạt giống 43, 44 và mô hình gộp. PhoBERT gộp "
+    "nhận ra WARNING ít tin hơn, nên bước phân tích lỗi cần xem riêng lớp này."
 )
 LOSS_NOTES = (
-    "Loss huấn luyện giảm đều, còn loss trên fold giữ lại gần như phẳng từ epoch 2 và nhích lên ở epoch 4 "
-    "(mức tăng nhỏ hơn độ lệch giữa fold), trong khi Macro F1 vẫn tăng. Đây là dấu hiệu nên thận trọng nếu "
-    "huấn luyện thêm epoch và nên hiệu chuẩn xác suất trước khi dùng ngưỡng."
+    "Loss huấn luyện giảm đều, còn loss giữ lại ở epoch cuối tăng ở phần lớn fold trong khi Macro F1 vẫn tăng ở mọi "
+    "fold (bảng trên). Hai dấu hiệu ngược chiều nên chưa kết luận được huấn luyện thêm có lợi hay hại; xác suất nên "
+    "được hiệu chuẩn."
 )
 
 
@@ -88,12 +89,47 @@ def cv_markdown(y, fold, base_pred, model_pred) -> list[str]:
     return lines
 
 
-def seed_markdown(y, preds: dict[int, np.ndarray]) -> list[str]:
-    """Macro F1 val từng hạt giống, kèm trung bình và độ lệch chuẩn giữa hạt giống (ddof=1)."""
+def seed_markdown(y, base_pred, preds: dict[int, np.ndarray]) -> list[str]:
+    """Từng hạt giống trên val: Macro F1 và hiệu số so với gốc, kèm KTC bootstrap theo tin; trung bình và sd (ddof=1)."""
     scores = np.array([macro_f1(y, p) for p in preds.values()])
-    lines = ["## Val: Macro F1 từng hạt giống", "", "| Hạt giống | Macro F1 val |", "|---|---|"]
-    lines += [f"| {seed} | {v:.4f} |" for seed, v in zip(preds, scores)]
-    return lines + [f"| Trung bình | {scores.mean():.4f} |", f"| Độ lệch chuẩn | {scores.std(ddof=1):.4f} |"]
+    lines = ["## Val: từng hạt giống so với gốc", "",
+             "| Hạt giống | Macro F1 val | KTC 95% dưới | KTC 95% trên | Hiệu số so với gốc | Hiệu số: dưới | Hiệu số: trên |",
+             "|---|---|---|---|---|---|---|"]
+    for seed, pred in preds.items():
+        lo, hi = bootstrap_ci(y, pred)
+        r = paired_bootstrap(y, base_pred, pred)
+        lines.append(f"| {seed} | {macro_f1(y, pred):.4f} | {lo:.4f} | {hi:.4f} | {r['delta']:+.4f} | "
+                     f"{r['ci_low']:+.4f} | {r['ci_high']:+.4f} |")
+    return lines + ["", "| Qua ba hạt giống | Macro F1 val |", "|---|---|", f"| Trung bình | {scores.mean():.4f} |",
+                    f"| Độ lệch chuẩn | {scores.std(ddof=1):.4f} |"]
+
+
+def lr_markdown(y, fold, low_pred, high_pred) -> list[str]:
+    """Hai tốc độ học của PhoBERT, so theo từng fold (cùng tin)."""
+    low, _ = fold_scores(y, low_pred, fold)
+    high, _ = fold_scores(y, high_pred, fold)
+    delta = high - low
+    lines = ["## CV: hai tốc độ học của PhoBERT theo từng fold", "",
+             "| Fold | lr 2e-5 | lr 3e-5 | Hiệu số |", "|---|---|---|---|"]
+    lines += [f"| {i} | {a:.4f} | {b:.4f} | {b - a:+.4f} |" for i, (a, b) in enumerate(zip(low, high))]
+    lines += [f"| Trung bình | {low.mean():.4f} | {high.mean():.4f} | {delta.mean():+.4f} |",
+              f"| Độ lệch chuẩn | {low.std(ddof=1):.4f} | {high.std(ddof=1):.4f} | {delta.std(ddof=1):.4f} |",
+              "", f"Số fold lr 3e-5 cao hơn: {int((delta > 0).sum())}/{len(delta)}."]
+    return lines
+
+
+def last_epochs_markdown(stats: list[dict[int, dict]]) -> list[str]:
+    """Loss và Macro F1 của fold giữ lại: hai epoch cuối, so trong từng fold."""
+    prev, last = sorted(stats[0])[-2:]
+    loss = np.array([s[last]["eval_loss"] - s[prev]["eval_loss"] for s in stats])
+    f1 = np.array([s[last]["f1"] - s[prev]["f1"] for s in stats])
+    lines = [f"## Thay đổi từ epoch {prev} sang epoch {last} trong từng fold", "",
+             "| Fold | Đổi loss giữ lại | Đổi Macro F1 |", "|---|---|---|"]
+    lines += [f"| {i} | {a:+.4f} | {b:+.4f} |" for i, (a, b) in enumerate(zip(loss, f1))]
+    lines += [f"| Trung bình | {loss.mean():+.4f} | {f1.mean():+.4f} |", "",
+              f"Số fold loss tăng: {int((loss > 0).sum())}/{len(loss)}; số fold Macro F1 tăng: "
+              f"{int((f1 > 0).sum())}/{len(f1)}."]
+    return lines
 
 
 def val_markdown(y, preds: dict[str, np.ndarray]) -> list[str]:
@@ -113,14 +149,14 @@ def val_markdown(y, preds: dict[str, np.ndarray]) -> list[str]:
     return lines + ["", f"![Ma trận nhầm lẫn]({CONFUSION_NAME})"]
 
 
-def loss_markdown(mean: dict[int, dict]) -> str:
+def loss_markdown(mean: dict[int, dict], stats: list[dict[int, dict]]) -> str:
     lines = [f"# H6 (CV): loss và Macro F1 theo epoch, `{CV_MODEL}`, trung bình 5 fold", "",
              "| Epoch | Loss huấn luyện | Loss fold giữ lại (± sd) | Macro F1 fold giữ lại (± sd) |", "|---|---|---|---|"]
     lines += [f"| {e} | {v['train_loss']:.4f} | {v['eval_loss']:.4f} ± {v['eval_loss_sd']:.4f} | "
               f"{v['f1']:.4f} ± {v['f1_sd']:.4f} |" for e, v in mean.items()]
     lines += ["", "Loss huấn luyện của một epoch là trung bình các mốc ghi log (mỗi 50 bước) rơi vào epoch đó, nên là giá "
               "trị gần đúng. Nguồn: `train_log.json` của 5 fold (output kernel Kaggle, không commit).", "",
-              f"![Loss theo epoch]({LOSS_NAME}.png)", "", "## Nhận xét", "", LOSS_NOTES, ""]
+              f"![Loss theo epoch]({LOSS_NAME}.png)", "", *last_epochs_markdown(stats), "", "## Nhận xét", "", LOSS_NOTES, ""]
     return "\n".join(lines)
 
 
@@ -166,7 +202,9 @@ def main(argv: list[str] | None = None) -> None:
              f"xác suất ba seed; gốc so sánh: `{BASE}`). Không huấn luyện lại, không chọn gì trên val.", ""]
     lines += cv_markdown(train["label"].to_numpy(), train["fold"].to_numpy(),
                          aligned_labels(BASE, "oof", train), aligned_labels(CV_MODEL, "oof", train))
-    lines += [""] + seed_markdown(y_val, {s: aligned_labels(f"phobert_s{s}", "val", val) for s in SEEDS})
+    lines += [""] + lr_markdown(train["label"].to_numpy(), train["fold"].to_numpy(),
+                              aligned_labels(LOW_LR_MODEL, "oof", train), aligned_labels(CV_MODEL, "oof", train))
+    lines += [""] + seed_markdown(y_val, val_preds[BASE], {s: aligned_labels(f"phobert_s{s}", "val", val) for s in SEEDS})
     lines += [""] + val_markdown(y_val, val_preds)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -177,8 +215,9 @@ def main(argv: list[str] | None = None) -> None:
 
     logs = [json.loads((args.logs_dir / f"{CV_MODEL}_f{f}" / "train_log.json").read_text(encoding="utf-8"))
             for f in FOLDS]
-    mean = mean_over_folds([epoch_stats(log["log_history"]) for log in logs])
-    (args.out_dir / f"{LOSS_NAME}.md").write_text(loss_markdown(mean), encoding="utf-8")
+    stats = [epoch_stats(log["log_history"]) for log in logs]
+    mean = mean_over_folds(stats)
+    (args.out_dir / f"{LOSS_NAME}.md").write_text(loss_markdown(mean, stats), encoding="utf-8")
     save_fig(plot_loss_cv(mean), f"{LOSS_NAME}.png", figures_dir=args.out_dir, close=True)
     print(f"Saved RQ1 tables and figures to {args.out_dir}")
 

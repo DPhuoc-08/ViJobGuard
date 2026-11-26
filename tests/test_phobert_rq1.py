@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from src.eval.phobert_rq1 import cv_markdown, epoch_stats, mean_over_folds, val_markdown
+from src.eval.phobert_rq1 import (cv_markdown, epoch_stats, last_epochs_markdown, lr_markdown, mean_over_folds,
+                                  seed_markdown, val_markdown)
 
 
 def log(offset):
@@ -39,3 +40,14 @@ def test_cv_and_val_tables():
     val = "\n".join(val_markdown(y, {"b8_lr": wrong, "phobert_ens": y}))
     assert "| `b8_lr`, warning | 4 (100.0%) | 0 (0.0%) | 0 (0.0%) |" in val
     assert "| `phobert_ens`, seeding | 0 (0.0%) | 0 (0.0%) | 4 (100.0%) |" in val
+
+
+def test_lr_seed_and_last_epoch_tables():
+    y = np.array(["clean", "warning", "seeding"] * 4)
+    fold = np.repeat([0, 1], 6)
+    wrong = np.array(["clean"] * 12)
+    assert "Số fold lr 3e-5 cao hơn: 2/2." in "\n".join(lr_markdown(y, fold, wrong, y))
+    seeds = "\n".join(seed_markdown(y, wrong, {42: y, 43: wrong}))
+    assert "| 43 | " in seeds and "| +0.0000 | +0.0000 | +0.0000 |" in seeds
+    tail = "\n".join(last_epochs_markdown([epoch_stats(log(0.0)), epoch_stats(log(0.1))]))
+    assert "Số fold loss tăng: 0/2; số fold Macro F1 tăng: 2/2." in tail
