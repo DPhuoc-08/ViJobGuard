@@ -8586,6 +8586,48 @@
 - key: B24_formats_cv#t1/r3:b8lr/Số fold kém hơn/1
   value: '5'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 3
+- key: B24_formats_cv#t1/r4:phobert/Macro F1 CV
+  value: '0.6921'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 4
+- key: B24_formats_cv#t1/r4:phobert/Macro F1 CV/1
+  value: '0.0159'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 4
+- key: B24_formats_cv#t1/r5:phobert/Hiệu số so với có cấu trúc
+  value: '-0.0388'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r5:phobert/Hiệu số so với có cấu trúc/1
+  value: '0.0124'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r5:phobert/Macro F1 CV
+  value: '0.6533'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r5:phobert/Macro F1 CV/1
+  value: '0.0224'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r5:phobert/Số fold kém hơn
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r5:phobert/Số fold kém hơn/1
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 5
+- key: B24_formats_cv#t1/r6:phobert/Hiệu số so với có cấu trúc
+  value: '-0.0790'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r6:phobert/Hiệu số so với có cấu trúc/1
+  value: '0.0066'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r6:phobert/Macro F1 CV
+  value: '0.6130'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r6:phobert/Macro F1 CV/1
+  value: '0.0116'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r6:phobert/Số fold kém hơn
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r6:phobert/Số fold kém hơn/1
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
 - key: B2_funnel#t1/r1:raw (ViReCAX)/test
   value: '2412'
   source: reports/progress1/figures/B2_funnel.md table 1 row 1
