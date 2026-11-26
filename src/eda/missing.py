@@ -112,11 +112,17 @@ def plot_heatmap(table: pd.DataFrame, n_by_label: pd.Series):
     return fig
 
 
+def _md_cell(value: object) -> str:
+    if value is None or value is pd.NA or (isinstance(value, (float, np.floating)) and np.isnan(value)):
+        return ""
+    return str(value)
+
+
 def md_table(df: pd.DataFrame) -> str:
     cols = [df.index.name or "", *map(str, df.columns)]
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     rows = df.astype(object).to_numpy()
-    lines += ["| " + " | ".join(map(str, [i, *r])) + " |" for i, r in zip(df.index, rows)]
+    lines += ["| " + " | ".join([_md_cell(i), *(_md_cell(v) for v in r)]) + " |" for i, r in zip(df.index, rows)]
     return "\n".join(lines) + "\n"
 
 

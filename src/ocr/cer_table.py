@@ -407,15 +407,18 @@ def difference_table(rows, groups) -> pd.DataFrame:
     """Hai so sánh đã đăng ký: hiệu CER cả nhóm (điểm %) và KTC 95% bootstrap 1.000 lần."""
     kinds = {row["image_type"] for row in rows if row.get("reference_chars")}
     table = {}
+    ci_bounds: dict[str, tuple[float, float, float]] = {}
     for code, kind_a, kind_b in COMPARISONS:
         if {kind_a, kind_b} <= kinds:
             diff, low, high, paired = difference_ci(rows, kind_a, kind_b, groups)
+            ci_bounds[code] = (diff * 100, low * 100, high * 100)
             table[code] = {"comparison": f"{kind_b} − {kind_a}", "difference (CER points)": round(diff * 100, 2),
                            "95% CI": f"[{low * 100:+.2f}; {high * 100:+.2f}]",
                            "resampling": "paired by source post" if paired else "independent, by source post / image"}
     frame = pd.DataFrame(table).T
     if not frame.empty:
         frame.index.name = "registry code"
+    frame.attrs["ci_bounds"] = ci_bounds
     return frame
 
 
@@ -505,6 +508,16 @@ def real_block_table(rows, references=None, source_types: dict[str, str] | None 
     return frame.astype({col: int for col in int_cols})
 
 
+DIAGNOSTIC_COLUMNS = (
+    "scope",
+    "occurrences",
+    "affected images",
+    "item chars",
+    "total scored chars",
+    "CER gap (points)",
+)
+
+
 def reference_diagnostics_table(rows, references: dict | None) -> pd.DataFrame:
     """Bảng chẩn đoán các ký hiệu đặc biệt và mức đóng góp dấu thanh tính trực tiếp từ dữ liệu tham chiếu."""
     if not references:
@@ -526,15 +539,15 @@ def reference_diagnostics_table(rows, references: dict | None) -> pd.DataFrame:
                 "scope": "real",
                 "occurrences": sum(references[i].count("[?]") for i in real_ids),
                 "affected images": sum("[?]" in references[i] for i in real_ids),
-                "scored chars": sum(norm_real[i].count("[?]") * 3 for i in real_ids),
-                "CER gap (points)": 0.0,
+                "item chars": sum(norm_real[i].count("[?]") * 3 for i in real_ids),
+                "total scored chars": chars,
             },
             {
                 "diagnostic item": "diacritic error contribution",
                 "scope": "real",
                 "occurrences": total_edits - bare_edits,
                 "affected images": sum(int(r["edits"]) != int(r["edits_no_diacritics"]) for r in real),
-                "scored chars": chars,
+                "total scored chars": chars,
                 "CER gap (points)": diacritic_gap,
             },
             {
@@ -542,16 +555,16 @@ def reference_diagnostics_table(rows, references: dict | None) -> pd.DataFrame:
                 "scope": "real",
                 "occurrences": sum(t.count("₫") for t in norm_real.values()),
                 "affected images": sum("₫" in t for t in norm_real.values()),
-                "scored chars": sum(t.count("₫") for t in norm_real.values()),
-                "CER gap (points)": 0.0,
+                "item chars": sum(t.count("₫") for t in norm_real.values()),
+                "total scored chars": chars,
             },
             {
                 "diagnostic item": "en-dash before normalization",
                 "scope": "real",
                 "occurrences": sum(references[i].count("–") for i in real_ids),
                 "affected images": sum("–" in references[i] for i in real_ids),
-                "scored chars": sum(references[i].count("–") for i in real_ids),
-                "CER gap (points)": 0.0,
+                "item chars": sum(references[i].count("–") for i in real_ids),
+                "total scored chars": chars,
             },
         ])
     clean = [row for row in rows if row["image_type"] == "synthetic_clean" and row.get("reference_chars")]
@@ -561,18 +574,25 @@ def reference_diagnostics_table(rows, references: dict | None) -> pd.DataFrame:
         if all(row["image_id"] in references for row in clean):
             norm_clean = {row["image_id"]: normalize_for_cer(references[row["image_id"]]) for row in clean}
             pipe_count = sum(t.count("|") for t in norm_clean.values())
+            clean_chars = sum(int(row["reference_chars"]) for row in clean)
             entries.append({
                 "diagnostic item": "pipe field separator in text_base",
                 "scope": "synthetic_clean",
                 "occurrences": pipe_count,
                 "affected images": sum("|" in t for t in norm_clean.values()),
-                "scored chars": pipe_count,
-                "CER gap (points)": 0.0,
+                "item chars": pipe_count,
+                "total scored chars": clean_chars,
             })
     if not entries:
         return pd.DataFrame()
-    frame = pd.DataFrame(entries).set_index("diagnostic item")
-    return frame.astype({"occurrences": int, "affected images": int, "scored chars": int})
+    frame = pd.DataFrame(entries).set_index("diagnostic item").reindex(columns=list(DIAGNOSTIC_COLUMNS))
+    return frame.astype({
+        "occurrences": int,
+        "affected images": int,
+        "item chars": "Int64",
+        "total scored chars": int,
+        "CER gap (points)": float,
+    })
 
 
 def _vn_num(value: float | int, decimals: int = 2) -> str:
@@ -581,41 +601,96 @@ def _vn_num(value: float | int, decimals: int = 2) -> str:
     return f"{float(value):.{decimals}f}".replace(".", ",")
 
 
+def _vn_signed(value: float, decimals: int = 2) -> str:
+    rounded = round(float(value), decimals) + 0.0
+    return f"{rounded:+.{decimals}f}".replace(".", ",")
+
+
 def build_notes_bc2(table: pd.DataFrame, differences: pd.DataFrame, by_angle: pd.DataFrame,
                     by_source: pd.DataFrame, by_block: pd.DataFrame, diagnostics: pd.DataFrame,
                     registration_commit: str | None = None) -> str:
-    """ Sinh mục Nhận xét BC2 từ các bảng đã tính (không viết cứng số liệu trong code)."""
+    """Sinh mục Nhận xét BC2 từ các bảng đã tính (không viết cứng số liệu hay kết luận)."""
     commit_str = f", commit `{registration_commit}`" if registration_commit else ""
     lines = [
         "- Kết quả chấm theo **CER sau chuẩn hóa nội dung (NFC + bỏ ký hiệu/marker + chuẩn hóa gạch và khoảng trắng)** "
         "cố định cấu hình `PP-OCRv5_mobile_det + VietOCR vgg_transformer` (#41), không chỉnh pipeline hay ngưỡng "
         "dựa trên kết quả test.\n"
     ]
+    ci_bounds = differences.attrs.get("ci_bounds", {})
     if {"synthetic_clean", "real"} <= set(table.index) and "B7-b" in differences.index:
         real_row = table.loc["real"]
         clean_row = table.loc["synthetic_clean"]
-        b7b = differences.loc["B7-b"]
-        ci_vn = str(b7b["95% CI"]).replace(".", ",")
-        noisy_clause = ""
-        if "synthetic_noisy" in table.index and "B7-a" in differences.index:
-            noisy_row = table.loc["synthetic_noisy"]
-            b7a = differences.loc["B7-a"]
-            ci_a_vn = str(b7a["95% CI"]).replace(".", ",")
-            noisy_clause = (
-                f" và ảnh dựng nhiễu (corpus `{_vn_num(noisy_row['corpus CER %'])}%`; "
-                f"hiệu `B7-a`: `+{_vn_num(b7a['difference (CER points)'])}` điểm `{ci_a_vn}`)"
+        diff_b, low_b, high_b = ci_bounds["B7-b"]
+        ci_vn = f"[{low_b:+.2f}; {high_b:+.2f}]".replace(".", ",")
+        has_noisy = "synthetic_noisy" in table.index and "B7-a" in differences.index
+        if low_b > 0:
+            noisy_clause = ""
+            if has_noisy:
+                noisy_row = table.loc["synthetic_noisy"]
+                diff_a, low_a, high_a = ci_bounds["B7-a"]
+                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
+                if low_a > 0 and float(real_row["corpus CER %"]) > float(noisy_row["corpus CER %"]):
+                    noisy_clause = (
+                        f" và ảnh dựng nhiễu (corpus `{_vn_num(noisy_row['corpus CER %'])}%`; "
+                        f"hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
+                    )
+                else:
+                    noisy_clause = (
+                        f" (ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%`; "
+                        f"hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
+                    )
+            lines.append(
+                f"- Giả thuyết đăng ký trước (`B7-300`{commit_str}) được xác nhận: CER trên "
+                f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
+                f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
+                f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) cao hơn rõ rệt so với ảnh dựng sạch "
+                f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
+                f"corpus `{_vn_num(clean_row['corpus CER %'])}%`; hiệu `B7-b`: "
+                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, không chứa `0`)"
+                f"{noisy_clause}. Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung "
+                "quanh), nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
             )
-        lines.append(
-            f"- Giả thuyết đăng ký trước (`B7-300`{commit_str}) được xác nhận: CER trên "
-            f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
-            f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
-            f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) cao hơn rõ rệt so với ảnh dựng sạch "
-            f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
-            f"corpus `{_vn_num(clean_row['corpus CER %'])}%`; hiệu `B7-b`: "
-            f"`+{_vn_num(b7b['difference (CER points)'])}` điểm CER, KTC 95% bootstrap `{ci_vn}`, không chứa `0`)"
-            f"{noisy_clause}. Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung "
-            "quanh), nên CER trên ảnh dựng (cả sạch lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
-        )
+        elif high_b < 0:
+            noisy_note = ""
+            if has_noisy:
+                noisy_row = table.loc["synthetic_noisy"]
+                diff_a, low_a, high_a = ci_bounds["B7-a"]
+                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
+                noisy_note = (
+                    f"; ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%` "
+                    f"(hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
+                )
+            lines.append(
+                f"- Kết quả ngược chiều giả thuyết đăng ký trước (`B7-300`{commit_str}): CER trên "
+                f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
+                f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
+                f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) thấp hơn ảnh dựng sạch "
+                f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
+                f"corpus `{_vn_num(clean_row['corpus CER %'])}%`; hiệu `B7-b`: "
+                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}`, cận trên nhỏ hơn 0{noisy_note}).\n"
+            )
+        else:
+            noisy_note = ""
+            if has_noisy:
+                noisy_row = table.loc["synthetic_noisy"]
+                diff_a, low_a, high_a = ci_bounds["B7-a"]
+                ci_a_vn = f"[{low_a:+.2f}; {high_a:+.2f}]".replace(".", ",")
+                noisy_note = (
+                    f"; ảnh dựng nhiễu có corpus `{_vn_num(noisy_row['corpus CER %'])}%` "
+                    f"(hiệu `B7-a`: `{_vn_signed(diff_a)}` điểm `{ci_a_vn}`)"
+                )
+            lines.append(
+                f"- Giả thuyết đăng ký trước (`B7-300`{commit_str}): trên "
+                f"`{_vn_num(int(real_row['images']), 0)}` ảnh thật (trung bình `{_vn_num(real_row['mean CER %'])}%`, "
+                f"trung vị `{_vn_num(real_row['median CER %'])}%`, corpus `{_vn_num(real_row['corpus CER %'])}%`, "
+                f"bỏ dấu `{_vn_num(real_row['corpus CER without diacritics %'])}%`) so với ảnh dựng sạch "
+                f"(trung bình `{_vn_num(clean_row['mean CER %'])}%`, trung vị `{_vn_num(clean_row['median CER %'])}%`, "
+                f"corpus `{_vn_num(clean_row['corpus CER %'])}%`), hiệu `B7-b` là "
+                f"`{_vn_signed(diff_b)}` điểm CER, KTC 95% bootstrap `{ci_vn}` "
+                f"(khoảng tin cậy chứa 0, chưa đủ bằng chứng giả thuyết đúng{noisy_note}). Ảnh dựng \"sạch\" hơn ảnh "
+                "chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), nên CER trên ảnh dựng (cả sạch "
+                "lẫn nhiễu) chỉ là **cận dưới** của lỗi trên ảnh thật.\n"
+            )
     else:
         lines.append(
             "- Ảnh dựng \"sạch\" hơn ảnh chụp thật (một cột chữ, font chuẩn, không có giao diện xung quanh), "
@@ -623,43 +698,69 @@ def build_notes_bc2(table: pd.DataFrame, differences: pd.DataFrame, by_angle: pd
         )
 
     if "real" in table.index and "order-free char error %" in table.columns:
-        real_of = _vn_num(table.loc["real", "order-free char error %"])
-        source_clause = " (xem bảng phân tách theo nguồn ảnh và khối ảnh ở trên)."
-        if not by_source.empty and "recruitment_website" in by_source.index:
-            web = by_source.loc["recruitment_website"]
-            fb_label = "facebook (all)" if "facebook (all)" in by_source.index else next(
-                (idx for idx in by_source.index if idx != "recruitment_website"), None
-            )
-            fb_part = ""
-            if fb_label is not None:
-                fb = by_source.loc[fb_label]
-                fb_part = (
-                    f", trong khi nhóm `{fb_label}` (`{_vn_num(int(fb['images']), 0)}` ảnh) có corpus CER "
-                    f"`{_vn_num(fb['corpus CER %'])}%` và sai số không tính thứ tự `{_vn_num(fb['order-free char error %'])}%`"
+        real_of_val = float(table.loc["real", "order-free char error %"])
+        real_corpus_val = float(table.loc["real", "corpus CER %"])
+        real_of = _vn_num(real_of_val)
+        if real_of_val <= 0.5 * real_corpus_val:
+            source_clause = " (xem bảng phân tách theo nguồn ảnh và khối ảnh ở trên)."
+            if not by_source.empty and "recruitment_website" in by_source.index:
+                web = by_source.loc["recruitment_website"]
+                fb_label = "facebook (all)" if "facebook (all)" in by_source.index else next(
+                    (idx for idx in by_source.index if idx != "recruitment_website"), None
                 )
-            source_clause = (
-                f": trên bảng phân tách theo nguồn ảnh, `recruitment_website` (`{_vn_num(int(web['images']), 0)}` ảnh) "
-                f"có corpus CER `{_vn_num(web['corpus CER %'])}%` nhưng sai số không tính thứ tự chỉ "
-                f"`{_vn_num(web['order-free char error %'])}%`{fb_part} (chi tiết theo khối ảnh xem bảng trên)."
+                fb_part = ""
+                if fb_label is not None:
+                    fb = by_source.loc[fb_label]
+                    fb_part = (
+                        f", trong khi nhóm `{fb_label}` (`{_vn_num(int(fb['images']), 0)}` ảnh) có corpus CER "
+                        f"`{_vn_num(fb['corpus CER %'])}%` và sai số không tính thứ tự `{_vn_num(fb['order-free char error %'])}%`"
+                    )
+                web_conj = "nhưng" if float(web["order-free char error %"]) < float(web["corpus CER %"]) else "và"
+                source_clause = (
+                    f": trên bảng phân tách theo nguồn ảnh, `recruitment_website` (`{_vn_num(int(web['images']), 0)}` ảnh) "
+                    f"có corpus CER `{_vn_num(web['corpus CER %'])}%` {web_conj} sai số không tính thứ tự chỉ "
+                    f"`{_vn_num(web['order-free char error %'])}%`{fb_part} (chi tiết theo khối ảnh xem bảng trên)."
+                )
+            lines.append(
+                f"- Phần lớn CER trên ảnh thật đến từ **thứ tự đọc nhiều cột**, không phải đọc sai chữ: sai số không tính "
+                f"thứ tự ký tự trên toàn bộ ảnh thật chỉ là **`{real_of}%`**{source_clause}\n"
             )
-        lines.append(
-            f"- Phần lớn CER trên ảnh thật đến từ **thứ tự đọc nhiều cột**, không phải đọc sai chữ: sai số không tính "
-            f"thứ tự ký tự trên toàn bộ ảnh thật chỉ là **`{real_of}%`**{source_clause}\n"
-        )
+        else:
+            lines.append(
+                f"- Sai số không tính thứ tự ký tự trên toàn bộ ảnh thật là `{real_of}%` so với corpus CER "
+                f"`{_vn_num(real_corpus_val)}%` (xem bảng phân tách theo nguồn ảnh và khối ảnh ở trên).\n"
+            )
 
     if not by_angle.empty:
-        lines.append(
-            "- Trên ảnh dựng nhiễu, sai số tăng tập trung ở nhóm góc nghiêng lớn nhất trong khi các mức nghiêng nhỏ "
-            "có CER gần ảnh dựng sạch (xem bảng phân tách theo góc nghiêng ở trên).\n"
-        )
+        if len(by_angle) >= 2 and float(by_angle.iloc[-1]["corpus CER %"]) > float(by_angle.iloc[:-1]["corpus CER %"].max()):
+            lines.append(
+                "- Trên ảnh dựng nhiễu, sai số tăng tập trung ở nhóm góc nghiêng lớn nhất trong khi các mức nghiêng nhỏ "
+                "có CER gần ảnh dựng sạch (xem bảng phân tách theo góc nghiêng ở trên).\n"
+            )
+        else:
+            lines.append(
+                "- Trên ảnh dựng nhiễu, CER phân tách theo từng khoảng góc nghiêng được trình bày ở bảng trên.\n"
+            )
 
     if not diagnostics.empty:
-        lines.append(
-            "- Giới hạn tham chiếu và từ điển: các dấu `[?]` trong văn bản chuẩn vẫn được chấm như ký tự thường theo "
-            "quy tắc hiện hành; lỗi dấu thanh chỉ đóng góp một phần nhỏ vào corpus CER ảnh thật, còn một số ký tự "
-            "ngoài từ điển VietOCR (`₫`, gạch ngang dài) và dấu phân cách trường của `text_base` trên ảnh dựng được "
-            "thống kê chi tiết ở bảng chẩn đoán phía trên.\n"
+        has_small_diacritic_gap = (
+            "diacritic error contribution" in diagnostics.index
+            and pd.notna(diagnostics.loc["diacritic error contribution", "CER gap (points)"])
+            and abs(float(diagnostics.loc["diacritic error contribution", "CER gap (points)"])) < 2.0
         )
+        if has_small_diacritic_gap:
+            lines.append(
+                "- Giới hạn tham chiếu và từ điển: các dấu `[?]` trong văn bản chuẩn vẫn được chấm như ký tự thường theo "
+                "quy tắc hiện hành; lỗi dấu thanh chỉ đóng góp một phần nhỏ vào corpus CER ảnh thật, còn một số ký tự "
+                "ngoài từ điển VietOCR (`₫`, gạch ngang dài) và dấu phân cách trường của `text_base` trên ảnh dựng được "
+                "thống kê chi tiết ở bảng chẩn đoán phía trên.\n"
+            )
+        else:
+            lines.append(
+                "- Giới hạn tham chiếu và từ điển: thống kê dấu `[?]`, mức chênh CER do dấu thanh, ký tự ngoài từ điển "
+                "VietOCR (`₫`, gạch ngang dài) và dấu phân cách trường của `text_base` trên ảnh dựng được trình bày "
+                "ở bảng chẩn đoán phía trên.\n"
+            )
     return "".join(lines)
 
 
@@ -734,7 +835,14 @@ def build_report(rows, sources, references=None, angles=None, notes=None, groups
                     parts += ["\nReal images by collection block:\n\n", md_table(by_block)]
             diagnostics = reference_diagnostics_table(rows, references)
             if not diagnostics.empty:
-                parts += ["\nReference and vocabulary diagnostics:\n\n", md_table(diagnostics)]
+                parts += [
+                    "\nReference and vocabulary diagnostics (`occurrences`: count of the token or extra diacritic "
+                    "edits; `affected images`: images with at least one occurrence; `item chars`: scored characters "
+                    "belonging to that token after normalization, blank where not applicable; `total scored chars`: "
+                    "total scored reference characters of the scope; `CER gap (points)`: corpus CER minus "
+                    "diacritic-free corpus CER, blank where not measured):\n\n",
+                    md_table(diagnostics),
+                ]
 
     parts += ["\nRuns:\n", "\n".join(sources), "\n"]
     if registration_commit:

@@ -38,15 +38,15 @@ Real images by collection block:
 | real_001–030 | 30 | 23 | 27855 | 25.24 | 26.52 | 24.81 | 23.95 | 6.1 | 6 |
 | real_031–300 | 270 | 205 | 566155 | 33.15 | 31.54 | 38.02 | 37.09 | 4.5 | 112 |
 
-Reference and vocabulary diagnostics:
+Reference and vocabulary diagnostics (`occurrences`: count of the token or extra diacritic edits; `affected images`: images with at least one occurrence; `item chars`: scored characters belonging to that token after normalization, blank where not applicable; `total scored chars`: total scored reference characters of the scope; `CER gap (points)`: corpus CER minus diacritic-free corpus CER, blank where not measured):
 
-| diagnostic item | scope | occurrences | affected images | scored chars | CER gap (points) |
-|---|---|---|---|---|---|
-| illegible marker [?] in transcripts | real | 403 | 174 | 1209 | 0.0 |
-| diacritic error contribution | real | 5531 | 299 | 594010 | 0.93 |
-| out-of-vocabulary currency sign ₫ | real | 9 | 5 | 9 | 0.0 |
-| en-dash before normalization | real | 317 | 124 | 317 | 0.0 |
-| pipe field separator in text_base | synthetic_clean | 1800 | 139 | 1800 | 0.0 |
+| diagnostic item | scope | occurrences | affected images | item chars | total scored chars | CER gap (points) |
+|---|---|---|---|---|---|---|
+| illegible marker [?] in transcripts | real | 403 | 174 | 1209 | 594010 |  |
+| diacritic error contribution | real | 5531 | 299 |  | 594010 | 0.93 |
+| out-of-vocabulary currency sign ₫ | real | 9 | 5 | 9 | 594010 |  |
+| en-dash before normalization | real | 317 | 124 | 317 | 594010 |  |
+| pipe field separator in text_base | synthetic_clean | 1800 | 139 | 1800 | 99016 |  |
 
 Runs:
 - `20261112T073342_094944Z`: 282 images, 0 without reference text; paddleocr 3.7.0, vietocr 0.3.13

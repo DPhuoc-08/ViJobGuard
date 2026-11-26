@@ -243,7 +243,7 @@ def test_bc2_notes_profile_and_registration_commit(tmp_path):
     assert "cận dưới" in report and "## Ví dụ lỗi tiêu biểu" in report
 
 
-def test_real_source_and_block_tables_are_computed_from_data(tmp_path):
+def test_real_source_and_block_tables_are_computed_from_data(tmp_path, monkeypatch):
     from src.ocr.cer_table import real_block_table, real_source_table, reference_diagnostics_table
 
     refs = {
@@ -305,10 +305,30 @@ def test_real_source_and_block_tables_are_computed_from_data(tmp_path):
     assert by_blk.loc["real_031–300", "website images"] == 0
 
     diag = reference_diagnostics_table(rows, refs)
+    total_real_chars = sum(norm_lens[i] for i in ("real_001", "real_002", "real_031", "real_032"))
     assert diag.loc["illegible marker [?] in transcripts", "occurrences"] == 1
+    assert diag.loc["illegible marker [?] in transcripts", "item chars"] == 3
+    assert diag.loc["illegible marker [?] in transcripts", "total scored chars"] == total_real_chars
+    assert diag.isna().loc["illegible marker [?] in transcripts", "CER gap (points)"]
+
+    assert diag.isna().loc["diacritic error contribution", "item chars"]
+    assert diag.loc["diacritic error contribution", "total scored chars"] == total_real_chars
+    assert not diag.isna().loc["diacritic error contribution", "CER gap (points)"]
+
     assert diag.loc["out-of-vocabulary currency sign ₫", "occurrences"] == 1
+    assert diag.loc["out-of-vocabulary currency sign ₫", "item chars"] == 1
+    assert diag.loc["out-of-vocabulary currency sign ₫", "total scored chars"] == total_real_chars
+    assert diag.isna().loc["out-of-vocabulary currency sign ₫", "CER gap (points)"]
+
     assert diag.loc["en-dash before normalization", "occurrences"] == 1
+    assert diag.loc["en-dash before normalization", "item chars"] == 1
+    assert diag.loc["en-dash before normalization", "total scored chars"] == total_real_chars
+    assert diag.isna().loc["en-dash before normalization", "CER gap (points)"]
+
     assert diag.loc["pipe field separator in text_base", "occurrences"] == 1
+    assert diag.loc["pipe field separator in text_base", "item chars"] == 1
+    assert diag.loc["pipe field separator in text_base", "total scored chars"] == norm_lens["synth_001"]
+    assert diag.isna().loc["pipe field separator in text_base", "CER gap (points)"]
 
     # End-to-end CLI check with real_meta.csv (including UTF-8 BOM) under --data-root
     data_root = tmp_path / "ocr_pairs"
@@ -339,6 +359,56 @@ def test_real_source_and_block_tables_are_computed_from_data(tmp_path):
     md = (figures / "B7_cer.md").read_text(encoding="utf-8")
     assert "Real images by source type (`real_meta.csv`):" in md
     assert "Real images by collection block:" in md
-    assert "Reference and vocabulary diagnostics:" in md
-    assert f"| recruitment_website | 2 |" in md
+    assert "Reference and vocabulary diagnostics (" in md
+    assert "| recruitment_website | 2 |" in md
+    assert "nan" not in md and "<NA>" not in md
     assert "42,34%" not in md  # proves numbers come from data, not hardcoded constants
+
+    import qa.scripts.facts as facts_mod
+    monkeypatch.setattr(facts_mod, "REPO", tmp_path)
+    extracted_keys = [item["key"] for item in facts_mod.facts_from_md(figures / "B7_cer.md")]
+    cer_gap_keys = [k for k in extracted_keys if "CER gap" in k]
+    assert len(cer_gap_keys) == 1
+    assert "diacritic error contribution/CER gap (points)" in cer_gap_keys[0]
+    item_char_keys = [k for k in extracted_keys if "item chars" in k]
+    assert not any("diacritic error contribution" in k for k in item_char_keys)
+
+
+def test_bc2_notes_reflect_ci_containing_zero_and_opposite_direction(tmp_path):
+    # Case 1: 95% CI of B7-b contains 0 (both groups have identical distribution [5%, 25%])
+    clean_rows = [row(f"c{i}", "synthetic_clean", 100, 5 if i % 2 == 0 else 25, 5) for i in range(10)]
+    real_rows = [row(f"r{i}", "real", 100, 5 if i % 2 == 0 else 25, 5) for i in range(10)]
+    write_run(tmp_path / "synth_tie", clean_rows)
+    write_run(tmp_path / "real_tie", real_rows)
+    fig_tie = tmp_path / "fig_tie"
+    assert main([
+        str(tmp_path / "synth_tie"),
+        str(tmp_path / "real_tie"),
+        "--figures-dir", str(fig_tie),
+        "--registration-commit", "33efd46",
+        "--notes-profile", "bc2",
+    ]) == 0
+    md_tie = (fig_tie / "B7_cer.md").read_text(encoding="utf-8")
+    assert "khoảng tin cậy chứa 0, chưa đủ bằng chứng giả thuyết đúng" in md_tie
+    assert "được xác nhận" not in md_tie
+    assert "không chứa `0`" not in md_tie
+    assert "không chứa 0" not in md_tie
+
+    # Case 2: 95% CI of B7-b strictly below 0 (real has lower CER than synthetic_clean)
+    clean_high = [row(f"ch{i}", "synthetic_clean", 100, 30, 28) for i in range(6)]
+    real_low = [row(f"rl{i}", "real", 100, 2, 2) for i in range(6)]
+    write_run(tmp_path / "synth_high", clean_high)
+    write_run(tmp_path / "real_low", real_low)
+    fig_rev = tmp_path / "fig_rev"
+    assert main([
+        str(tmp_path / "synth_high"),
+        str(tmp_path / "real_low"),
+        "--figures-dir", str(fig_rev),
+        "--registration-commit", "33efd46",
+        "--notes-profile", "bc2",
+    ]) == 0
+    md_rev = (fig_rev / "B7_cer.md").read_text(encoding="utf-8")
+    assert "ngược chiều giả thuyết đăng ký trước" in md_rev
+    assert "được xác nhận" not in md_rev
+    assert "không chứa `0`" not in md_rev
+    assert "không chứa 0" not in md_rev

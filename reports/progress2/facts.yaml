@@ -10707,17 +10707,17 @@
 - key: B7_cer#t5/r2:real031–300/website images
   value: '205'
   source: reports/progress2/figures/B7_cer.md table 5 row 2
-- key: B7_cer#t6/r1:illegible marker [?] in transcripts/CER gap (points)
-  value: '0.0'
-  source: reports/progress2/figures/B7_cer.md table 6 row 1
 - key: B7_cer#t6/r1:illegible marker [?] in transcripts/affected images
   value: '174'
+  source: reports/progress2/figures/B7_cer.md table 6 row 1
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/item chars
+  value: '1209'
   source: reports/progress2/figures/B7_cer.md table 6 row 1
 - key: B7_cer#t6/r1:illegible marker [?] in transcripts/occurrences
   value: '403'
   source: reports/progress2/figures/B7_cer.md table 6 row 1
-- key: B7_cer#t6/r1:illegible marker [?] in transcripts/scored chars
-  value: '1209'
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/total scored chars
+  value: '594010'
   source: reports/progress2/figures/B7_cer.md table 6 row 1
 - key: B7_cer#t6/r2:diacritic error contribution/CER gap (points)
   value: '0.93'
@@ -10728,44 +10728,44 @@
 - key: B7_cer#t6/r2:diacritic error contribution/occurrences
   value: '5531'
   source: reports/progress2/figures/B7_cer.md table 6 row 2
-- key: B7_cer#t6/r2:diacritic error contribution/scored chars
+- key: B7_cer#t6/r2:diacritic error contribution/total scored chars
   value: '594010'
   source: reports/progress2/figures/B7_cer.md table 6 row 2
-- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/CER gap (points)
-  value: '0.0'
-  source: reports/progress2/figures/B7_cer.md table 6 row 3
 - key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/affected images
   value: '5'
+  source: reports/progress2/figures/B7_cer.md table 6 row 3
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/item chars
+  value: '9'
   source: reports/progress2/figures/B7_cer.md table 6 row 3
 - key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/occurrences
   value: '9'
   source: reports/progress2/figures/B7_cer.md table 6 row 3
-- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/scored chars
-  value: '9'
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/total scored chars
+  value: '594010'
   source: reports/progress2/figures/B7_cer.md table 6 row 3
-- key: B7_cer#t6/r4:en-dash before normalization/CER gap (points)
-  value: '0.0'
-  source: reports/progress2/figures/B7_cer.md table 6 row 4
 - key: B7_cer#t6/r4:en-dash before normalization/affected images
   value: '124'
+  source: reports/progress2/figures/B7_cer.md table 6 row 4
+- key: B7_cer#t6/r4:en-dash before normalization/item chars
+  value: '317'
   source: reports/progress2/figures/B7_cer.md table 6 row 4
 - key: B7_cer#t6/r4:en-dash before normalization/occurrences
   value: '317'
   source: reports/progress2/figures/B7_cer.md table 6 row 4
-- key: B7_cer#t6/r4:en-dash before normalization/scored chars
-  value: '317'
+- key: B7_cer#t6/r4:en-dash before normalization/total scored chars
+  value: '594010'
   source: reports/progress2/figures/B7_cer.md table 6 row 4
-- key: B7_cer#t6/r5:pipe field separator in textbase/CER gap (points)
-  value: '0.0'
-  source: reports/progress2/figures/B7_cer.md table 6 row 5
 - key: B7_cer#t6/r5:pipe field separator in textbase/affected images
   value: '139'
+  source: reports/progress2/figures/B7_cer.md table 6 row 5
+- key: B7_cer#t6/r5:pipe field separator in textbase/item chars
+  value: '1800'
   source: reports/progress2/figures/B7_cer.md table 6 row 5
 - key: B7_cer#t6/r5:pipe field separator in textbase/occurrences
   value: '1800'
   source: reports/progress2/figures/B7_cer.md table 6 row 5
-- key: B7_cer#t6/r5:pipe field separator in textbase/scored chars
-  value: '1800'
+- key: B7_cer#t6/r5:pipe field separator in textbase/total scored chars
+  value: '99016'
   source: reports/progress2/figures/B7_cer.md table 6 row 5
 - key: B7_cer#t7/r1:Mất dấu thanh (hỏi)/Số lần
   value: '4'
