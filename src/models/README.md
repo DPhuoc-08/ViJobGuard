@@ -46,3 +46,9 @@ python -m src.models.phobert_cv --models phobert_lr2e5 phobert_lr3e5 --log      
 python -m src.eval.preds phobert_lr2e5                                          # kiểm định dạng #112 (oof, oof_page, oof_post)
 ```
 `phobert_cv` gộp 5 file fold thành `preds/<id>/{oof,oof_page,oof_post}.csv`, tính Macro F1 từng fold từ file OOF đã gộp (và đối chiếu epoch cuối trong log), lập đường Macro F1 theo epoch (trung bình ± std, ddof = 1), chọn (lr, epoch) cao nhất, hòa trong 0,002 thì lr thấp rồi epoch ít. Epoch chọn khác 4 thì phải chạy lại 5 fold với `epochs` bằng epoch đó (lịch giảm lr phụ thuộc tổng số epoch). Chỉ đọc train, không đọc val và test. Mỗi lần chạy trên Kaggle phải in `n_gpu=1, effective batch 16` (script dừng nếu khác).
+
+# Mô hình kết hợp PhoBERT + đặc trưng rủi ro (`hybrid.py`, #116; chạy ở #125)
+
+`src/features/build_matrix.py`: `FeatureMatrix(groups=...)` sinh 4 nhóm đặc trưng (`missing`, `salary`, `keyword`, `obfuscation`, đúng bốn nhóm ablation của M4). `fit` trên phần train của fold (từ vựng obfuscation, trung vị lương theo ngành, scaler), `transform(df, input_format=...)` cho fold giữ lại ở dạng `structured`/`page`/`post`, `transform_free_text(texts)` cho app và OCR (không qua `build_text()`). Nhóm `missing` chỉ có ở `structured`; dạng `post` và văn bản tự do không thấy trường lương.
+
+`hybrid.py`: h(`<s>`) của PhoBERT ghép với vector đặc trưng → MLP (Gu & Budhkar, 2021). Huấn luyện bằng cùng HF `Trainer` như `train_phobert.py`: `make_trainer(model, TrainingArguments(...), HybridDataset(...))`, nên M4 truyền đúng cấu hình đã chốt của M3. `fold_features()` fit đặc trưng theo fold; `kinds_for(groups)` cho biết biến thể nào được ghi `oof_page`, `oof_post`; `predict_proba()` trả xác suất theo thứ tự `LABELS` để ghi bằng `src.eval.preds.write_preds`. Test chạy trên CPU với encoder RoBERTa 1 lớp, không tải PhoBERT: `pytest tests/test_build_matrix.py tests/test_hybrid.py`.
