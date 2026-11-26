@@ -18,7 +18,7 @@ Văn bản tự do (người dùng dán vào ứng dụng, văn bản đọc t�
 
 ### Cấu hình huấn luyện
 
-Bộ phân loại ba lớp được gắn trên `vinai/phobert-base` và fine-tune toàn bộ tham số bằng lớp Trainer của thư viện Transformers \cite{wolf2020transformers}, hàm mất mát cross-entropy không đặt trọng số lớp.
+Bộ phân loại ba lớp được gắn trên `vinai/phobert-base` và fine-tune toàn bộ tham số bằng lớp Trainer của thư viện Transformers \cite{wolf2020transformers}, hàm mất mát cross-entropy không đặt trọng số lớp. Các tham số được liệt kê ở Bảng \ref{tab:phobert-config}.
 
 | Tham số | Giá trị |
 |---|---|
@@ -31,6 +31,8 @@ Bộ phân loại ba lớp được gắn trên `vinai/phobert-base` và fine-tu
 | Độ chính xác | 16 bit hỗn hợp |
 | Hạt giống khi cross-validation | 42 |
 | Phần cứng | một GPU NVIDIA T4 trên Kaggle |
+
+Bảng: Tham số huấn luyện PhoBERT. \label{tab:phobert-config}
 
 Vì hệ số suy giảm trọng số bằng 0, AdamW ở đây cập nhật giống Adam. Mỗi fold (4 epoch) mất khoảng 6,1 phút huấn luyện; mỗi lần huấn luyện trên toàn bộ tập huấn luyện mất 7,1 đến 7,2 phút.
 

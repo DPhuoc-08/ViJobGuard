@@ -16,7 +16,13 @@ Việc so sánh gồm hai phần.
 
 \subsubsection{Kết quả trên cross-validation}
 
-\begin{center}\small
+Bảng \ref{tab:rq1-cv} tóm tắt điểm của mô hình cơ sở và hai tốc độ học của PhoBERT.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Macro F1 và F1 từng lớp trên cross-validation năm fold (trung bình qua fold).}
+\label{tab:rq1-cv}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llllll}
 \hline
@@ -27,11 +33,15 @@ Mô hình & Cấu hình & Macro F1 (trung bình $\pm$ độ lệch chuẩn) & F1
 {PhoBERT} & {tốc độ học $3\cdot10^{-5}$, 4 epoch} & {0,6921 $\pm$ 0,0159} & {0,7762} & {0,6321} & {0,6679} \\
 \hline
 \end{tabular}}
-\end{center}
+\end{table}
 
-Cấu hình PhoBERT được chọn (tốc độ học $3\cdot10^{-5}$) có điểm cao hơn mô hình cơ sở ở cả năm fold, với hiệu số như sau.
+Cấu hình PhoBERT được chọn (tốc độ học $3\cdot10^{-5}$) có điểm cao hơn mô hình cơ sở ở cả năm fold; hiệu số từng fold ở Bảng \ref{tab:rq1-fold-delta}.
 
-\begin{center}\small
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hiệu số Macro F1 từng fold, PhoBERT được chọn trừ mô hình cơ sở.}
+\label{tab:rq1-fold-delta}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lllllll}
 \hline
@@ -40,15 +50,19 @@ Fold & 0 & 1 & 2 & 3 & 4 & Trung bình $\pm$ độ lệch chuẩn \\
 {$\Delta_k$} & {+0,0612} & {+0,0552} & {+0,0606} & {+0,0465} & {+0,0691} & {+0,0585 $\pm$ 0,0084} \\
 \hline
 \end{tabular}}
-\end{center}
+\end{table}
 
 Hiệu số trung bình theo lớp là +0,0614 ở CLEAN, +0,0241 ở WARNING và +0,0901 ở SEEDING: trên cross-validation, phần chênh lớn nhất nằm ở SEEDING và nhỏ nhất ở WARNING. Đây là so sánh mô tả, không kèm kiểm định.
 
 So theo từng fold, tốc độ học $3\cdot10^{-5}$ cao hơn $2\cdot10^{-5}$ ở cả năm fold, hiệu số trung bình +0,0083 $\pm$ 0,0021. Việc chọn tốc độ học vẫn không chắc chắn: mỗi tốc độ học chỉ chạy một hạt giống khi cross-validation, còn độ lệch chuẩn giữa ba hạt giống đo trên validation là 0,0132, lớn hơn hiệu số này.
 
-\textbf{Quá trình huấn luyện.} Bảng dưới đây và hình \ref{fig:rq1-loss} lấy trung bình năm fold của cấu hình được chọn. Loss huấn luyện của mỗi epoch là trung bình các mốc ghi log trong epoch đó nên là giá trị gần đúng.
+\textbf{Quá trình huấn luyện.} Bảng \ref{tab:rq1-epochs} và Hình \ref{fig:rq1-loss} lấy trung bình năm fold của cấu hình được chọn. Loss huấn luyện của mỗi epoch là trung bình các mốc ghi log trong epoch đó nên là giá trị gần đúng.
 
-\begin{center}\small
+\begin{table}[htbp]
+\centering
+\small
+\caption{Loss và Macro F1 theo epoch của cấu hình được chọn, trung bình năm fold ($\pm$ độ lệch chuẩn).}
+\label{tab:rq1-epochs}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llll}
 \hline
@@ -60,7 +74,7 @@ Epoch & Loss huấn luyện & Loss fold giữ lại & Macro F1 fold giữ lại 
 {4} & {0,5623} & {0,7555 $\pm$ 0,0293} & {0,6921 $\pm$ 0,0159} \\
 \hline
 \end{tabular}}
-\end{center}
+\end{table}
 
 \begin{figure}[ht]
 \centering
@@ -73,7 +87,13 @@ Loss huấn luyện giảm đều qua bốn epoch. So trong từng fold, từ ep
 
 \subsubsection{Kết quả trên validation}
 
-\begin{center}\small
+Kết quả của mô hình cơ sở, trung bình ba hạt giống và mô hình gộp ở Bảng \ref{tab:rq1-val}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kết quả trên tập validation; khoảng tin cậy 95\% bootstrap theo tin.}
+\label{tab:rq1-val}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lllllll}
 \hline
@@ -84,11 +104,15 @@ Mô hình & Macro F1 & Khoảng tin cậy 95\% & Độ lệch chuẩn giữa h�
 {PhoBERT, mô hình gộp ba hạt giống} & {0,6828} & {[0,6536; 0,7122]} & {không áp dụng} & {0,7822} & {0,6106} & {0,6556} \\
 \hline
 \end{tabular}}
-\end{center}
+\end{table}
 
-Từng hạt giống so với mô hình cơ sở, khoảng tin cậy của hiệu số theo paired bootstrap:
+Bảng \ref{tab:rq1-seeds} so từng hạt giống và mô hình gộp với mô hình cơ sở.
 
-\begin{center}\small
+\begin{table}[htbp]
+\centering
+\small
+\caption{Từng hạt giống và mô hình gộp so với mô hình cơ sở trên validation; khoảng tin cậy của hiệu số theo paired bootstrap.}
+\label{tab:rq1-seeds}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llll}
 \hline
@@ -100,13 +124,13 @@ Mô hình PhoBERT & Macro F1 [khoảng tin cậy 95\%] & Hiệu số so với m�
 {Mô hình gộp (quyết định sau)} & {0,6828 [0,6536; 0,7122]} & {+0,0280} & {[-0,0015; +0,0581]} \\
 \hline
 \end{tabular}}
-\end{center}
+\end{table}
 
 Khoảng tin cậy của hiệu số không chứa 0 với hạt giống 42, và chứa 0 với hạt giống 43, hạt giống 44 và mô hình gộp. Độ dao động giữa các hạt giống (0,0132) lớn hơn chênh lệch giữa hai tốc độ học ở bước cross-validation. Dự đoán đã đăng ký là khoảng tin cậy của hạt giống 42 chứa điểm của mô hình cơ sở hoặc điểm đó nằm sát cận dưới; thực tế 0,6548 nằm ngay dưới cận dưới 0,6586.
 
 Hạt giống 42 cũng là mô hình dùng cho phần hiệu chuẩn (mục \ref{sec:calib-results}) và được đóng băng cho test, nên Macro F1 0,6892 xuất hiện ở đó. Nó được dùng vì là hạt giống đã chạy cross-validation theo cấu hình đăng ký trước và có dự đoán ngoài fold, \textbf{không được chọn theo điểm validation}, dù điểm của nó cao nhất trong ba hạt giống. Mô hình gộp chỉ dùng để trả lời câu hỏi này.
 
-\textbf{Ma trận nhầm lẫn.} Hình \ref{fig:rq1-confusion} cho thấy số tin theo nhãn thật và nhãn dự đoán trên validation.
+\textbf{Ma trận nhầm lẫn.} Hình \ref{fig:rq1-confusion} cho thấy số tin theo nhãn thật và nhãn dự đoán trên validation; Bảng \ref{tab:rq1-errors} liệt kê các loại nhầm.
 
 \begin{figure}[ht]
 \centering
@@ -115,7 +139,11 @@ Hạt giống 42 cũng là mô hình dùng cho phần hiệu chuẩn (mục \ref
 \label{fig:rq1-confusion}
 \end{figure}
 
-\begin{center}\small
+\begin{table}[htbp]
+\centering
+\small
+\caption{Các loại nhầm trên validation: số tin và tỉ lệ trong nhãn thật.}
+\label{tab:rq1-errors}
 \begin{tabular}{lll}
 \hline
 Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & PhoBERT gộp \\
@@ -128,7 +156,7 @@ Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & P
 {CLEAN thành SEEDING} & {64 (14,3\%)} & {53 (11,9\%)} \\
 \hline
 \end{tabular}
-\end{center}
+\end{table}
 
 Ở cả hai mô hình, lỗi chiếm tỉ lệ lớn nhất là WARNING bị đoán thành CLEAN. PhoBERT gộp đoán đúng CLEAN 82,8\% và SEEDING 72,4\% số tin, so với 74,5\% và 65,0\% của mô hình cơ sở; ngược lại, ở WARNING con số là 50,8\% so với 57,0\%, phần lớn do nhiều tin WARNING bị chuyển sang SEEDING hơn. Các tỉ lệ theo lớp này không kèm khoảng tin cậy nên chỉ là mô tả.
 
