@@ -10566,78 +10566,300 @@
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
   value: '9'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
-- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Số lần
-  value: '4'
-  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
   value: '10'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
-- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh
-  value: '10'
-  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
   value: '6'
   source: reports/progress1/figures/B7_cer.md table 4 row 1
-- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/1
-  value: '11'
+- key: B7_cer#t4/r1:recruitmentwebsite/corpus CER %
+  value: '42.34'
   source: reports/progress2/figures/B7_cer.md table 4 row 1
-- key: B7_cer#t4/r1:Mất dấu thanh (hỏi)/Ảnh/2
-  value: '13'
+- key: B7_cer#t4/r1:recruitmentwebsite/corpus CER without diacritics %
+  value: '41.32'
   source: reports/progress2/figures/B7_cer.md table 4 row 1
-- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Số lần
-  value: '1'
-  source: reports/progress2/figures/B7_cer.md table 4 row 2
-- key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành huyền)/Ảnh
-  value: '181'
-  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r1:recruitmentwebsite/images
+  value: '228'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:recruitmentwebsite/images with CER > 40%
+  value: '116'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:recruitmentwebsite/mean CER %
+  value: '39.66'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:recruitmentwebsite/median CER %
+  value: '40.75'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:recruitmentwebsite/order-free char error %
+  value: '4.03'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
+- key: B7_cer#t4/r1:recruitmentwebsite/reference chars
+  value: '497299'
+  source: reports/progress2/figures/B7_cer.md table 4 row 1
 - key: B7_cer#t4/r2:Sai dấu thanh (hỏi thành sắc)/Số lần
   value: '72'
   source: reports/progress1/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/corpus CER %
+  value: '12.13'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/corpus CER without diacritics %
+  value: '11.68'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/images
+  value: '65'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/images with CER > 40%
+  value: '2'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/mean CER %
+  value: '9.18'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/median CER %
+  value: '5.71'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/order-free char error %
+  value: '7.51'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r2:publicfacebookrecruitmentpage/reference chars
+  value: '90326'
+  source: reports/progress2/figures/B7_cer.md table 4 row 2
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/corpus CER %
+  value: '10.15'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/corpus CER without diacritics %
+  value: '9.55'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/images
+  value: '7'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/images with CER > 40%
+  value: '0'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/mean CER %
+  value: '9.62'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/median CER %
+  value: '10.38'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/order-free char error %
+  value: '5.33'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:publicfacebookrecruitmentgroup/reference chars
+  value: '6385'
+  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
   value: '4500'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/OCR đọc
-  value: '4500'
-  source: reports/progress2/figures/B7_cer.md table 4 row 3
 - key: B7_cer#t4/r3:Đọc sai thành số/Số lần
   value: '1'
   source: reports/progress1/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/Số lần
+- key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
+  value: '500'
+  source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
+  value: '3'
+  source: reports/progress1/figures/B7_cer.md table 4 row 3
+- key: B7_cer#t4/r4:facebook (all)/corpus CER %
+  value: '12.0'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/corpus CER without diacritics %
+  value: '11.54'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/images
+  value: '72'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/images with CER > 40%
+  value: '2'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/mean CER %
+  value: '9.22'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/median CER %
+  value: '5.95'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/order-free char error %
+  value: '7.36'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t4/r4:facebook (all)/reference chars
+  value: '96711'
+  source: reports/progress2/figures/B7_cer.md table 4 row 4
+- key: B7_cer#t5/r1:real001–030/corpus CER %
+  value: '24.81'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/corpus CER without diacritics %
+  value: '23.95'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/images
+  value: '30'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/images with CER > 40%
+  value: '6'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/mean CER %
+  value: '25.24'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/median CER %
+  value: '26.52'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/order-free char error %
+  value: '6.1'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/real image block
   value: '1'
-  source: reports/progress2/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
-  value: '500'
-  source: reports/progress1/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/Văn bản chuẩn
-  value: '500'
-  source: reports/progress2/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
-  value: '3'
-  source: reports/progress1/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r3:Đọc sai thành số/Ảnh
-  value: '3'
-  source: reports/progress2/figures/B7_cer.md table 4 row 3
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc
-  value: '20'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/OCR đọc/1
-  value: '-28'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Số lần
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/real image block/1
+  value: '30'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/reference chars
+  value: '27855'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r1:real001–030/website images
+  value: '23'
+  source: reports/progress2/figures/B7_cer.md table 5 row 1
+- key: B7_cer#t5/r2:real031–300/corpus CER %
+  value: '38.02'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/corpus CER without diacritics %
+  value: '37.09'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/images
+  value: '270'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/images with CER > 40%
+  value: '112'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/mean CER %
+  value: '33.15'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/median CER %
+  value: '31.54'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/order-free char error %
+  value: '4.5'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/real image block
+  value: '31'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/real image block/1
+  value: '300'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/reference chars
+  value: '566155'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t5/r2:real031–300/website images
+  value: '205'
+  source: reports/progress2/figures/B7_cer.md table 5 row 2
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/affected images
+  value: '174'
+  source: reports/progress2/figures/B7_cer.md table 6 row 1
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/item chars
+  value: '1209'
+  source: reports/progress2/figures/B7_cer.md table 6 row 1
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/occurrences
+  value: '403'
+  source: reports/progress2/figures/B7_cer.md table 6 row 1
+- key: B7_cer#t6/r1:illegible marker [?] in transcripts/total scored chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 6 row 1
+- key: B7_cer#t6/r2:diacritic error contribution/CER gap (points)
+  value: '0.93'
+  source: reports/progress2/figures/B7_cer.md table 6 row 2
+- key: B7_cer#t6/r2:diacritic error contribution/affected images
+  value: '299'
+  source: reports/progress2/figures/B7_cer.md table 6 row 2
+- key: B7_cer#t6/r2:diacritic error contribution/occurrences
+  value: '5531'
+  source: reports/progress2/figures/B7_cer.md table 6 row 2
+- key: B7_cer#t6/r2:diacritic error contribution/total scored chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 6 row 2
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/affected images
+  value: '5'
+  source: reports/progress2/figures/B7_cer.md table 6 row 3
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/item chars
   value: '9'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn
-  value: '20'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn/1
-  value: '-28'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh
-  value: '172'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
-- key: B7_cer#t4/r4:Ký tự ngoài từ điển (₫)/Ảnh/1
+  source: reports/progress2/figures/B7_cer.md table 6 row 3
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/occurrences
+  value: '9'
+  source: reports/progress2/figures/B7_cer.md table 6 row 3
+- key: B7_cer#t6/r3:out-of-vocabulary currency sign ₫/total scored chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 6 row 3
+- key: B7_cer#t6/r4:en-dash before normalization/affected images
+  value: '124'
+  source: reports/progress2/figures/B7_cer.md table 6 row 4
+- key: B7_cer#t6/r4:en-dash before normalization/item chars
+  value: '317'
+  source: reports/progress2/figures/B7_cer.md table 6 row 4
+- key: B7_cer#t6/r4:en-dash before normalization/occurrences
+  value: '317'
+  source: reports/progress2/figures/B7_cer.md table 6 row 4
+- key: B7_cer#t6/r4:en-dash before normalization/total scored chars
+  value: '594010'
+  source: reports/progress2/figures/B7_cer.md table 6 row 4
+- key: B7_cer#t6/r5:pipe field separator in textbase/affected images
+  value: '139'
+  source: reports/progress2/figures/B7_cer.md table 6 row 5
+- key: B7_cer#t6/r5:pipe field separator in textbase/item chars
+  value: '1800'
+  source: reports/progress2/figures/B7_cer.md table 6 row 5
+- key: B7_cer#t6/r5:pipe field separator in textbase/occurrences
+  value: '1800'
+  source: reports/progress2/figures/B7_cer.md table 6 row 5
+- key: B7_cer#t6/r5:pipe field separator in textbase/total scored chars
+  value: '99016'
+  source: reports/progress2/figures/B7_cer.md table 6 row 5
+- key: B7_cer#t7/r1:Mất dấu thanh (hỏi)/Số lần
   value: '4'
-  source: reports/progress2/figures/B7_cer.md table 4 row 4
+  source: reports/progress2/figures/B7_cer.md table 7 row 1
+- key: B7_cer#t7/r1:Mất dấu thanh (hỏi)/Ảnh
+  value: '10'
+  source: reports/progress2/figures/B7_cer.md table 7 row 1
+- key: B7_cer#t7/r1:Mất dấu thanh (hỏi)/Ảnh/1
+  value: '11'
+  source: reports/progress2/figures/B7_cer.md table 7 row 1
+- key: B7_cer#t7/r1:Mất dấu thanh (hỏi)/Ảnh/2
+  value: '13'
+  source: reports/progress2/figures/B7_cer.md table 7 row 1
+- key: B7_cer#t7/r2:Sai dấu thanh (hỏi thành huyền)/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 7 row 2
+- key: B7_cer#t7/r2:Sai dấu thanh (hỏi thành huyền)/Ảnh
+  value: '181'
+  source: reports/progress2/figures/B7_cer.md table 7 row 2
+- key: B7_cer#t7/r3:Đọc sai thành số/OCR đọc
+  value: '4500'
+  source: reports/progress2/figures/B7_cer.md table 7 row 3
+- key: B7_cer#t7/r3:Đọc sai thành số/Số lần
+  value: '1'
+  source: reports/progress2/figures/B7_cer.md table 7 row 3
+- key: B7_cer#t7/r3:Đọc sai thành số/Văn bản chuẩn
+  value: '500'
+  source: reports/progress2/figures/B7_cer.md table 7 row 3
+- key: B7_cer#t7/r3:Đọc sai thành số/Ảnh
+  value: '3'
+  source: reports/progress2/figures/B7_cer.md table 7 row 3
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/OCR đọc
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/OCR đọc/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/Số lần
+  value: '9'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn
+  value: '20'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/Văn bản chuẩn/1
+  value: '-28'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/Ảnh
+  value: '172'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
+- key: B7_cer#t7/r4:Ký tự ngoài từ điển (₫)/Ảnh/1
+  value: '4'
+  source: reports/progress2/figures/B7_cer.md table 7 row 4
 - key: B8_baseline#t1/r10:5/#
   value: '5'
   source: reports/progress1/figures/B8_baseline.md table 1 row 10
