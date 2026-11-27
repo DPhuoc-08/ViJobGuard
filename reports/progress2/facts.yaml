@@ -13350,6 +13350,354 @@
 - key: H8_label_dist#t2/r4:otheraspect/positive
   value: '85.0'
   source: reports/progress1/figures/H8_label_dist.md table 2 row 4
+- key: M1_svm#t1/r10:4/#
+  value: '4'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/C
+  value: '1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/F1 clean
+  value: '0.7060'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/F1 seeding
+  value: '0.5124'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/F1 warning
+  value: '0.5862'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/Macro F1 CV (mean ± sd)
+  value: '0.6015'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/Macro F1 CV (mean ± sd)/1
+  value: '0.0151'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r11:6/#
+  value: '6'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/C
+  value: '10'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/F1 clean
+  value: '0.6804'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/F1 seeding
+  value: '0.4255'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/F1 warning
+  value: '0.5564'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/Macro F1 CV (mean ± sd)
+  value: '0.5541'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/Macro F1 CV (mean ± sd)/1
+  value: '0.0164'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r12:5/#
+  value: '5'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/C
+  value: '10'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/F1 clean
+  value: '0.6789'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/F1 seeding
+  value: '0.4266'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/F1 warning
+  value: '0.5557'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/Macro F1 CV (mean ± sd)
+  value: '0.5538'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/Macro F1 CV (mean ± sd)/1
+  value: '0.0168'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r1:9 (selected)/#
+  value: '9'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/C
+  value: '1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/F1 clean
+  value: '0.7276'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/F1 seeding
+  value: '0.5446'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/F1 warning
+  value: '0.6188'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/Macro F1 CV (mean ± sd)
+  value: '0.6303'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/Macro F1 CV (mean ± sd)/1
+  value: '0.0160'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r2:10/#
+  value: '10'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/C
+  value: '1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/F1 clean
+  value: '0.7285'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/F1 seeding
+  value: '0.5414'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/F1 warning
+  value: '0.6195'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/Macro F1 CV (mean ± sd)
+  value: '0.6298'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/Macro F1 CV (mean ± sd)/1
+  value: '0.0161'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r3:8/#
+  value: '8'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/C
+  value: '0.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/F1 clean
+  value: '0.7183'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/F1 seeding
+  value: '0.5344'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/F1 warning
+  value: '0.6019'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/Macro F1 CV (mean ± sd)
+  value: '0.6182'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/Macro F1 CV (mean ± sd)/1
+  value: '0.0241'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r4:7/#
+  value: '7'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/C
+  value: '0.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/F1 clean
+  value: '0.7189'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/F1 seeding
+  value: '0.5303'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/F1 warning
+  value: '0.6016'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/Macro F1 CV (mean ± sd)
+  value: '0.6170'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/Macro F1 CV (mean ± sd)/1
+  value: '0.0234'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r5:11/#
+  value: '11'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/C
+  value: '10'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/F1 clean
+  value: '0.7185'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/F1 seeding
+  value: '0.5168'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/F1 warning
+  value: '0.6080'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/Macro F1 CV (mean ± sd)
+  value: '0.6144'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/Macro F1 CV (mean ± sd)/1
+  value: '0.0137'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r6:12/#
+  value: '12'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/C
+  value: '10'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/F1 clean
+  value: '0.7187'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/F1 seeding
+  value: '0.5161'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/F1 warning
+  value: '0.6076'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/Macro F1 CV (mean ± sd)
+  value: '0.6141'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/Macro F1 CV (mean ± sd)/1
+  value: '0.0120'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r7:2/#
+  value: '2'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/C
+  value: '0.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/F1 clean
+  value: '0.7110'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/F1 seeding
+  value: '0.5328'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/F1 warning
+  value: '0.5791'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/Macro F1 CV (mean ± sd)
+  value: '0.6076'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/Macro F1 CV (mean ± sd)/1
+  value: '0.0194'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r8:1/#
+  value: '1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/C
+  value: '0.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/F1 clean
+  value: '0.7108'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/F1 seeding
+  value: '0.5317'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/F1 warning
+  value: '0.5799'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/Macro F1 CV (mean ± sd)
+  value: '0.6075'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/Macro F1 CV (mean ± sd)/1
+  value: '0.0175'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r9:3/#
+  value: '3'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/C
+  value: '1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/F1 clean
+  value: '0.7066'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/F1 seeding
+  value: '0.5162'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/F1 warning
+  value: '0.5879'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/Macro F1 CV (mean ± sd)
+  value: '0.6036'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/Macro F1 CV (mean ± sd)/1
+  value: '0.0150'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t2/r1:clean/clean
+  value: '359'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r1:clean/clean/1
+  value: '80.3'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r1:clean/seeding
+  value: '39'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r1:clean/seeding/1
+  value: '8.7'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r1:clean/warning
+  value: '49'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r1:clean/warning/1
+  value: '11.0'
+  source: reports/progress2/figures/M1_svm.md table 2 row 1
+- key: M1_svm#t2/r2:warning/clean
+  value: '96'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r2:warning/clean/1
+  value: '31.3'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r2:warning/seeding
+  value: '37'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r2:warning/seeding/1
+  value: '12.1'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r2:warning/warning
+  value: '174'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r2:warning/warning/1
+  value: '56.7'
+  source: reports/progress2/figures/M1_svm.md table 2 row 2
+- key: M1_svm#t2/r3:seeding/clean
+  value: '82'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t2/r3:seeding/clean/1
+  value: '33.3'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t2/r3:seeding/seeding
+  value: '127'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t2/r3:seeding/seeding/1
+  value: '51.6'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t2/r3:seeding/warning
+  value: '37'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t2/r3:seeding/warning/1
+  value: '15.0'
+  source: reports/progress2/figures/M1_svm.md table 2 row 3
+- key: M1_svm#t3/r1:structured/Macro F1 CV (mean ± sd)
+  value: '0.6303'
+  source: reports/progress2/figures/M1_svm.md table 3 row 1
+- key: M1_svm#t3/r1:structured/Macro F1 CV (mean ± sd)/1
+  value: '0.0160'
+  source: reports/progress2/figures/M1_svm.md table 3 row 1
+- key: M1_svm#t3/r2:page/Macro F1 CV (mean ± sd)
+  value: '0.6095'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r2:page/Macro F1 CV (mean ± sd)/1
+  value: '0.0137'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r2:page/difference vs structured
+  value: '-0.0208'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r2:page/difference vs structured/1
+  value: '0.0037'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r2:page/folds worse
+  value: '5'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r2:page/folds worse/1
+  value: '5'
+  source: reports/progress2/figures/M1_svm.md table 3 row 2
+- key: M1_svm#t3/r3:post/Macro F1 CV (mean ± sd)
+  value: '0.5881'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: M1_svm#t3/r3:post/Macro F1 CV (mean ± sd)/1
+  value: '0.0208'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: M1_svm#t3/r3:post/difference vs structured
+  value: '-0.0422'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: M1_svm#t3/r3:post/difference vs structured/1
+  value: '0.0064'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: M1_svm#t3/r3:post/folds worse
+  value: '5'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: M1_svm#t3/r3:post/folds worse/1
+  value: '5'
+  source: reports/progress2/figures/M1_svm.md table 3 row 3
 - key: P1_evaluate#t1/r1:b8lr/ECE sau
   value: '0.0479'
   source: reports/progress2/figures/P1_evaluate.md table 1 row 1
@@ -13902,59 +14250,53 @@
 - key: results#25:RQ2b/cv/macro_f1
   value: '0.6254'
   source: reports/progress1/results.csv line 25
-- key: results#26:H6/cv/f1_clean
-  value: '0.7812'
+- key: results#26:M1/cv/f1_clean
+  value: '0.7108'
   source: reports/progress1/results.csv line 26
-- key: results#26:H6/cv/f1_seeding
-  value: '0.6463'
+- key: results#26:M1/cv/f1_seeding
+  value: '0.5317'
   source: reports/progress1/results.csv line 26
-- key: results#26:H6/cv/f1_warning
-  value: '0.6741'
+- key: results#26:M1/cv/f1_warning
+  value: '0.5799'
   source: reports/progress1/results.csv line 26
-- key: results#26:H6/cv/ktc95/0
-  value: '0.6706'
+- key: results#26:M1/cv/macro_f1
+  value: '0.6075'
   source: reports/progress1/results.csv line 26
-- key: results#26:H6/cv/ktc95/1
-  value: '-0.7230'
-  source: reports/progress1/results.csv line 26
-- key: results#26:H6/cv/macro_f1
-  value: '0.7005'
-  source: reports/progress1/results.csv line 26
-- key: results#27:M3/cv/f1_clean
-  value: '0.7717'
+- key: results#27:M1/cv/f1_clean
+  value: '0.7110'
   source: reports/progress1/results.csv line 27
-- key: results#27:M3/cv/f1_seeding
-  value: '0.6619'
+- key: results#27:M1/cv/f1_seeding
+  value: '0.5328'
   source: reports/progress1/results.csv line 27
-- key: results#27:M3/cv/f1_warning
-  value: '0.6177'
+- key: results#27:M1/cv/f1_warning
+  value: '0.5791'
   source: reports/progress1/results.csv line 27
-- key: results#27:M3/cv/macro_f1
-  value: '0.6838'
+- key: results#27:M1/cv/macro_f1
+  value: '0.6076'
   source: reports/progress1/results.csv line 27
-- key: results#28:M3/cv/f1_clean
-  value: '0.7762'
+- key: results#28:M1/cv/f1_clean
+  value: '0.7066'
   source: reports/progress1/results.csv line 28
-- key: results#28:M3/cv/f1_seeding
-  value: '0.6679'
+- key: results#28:M1/cv/f1_seeding
+  value: '0.5162'
   source: reports/progress1/results.csv line 28
-- key: results#28:M3/cv/f1_warning
-  value: '0.6321'
+- key: results#28:M1/cv/f1_warning
+  value: '0.5879'
   source: reports/progress1/results.csv line 28
-- key: results#28:M3/cv/macro_f1
-  value: '0.6921'
+- key: results#28:M1/cv/macro_f1
+  value: '0.6036'
   source: reports/progress1/results.csv line 28
-- key: results#29:M3v/val/f1_clean
-  value: '0.7719'
+- key: results#29:M1/cv/f1_clean
+  value: '0.7060'
   source: reports/progress1/results.csv line 29
-- key: results#29:M3v/val/f1_seeding
-  value: '0.6511'
+- key: results#29:M1/cv/f1_seeding
+  value: '0.5124'
   source: reports/progress1/results.csv line 29
-- key: results#29:M3v/val/f1_warning
-  value: '0.6108'
+- key: results#29:M1/cv/f1_warning
+  value: '0.5862'
   source: reports/progress1/results.csv line 29
-- key: results#29:M3v/val/macro_f1
-  value: '0.6779'
+- key: results#29:M1/cv/macro_f1
+  value: '0.6015'
   source: reports/progress1/results.csv line 29
 - key: results#2:H2-missing-lr/cv/f1_clean
   value: '0.5040'
@@ -13968,24 +14310,138 @@
 - key: results#2:H2-missing-lr/cv/macro_f1
   value: '0.4775'
   source: reports/progress1/results.csv line 2
-- key: results#30:M3v/val/f1_clean
-  value: '0.7822'
+- key: results#30:M1/cv/f1_clean
+  value: '0.6789'
   source: reports/progress1/results.csv line 30
-- key: results#30:M3v/val/f1_seeding
-  value: '0.6556'
+- key: results#30:M1/cv/f1_seeding
+  value: '0.4266'
   source: reports/progress1/results.csv line 30
-- key: results#30:M3v/val/f1_warning
-  value: '0.6106'
+- key: results#30:M1/cv/f1_warning
+  value: '0.5557'
   source: reports/progress1/results.csv line 30
-- key: results#30:M3v/val/ktc95/0
-  value: '0.6536'
+- key: results#30:M1/cv/macro_f1
+  value: '0.5538'
   source: reports/progress1/results.csv line 30
-- key: results#30:M3v/val/ktc95/1
-  value: '-0.7122'
-  source: reports/progress1/results.csv line 30
-- key: results#30:M3v/val/macro_f1
-  value: '0.6828'
-  source: reports/progress1/results.csv line 30
+- key: results#31:M1/cv/f1_clean
+  value: '0.6804'
+  source: reports/progress1/results.csv line 31
+- key: results#31:M1/cv/f1_seeding
+  value: '0.4255'
+  source: reports/progress1/results.csv line 31
+- key: results#31:M1/cv/f1_warning
+  value: '0.5564'
+  source: reports/progress1/results.csv line 31
+- key: results#31:M1/cv/macro_f1
+  value: '0.5541'
+  source: reports/progress1/results.csv line 31
+- key: results#32:M1/cv/f1_clean
+  value: '0.7189'
+  source: reports/progress1/results.csv line 32
+- key: results#32:M1/cv/f1_seeding
+  value: '0.5303'
+  source: reports/progress1/results.csv line 32
+- key: results#32:M1/cv/f1_warning
+  value: '0.6016'
+  source: reports/progress1/results.csv line 32
+- key: results#32:M1/cv/macro_f1
+  value: '0.6170'
+  source: reports/progress1/results.csv line 32
+- key: results#33:M1/cv/f1_clean
+  value: '0.7183'
+  source: reports/progress1/results.csv line 33
+- key: results#33:M1/cv/f1_seeding
+  value: '0.5344'
+  source: reports/progress1/results.csv line 33
+- key: results#33:M1/cv/f1_warning
+  value: '0.6019'
+  source: reports/progress1/results.csv line 33
+- key: results#33:M1/cv/macro_f1
+  value: '0.6182'
+  source: reports/progress1/results.csv line 33
+- key: results#34:M1/cv/f1_clean
+  value: '0.7276'
+  source: reports/progress1/results.csv line 34
+- key: results#34:M1/cv/f1_seeding
+  value: '0.5446'
+  source: reports/progress1/results.csv line 34
+- key: results#34:M1/cv/f1_warning
+  value: '0.6188'
+  source: reports/progress1/results.csv line 34
+- key: results#34:M1/cv/macro_f1
+  value: '0.6303'
+  source: reports/progress1/results.csv line 34
+- key: results#35:M1/cv/f1_clean
+  value: '0.7285'
+  source: reports/progress1/results.csv line 35
+- key: results#35:M1/cv/f1_seeding
+  value: '0.5414'
+  source: reports/progress1/results.csv line 35
+- key: results#35:M1/cv/f1_warning
+  value: '0.6195'
+  source: reports/progress1/results.csv line 35
+- key: results#35:M1/cv/macro_f1
+  value: '0.6298'
+  source: reports/progress1/results.csv line 35
+- key: results#36:M1/cv/f1_clean
+  value: '0.7185'
+  source: reports/progress1/results.csv line 36
+- key: results#36:M1/cv/f1_seeding
+  value: '0.5168'
+  source: reports/progress1/results.csv line 36
+- key: results#36:M1/cv/f1_warning
+  value: '0.6080'
+  source: reports/progress1/results.csv line 36
+- key: results#36:M1/cv/macro_f1
+  value: '0.6144'
+  source: reports/progress1/results.csv line 36
+- key: results#37:M1/cv/f1_clean
+  value: '0.7187'
+  source: reports/progress1/results.csv line 37
+- key: results#37:M1/cv/f1_seeding
+  value: '0.5161'
+  source: reports/progress1/results.csv line 37
+- key: results#37:M1/cv/f1_warning
+  value: '0.6076'
+  source: reports/progress1/results.csv line 37
+- key: results#37:M1/cv/macro_f1
+  value: '0.6141'
+  source: reports/progress1/results.csv line 37
+- key: results#38:M1/val/f1_clean
+  value: '0.7297'
+  source: reports/progress1/results.csv line 38
+- key: results#38:M1/val/f1_seeding
+  value: '0.5657'
+  source: reports/progress1/results.csv line 38
+- key: results#38:M1/val/f1_warning
+  value: '0.6138'
+  source: reports/progress1/results.csv line 38
+- key: results#38:M1/val/ktc95/0
+  value: '0.6050'
+  source: reports/progress1/results.csv line 38
+- key: results#38:M1/val/ktc95/1
+  value: '-0.6674'
+  source: reports/progress1/results.csv line 38
+- key: results#38:M1/val/macro_f1
+  value: '0.6364'
+  source: reports/progress1/results.csv line 38
+- key: results#39:H6/cv/f1_clean
+  value: '0.7812'
+  source: reports/progress1/results.csv line 39
+- key: results#39:H6/cv/f1_seeding
+  value: '0.6463'
+  source: reports/progress1/results.csv line 39
+- key: results#39:H6/cv/f1_warning
+  value: '0.6741'
+  source: reports/progress1/results.csv line 39
+- key: results#39:H6/cv/ktc95/0
+  value: '0.6706'
+  source: reports/progress1/results.csv line 39
+- key: results#39:H6/cv/ktc95/1
+  value: '-0.7230'
+  source: reports/progress1/results.csv line 39
+- key: results#39:H6/cv/macro_f1
+  value: '0.7005'
+  source: reports/progress1/results.csv line 39
 - key: results#3:B8/cv/f1_clean
   value: '0.7274'
   source: reports/progress1/results.csv line 3
@@ -13998,6 +14454,60 @@
 - key: results#3:B8/cv/macro_f1
   value: '0.6212'
   source: reports/progress1/results.csv line 3
+- key: results#40:M3/cv/f1_clean
+  value: '0.7717'
+  source: reports/progress1/results.csv line 40
+- key: results#40:M3/cv/f1_seeding
+  value: '0.6619'
+  source: reports/progress1/results.csv line 40
+- key: results#40:M3/cv/f1_warning
+  value: '0.6177'
+  source: reports/progress1/results.csv line 40
+- key: results#40:M3/cv/macro_f1
+  value: '0.6838'
+  source: reports/progress1/results.csv line 40
+- key: results#41:M3/cv/f1_clean
+  value: '0.7762'
+  source: reports/progress1/results.csv line 41
+- key: results#41:M3/cv/f1_seeding
+  value: '0.6679'
+  source: reports/progress1/results.csv line 41
+- key: results#41:M3/cv/f1_warning
+  value: '0.6321'
+  source: reports/progress1/results.csv line 41
+- key: results#41:M3/cv/macro_f1
+  value: '0.6921'
+  source: reports/progress1/results.csv line 41
+- key: results#42:M3v/val/f1_clean
+  value: '0.7719'
+  source: reports/progress1/results.csv line 42
+- key: results#42:M3v/val/f1_seeding
+  value: '0.6511'
+  source: reports/progress1/results.csv line 42
+- key: results#42:M3v/val/f1_warning
+  value: '0.6108'
+  source: reports/progress1/results.csv line 42
+- key: results#42:M3v/val/macro_f1
+  value: '0.6779'
+  source: reports/progress1/results.csv line 42
+- key: results#43:M3v/val/f1_clean
+  value: '0.7822'
+  source: reports/progress1/results.csv line 43
+- key: results#43:M3v/val/f1_seeding
+  value: '0.6556'
+  source: reports/progress1/results.csv line 43
+- key: results#43:M3v/val/f1_warning
+  value: '0.6106'
+  source: reports/progress1/results.csv line 43
+- key: results#43:M3v/val/ktc95/0
+  value: '0.6536'
+  source: reports/progress1/results.csv line 43
+- key: results#43:M3v/val/ktc95/1
+  value: '-0.7122'
+  source: reports/progress1/results.csv line 43
+- key: results#43:M3v/val/macro_f1
+  value: '0.6828'
+  source: reports/progress1/results.csv line 43
 - key: results#4:B8/cv/f1_clean
   value: '0.6044'
   source: reports/progress1/results.csv line 4
