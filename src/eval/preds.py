@@ -8,6 +8,7 @@
     write_preds("svm", "val", ids, proba, classes=model.classes_)
     read_preds("svm", "val")                       # kiểm tra định dạng
     python -m src.eval.preds svm                   # kiểm tra oof, val (bắt buộc) và oof_page, oof_post (nếu có)
+    python -m src.eval.preds phobert_ens --kinds val   # thư mục chỉ có val.csv (ensemble, từng seed): chỉ kiểm val
 """
 import argparse
 import re
@@ -130,6 +131,18 @@ def predicted_labels(df: pd.DataFrame) -> np.ndarray:
     return np.asarray(LABELS, dtype=object)[df[list(PROB_COLS)].to_numpy(dtype=float).argmax(axis=1)]
 
 
+REQUIRED_KINDS = ("oof", "val")
+
+
+def parse_kinds(text: str) -> tuple[str, ...]:
+    """`--kinds` -> loại file bắt buộc phải có. Rỗng hoặc loại lạ là lỗi, nên không thể bỏ kiểm bằng cách gõ nhầm."""
+    kinds = tuple(k.strip() for k in text.split(",") if k.strip())
+    bad = [k for k in kinds if k not in COLUMNS]
+    if not kinds or bad:
+        raise ValueError(f"--kinds must be a non-empty list from {tuple(COLUMNS)}, got {text!r}")
+    return kinds
+
+
 def main(argv: list[str] | None = None) -> None:
     from src.data.split import load_data
 
@@ -137,10 +150,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("model_id")
     ap.add_argument("--version", default=None, help="data version, default: the repo's current one")
     ap.add_argument("--preds-dir", type=Path, default=PREDS_DIR)
+    ap.add_argument("--kinds", default=",".join(REQUIRED_KINDS),
+                    help="comma-separated kinds that must exist (default: oof,val). Use `--kinds val` for directories "
+                         "that only have val.csv (phobert_ens, phobert_s42/43/44). Kinds not listed are checked only if present.")
     args = ap.parse_args(argv)
+    required = parse_kinds(args.kinds)
     kw = {"version": args.version} if args.version else {}
     for kind in ("oof", "val", "oof_page", "oof_post"):
-        if kind not in ("oof", "val") and not path_of(args.model_id, kind, args.preds_dir).exists():
+        if kind not in required and not path_of(args.model_id, kind, args.preds_dir).exists():
             print(f"{args.model_id}/{kind}.csv: not present (optional)")
             continue
         split = load_data(SPLIT_OF[kind], **kw)

@@ -2,8 +2,9 @@
 
 Implements the plan-to-w10 v4 input contract: both the human reference branch and the OCR
 branch go through ``prepare_free_texts()`` (``preprocess_free_text()``), never ``build_text()``.
-Supports serialized ``joblib`` text pipelines, fitting the frozen B8 baseline on ``train`` only,
-and HuggingFace sequence-classification checkpoints (with optional VnCoreNLP segmentation).
+Supports serialized ``joblib`` text pipelines, fitting the frozen B8 (LR) or M1 (SVM) baselines
+on ``train`` only, HuggingFace sequence-classification checkpoints (single or seed ensemble, with
+optional VnCoreNLP segmentation), and the PhoBERT + risk-feature hybrid no-missing variant.
 Never reads val/test splits or writes raw post text or PII to CSV/logs.
 """
 from __future__ import annotations
@@ -18,15 +19,22 @@ from pathlib import Path
 
 import joblib
 import numpy as np
+import pandas as pd
 
+from src.data.clean import clean_value
 from src.data.load import LABELS
-from src.eval.preds import MODEL_ID
+from src.eval.preds import MODEL_ID, proba_in_label_order
 from src.ocr.rq3 import prepare_free_texts, write_image_preds
 
 DEFAULT_PIPELINE = "vietocr:vgg_transformer"
 HASH_FIELDS = ("image_sha256", "reference_sha256")
 REAL_ID_RE = re.compile(r"real_[0-9]{3,}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
+# Selected M1 configuration on 5-fold CV (reports/progress2/figures/M1_svm.md, #123).
+SVM_SELECTED_CFG = {"ngram_range": (1, 2), "C": 1, "class_weight": None}
+HYBRID_WEIGHTS_FILE = "model.safetensors"
+HYBRID_SPEC_FILE = "hybrid.json"
+HYBRID_FEATURES_FILE = "features.joblib"
 
 
 def _sha256_file(path: Path) -> str:
@@ -176,6 +184,24 @@ def fit_b8_text_pipeline(splits_dir: Path | None = None):
     return to_text_pipeline(fit_b8(train))
 
 
+def fit_svm_text_pipeline(splits_dir: Path | None = None):
+    """Fit the frozen M1 TF-IDF + calibrated LinearSVC config on train v2 only (never touches val/test)."""
+    from sklearn.pipeline import Pipeline
+    from src.data.split import load_data
+    from src.models.svm import SEED, build_svm
+
+    train = load_data("train", splits_dir=splits_dir)
+    full = build_svm(SVM_SELECTED_CFG, seed=SEED).fit(train, train["label"])
+    tfidf = full.named_steps["tfidf"]
+    if hasattr(tfidf, "stop_words_"):
+        delattr(tfidf, "stop_words_")
+    pipe = Pipeline([("tfidf", tfidf), ("clf", full.named_steps["clf"])])
+    gap = float(np.abs(full.predict_proba(train) - pipe.predict_proba(train["text"].tolist())).max())
+    if gap > 1e-12:
+        raise RuntimeError(f"Exported SVM text pipeline differs from full pipeline (max |dp| = {gap:.2e})")
+    return pipe
+
+
 def predict_with_estimator(estimator, texts: Iterable[object]) -> tuple[np.ndarray, object]:
     """Run ``prepare_free_texts`` and ``estimator.predict_proba`` without ``build_text``."""
     cleaned = prepare_free_texts(texts)
@@ -215,6 +241,7 @@ def predict_with_hf_seqcls(
     device: str | None = None,
     tokenizer=None,
     model=None,
+    _already_prepared: bool = False,
 ) -> tuple[np.ndarray, tuple[str, ...]]:
     """Run ``prepare_free_texts`` (and optional VnCoreNLP segmentation) through an HF classifier."""
     if batch_size < 1:
@@ -222,7 +249,7 @@ def predict_with_hf_seqcls(
     if max_length < 1:
         raise ValueError("max_length must be positive")
 
-    cleaned = prepare_free_texts(texts)
+    cleaned = [str(t) for t in texts] if _already_prepared else prepare_free_texts(texts)
     if segment:
         from src.prep.segment import segmented
 
@@ -287,6 +314,162 @@ def predict_with_hf_seqcls(
     return proba, classes
 
 
+def predict_with_hf_seqcls_ensemble(
+    model_paths: Iterable[Path],
+    texts: Iterable[object],
+    *,
+    batch_size: int = 32,
+    max_length: int = 256,
+    segment: bool = False,
+    device: str | None = None,
+) -> tuple[np.ndarray, tuple[str, ...]]:
+    """Average predicted class probabilities across one or more HF sequence-classification checkpoints."""
+    paths = [Path(p) for p in model_paths]
+    if not paths:
+        raise ValueError("At least one model_path is required")
+    if len(paths) == 1:
+        return predict_with_hf_seqcls(
+            paths[0],
+            texts,
+            batch_size=batch_size,
+            max_length=max_length,
+            segment=segment,
+            device=device,
+        )
+    cleaned = prepare_free_texts(texts)
+    if segment:
+        from src.prep.segment import segmented
+
+        cleaned = ["" if not text.strip() else segmented(text) for text in cleaned]
+    ordered_probas = []
+    for path in paths:
+        proba, cls = predict_with_hf_seqcls(
+            path,
+            cleaned,
+            batch_size=batch_size,
+            max_length=max_length,
+            segment=False,
+            device=device,
+            _already_prepared=True,
+        )
+        ordered_probas.append(proba_in_label_order(proba, classes=cls))
+    return np.mean(ordered_probas, axis=0), tuple(LABELS)
+
+
+def _load_hybrid_checkpoint(model_dir: Path):
+    """Load (HybridClassifier in eval mode, FeatureMatrix) from a saved hybrid checkpoint directory."""
+    model_dir = _require_regular_path(Path(model_dir), "hybrid checkpoint directory", expect_dir=True)
+    for fname in (HYBRID_SPEC_FILE, HYBRID_WEIGHTS_FILE, HYBRID_FEATURES_FILE):
+        _require_regular_path(model_dir / fname, fname)
+
+    from src.models import hybrid
+
+    if hasattr(hybrid, "load_model"):
+        model, fm = hybrid.load_model(model_dir)
+    else:
+        from safetensors.torch import load_file
+        from transformers import AutoConfig, AutoModel
+
+        spec = json.loads((model_dir / HYBRID_SPEC_FILE).read_text(encoding="utf-8"))
+        encoder = AutoModel.from_config(AutoConfig.from_pretrained(str(model_dir)))
+        model = hybrid.HybridClassifier(
+            encoder,
+            spec["n_features"],
+            hidden=spec["hidden"],
+            dropout=spec["dropout"],
+        )
+        model.load_state_dict(load_file(str(model_dir / HYBRID_WEIGHTS_FILE)))
+        model.eval()
+        fm = joblib.load(model_dir / HYBRID_FEATURES_FILE)
+        if list(fm.feature_names_) != spec["feature_names"]:
+            raise ValueError(f"{model_dir}: {HYBRID_FEATURES_FILE} does not match {HYBRID_SPEC_FILE}")
+
+    if "missing" in tuple(fm.groups):
+        raise ValueError(
+            "RQ3 free-text hybrid predictions require the no-missing variant "
+            "(groups without 'missing'; plan-to-w10 v4)"
+        )
+    return model, fm
+
+
+def predict_with_hybrid(
+    model_paths: Path | Iterable[Path] | None,
+    texts: Iterable[object],
+    *,
+    batch_size: int = 32,
+    max_length: int = 256,
+    segment: bool = False,
+    device: str | None = None,
+    tokenizer=None,
+    model=None,
+    feature_matrix=None,
+) -> tuple[np.ndarray, tuple[str, ...]]:
+    """Predict free-text probabilities with the PhoBERT + risk-feature hybrid (no-missing variant).
+
+    Both branches pass base-cleaned text into ``FeatureMatrix.transform_free_text()`` (preserving
+    case/emoji/styled Unicode for risk/obfuscation features without ``build_text()``) and P0 text
+    via ``prepare_free_texts()`` (plus optional VnCoreNLP segmentation) into the encoder.
+    """
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+    if max_length < 1:
+        raise ValueError("max_length must be positive")
+
+    raw_list = ["" if pd.isna(t) else str(t) for t in texts]
+    base_texts = [clean_value(t) for t in raw_list]
+    enc_texts = prepare_free_texts(raw_list)
+    if segment:
+        from src.prep.segment import segmented
+
+        enc_texts = ["" if not t.strip() else segmented(t) for text in enc_texts for t in (text,)]
+
+    if not raw_list:
+        return np.empty((0, len(LABELS)), dtype=float), tuple(LABELS)
+
+    import torch
+    from src.models import hybrid
+
+    target_device = torch.device(device) if device is not None else torch.device(
+        "cuda" if torch.cuda.is_available() else "cpu"
+    )
+
+    if model is not None or feature_matrix is not None:
+        if model is None or feature_matrix is None or tokenizer is None:
+            raise ValueError("tokenizer, model, and feature_matrix must all be provided together")
+        if "missing" in tuple(feature_matrix.groups):
+            raise ValueError(
+                "RQ3 free-text hybrid predictions require the no-missing variant "
+                "(groups without 'missing'; plan-to-w10 v4)"
+            )
+        encoded = tokenizer(enc_texts, max_length=max_length, truncation=True)
+        pad_id = int(getattr(tokenizer, "pad_token_id", 1) or 1)
+        ds = hybrid.HybridDataset(encoded, feature_matrix.transform_free_text(base_texts))
+        proba = hybrid.predict_proba(model.to(target_device), ds, batch_size=batch_size,
+                                     pad_token_id=pad_id, device=target_device)
+        return np.asarray(proba, dtype=float), tuple(LABELS)
+
+    if model_paths is None:
+        raise ValueError("model_paths is required when model/feature_matrix are not provided")
+    paths = [Path(model_paths)] if isinstance(model_paths, (str, Path)) else [Path(p) for p in model_paths]
+    if not paths:
+        raise ValueError("At least one hybrid checkpoint path is required")
+
+    from transformers import AutoTokenizer
+
+    probas = []
+    for path in paths:
+        mdl, fm = _load_hybrid_checkpoint(path)
+        tok = tokenizer if tokenizer is not None else AutoTokenizer.from_pretrained(str(path))
+        encoded = tok(enc_texts, max_length=max_length, truncation=True)
+        pad_id = int(getattr(tok, "pad_token_id", 1) or 1)
+        ds = hybrid.HybridDataset(encoded, fm.transform_free_text(base_texts))
+        part = hybrid.predict_proba(mdl.to(target_device), ds, batch_size=batch_size,
+                                    pad_token_id=pad_id, device=target_device)
+        probas.append(np.asarray(part, dtype=float))
+        del mdl
+    return np.mean(probas, axis=0), tuple(LABELS)
+
+
 def generate_rq3_preds(
     ocr_csv: Path,
     references_dir: Path,
@@ -329,28 +512,40 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--references", type=Path, required=True, help="Directory of approved <image_id>.txt files")
     parser.add_argument("--out-dir", type=Path, required=True, help="Output root directory (writes <model_id>/*.csv)")
     parser.add_argument("--model-id", required=True, help="Model directory name (lowercase, digits, underscore)")
-    parser.add_argument("--backend", choices=["joblib", "b8-train", "hf-seqcls"], required=True)
-    parser.add_argument("--model-path", type=Path, help="Model file (joblib) or checkpoint directory (hf-seqcls)")
+    parser.add_argument(
+        "--backend",
+        choices=["joblib", "b8-train", "svm-train", "hf-seqcls", "hybrid"],
+        required=True,
+    )
+    parser.add_argument("--model-path", type=Path, help="Model file (joblib) or checkpoint directory (hf-seqcls/hybrid)")
+    parser.add_argument(
+        "--extra-model-paths",
+        type=Path,
+        nargs="+",
+        help="Optional additional checkpoint directories to probability-average (hf-seqcls/hybrid ensembles)",
+    )
     parser.add_argument("--meta-json", type=Path, help="Optional meta.json for SHA-256 verification (joblib only)")
     parser.add_argument("--pipeline", default=DEFAULT_PIPELINE, help=f"OCR pipeline filter (default: {DEFAULT_PIPELINE})")
     parser.add_argument("--reference-provenance", type=Path, help="Optional REFERENCE_PROVENANCE.json / inventory JSON")
-    parser.add_argument("--splits-dir", type=Path, help="Optional splits directory for --backend b8-train")
-    parser.add_argument("--batch-size", type=int, default=32, help="Inference batch size (hf-seqcls)")
-    parser.add_argument("--max-length", type=int, default=256, help="Max token length (hf-seqcls)")
-    parser.add_argument("--segment", action="store_true", help="Apply VnCoreNLP word segmentation (hf-seqcls)")
-    parser.add_argument("--device", help="Torch device override (hf-seqcls)")
+    parser.add_argument("--splits-dir", type=Path, help="Optional splits directory for --backend b8-train / svm-train")
+    parser.add_argument("--batch-size", type=int, default=32, help="Inference batch size (hf-seqcls/hybrid)")
+    parser.add_argument("--max-length", type=int, default=256, help="Max token length (hf-seqcls/hybrid)")
+    parser.add_argument("--segment", action="store_true", help="Apply VnCoreNLP word segmentation (hf-seqcls/hybrid)")
+    parser.add_argument("--device", help="Torch device override (hf-seqcls/hybrid)")
     args = parser.parse_args(argv)
 
     if not MODEL_ID.fullmatch(args.model_id):
         parser.error("Model id must use lowercase letters, digits and underscores")
-    if args.backend in ("joblib", "hf-seqcls") and args.model_path is None:
+    if args.backend in ("joblib", "hf-seqcls", "hybrid") and args.model_path is None:
         parser.error(f"--model-path is required for --backend {args.backend}")
+    if args.extra_model_paths and args.backend not in ("hf-seqcls", "hybrid"):
+        parser.error("--extra-model-paths is only supported with --backend hf-seqcls or hybrid")
     if args.meta_json is not None and args.backend != "joblib":
         parser.error("--meta-json is only supported with --backend joblib")
-    if args.splits_dir is not None and args.backend != "b8-train":
-        parser.error("--splits-dir is only supported with --backend b8-train")
-    if (args.segment or args.device is not None) and args.backend != "hf-seqcls":
-        parser.error("--segment and --device are only supported with --backend hf-seqcls")
+    if args.splits_dir is not None and args.backend not in ("b8-train", "svm-train"):
+        parser.error("--splits-dir is only supported with --backend b8-train or svm-train")
+    if (args.segment or args.device is not None) and args.backend not in ("hf-seqcls", "hybrid"):
+        parser.error("--segment and --device are only supported with --backend hf-seqcls or hybrid")
 
     if args.backend == "joblib":
         estimator = load_joblib_estimator(args.model_path, args.meta_json)
@@ -358,9 +553,23 @@ def main(argv: list[str] | None = None) -> int:
     elif args.backend == "b8-train":
         estimator = fit_b8_text_pipeline(args.splits_dir)
         predictor = lambda texts: predict_with_estimator(estimator, texts)  # noqa: E731
+    elif args.backend == "svm-train":
+        estimator = fit_svm_text_pipeline(args.splits_dir)
+        predictor = lambda texts: predict_with_estimator(estimator, texts)  # noqa: E731
+    elif args.backend == "hf-seqcls":
+        all_paths = [args.model_path, *(args.extra_model_paths or ())]
+        predictor = lambda texts: predict_with_hf_seqcls_ensemble(  # noqa: E731
+            all_paths,
+            texts,
+            batch_size=args.batch_size,
+            max_length=args.max_length,
+            segment=args.segment,
+            device=args.device,
+        )
     else:
-        predictor = lambda texts: predict_with_hf_seqcls(  # noqa: E731
-            args.model_path,
+        all_paths = [args.model_path, *(args.extra_model_paths or ())]
+        predictor = lambda texts: predict_with_hybrid(  # noqa: E731
+            all_paths,
             texts,
             batch_size=args.batch_size,
             max_length=args.max_length,

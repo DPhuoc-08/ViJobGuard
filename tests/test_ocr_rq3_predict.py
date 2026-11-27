@@ -1,6 +1,7 @@
 """Tests for src.ocr.rq3_predict v4 free-text prediction generator (#129)."""
 import hashlib
 import json
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -360,3 +361,144 @@ def test_cli_validation_errors(tmp_path):
         rq3_predict.main([*base, "--backend", "b8-train", "--meta-json", str(tmp_path / "m.json")])
     with pytest.raises(SystemExit):
         rq3_predict.main([*base, "--backend", "joblib", "--model-path", str(tmp_path / "m.joblib"), "--segment"])
+    with pytest.raises(SystemExit):
+        rq3_predict.main([
+            *base, "--backend", "joblib", "--model-path", str(tmp_path / "m.joblib"),
+            "--extra-model-paths", str(tmp_path / "m2"),
+        ])
+
+
+def test_svm_train_backend_reads_only_train_and_uses_free_text(tmp_path, monkeypatch):
+    ocr_csv, refs_dir, prov_path, raw_refs, _ = _write_fixture_inputs(tmp_path)
+    out_dir = tmp_path / "preds_rq3"
+    requested_splits = []
+
+    # CalibratedClassifierCV(cv=3) requires >= 3 examples per class.
+    train_df = pd.DataFrame([
+        {"text": "nhân viên kho giờ hành chính", "label": "clean"},
+        {"text": "kế toán tổng hợp lương 12 triệu", "label": "clean"},
+        {"text": "tuyển lễ tân văn phòng giờ hành chính", "label": "clean"},
+        {"text": "đặt cọc đóng phí đồng phục trước phỏng vấn", "label": "warning"},
+        {"text": "thu phí trước khi nhận việc", "label": "warning"},
+        {"text": "nộp phí hồ sơ giữ chỗ ngay hôm nay", "label": "warning"},
+        {"text": "cộng tác viên đăng bài seeding mỗi ngày", "label": "seeding"},
+        {"text": "tuyển cộng tác viên seeding bình luận", "label": "seeding"},
+        {"text": "việc nhẹ lương cao seeding tại nhà", "label": "seeding"},
+    ])
+
+    def fake_load_data(split, **kwargs):
+        requested_splits.append((split, kwargs.get("splits_dir")))
+        assert split == "train"
+        return train_df
+
+    monkeypatch.setattr("src.data.split.load_data", fake_load_data)
+
+    rc = rq3_predict.main([
+        "--ocr-csv", str(ocr_csv),
+        "--references", str(refs_dir),
+        "--out-dir", str(out_dir),
+        "--model-id", "svm",
+        "--backend", "svm-train",
+        "--splits-dir", str(tmp_path / "fake_splits"),
+        "--reference-provenance", str(prov_path),
+    ])
+    assert rc == 0
+    assert requested_splits == [("train", tmp_path / "fake_splits")]
+    assert list(rq3.read_image_preds(out_dir / "svm" / "reference.csv").index) == sorted(raw_refs)
+    assert list(rq3.read_image_preds(out_dir / "svm" / "ocr.csv").index) == sorted(raw_refs)
+
+
+def test_hf_seqcls_ensemble_averages_checkpoints_in_label_order(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_single(path, texts, **kwargs):
+        calls.append((Path(path).name, list(texts), kwargs.get("segment")))
+        n = len(list(texts))
+        if Path(path).name == "s42":
+            # Order ("seeding", "clean", "warning") -> clean=0.8, warning=0.1, seeding=0.1
+            return np.tile([0.1, 0.8, 0.1], (n, 1)), ("seeding", "clean", "warning")
+        # Order ("clean", "warning", "seeding") -> clean=0.2, warning=0.7, seeding=0.1
+        return np.tile([0.2, 0.7, 0.1], (n, 1)), ("clean", "warning", "seeding")
+
+    monkeypatch.setattr(rq3_predict, "predict_with_hf_seqcls", fake_single)
+    monkeypatch.setattr("src.prep.segment.segmented", lambda t: t.replace(" ", "_"))
+
+    proba, classes = rq3_predict.predict_with_hf_seqcls_ensemble(
+        [tmp_path / "s42", tmp_path / "s43"],
+        ["Tuyển nhân viên", "   "],
+        segment=True,
+    )
+    assert classes == ("clean", "warning", "seeding")
+    assert calls[0] == ("s42", ["tuyển_nhân_viên", ""], False)
+    assert calls[1] == ("s43", ["tuyển_nhân_viên", ""], False)
+    assert np.allclose(proba, [[0.5, 0.4, 0.1], [0.5, 0.4, 0.1]])
+
+
+def test_hybrid_backend_enforces_nomissing_and_uses_free_text_features(tmp_path):
+    from safetensors.torch import save_file
+    from transformers import RobertaConfig, RobertaModel
+    from src.data.text import DEFAULT_ORDER
+    from src.features.build_matrix import FeatureMatrix
+    from src.models.hybrid import HybridClassifier
+
+    # Tiny structured train DataFrame to fit FeatureMatrix.
+    base_row = {col: "mô tả bình thường" for col in DEFAULT_ORDER}
+    base_row.update({"min_salary": "8", "max_salary": "12", "salary_type": "triệu", "job_type": "Văn phòng"})
+    warn_row = {**base_row, "body": "Đóng phí đặt cọc 500k liên hệ zalo 0912345678"}
+    train_df = pd.DataFrame([base_row, warn_row, base_row])
+
+    # 1. Variant WITH 'missing' group must be rejected for RQ3 free-text inference.
+    fm_full = FeatureMatrix(groups=("missing", "salary", "keyword", "obfuscation")).fit(train_df)
+    cfg = RobertaConfig(vocab_size=32, hidden_size=16, num_hidden_layers=1, num_attention_heads=2,
+                        intermediate_size=32, pad_token_id=1)
+    mdl_full = HybridClassifier(RobertaModel(cfg), fm_full.n_features_, hidden=8)
+
+    class TinyTok:
+        pad_token_id = 1
+
+        def __call__(self, texts, *, max_length, truncation):
+            assert truncation is True and max_length == 64
+            return {
+                "input_ids": [[0, 4, 5, 2] for _ in texts],
+                "attention_mask": [[1, 1, 1, 1] for _ in texts],
+            }
+
+    with pytest.raises(ValueError, match="no-missing variant"):
+        rq3_predict.predict_with_hybrid(
+            None,
+            ["Tuyển gấp đóng phí"],
+            max_length=64,
+            tokenizer=TinyTok(),
+            model=mdl_full,
+            feature_matrix=fm_full,
+        )
+
+    # 2. No-missing variant saved on disk works via _load_hybrid_checkpoint + predict_with_hybrid.
+    fm_nomissing = FeatureMatrix(groups=("salary", "keyword", "obfuscation")).fit(train_df)
+    mdl_nomissing = HybridClassifier(RobertaModel(cfg), fm_nomissing.n_features_, hidden=8)
+    ckpt = tmp_path / "hybrid_nomissing_ckpt"
+    ckpt.mkdir()
+    save_file({k: v.detach().cpu().contiguous() for k, v in mdl_nomissing.state_dict().items()},
+              str(ckpt / rq3_predict.HYBRID_WEIGHTS_FILE))
+    mdl_nomissing.encoder.config.save_pretrained(ckpt)
+    spec = {
+        "n_features": mdl_nomissing.n_features,
+        "hidden": 8,
+        "dropout": 0.1,
+        "groups": list(fm_nomissing.groups),
+        "feature_names": list(fm_nomissing.feature_names_),
+    }
+    (ckpt / rq3_predict.HYBRID_SPEC_FILE).write_text(json.dumps(spec), encoding="utf-8")
+    joblib.dump(fm_nomissing, ckpt / rq3_predict.HYBRID_FEATURES_FILE)
+
+    proba, classes = rq3_predict.predict_with_hybrid(
+        [ckpt],
+        ["<b>TUYỂN GẤP</b> đóng phí 500k 🔥", "   "],
+        batch_size=2,
+        max_length=64,
+        device="cpu",
+        tokenizer=TinyTok(),
+    )
+    assert classes == ("clean", "warning", "seeding")
+    assert proba.shape == (2, 3)
+    assert np.allclose(proba.sum(axis=1), 1.0)

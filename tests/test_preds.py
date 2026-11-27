@@ -97,3 +97,56 @@ def test_format_kinds_follow_oof_rules(tmp_path, kind):
 def test_no_val_for_format_kinds(tmp_path):
     with pytest.raises(ValueError, match="kind must be one of"):
         write_preds("m1", "val_page", IDS, proba(), preds_dir=tmp_path)
+
+
+# ---- #172: thư mục chỉ có val.csv (phobert_ens, phobert_s4x) ----
+
+def _fake_load_data(monkeypatch):
+    import src.data.split as split
+
+    def fake(name, **kw):
+        n = IDS
+        df = pd.DataFrame({"recruitment_id": n})
+        if name == "train":
+            df["fold"] = [i % 5 for i in range(len(n))]
+        return df
+    monkeypatch.setattr(split, "load_data", fake)
+
+
+def test_parse_kinds():
+    from src.eval.preds import parse_kinds
+    assert parse_kinds("val") == ("val",)
+    assert parse_kinds("oof, val") == ("oof", "val")
+    for bad in ("", " , ", "test", "val,vall"):
+        with pytest.raises(ValueError, match="--kinds"):
+            parse_kinds(bad)
+
+
+def test_val_only_dir_passes_with_kinds_val_only(tmp_path, monkeypatch, capsys):
+    from src.eval.preds import main
+    _fake_load_data(monkeypatch)
+    write_preds("ens", "val", IDS, proba(), preds_dir=tmp_path)
+    with pytest.raises(FileNotFoundError, match="oof.csv"):      # mặc định vẫn đòi đủ oof + val
+        main(["ens", "--preds-dir", str(tmp_path)])
+    main(["ens", "--kinds", "val", "--preds-dir", str(tmp_path)])
+    assert "ens/val.csv: OK" in capsys.readouterr().out
+
+
+def test_dir_missing_both_still_fails(tmp_path, monkeypatch):
+    from src.eval.preds import main
+    _fake_load_data(monkeypatch)
+    (tmp_path / "ens").mkdir()
+    for argv in (["ens"], ["ens", "--kinds", "val"], ["ens", "--kinds", "oof,val"]):
+        with pytest.raises(FileNotFoundError):
+            main([*argv, "--preds-dir", str(tmp_path)])
+
+
+def test_kinds_val_still_validates_val_content(tmp_path, monkeypatch):
+    from src.eval.preds import main
+    _fake_load_data(monkeypatch)
+    write_preds("ens", "val", IDS, proba(), preds_dir=tmp_path)
+    df = pd.read_csv(tmp_path / "ens" / "val.csv")
+    df.loc[0, "p_clean"] = 0.9                                   # tổng khác 1
+    df.to_csv(tmp_path / "ens" / "val.csv", index=False)
+    with pytest.raises(ValueError, match="sum to 1"):
+        main(["ens", "--kinds", "val", "--preds-dir", str(tmp_path)])

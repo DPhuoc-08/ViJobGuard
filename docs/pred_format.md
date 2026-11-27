@@ -59,6 +59,22 @@ rồi tách từ như cũ. Chỉ dự đoán, không huấn luyện thêm, và p
 - `val.csv` là **seed 42**, cùng mô hình với `oof*.csv` (Phước chốt ở #124: #126 học nhiệt độ trên OOF rồi áp lên val và test, nên val phải cùng loại xác suất với OOF).
 - Ensemble ba seed (trung bình xác suất, cách Hiệp chốt ở #124 sau khi có số val) nằm ở `preds/phobert_ens/val.csv` và là số chính cho RQ1; dự đoán từng seed ở `preds/phobert_s{42,43,44}/val.csv`.
 
+## Thư mục chỉ có `val.csv` (#172)
+
+Có thư mục không có OOF tương ứng và vì vậy chỉ có `val.csv`: `preds/phobert_ens/` (ensemble ba seed) và `preds/phobert_s{42,43,44}/`
+(từng seed huấn luyện trên toàn train). Luật chung "đủ `oof.csv` và `val.csv`" **vẫn giữ làm mặc định**; ngoại lệ phải nói ra bằng cờ:
+
+```
+python -m src.eval.preds phobert                      # mặc định: oof + val bắt buộc
+python -m src.eval.preds phobert_ens --kinds val      # thư mục chỉ có val.csv
+python -m src.eval.preds phobert_s42 --kinds val
+```
+
+- `--kinds` liệt kê các loại file **bắt buộc có** (mặc định `oof,val`). Loại không liệt kê chỉ được kiểm khi có mặt. Loại lạ hoặc chuỗi rỗng là lỗi.
+- Thư mục thiếu cả `val.csv` vẫn báo `FileNotFoundError` dù dùng `--kinds val`.
+- Chọn cờ tường minh thay vì tự bỏ qua file vắng: nếu một mô hình đáng có `oof.csv` mà quên ghi, lệnh mặc định vẫn bắt được; chỉ người gõ `--kinds val` mới chủ động bỏ yêu cầu OOF.
+- `compare` và B18 chỉ cần `val.csv` của các thư mục này, không đổi.
+
 ## Nhãn dự đoán
 
 Nhãn dự đoán là `argmax` của ba xác suất; hòa thì lấy nhãn đứng trước trong `clean, warning, seeding`.
