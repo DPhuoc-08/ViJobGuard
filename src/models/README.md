@@ -52,3 +52,33 @@ python -m src.eval.preds phobert_lr2e5                                          
 `src/features/build_matrix.py`: `FeatureMatrix(groups=...)` sinh 4 nhóm đặc trưng (`missing`, `salary`, `keyword`, `obfuscation`, đúng bốn nhóm ablation của M4). `fit` trên phần train của fold (từ vựng obfuscation, trung vị lương theo ngành, scaler), `transform(df, input_format=...)` cho fold giữ lại ở dạng `structured`/`page`/`post`, `transform_free_text(texts)` cho app và OCR (không qua `build_text()`). Nhóm `missing` chỉ có ở `structured`; dạng `post` và văn bản tự do không thấy trường lương.
 
 `hybrid.py`: h(`<s>`) của PhoBERT ghép với vector đặc trưng → MLP (Gu & Budhkar, 2021). Huấn luyện bằng cùng HF `Trainer` như `train_phobert.py`: `make_trainer(model, TrainingArguments(...), HybridDataset(...))`, nên M4 truyền đúng cấu hình đã chốt của M3. `fold_features()` fit đặc trưng theo fold; `kinds_for(groups)` cho biết biến thể nào được ghi `oof_page`, `oof_post`; `predict_proba()` trả xác suất theo thứ tự `LABELS` để ghi bằng `src.eval.preds.write_preds`. Test chạy trên CPU với encoder RoBERTa 1 lớp, không tải PhoBERT: `pytest tests/test_build_matrix.py tests/test_hybrid.py`.
+
+## Chạy M4: CV, toàn train, val, B20 (`hybrid_train.py`, `hybrid_report.py`, `scripts/run_hybrid_kaggle.py`, #125)
+
+Giả thuyết, giao thức và luật kết luận ở dòng `M4` của `reports/progress2/registry.csv` (**commit dòng này trước khi chạy**). Cấu hình ở `configs/hybrid.json`, giữ như M3 (lr 3e-5, 4 epoch, batch 16, `max_len` 256, 1 GPU), MLP 256, dropout 0,1.
+
+| Biến thể (`--variant`) | `model_id` | Dạng ghi OOF |
+|---|---|---|
+| `full` | `hybrid` | structured |
+| `nomissing` | `hybrid_nomissing` | structured, page, post |
+| `nosalary`, `nokeyword`, `noobfuscation` | `hybrid_<biến thể>` | structured |
+
+```bash
+# 1) Kaggle (GPU). Mặc định chạy biến thể full rồi nomissing; fold/seed đã xong thì bỏ qua.
+python scripts/run_hybrid_kaggle.py --stage cv    --splits-dir <splits> --segmented-dir <cache>
+python scripts/run_hybrid_kaggle.py --stage final --splits-dir <splits> --segmented-dir <cache>   # 3 seed, rồi đọc val MỘT lần
+python scripts/run_hybrid_kaggle.py --stage cv    --variants nosalary nokeyword noobfuscation --splits-dir <splits> --segmented-dir <cache>
+# 2) Chép preds/hybrid*/ và checkpoints/ về repo, rồi (không cần GPU):
+python -m src.models.hybrid_report                              # gộp fold, so với PhoBERT, ghi B20_hybrid.md
+python -m src.models.hybrid_report --log full nomissing val     # thêm dòng results.csv; dòng đã có thì bỏ qua
+# 3) Kiểm định dạng #112
+python -m src.eval.preds hybrid                                 # oof + val
+python -m src.eval.preds hybrid_nomissing --kinds oof,oof_page,oof_post
+python -m src.eval.preds hybrid_ens --kinds val                 # tương tự cho hybrid_s42, hybrid_s43, hybrid_s44
+python -m src.eval.preds hybrid_nosalary --kinds oof            # tương tự cho nokeyword, noobfuscation
+```
+- `<cache>` phải chứa mọi văn bản cần dùng (Kaggle không có Java): dạng structured của train và val, thêm page và post của train khi chạy `nomissing`. Script kiểm trước khi tốn GPU.
+- `--stage final` huấn luyện đủ ba seed 42/43/44 mà không đọc val, sau đó mới dự đoán val một lần; đã có file val thì không đọc lại. Ensemble (`preds/hybrid_ens/`) và `preds/hybrid/val.csv` (seed 42) do `hybrid_report` ghi.
+- `checkpoints/hybrid_s<seed>/model/` gồm trọng số và `features.joblib` (học từ train): giữ ở Drive, **không commit**. Nạp lại bằng `hybrid.load_model` (chỉ nạp thư mục do nhóm tạo).
+- Ablation chỉ chạy CV. `hybrid_report` chỉ gộp biến thể đã đủ 5 fold, biến thể còn lại ghi "Chưa chạy".
+- Test CPU cho cả chuỗi trên bằng tin giả: `pytest tests/test_hybrid_train.py`.

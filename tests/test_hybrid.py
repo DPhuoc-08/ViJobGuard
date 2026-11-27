@@ -1,9 +1,38 @@
 """Test #116: mô hình kết hợp trên CPU với encoder nhỏ và tin giả (không tải PhoBERT, không cần data/)."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
+from src.features.build_matrix import FeatureMatrix
 from src.models import hybrid
 from tests.test_build_matrix import fake_posts
+
+# ---------------------------------------------------------------- chống rò rỉ (không cần torch)
+
+
+def test_fold_features_fits_only_on_the_fit_part():
+    """Góp ý #165: fold giữ lại có nội dung rất khác; mọi thống kê phải đúng như chỉ fit trên phần train."""
+    import pandas as pd
+
+    groups = ("missing", "salary", "keyword", "obfuscation")
+    df = fake_posts()
+    fit, held = df[df.fold != 0], df[df.fold == 0].copy()
+    held["body"] = "đóng phí đặt cọc z.a.l.o " * 3
+    held["min_salary"], held["salary_type"] = "90 triệu", "Theo tháng"
+    fm, X_fit, _ = hybrid.fold_features(fit, held, groups)
+    ref = FeatureMatrix(groups=groups).fit(fit)
+    np.testing.assert_array_equal(fm.scaler_.mean_, ref.scaler_.mean_)
+    assert fm.vocab_ == ref.vocab_
+    pd.testing.assert_frame_equal(fm.job_stats_.table, ref.job_stats_.table)
+    pd.testing.assert_series_equal(fm.job_stats_.overall, ref.job_stats_.overall)
+    np.testing.assert_array_equal(X_fit, ref.transform(fit))
+
+
+def test_make_trainer_rejects_more_than_one_gpu():
+    with pytest.raises(RuntimeError, match="n_gpu=2"):
+        hybrid.make_trainer(None, SimpleNamespace(n_gpu=2), None)
+
 
 # ---------------------------------------------------------------- mô hình (CPU, encoder nhỏ)
 torch = pytest.importorskip("torch", reason="torch not installed")
