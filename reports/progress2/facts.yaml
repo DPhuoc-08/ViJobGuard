@@ -7515,51 +7515,198 @@
 - key: B17_label_kappa#t3/r9:real026/image
   value: '26'
   source: reports/progress1/figures/B17_label_kappa.md table 3 row 9
-- key: B18_compare#t1/r1:b8lr/Accuracy
+- key: B18_compare#t1/r1:svm/Accuracy
+  value: '0.6600'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/F1 clean
+  value: '0.7297'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/F1 seeding
+  value: '0.5657'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/F1 warning
+  value: '0.6138'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/Macro F1 [KTC 95%]
+  value: '0.6364'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/Macro F1 [KTC 95%]/1
+  value: '0.6050'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r1:svm/Macro F1 [KTC 95%]/2
+  value: '0.6674'
+  source: reports/progress2/figures/B18_compare.md table 1 row 1
+- key: B18_compare#t1/r2:b8lr/Accuracy
   value: '0.6680'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/F1 clean
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/F1 clean
   value: '0.7239'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/F1 seeding
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/F1 seeding
   value: '0.6166'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/F1 warning
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/F1 warning
   value: '0.6239'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/Macro F1 [KTC 95%]
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/Macro F1 [KTC 95%]
   value: '0.6548'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/Macro F1 [KTC 95%]/1
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/Macro F1 [KTC 95%]/1
   value: '0.6246'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/Macro F1 [KTC 95%]/2
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/Macro F1 [KTC 95%]/2
   value: '0.6846'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t1/r1:b8lr/Mô hình
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r2:b8lr/Mô hình
   value: '8'
-  source: reports/progress2/figures/B18_compare.md table 1 row 1
-- key: B18_compare#t2/r1:b8lr/Mô hình
-  value: '8'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/P clean
+  source: reports/progress2/figures/B18_compare.md table 1 row 2
+- key: B18_compare#t1/r3:phobert/Accuracy
+  value: '0.7070'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/F1 clean
+  value: '0.7785'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/F1 seeding
+  value: '0.6618'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/F1 warning
+  value: '0.6274'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/Macro F1 [KTC 95%]
+  value: '0.6892'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/Macro F1 [KTC 95%]/1
+  value: '0.6586'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r3:phobert/Macro F1 [KTC 95%]/2
+  value: '0.7193'
+  source: reports/progress2/figures/B18_compare.md table 1 row 3
+- key: B18_compare#t1/r4:phobertens/Accuracy
   value: '0.7040'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/F1 clean
+  value: '0.7822'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/F1 seeding
+  value: '0.6556'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/F1 warning
+  value: '0.6106'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/Macro F1 [KTC 95%]
+  value: '0.6828'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/Macro F1 [KTC 95%]/1
+  value: '0.6536'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t1/r4:phobertens/Macro F1 [KTC 95%]/2
+  value: '0.7122'
+  source: reports/progress2/figures/B18_compare.md table 1 row 4
+- key: B18_compare#t2/r1:svm/P clean
+  value: '0.6685'
   source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/P seeding
+- key: B18_compare#t2/r1:svm/P seeding
+  value: '0.6256'
+  source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B18_compare#t2/r1:svm/P warning
+  value: '0.6692'
+  source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B18_compare#t2/r1:svm/R clean
+  value: '0.8031'
+  source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B18_compare#t2/r1:svm/R seeding
+  value: '0.5163'
+  source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B18_compare#t2/r1:svm/R warning
+  value: '0.5668'
+  source: reports/progress2/figures/B18_compare.md table 2 row 1
+- key: B18_compare#t2/r2:b8lr/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/P clean
+  value: '0.7040'
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/P seeding
   value: '0.5861'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/P warning
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/P warning
   value: '0.6890'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/R clean
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/R clean
   value: '0.7450'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/R seeding
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/R seeding
   value: '0.6504'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
-- key: B18_compare#t2/r1:b8lr/R warning
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r2:b8lr/R warning
   value: '0.5700'
-  source: reports/progress2/figures/B18_compare.md table 2 row 1
+  source: reports/progress2/figures/B18_compare.md table 2 row 2
+- key: B18_compare#t2/r3:phobert/P clean
+  value: '0.7495'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r3:phobert/P seeding
+  value: '0.6040'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r3:phobert/P warning
+  value: '0.7534'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r3:phobert/R clean
+  value: '0.8098'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r3:phobert/R seeding
+  value: '0.7317'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r3:phobert/R warning
+  value: '0.5375'
+  source: reports/progress2/figures/B18_compare.md table 2 row 3
+- key: B18_compare#t2/r4:phobertens/P clean
+  value: '0.7415'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t2/r4:phobertens/P seeding
+  value: '0.5993'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t2/r4:phobertens/P warning
+  value: '0.7647'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t2/r4:phobertens/R clean
+  value: '0.8277'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t2/r4:phobertens/R seeding
+  value: '0.7236'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t2/r4:phobertens/R warning
+  value: '0.5081'
+  source: reports/progress2/figures/B18_compare.md table 2 row 4
+- key: B18_compare#t3/r1:b8lr/Hiệu số Macro F1
+  value: '0.0184'
+  source: reports/progress2/figures/B18_compare.md table 3 row 1
+- key: B18_compare#t3/r1:b8lr/KTC 95%
+  value: '-0.0018'
+  source: reports/progress2/figures/B18_compare.md table 3 row 1
+- key: B18_compare#t3/r1:b8lr/KTC 95%/1
+  value: '0.0374'
+  source: reports/progress2/figures/B18_compare.md table 3 row 1
+- key: B18_compare#t3/r1:b8lr/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B18_compare.md table 3 row 1
+- key: B18_compare#t3/r2:phobert/Hiệu số Macro F1
+  value: '0.0528'
+  source: reports/progress2/figures/B18_compare.md table 3 row 2
+- key: B18_compare#t3/r2:phobert/KTC 95%
+  value: '0.0218'
+  source: reports/progress2/figures/B18_compare.md table 3 row 2
+- key: B18_compare#t3/r2:phobert/KTC 95%/1
+  value: '0.0834'
+  source: reports/progress2/figures/B18_compare.md table 3 row 2
+- key: B18_compare#t3/r3:phobertens/Hiệu số Macro F1
+  value: '0.0464'
+  source: reports/progress2/figures/B18_compare.md table 3 row 3
+- key: B18_compare#t3/r3:phobertens/KTC 95%
+  value: '0.0149'
+  source: reports/progress2/figures/B18_compare.md table 3 row 3
+- key: B18_compare#t3/r3:phobertens/KTC 95%/1
+  value: '0.0770'
+  source: reports/progress2/figures/B18_compare.md table 3 row 3
 - key: B19_phobert_cv#t1/r1:phobertlr2e5/Batch
   value: '16'
   source: reports/progress2/figures/B19_phobert_cv.md table 1 row 1
