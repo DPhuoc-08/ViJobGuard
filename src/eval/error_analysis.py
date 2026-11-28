@@ -240,7 +240,7 @@ def render(conf: pd.DataFrame, comp: list[dict], stats: dict, n_group_a: int, sc
               "- N2 không có tin nào vì người đọc chỉ có văn bản; mã này cần thông tin ngoài tin nên không gán được từ lượt đọc này.",
               "- Mẫu chỉ gồm tin cả ba mô hình hoặc hai trong ba mô hình đoán CLEAN, nên không đại diện cho mọi tin bị đoán sai.", ""]
     else:
-        L += ["Chưa có kết quả gán mã (`data/interim/b22_codes.csv`).", ""]
+        L += ["Chưa có kết quả gán mã. Nhóm chưa gán mã 50 tin bằng tay và không dùng mã do AI gán thay (luật 5), nên báo cáo chỉ giữ mục 1 và 2; phân tích đọc tay để sau.", ""]
     return "\n".join(L) + "\n"
 
 

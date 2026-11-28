@@ -35,34 +35,5 @@ Hạn chế: một tin thuộc nhóm A có tin gần trùng mang nhãn CLEAN; m�
 
 Mẫu = tin WARNING/SEEDING mà ít nhất 2 trong 3 mô hình đoán CLEAN: 1.289 tin (1.241 cụm); WARNING 783 tin (765 cụm), SEEDING 506 tin (487 cụm). Lấy mỗi cụm một tin, chọn ngẫu nhiên (seed 42) 25 tin mỗi nhãn: 50 tin.
 
-### Kết quả gán mã
-
-| Mã | Tên | Số tin | Tỉ lệ | WARNING | SEEDING |
-|---|---|---|---|---|---|
-| N1 | nhan_dang_ngo | 13 | 26,0% | 6 | 7 |
-| N2 | ngoai_van_ban | 0 | 0,0% | 0 | 0 |
-| N3 | thieu_thong_tin | 2 | 4,0% | 2 | 0 |
-| N4 | dau_hieu_ro_bi_bo | 21 | 42,0% | 14 | 7 |
-| N5 | dau_hieu_tinh_vi | 14 | 28,0% | 3 | 11 |
-| N9 | khac | 0 | 0,0% | 0 | 0 |
-
-Mẫu số: 50 tin đọc. N1 + N2: 13/50 (26,0%, Wilson [15,9%; 39,6%]); N4: 21/50 (42,0%, Wilson [29,4%; 55,8%]).
-Hướng đã đăng ký (2): N1 + N2 ≥ 40% sai; N4 ≤ 30% sai.
-Trong 50 tin đọc có 3 tin thuộc nhóm A.
-
-### Ví dụ đã che
-
-Diễn đạt lại, không trích nguyên văn; đã bỏ mã tin, tên, số điện thoại và địa chỉ.
-
-- WARNING, mã N4: Tin tuyển cộng tác viên bán hàng online, ghi "không bỏ vốn, không cọc", yêu cầu nhắn tin chứ không gọi điện, loại lương "theo ngày" với mức 6–8 triệu.
-- WARNING, mã N4: Tin tuyển bảo vệ chỉ có ba dòng hỗ trợ nhà ở và cơm, không có mô tả công việc, loại lương "theo ngày" với mức 6,5–8,5 triệu.
-- SEEDING, mã N4: Tin tuyển nhân viên bất động sản có lương trong mô tả 6–8 triệu nhưng trường lương ghi 8–40 triệu, kèm "hoa hồng cao thuộc top".
-- SEEDING, mã N1: Tin tuyển nhân viên kinh doanh khu vực tỉnh: mô tả công việc, yêu cầu và địa chỉ chi nhánh đầy đủ, lương 10–20 triệu hợp lý; người đọc không tìm được dấu hiệu nào của nhãn gốc.
-
-### Cách gán mã và hạn chế
-
-- Lượt đọc và gán mã do Claude (AI) thực hiện theo bảng mã đã commit trước; người phụ trách cần đọc lại và sửa trước khi dùng số trong báo cáo (tiêu chí MTH-06: có ghi chỗ dùng AI).
-- Chỉ một người gán, không có lượt gán thứ hai nên không đo được độ đồng thuận. Ranh giới N4/N5 chủ quan: N4 khi chỉ ra được một câu hoặc một trường cụ thể (lương lệch giữa mô tả và trường, loại lương không hợp lý, đòi hỏi ngoại hình), N5 khi chỉ là văn phong quảng bá.
-- N2 không có tin nào vì người đọc chỉ có văn bản; mã này cần thông tin ngoài tin nên không gán được từ lượt đọc này.
-- Mẫu chỉ gồm tin cả ba mô hình hoặc hai trong ba mô hình đoán CLEAN, nên không đại diện cho mọi tin bị đoán sai.
+Chưa có kết quả gán mã. Nhóm chưa gán mã 50 tin bằng tay và không dùng mã do AI gán thay (luật 5), nên báo cáo chỉ giữ mục 1 và 2; phân tích đọc tay để sau.
 
