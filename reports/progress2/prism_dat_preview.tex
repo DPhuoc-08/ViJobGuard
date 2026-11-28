@@ -6,8 +6,9 @@
 \setmainfont{TeX Gyre Termes}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
-\title{ViJobGuard -- Báo cáo tiến độ lần II\\Phần OCR và giao thức đánh giá}
+\title{ViJobGuard -- Báo cáo tiến độ lần II\\Phần OCR, đặc trưng rủi ro và giao thức đánh giá}
 \author{Nguyễn Thành Đạt}
 \date{}
 \newcommand{\bcpart}[1]{\IfFileExists{sections/latex/#1.tex}{\input{sections/latex/#1.tex}}{\input{#1.tex}}}
@@ -17,10 +18,18 @@
 \section{Cơ sở lý thuyết}
 \setcounter{subsection}{3}
 \bcpart{2_4_ocr_cer}
+\setcounter{section}{3}
+\section{Phương pháp và mô hình}
+\setcounter{subsection}{1}
+\phantomsection\label{sec:phobert-method}
+\setcounter{subsection}{2}
+\bcpart{4_3_risk_features}
 \setcounter{section}{4}
 \section{Kết quả và thảo luận}
 \setcounter{subsection}{3}
 \bcpart{5_4_rq3_protocol}
+\setcounter{subsection}{6}
+\phantomsection\label{sec:input-formats}
 \bibliographystyle{plain}
 \IfFileExists{references_bc2_dat.bib}{\bibliography{references_bc2_dat}}{\bibliography{references}}
 \end{document}

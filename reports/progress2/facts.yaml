@@ -13968,6 +13968,171 @@
 - key: P1_select#t1/r2:phobert/τ
   value: '0.5869'
   source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: manual:b10_any_ci_all_high
+  value: '3.7'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_any_ci_all_low
+  value: '2.9'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]'
+- key: manual:b10a_any_ci_clean_high
+  value: '2.84'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
+- key: manual:b10a_any_ci_clean_low
+  value: '1.86'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 1,86–2,84'
+- key: manual:b10a_any_ci_seeding_high
+  value: '4.75'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
+- key: manual:b10a_any_ci_seeding_low
+  value: '3.07'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,07–4,75'
+- key: manual:b10a_any_ci_warning_high
+  value: '4.93'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
+- key: manual:b10a_any_ci_warning_low
+  value: '3.44'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,44–4,93'
+- key: manual:b10a_keycap_posts_count
+  value: '37'
+  source: 'reports/progress1/figures/B10a_obfuscation.md dòng 47–48: 37/38 tin tách chữ số là biểu tượng phím số'
+- key: manual:b10a_nostyled_ci_clean_high
+  value: '0.68'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
+- key: manual:b10a_nostyled_ci_clean_low
+  value: '0.25'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,25–0,68'
+- key: manual:b10a_nostyled_ci_seeding_high
+  value: '0.97'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
+- key: manual:b10a_nostyled_ci_seeding_low
+  value: '0.3'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,30–0,97'
+- key: manual:b10a_nostyled_ci_warning_high
+  value: '1.88'
+  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
+- key: manual:b10a_nostyled_ci_warning_low
+  value: '1.0'
+  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 1,00–1,88'
+- key: manual:b10c_overall_train_salary_median
+  value: '8.6'
+  source: 'reports/progress1/figures/B10c_salary_deviation.md dòng 3: overall train median 8.6'
+- key: manual:b6a_doc_original_ci_low
+  value: '20.7'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 3: 1/1 = 100,0 [20,7; 100,0]'
+- key: manual:b6a_doc_request_ci_low
+  value: '61.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 2
+- key: manual:b6a_doc_request_precision
+  value: '100.0'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 2: 6/6 = 100,0 [61,0; 100,0]'
+- key: manual:b6a_fee_precision_ci_high
+  value: '79.3'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 1: 0/1 = 0,0 [0,0; 79,3]'
+- key: manual:b6a_offplatform_precision
+  value: '91.7'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 4: 11/12 = 91,7 [64,6; 98,5]'
+- key: manual:b6a_offplatform_precision_ci_high
+  value: '98.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 4
+- key: manual:b6a_offplatform_precision_ci_low
+  value: '64.6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 4
+- key: manual:b6a_offplatform_recall_ci_low
+  value: '74.1'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 4: 11/11 = 100,0 [74,1; 100,0]'
+- key: manual:b6a_promise_recall_ci_high
+  value: '49.0'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 6: 0/4 = 0,0 [0,0; 49,0]'
+- key: manual:b6a_urgency_ci_high
+  value: '98.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 5
+- key: manual:b6a_urgency_ci_low
+  value: '56.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 5
+- key: manual:b6a_urgency_precision_recall
+  value: '88.9'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 5: 8/9 = 88,9 [56,5; 98,0]'
+- key: manual:b6c_company_empty_precision
+  value: '95.3'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1: 1066/1119 = 95,3 [93,9; 96,4]'
+- key: manual:b6c_company_empty_precision_ci_high
+  value: '96.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1
+- key: manual:b6c_company_empty_precision_ci_low
+  value: '93.9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1
+- key: manual:b6c_company_empty_recall
+  value: '98.2'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1: 1066/1085 = 98,2 [97,3; 98,9]'
+- key: manual:b6c_company_empty_recall_ci_high
+  value: '98.9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1
+- key: manual:b6c_company_empty_recall_ci_low
+  value: '97.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 1
+- key: manual:b6c_salary_empty_negative_count
+  value: '600'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md dòng 183: 600/933 tin trống lương có other_aspect = negative'
+- key: manual:b6c_salary_empty_precision
+  value: '32.4'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3: 302/933 = 32,4 [29,4; 35,4]'
+- key: manual:b6c_salary_empty_precision_ci_high
+  value: '35.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3
+- key: manual:b6c_salary_empty_precision_ci_low
+  value: '29.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3
+- key: manual:b6c_salary_empty_recall
+  value: '98.1'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3: 302/308 = 98,1 [95,8; 99,1]'
+- key: manual:b6c_salary_empty_recall_ci_high
+  value: '99.1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3
+- key: manual:b6c_salary_empty_recall_ci_low
+  value: '95.8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6c dòng 3
+- key: manual:b6d_doc_original_ci_high
+  value: '99.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 2
+- key: manual:b6d_doc_original_ci_low
+  value: '83.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 2
+- key: manual:b6d_doc_original_precision
+  value: '96.7'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 2: 29/30 = 96,7 [83,3; 99,4]'
+- key: manual:b6d_fee_ci_high
+  value: '21.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 1
+- key: manual:b6d_fee_ci_low
+  value: '1.8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 1
+- key: manual:b6d_fee_negation_fp_count
+  value: '17'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md dòng 136: 17 tin câu phủ định trong 28 tin khớp nhầm'
+- key: manual:b6d_fee_precision
+  value: '6.7'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 1: 2/30 = 6,7 [1,8; 21,3]'
+- key: manual:b6d_promise_ci_low
+  value: '78.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 3
+- key: manual:b6d_promise_precision
+  value: '93.3'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6d dòng 3: 28/30 = 93,3 [78,7; 98,2]'
+- key: manual:b6d_total_posts_read
+  value: '90'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md dòng 159: B6d (90 tin = 3 × 30 tin)'
+- key: manual:b6e_missing_cells_checked
+  value: '950'
+  source: 'reports/progress1/figures/B6_extractor_accuracy.md dòng 94: 950/950 ô (50 tin × 19 trường)'
+- key: manual:b6f_doc_request_kappa
+  value: '0.77'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6f dòng 2
+- key: manual:b6f_promise_kappa
+  value: '0.38'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6f dòng 6
+- key: manual:b6f_urgency_kappa
+  value: '0.94'
+  source: reports/progress1/figures/B6_extractor_accuracy.md bảng B6f dòng 5
 - key: manual:bert_finetune_batch_large
   value: '32'
   source: 'Devlin et al. 2019, phụ lục A.3: batch 16, 32; lr 5e-5, 3e-5, 2e-5; epochs 2, 3, 4'
@@ -13980,6 +14145,273 @@
 - key: manual:bert_mlm_mask_token_percent
   value: '80'
   source: 'Devlin et al. 2019, mục 3.1: 80% [MASK], 10% random, 10% unchanged'
+- key: manual:feature_matrix_total_cols
+  value: '35'
+  source: 'src/features/build_matrix.py dòng 41–46: 20 missing + 3 salary + 6 keyword + 6 obfuscation = 35'
+- key: manual:h5_alpha_nominal
+  value: '0.05'
+  source: reports/progress1/figures/H5_risk_by_label.md dòng 23
+- key: manual:h5_bonferroni_alpha
+  value: '0.0023'
+  source: 'reports/progress1/figures/H5_risk_by_label.md dòng 23: 0,05 / 22 = 0,0023'
+- key: manual:h5_n_missing_mean_clean
+  value: '2.98'
+  source: reports/progress1/figures/H5_risk_by_label.md dòng 19
+- key: manual:h5_n_missing_mean_seeding
+  value: '2.69'
+  source: reports/progress1/figures/H5_risk_by_label.md dòng 19
+- key: manual:h5_n_missing_mean_warning
+  value: '4.65'
+  source: reports/progress1/figures/H5_risk_by_label.md dòng 19
+- key: manual:h5_unique_clusters_train
+  value: '7410'
+  source: 'reports/progress1/figures/H5_risk_by_label.md dòng 23: 7.410 cụm tin gần trùng'
+- key: manual:h5a_doc_original_all
+  value: '2.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_all_ci_high
+  value: '3.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_clean
+  value: '0.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_clean_ci_low
+  value: '0.5'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_seeding
+  value: '1.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_seeding_ci_low
+  value: '0.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_warning
+  value: '6.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_warning_ci_high
+  value: '7.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_original_warning_ci_low
+  value: '5.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 3
+- key: manual:h5a_doc_request_all
+  value: '12.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_all_ci_high
+  value: '13.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_clean
+  value: '8.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_clean_ci_high
+  value: '9.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_clean_ci_low
+  value: '7.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_seeding
+  value: '11.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_seeding_ci_high
+  value: '12.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_seeding_ci_low
+  value: '9.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_warning
+  value: '19.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_warning_ci_high
+  value: '21.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_doc_request_warning_ci_low
+  value: '18.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 2
+- key: manual:h5a_fee_clean_ci_high
+  value: '1.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 1
+- key: manual:h5a_fee_clean_ci_low
+  value: '0.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 1
+- key: manual:h5a_fee_seeding_pct
+  value: '2.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 1
+- key: manual:h5a_fee_warning_ci_high
+  value: '1.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 1
+- key: manual:h5a_offplatform_all
+  value: '15.0'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_all_ci_low
+  value: '14.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_clean
+  value: '15.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_clean_ci_high
+  value: '16.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_clean_ci_low
+  value: '14.5'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_seeding
+  value: '14.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_seeding_ci_high
+  value: '16.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_seeding_ci_low
+  value: '13.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_warning
+  value: '14.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_warning_ci_high
+  value: '15.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_offplatform_warning_ci_low
+  value: '13.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 4
+- key: manual:h5a_pressure_all_ci_high
+  value: '28.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_clean
+  value: '16.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_clean_ci_high
+  value: '18.0'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_clean_ci_low
+  value: '15.5'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_seeding
+  value: '37.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_seeding_ci_high
+  value: '39.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_seeding_ci_low
+  value: '35.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_warning
+  value: '33.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_warning_ci_high
+  value: '35.5'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_pressure_warning_ci_low
+  value: '31.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 7
+- key: manual:h5a_urgency_all
+  value: '26.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_all_ci_high
+  value: '27.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_all_ci_low
+  value: '25.3'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_clean
+  value: '16.0'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_clean_ci_high
+  value: '17.2'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_clean_ci_low
+  value: '14.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_seeding
+  value: '35.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_seeding_ci_high
+  value: '37.9'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_seeding_ci_low
+  value: '33.7'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_warning
+  value: '32.8'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_warning_ci_high
+  value: '34.6'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5a_urgency_warning_ci_low
+  value: '31.1'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5a dòng 5
+- key: manual:h5b_doc_original_v
+  value: '0.165'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 3
+- key: manual:h5b_doc_original_v_cluster
+  value: '0.145'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 3
+- key: manual:h5b_doc_request_v
+  value: '0.143'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 2
+- key: manual:h5b_doc_request_v_cluster
+  value: '0.116'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 2
+- key: manual:h5b_fee_p
+  value: '0.008'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 1
+- key: manual:h5b_fee_v
+  value: '0.034'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 1
+- key: manual:h5b_fee_v_cluster
+  value: '0.032'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 1
+- key: manual:h5b_missing_company_v
+  value: '0.326'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 15
+- key: manual:h5b_missing_company_v_cluster
+  value: '0.312'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 15
+- key: manual:h5b_missing_education_v
+  value: '0.216'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 12
+- key: manual:h5b_missing_max_age_v
+  value: '0.273'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 26
+- key: manual:h5b_missing_max_salary_v
+  value: '0.347'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 23
+- key: manual:h5b_missing_max_salary_v_cluster
+  value: '0.355'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 23
+- key: manual:h5b_missing_min_age_v
+  value: '0.317'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 25
+- key: manual:h5b_missing_min_salary_v
+  value: '0.316'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 22
+- key: manual:h5b_offplatform_p
+  value: '0.338'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 4
+- key: manual:h5b_offplatform_v
+  value: '0.016'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 4
+- key: manual:h5b_offplatform_v_cluster
+  value: '0.005'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 4
+- key: manual:h5b_p_lt_0001
+  value: '0.001'
+  source: 'reports/progress1/figures/H5_risk_by_label.md bảng H5b: p < 0,001'
+- key: manual:h5b_pressure_v
+  value: '0.208'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 7
+- key: manual:h5b_pressure_v_cluster
+  value: '0.192'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 7
+- key: manual:h5b_promise_v
+  value: '0.047'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 6
+- key: manual:h5b_promise_v_cluster
+  value: '0.05'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 6
+- key: manual:h5b_urgency_v
+  value: '0.205'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 5
+- key: manual:h5b_urgency_v_cluster
+  value: '0.187'
+  source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 5
 - key: manual:phobert_base_hidden_size
   value: '768'
   source: 'vinai/phobert-base config.json: hidden_size'
@@ -14010,6 +14442,15 @@
 - key: manual:phobert_vocab_subwords
   value: '64000'
   source: 'Nguyen & Tuan Nguyen 2020 (PhoBERT), mục 2: 64K subword types; config.json: vocab_size 64001'
+- key: manual:rq2a_cv_std
+  value: '0.0123'
+  source: 'reports/progress1/results.csv dòng 24 (RQ2a): std 0.0123'
+- key: manual:rq2b_cv_delta_vs_p0
+  value: '0.0042'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): delta_f1_p0 +0.0042'
+- key: manual:rq2b_cv_std
+  value: '0.0167'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): std 0.0167'
 - key: manual:vietnamese_multi_syllable_word_types_percent
   value: '85'
   source: PhoBERT paper, chú thích 1 (dẫn Thang et al. 2008)
