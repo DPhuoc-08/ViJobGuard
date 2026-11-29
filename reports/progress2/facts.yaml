@@ -8511,6 +8511,48 @@
 - key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Số tin B
   value: '4.269'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]
+  value: '629'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]
+  value: '515'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]
+  value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin M
+  value: '1.182'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin O
+  value: '823'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin R
+  value: '2.778'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]
+  value: '725'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]
+  value: '544'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]
+  value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Mô hình
+  value: '42'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin M
+  value: '1.036'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin O
+  value: '755'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin R
+  value: '2.992'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
 - key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
   value: '1672'
   source: reports/progress2/figures/B23_label_quality.md table 1 row 1

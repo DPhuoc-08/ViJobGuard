@@ -85,3 +85,36 @@ def test_render_reports_denominators_and_prediction_verdicts():
     text = render(conf, comp, stats, 3, None)
     assert "Số tin" in text and "Chưa có kết quả gán mã" in text
     assert "chứa 0 hoặc âm, sai" in text
+
+
+# ---------------------------------------------------------------- đối chiếu với cờ #127
+def test_flag_crosscheck_groups_and_denominators():
+    from src.eval.error_analysis import flag_crosscheck
+    t, p = train_df(), probas()
+    flag = np.zeros(len(t), dtype=bool)
+    flag[4:8] = True                                  # 4 tin warning bị đoán clean (model a: dòng 4..9)
+    flag[14] = True                                   # một tin seeding bị đoán clean ở model a
+    out = flag_crosscheck(t, p, {"a": flag})[0]
+    assert (out["n_m"], out["k_m"]) == (9, 5)         # a: 6 warning + 3 seeding bị đoán clean
+    assert (out["n_r"], out["k_r"]) == (11, 0)        # đoán đúng: 4 warning + 7 seeding
+    assert out["n_other"] == 0 and out["ci_m"][0] <= 5 / 9 <= out["ci_m"][1]
+    assert out["lo"] <= out["diff"] <= out["hi"] and out["diff"] == pytest.approx(5 / 9)
+
+
+def test_load_flags_errors_are_clear(tmp_path):
+    from src.eval.error_analysis import load_flags
+    t = train_df()
+    with pytest.raises(FileNotFoundError, match="missing flag file"):
+        load_flags(t, ("a",), tmp_path)
+    good = pd.DataFrame({"recruitment_id": t["recruitment_id"][::-1], "label": t["label"][::-1], "flag": 0})
+    good.to_csv(tmp_path / "p2_flags_a.csv", index=False)
+    assert load_flags(t, ("a",), tmp_path)["a"].shape == (24,)      # đảo thứ tự dòng vẫn xếp lại đúng theo train
+    good.drop(columns="flag").to_csv(tmp_path / "p2_flags_a.csv", index=False)
+    with pytest.raises(ValueError, match="missing columns"):
+        load_flags(t, ("a",), tmp_path)
+    good.iloc[:-1].to_csv(tmp_path / "p2_flags_a.csv", index=False)
+    with pytest.raises(ValueError, match="does not match train"):
+        load_flags(t, ("a",), tmp_path)
+    good.assign(label="clean").to_csv(tmp_path / "p2_flags_a.csv", index=False)
+    with pytest.raises(ValueError, match="label differs"):
+        load_flags(t, ("a",), tmp_path)

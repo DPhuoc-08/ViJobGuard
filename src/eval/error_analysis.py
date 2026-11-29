@@ -3,7 +3,7 @@
 Đăng ký trước: reports/progress2/registry.csv, dòng ma=B22 (27/11/2026), bảng mã docs/b22_codebook.md, cả hai commit
 trước khi có code này. Chỉ đọc train và preds/<id>/oof.csv; không đọc val hay test, không ghi results.csv, không đổi dữ liệu.
 
-Ba phần:
+Ba phần (cộng thêm mục đối chiếu với cờ #127 trong `counts`, phân tích thêm không đăng ký trước):
 1. `counts`: với từng mô hình, số và tỉ lệ tin WARNING / SEEDING bị đoán CLEAN (mẫu số: số tin train của nhãn đó), KTC Wilson;
    so nhóm tin thuộc cặp gần trùng khác nhãn (BC1 P6; cosine ≥ 0,7, cả hai tin ở train) với phần còn lại, bootstrap theo cụm.
 2. `sample`: mẫu đọc tay. Mẫu = tin WARNING/SEEDING mà ít nhất 2 trong 3 mô hình đoán CLEAN; mỗi cụm một tin; 25 tin mỗi
@@ -41,6 +41,7 @@ N_PER_LABEL = 25
 READ_CSV = INTERIM_DIR / "b22_read.csv"
 KEY_CSV = INTERIM_DIR / "b22_key.csv"
 CODES_CSV = INTERIM_DIR / "b22_codes.csv"
+FLAG_MODELS = ("b8_lr", "phobert")              # mô hình có file cờ của #127 (label_quality.run ghi p2_flags_<id>.csv)
 # Bảng mã (docs/b22_codebook.md). Giữ đúng thứ tự ưu tiên của bảng.
 CODES = {"N1": "nhan_dang_ngo", "N2": "ngoai_van_ban", "N3": "thieu_thong_tin",
          "N4": "dau_hieu_ro_bi_bo", "N5": "dau_hieu_tinh_vi", "N9": "khac"}
@@ -110,6 +111,54 @@ def group_comparison(train: pd.DataFrame, probas: dict[str, np.ndarray], group: 
         diff, lo, hi = cluster_bootstrap_diff(f, g, cluster)
         out.append({"measure": name, "n_a": int(g.sum()), "rate_a": float(f[g].mean()),
                     "n_b": int((~g).sum()), "rate_b": float(f[~g].mean()), "diff": diff, "lo": lo, "hi": hi})
+    return out
+
+
+# ---------------------------------------------------------------- phần 3: đối chiếu với cờ của #127
+def load_flags(train: pd.DataFrame, models=FLAG_MODELS, interim_dir: Path = INTERIM_DIR) -> dict[str, np.ndarray]:
+    """Cờ nhãn đáng ngờ của #127 (p2_flags_<id>.csv: recruitment_id, label, flag), xếp theo thứ tự dòng của train.
+    Báo lỗi rõ khi thiếu file, thiếu cột, thiếu/thừa id, hoặc nhãn trong file khác train."""
+    ids = train["recruitment_id"].astype(str)
+    out = {}
+    for m in models:
+        path = interim_dir / f"p2_flags_{m}.csv"
+        if not path.exists():
+            raise FileNotFoundError(f"missing flag file {path}; it comes from `python -m src.eval.label_quality` (#127) "
+                                    "and is kept out of the repo, ask its owner for a copy")
+        df = pd.read_csv(path, dtype={"recruitment_id": str})
+        miss = {"recruitment_id", "label", "flag"} - set(df.columns)
+        if miss:
+            raise ValueError(f"{path.name}: missing columns {sorted(miss)}")
+        if df["recruitment_id"].duplicated().any() or set(df["recruitment_id"]) != set(ids):
+            raise ValueError(f"{path.name}: recruitment_id does not match train exactly")
+        df = df.set_index("recruitment_id").loc[ids]
+        if not (df["label"].astype(str).to_numpy() == train["label"].astype(str).to_numpy()).all():
+            raise ValueError(f"{path.name}: label differs from train")
+        if not set(df["flag"].unique()) <= {0, 1}:
+            raise ValueError(f"{path.name}: flag must be 0 or 1")
+        out[m] = df["flag"].to_numpy().astype(bool)
+    return out
+
+
+def flag_crosscheck(train: pd.DataFrame, probas: dict[str, np.ndarray], flags: dict[str, np.ndarray]) -> list[dict]:
+    """Trong tin WARNING/SEEDING, theo từng mô hình có file cờ: nhóm M = bị đoán CLEAN, nhóm R = đoán đúng nhãn gốc
+    (tin bị đoán sang nhãn ẩn còn lại không thuộc nhóm nào). Tỉ lệ bị cờ ở mỗi nhóm (Wilson) và hiệu M − R
+    (bootstrap theo cụm, cùng hàm với mục 2)."""
+    y = train["label"].astype(str).map({lab: i for i, lab in enumerate(LABELS)}).to_numpy()
+    hid = train["label"].isin(HIDDEN).to_numpy()
+    clean = LABELS.index("clean")
+    out = []
+    for m, flag in flags.items():
+        pred = predicted(probas[m])
+        missed, right = hid & (pred == clean), hid & (pred == y)
+        use = missed | right
+        other = hid & ~use
+        k_m, n_m, k_r, n_r = int(flag[missed].sum()), int(missed.sum()), int(flag[right].sum()), int(right.sum())
+        diff, lo, hi = cluster_bootstrap_diff(flag[use], missed[use], train["cluster_id"].to_numpy()[use])
+        out.append({"model": m, "k_m": k_m, "n_m": n_m, "ci_m": wilson(k_m, n_m), "k_r": k_r, "n_r": n_r,
+                    "ci_r": wilson(k_r, n_r), "n_hidden": int(hid.sum()), "n_other": int(other.sum()),
+                    "k_o": int(flag[other].sum()), "ci_o": wilson(int(flag[other].sum()), int(other.sum())),
+                    "diff": diff, "lo": lo, "hi": hi})
     return out
 
 
@@ -187,7 +236,8 @@ def fmt(x: float, d: int = 4, sign: bool = False) -> str:
     return (f"{x:+.{d}f}".replace("-", "−") if sign else f"{x:.{d}f}").replace(".", ",")
 
 
-def render(conf: pd.DataFrame, comp: list[dict], stats: dict, n_group_a: int, scored: dict | None) -> str:
+def render(conf: pd.DataFrame, comp: list[dict], stats: dict, n_group_a: int, scored: dict | None,
+           cross: list[dict] | None = None) -> str:
     L = ["# B22: tin WARNING/SEEDING bị đoán thành CLEAN (OOF của train)", "",
          "Nguồn: `src/eval/error_analysis.py`, chỉ đọc train và `preds/<id>/oof.csv`. Không dùng val và test. "
          "Đăng ký trước: dòng B22 trong `registry.csv`, bảng mã `docs/b22_codebook.md`.", "",
@@ -212,7 +262,32 @@ def render(conf: pd.DataFrame, comp: list[dict], stats: dict, n_group_a: int, sc
     L += ["", f"Hướng đã đăng ký (3): KTC của hiệu số theo phép đo đa số {'không chứa 0 và dương, đúng' if maj['lo'] > 0 else 'chứa 0 hoặc âm, sai'}.",
           "Hạn chế: một tin thuộc nhóm A có tin gần trùng mang nhãn CLEAN; mô hình thấy hai văn bản gần như giống nhau nên "
           "cho xác suất gần nhau, vì vậy chênh lệch này phần nào có sẵn từ cách định nghĩa nhóm, chưa phải bằng chứng về nguyên nhân.", ""]
-    L += ["## 3. Mẫu đọc tay", "",
+    if cross:
+        L += ["## 3. Đối chiếu với tin bị cờ nhãn đáng ngờ (#127)", "",
+              "**Phân tích thêm, không đăng ký trước** (không có trong dòng B22 đã đăng ký). Cách làm do người viết chọn:", "",
+              "- Cờ lấy từ `data/interim/p2_flags_<mô hình>.csv` do `src/eval/label_quality.py` sinh (cùng OOF, cùng ngưỡng theo lớp); "
+              "file không đưa lên repo, bảng này chỉ ghi số đếm.",
+              "- Nhóm M: tin WARNING/SEEDING bị mô hình đoán thành CLEAN. Nhóm R: tin WARNING/SEEDING được đoán đúng nhãn gốc. "
+              "Nhóm O: tin bị đoán sang nhãn ẩn còn lại (WARNING ↔ SEEDING), chỉ để tham khảo, không vào phép so M − R.",
+              "- Tỉ lệ bị cờ = số tin bị cờ / số tin của nhóm (mẫu số ghi trong bảng), KTC Wilson 95%. Hiệu M − R lấy KTC 95% bằng bootstrap theo cụm "
+              "(`cluster_id`), cùng hàm với mục 2. Chỉ xét hai mô hình có file cờ (B8 và PhoBERT); SVM chưa có.", "",
+              "| Mô hình | Số tin M | Bị cờ ở M [Wilson] | Số tin R | Bị cờ ở R [Wilson] | M − R [KTC 95%] | Số tin O | Bị cờ ở O [Wilson] |",
+              "|---|---|---|---|---|---|---|---|"]
+        for c in cross:
+            L.append(f"| {MODEL_NAMES.get(c['model'], c['model'])} | {num(c['n_m'])} | {num(c['k_m'])} ({pct(c['k_m'] / c['n_m'])}) "
+                     f"[{pct(c['ci_m'][0])}; {pct(c['ci_m'][1])}] | {num(c['n_r'])} | {num(c['k_r'])} ({pct(c['k_r'] / c['n_r'])}) "
+                     f"[{pct(c['ci_r'][0])}; {pct(c['ci_r'][1])}] | {fmt(c['diff'], sign=True)} "
+                     f"[{fmt(c['lo'], sign=True)}; {fmt(c['hi'], sign=True)}] | {num(c['n_other'])} | "
+                     f"{num(c['k_o'])} ({pct(c['k_o'] / c['n_other'])}) [{pct(c['ci_o'][0])}; {pct(c['ci_o'][1])}] |")
+        L += ["", "Hạn chế: cờ của #127 và dự đoán CLEAN cùng đến từ xác suất OOF của một mô hình. Tin bị cờ khi xác suất của nhãn gốc "
+              "thấp hơn ngưỡng của lớp đó; tin bị đoán CLEAN thì xác suất nhãn gốc thấp hơn xác suất CLEAN. Hai điều này chồng nhau "
+              "một phần theo cách tính."]
+        if all(c["k_r"] == 0 for c in cross):
+            L[-1] += (" Ở nhóm R không có tin nào bị cờ: tin được đoán đúng nhãn gốc thì không bao giờ bị cờ, nên M − R chủ yếu phản ánh "
+                      "tỉ lệ bị cờ ở M, và M − R dương chưa chứng tỏ nhãn gốc sai; bảng chỉ cho biết mức chồng nhau.")
+        L.append("")
+    n_read = 4 if cross else 3
+    L += [f"## {n_read}. Mẫu đọc tay", "",
           f"Mẫu = tin WARNING/SEEDING mà ít nhất {MIN_MODELS_CLEAN} trong 3 mô hình đoán CLEAN: {num(stats['pool'])} tin "
           f"({num(stats['pool_clusters'])} cụm); WARNING {num(stats['pool_warning'])} tin ({num(stats['clusters_warning'])} cụm), "
           f"SEEDING {num(stats['pool_seeding'])} tin ({num(stats['clusters_seeding'])} cụm). "
@@ -251,13 +326,15 @@ def _context(preds_dir: Path = PREDS_DIR):
     return train, probas
 
 
-def cmd_counts(scored: dict | None = None, fig: Path = FIG, preds_dir: Path = PREDS_DIR) -> str:
+def cmd_counts(scored: dict | None = None, fig: Path = FIG, preds_dir: Path = PREDS_DIR,
+               interim_dir: Path = INTERIM_DIR) -> str:
     train, probas = _context(preds_dir)
     group = near_pair_mask(train)
     conf = confusion_rows(train, probas)
     comp = group_comparison(train, probas, group)
     _, _, stats = reading_sample(train, pool_mask(train, probas))
-    text = render(conf, comp, stats, int(group.sum()), scored)
+    cross = flag_crosscheck(train, probas, load_flags(train, interim_dir=interim_dir))
+    text = render(conf, comp, stats, int(group.sum()), scored, cross)
     fig.parent.mkdir(parents=True, exist_ok=True)
     fig.write_text(text, encoding="utf-8", newline="\n")
     return text

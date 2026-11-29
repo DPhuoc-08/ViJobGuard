@@ -31,7 +31,22 @@ Nhóm A: tin train thuộc ít nhất một cặp gần trùng (cosine ≥ 0,7, 
 Hướng đã đăng ký (3): KTC của hiệu số theo phép đo đa số chứa 0 hoặc âm, sai.
 Hạn chế: một tin thuộc nhóm A có tin gần trùng mang nhãn CLEAN; mô hình thấy hai văn bản gần như giống nhau nên cho xác suất gần nhau, vì vậy chênh lệch này phần nào có sẵn từ cách định nghĩa nhóm, chưa phải bằng chứng về nguyên nhân.
 
-## 3. Mẫu đọc tay
+## 3. Đối chiếu với tin bị cờ nhãn đáng ngờ (#127)
+
+**Phân tích thêm, không đăng ký trước** (không có trong dòng B22 đã đăng ký). Cách làm do người viết chọn:
+
+- Cờ lấy từ `data/interim/p2_flags_<mô hình>.csv` do `src/eval/label_quality.py` sinh (cùng OOF, cùng ngưỡng theo lớp); file không đưa lên repo, bảng này chỉ ghi số đếm.
+- Nhóm M: tin WARNING/SEEDING bị mô hình đoán thành CLEAN. Nhóm R: tin WARNING/SEEDING được đoán đúng nhãn gốc. Nhóm O: tin bị đoán sang nhãn ẩn còn lại (WARNING ↔ SEEDING), chỉ để tham khảo, không vào phép so M − R.
+- Tỉ lệ bị cờ = số tin bị cờ / số tin của nhóm (mẫu số ghi trong bảng), KTC Wilson 95%. Hiệu M − R lấy KTC 95% bằng bootstrap theo cụm (`cluster_id`), cùng hàm với mục 2. Chỉ xét hai mô hình có file cờ (B8 và PhoBERT); SVM chưa có.
+
+| Mô hình | Số tin M | Bị cờ ở M [Wilson] | Số tin R | Bị cờ ở R [Wilson] | M − R [KTC 95%] | Số tin O | Bị cờ ở O [Wilson] |
+|---|---|---|---|---|---|---|---|
+| TF-IDF + LR (B8) | 1.182 | 629 (53,2%) [50,4%; 56,0%] | 2.778 | 0 (0,0%) [0,0%; 0,1%] | +0,5321 [+0,5050; +0,5638] | 823 | 515 (62,6%) [59,2%; 65,8%] |
+| PhoBERT (seed 42) | 1.036 | 725 (70,0%) [67,1%; 72,7%] | 2.992 | 0 (0,0%) [0,0%; 0,1%] | +0,6998 [+0,6710; +0,7288] | 755 | 544 (72,1%) [68,7%; 75,1%] |
+
+Hạn chế: cờ của #127 và dự đoán CLEAN cùng đến từ xác suất OOF của một mô hình. Tin bị cờ khi xác suất của nhãn gốc thấp hơn ngưỡng của lớp đó; tin bị đoán CLEAN thì xác suất nhãn gốc thấp hơn xác suất CLEAN. Hai điều này chồng nhau một phần theo cách tính. Ở nhóm R không có tin nào bị cờ: tin được đoán đúng nhãn gốc thì không bao giờ bị cờ, nên M − R chủ yếu phản ánh tỉ lệ bị cờ ở M, và M − R dương chưa chứng tỏ nhãn gốc sai; bảng chỉ cho biết mức chồng nhau.
+
+## 4. Mẫu đọc tay
 
 Mẫu = tin WARNING/SEEDING mà ít nhất 2 trong 3 mô hình đoán CLEAN: 1.289 tin (1.241 cụm); WARNING 783 tin (765 cụm), SEEDING 506 tin (487 cụm). Lấy mỗi cụm một tin, chọn ngẫu nhiên (seed 42) 25 tin mỗi nhãn: 50 tin.
 
