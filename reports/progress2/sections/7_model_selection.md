@@ -20,7 +20,7 @@ Với PhoBERT, ứng viên là lần chạy seed 42 huấn luyện trên toàn b
 
 Bảng: Ứng viên của từng họ mô hình trên validation (một lần mỗi mô hình). KTC 95% theo bootstrap 1.000 lần trên tin; hiệu số theo paired bootstrap. \label{tab:model-selection}
 
-Với ba họ mô hình đã có số, luật cho kết quả như sau. Thứ nhất, PhoBERT seed 42 có Macro F1 validation cao nhất, 0,6892. Thứ hai, ứng viên rẻ hơn kế tiếp là TF-IDF + SVM; hiệu số PhoBERT − SVM là +0,0528 [+0,0218; +0,0834], khoảng này không chứa 0, nên PhoBERT được chọn mà không cần xét độ trễ và bộ nhớ. Thứ ba, PhoBERT chạy được trên văn bản tự do. Kết luận này không phụ thuộc vào việc so với SVM hay với hồi quy logistic: so với TF-IDF + LR, hiệu số của PhoBERT seed 42 là +0,0344 [+0,0047; +0,0646], cũng không chứa 0. Giữa hai mô hình cổ điển, hiệu số LR − SVM chứa 0, nên chưa có bằng chứng khác biệt.
+Bảng \ref{tab:model-selection} tóm tắt các ứng viên. Với ba họ mô hình đã có số, luật cho kết quả như sau. Thứ nhất, PhoBERT seed 42 có Macro F1 validation cao nhất, 0,6892. Thứ hai, ứng viên rẻ hơn kế tiếp là TF-IDF + SVM; hiệu số PhoBERT − SVM là +0,0528 [+0,0218; +0,0834], khoảng này không chứa 0, nên PhoBERT được chọn mà không cần xét độ trễ và bộ nhớ. Thứ ba, PhoBERT chạy được trên văn bản tự do. Kết luận này không phụ thuộc vào việc so với SVM hay với hồi quy logistic: so với TF-IDF + LR, hiệu số của PhoBERT seed 42 là +0,0344 [+0,0047; +0,0646], cũng không chứa 0. Giữa hai mô hình cổ điển, hiệu số LR − SVM chứa 0, nên chưa có bằng chứng khác biệt.
 
 Kết luận trên phụ thuộc seed: với mô hình gộp và hai seed còn lại của PhoBERT, khoảng tin cậy của hiệu số so với TF-IDF + LR chứa 0 (mục \ref{sec:rq1}). Mô hình gộp vẫn cao hơn SVM: hiệu số +0,0464 [+0,0149; +0,0770].
 
