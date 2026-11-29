@@ -8751,6 +8751,48 @@
 - key: B24_formats_cv#t1/r6:phobert/Số fold kém hơn/1
   value: '5'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 6
+- key: B24_formats_cv#t1/r7:svm/Macro F1 CV
+  value: '0.6303'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 7
+- key: B24_formats_cv#t1/r7:svm/Macro F1 CV/1
+  value: '0.0160'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 7
+- key: B24_formats_cv#t1/r8:svm/Hiệu số so với có cấu trúc
+  value: '-0.0208'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r8:svm/Hiệu số so với có cấu trúc/1
+  value: '0.0037'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r8:svm/Macro F1 CV
+  value: '0.6095'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r8:svm/Macro F1 CV/1
+  value: '0.0137'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r8:svm/Số fold kém hơn
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r8:svm/Số fold kém hơn/1
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 8
+- key: B24_formats_cv#t1/r9:svm/Hiệu số so với có cấu trúc
+  value: '-0.0422'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B24_formats_cv#t1/r9:svm/Hiệu số so với có cấu trúc/1
+  value: '0.0064'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B24_formats_cv#t1/r9:svm/Macro F1 CV
+  value: '0.5881'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B24_formats_cv#t1/r9:svm/Macro F1 CV/1
+  value: '0.0208'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B24_formats_cv#t1/r9:svm/Số fold kém hơn
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B24_formats_cv#t1/r9:svm/Số fold kém hơn/1
+  value: '5'
+  source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
 - key: B2_funnel#t1/r1:raw (ViReCAX)/test
   value: '2412'
   source: reports/progress1/figures/B2_funnel.md table 1 row 1
@@ -13905,6 +13947,105 @@
 - key: P1_evaluate_phobert#t1/r3:phobert/Tỉ lệ rà
   value: '34.7'
   source: reports/progress2/figures/P1_evaluate_phobert.md table 1 row 3
+- key: P1_evaluate_svm#t1/r1:svm/ECE sau
+  value: '0.0363'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/ECE trước
+  value: '0.0533'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Hiệu số [KTC 95%]
+  value: '0.0564'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Hiệu số [KTC 95%]/1
+  value: '0.0364'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Hiệu số [KTC 95%]/2
+  value: '0.0758'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Macro F1 giữ lại
+  value: '0.6927'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Macro F1 toàn bộ
+  value: '0.6364'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Mốc ngẫu nhiên [95%]
+  value: '0.6362'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.6201'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.6528'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r1:svm/Tỉ lệ rà
+  value: '20.6'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 1
+- key: P1_evaluate_svm#t1/r2:svm/ECE sau
+  value: '0.0096'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/ECE trước
+  value: '0.0389'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Hiệu số [KTC 95%]
+  value: '0.0419'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Hiệu số [KTC 95%]/1
+  value: '0.0350'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Hiệu số [KTC 95%]/2
+  value: '0.0483'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Macro F1 giữ lại
+  value: '0.6515'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Macro F1 toàn bộ
+  value: '0.6097'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Mốc ngẫu nhiên [95%]
+  value: '0.6096'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.6041'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.6149'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r2:svm/Tỉ lệ rà
+  value: '21.4'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 2
+- key: P1_evaluate_svm#t1/r3:svm/ECE sau
+  value: '0.0182'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/ECE trước
+  value: '0.0465'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Hiệu số [KTC 95%]
+  value: '0.0642'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Hiệu số [KTC 95%]/1
+  value: '0.0573'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Hiệu số [KTC 95%]/2
+  value: '0.0715'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Macro F1 giữ lại
+  value: '0.6525'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Macro F1 toàn bộ
+  value: '0.5883'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Mốc ngẫu nhiên [95%]
+  value: '0.5884'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.5812'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.5953'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_evaluate_svm#t1/r3:svm/Tỉ lệ rà
+  value: '29.6'
+  source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
 - key: P1_select#t1/r1:b8lr/AURC
   value: '0.2199'
   source: reports/progress2/figures/P1_select.md table 1 row 1
@@ -13968,6 +14109,36 @@
 - key: P1_select#t1/r2:phobert/τ
   value: '0.5869'
   source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: P1_select#t1/r3:svm/AURC
+  value: '0.2116'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/Brier sau
+  value: '0.4674'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/Brier trước
+  value: '0.4699'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/ECE sau
+  value: '0.0135'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/ECE trước
+  value: '0.0417'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/NLL sau
+  value: '0.8013'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/NLL trước
+  value: '0.8047'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/T
+  value: '0.861'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/Tỉ lệ rà trên OOF
+  value: '20.0'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_select#t1/r3:svm/τ
+  value: '0.5050'
+  source: reports/progress2/figures/P1_select.md table 1 row 3
 - key: manual:bert_finetune_batch_large
   value: '32'
   source: 'Devlin et al. 2019, phụ lục A.3: batch 16, 32; lr 5e-5, 3e-5, 2e-5; epochs 2, 3, 4'
