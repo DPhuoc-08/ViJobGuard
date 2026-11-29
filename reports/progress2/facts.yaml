@@ -8409,6 +8409,786 @@
 - key: B19_phobert_rq1#t7/r6:phobertens, seeding/đoán warning/1
   value: '9.8'
   source: reports/progress2/figures/B19_phobert_rq1.md table 7 row 6
+- key: B21_ocr_flip#t1/r1:b8lr/10% ≤ CER < 25%
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/10% ≤ CER < 25%/2
+  value: '14.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER < 10%
+  value: '4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER < 10%/2
+  value: '6.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER ≥ 25%
+  value: '18'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/CER ≥ 25%/2
+  value: '9.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/flip rate % [95% CI]
+  value: '10.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/flip rate % [95% CI]/1
+  value: '6.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/flip rate % [95% CI]/2
+  value: '13.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/flips
+  value: '30'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r1:b8lr/model
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
+- key: B21_ocr_flip#t1/r2:svm/10% ≤ CER < 25%
+  value: '3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/10% ≤ CER < 25%/2
+  value: '5.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER < 10%
+  value: '2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER < 10%/2
+  value: '3.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER ≥ 25%
+  value: '30'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/CER ≥ 25%/2
+  value: '16.4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/flip rate % [95% CI]
+  value: '11.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/flip rate % [95% CI]/1
+  value: '8.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/flip rate % [95% CI]/2
+  value: '15.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/flips
+  value: '35'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r2:svm/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 2
+- key: B21_ocr_flip#t1/r3:phobert/10% ≤ CER < 25%
+  value: '4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/10% ≤ CER < 25%/2
+  value: '7.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER < 10%
+  value: '9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER < 10%/2
+  value: '14.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER ≥ 25%
+  value: '50'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/CER ≥ 25%/2
+  value: '27.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/flip rate % [95% CI]
+  value: '21.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/flip rate % [95% CI]/1
+  value: '16.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/flip rate % [95% CI]/2
+  value: '26.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/flips
+  value: '63'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r3:phobert/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 3
+- key: B21_ocr_flip#t1/r4:phobertens/10% ≤ CER < 25%
+  value: '3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/10% ≤ CER < 25%/2
+  value: '5.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER < 10%
+  value: '6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER < 10%/2
+  value: '9.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER ≥ 25%
+  value: '45'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/CER ≥ 25%/2
+  value: '24.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/flip rate % [95% CI]
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/flip rate % [95% CI]/1
+  value: '13.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/flip rate % [95% CI]/2
+  value: '22.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/flips
+  value: '54'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t1/r4:phobertens/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 1 row 4
+- key: B21_ocr_flip#t2/r1:b8lr/flip rate among auto-accepted %
+  value: '7.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips
+  value: '15'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips caught [95% CI]
+  value: '13'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips caught [95% CI]/1
+  value: '15'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips caught [95% CI]/2
+  value: '86.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips caught [95% CI]/3
+  value: '66.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/flips caught [95% CI]/4
+  value: '100.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/gain vs random pp [95% CI]
+  value: '4.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/gain vs random pp [95% CI]/1
+  value: '-15.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/gain vs random pp [95% CI]/2
+  value: '19.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/images
+  value: '150'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/model
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/review %
+  value: '82.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/sent to review
+  value: '124'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r1:b8lr/tau
+  value: '0.8913862903251121'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 1
+- key: B21_ocr_flip#t2/r2:svm/flip rate among auto-accepted %
+  value: '8.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips
+  value: '17'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips caught [95% CI]
+  value: '15'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips caught [95% CI]/1
+  value: '17'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips caught [95% CI]/2
+  value: '88.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips caught [95% CI]/3
+  value: '71.4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/flips caught [95% CI]/4
+  value: '100.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/gain vs random pp [95% CI]
+  value: '4.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/gain vs random pp [95% CI]/1
+  value: '-12.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/gain vs random pp [95% CI]/2
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/images
+  value: '150'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/review %
+  value: '84.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/sent to review
+  value: '126'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r2:svm/tau
+  value: '0.8918506305747785'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 2
+- key: B21_ocr_flip#t2/r3:phobert/flip rate among auto-accepted %
+  value: '13.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips
+  value: '23'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips caught [95% CI]
+  value: '18'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips caught [95% CI]/1
+  value: '23'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips caught [95% CI]/2
+  value: '78.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips caught [95% CI]/3
+  value: '59.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/flips caught [95% CI]/4
+  value: '94.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/gain vs random pp [95% CI]
+  value: '2.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/gain vs random pp [95% CI]/1
+  value: '-14.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/gain vs random pp [95% CI]/2
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/images
+  value: '150'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/review %
+  value: '75.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/sent to review
+  value: '113'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r3:phobert/tau
+  value: '0.8873236694520986'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 3
+- key: B21_ocr_flip#t2/r4:phobertens/flip rate among auto-accepted %
+  value: '13.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips
+  value: '26'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips caught [95% CI]
+  value: '20'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips caught [95% CI]/1
+  value: '26'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips caught [95% CI]/2
+  value: '76.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips caught [95% CI]/3
+  value: '58.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/flips caught [95% CI]/4
+  value: '93.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/gain vs random pp [95% CI]
+  value: '6.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/gain vs random pp [95% CI]/1
+  value: '-9.4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/gain vs random pp [95% CI]/2
+  value: '22.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/images
+  value: '150'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/review %
+  value: '70.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/sent to review
+  value: '105'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t2/r4:phobertens/tau
+  value: '0.8843795723716983'
+  source: reports/progress2/figures/B21_ocr_flip.md table 2 row 4
+- key: B21_ocr_flip#t3/r1:b8lr/5% ≤ order-free < 10%
+  value: '9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/5% ≤ order-free < 10%/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/5% ≤ order-free < 10%/2
+  value: '12.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/flip rate % [95% CI]
+  value: '10.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/flip rate % [95% CI]/1
+  value: '6.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/flip rate % [95% CI]/2
+  value: '13.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/flips
+  value: '30'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/model
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free < 5%
+  value: '18'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free < 5%/1
+  value: '220'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free < 5%/2
+  value: '8.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free ≥ 10%
+  value: '3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free ≥ 10%/1
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r1:b8lr/order-free ≥ 10%/2
+  value: '37.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 1
+- key: B21_ocr_flip#t3/r2:svm/5% ≤ order-free < 10%
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/5% ≤ order-free < 10%/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/5% ≤ order-free < 10%/2
+  value: '11.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/flip rate % [95% CI]
+  value: '11.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/flip rate % [95% CI]/1
+  value: '8.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/flip rate % [95% CI]/2
+  value: '15.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/flips
+  value: '35'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free < 5%
+  value: '27'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free < 5%/1
+  value: '220'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free < 5%/2
+  value: '12.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free ≥ 10%
+  value: '0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free ≥ 10%/1
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r2:svm/order-free ≥ 10%/2
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 2
+- key: B21_ocr_flip#t3/r3:phobert/5% ≤ order-free < 10%
+  value: '12'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/5% ≤ order-free < 10%/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/5% ≤ order-free < 10%/2
+  value: '16.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/flip rate % [95% CI]
+  value: '21.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/flip rate % [95% CI]/1
+  value: '16.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/flip rate % [95% CI]/2
+  value: '26.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/flips
+  value: '63'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free < 5%
+  value: '51'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free < 5%/1
+  value: '220'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free < 5%/2
+  value: '23.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free ≥ 10%
+  value: '0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free ≥ 10%/1
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r3:phobert/order-free ≥ 10%/2
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 3
+- key: B21_ocr_flip#t3/r4:phobertens/5% ≤ order-free < 10%
+  value: '11'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/5% ≤ order-free < 10%/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/5% ≤ order-free < 10%/2
+  value: '15.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/flip rate % [95% CI]
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/flip rate % [95% CI]/1
+  value: '13.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/flip rate % [95% CI]/2
+  value: '22.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/flips
+  value: '54'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free < 5%
+  value: '43'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free < 5%/1
+  value: '220'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free < 5%/2
+  value: '19.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free ≥ 10%
+  value: '0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free ≥ 10%/1
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t3/r4:phobertens/order-free ≥ 10%/2
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 3 row 4
+- key: B21_ocr_flip#t4/r1:b8lr/facebook (all) flip % [95% CI]
+  value: '6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/facebook (all) flip % [95% CI]/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/facebook (all) flip % [95% CI]/2
+  value: '8.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/facebook (all) flip % [95% CI]/3
+  value: '2.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/facebook (all) flip % [95% CI]/4
+  value: '15.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/flips
+  value: '30'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/model
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentgroup flip % [95% CI]
+  value: '0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentgroup flip % [95% CI]/1
+  value: '7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentgroup flip % [95% CI]/2
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentgroup flip % [95% CI]/3
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentgroup flip % [95% CI]/4
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentpage flip % [95% CI]
+  value: '6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentpage flip % [95% CI]/1
+  value: '65'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentpage flip % [95% CI]/2
+  value: '9.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentpage flip % [95% CI]/3
+  value: '3.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/publicfacebookrecruitmentpage flip % [95% CI]/4
+  value: '16.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/recruitmentwebsite flip % [95% CI]
+  value: '24'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/recruitmentwebsite flip % [95% CI]/1
+  value: '228'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/recruitmentwebsite flip % [95% CI]/2
+  value: '10.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/recruitmentwebsite flip % [95% CI]/3
+  value: '6.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r1:b8lr/recruitmentwebsite flip % [95% CI]/4
+  value: '14.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 1
+- key: B21_ocr_flip#t4/r2:svm/facebook (all) flip % [95% CI]
+  value: '4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/facebook (all) flip % [95% CI]/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/facebook (all) flip % [95% CI]/2
+  value: '5.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/facebook (all) flip % [95% CI]/3
+  value: '1.4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/facebook (all) flip % [95% CI]/4
+  value: '11.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/flips
+  value: '35'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentgroup flip % [95% CI]
+  value: '0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentgroup flip % [95% CI]/1
+  value: '7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentgroup flip % [95% CI]/2
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentgroup flip % [95% CI]/3
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentgroup flip % [95% CI]/4
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentpage flip % [95% CI]
+  value: '4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentpage flip % [95% CI]/1
+  value: '65'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentpage flip % [95% CI]/2
+  value: '6.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentpage flip % [95% CI]/3
+  value: '1.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/publicfacebookrecruitmentpage flip % [95% CI]/4
+  value: '12.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/recruitmentwebsite flip % [95% CI]
+  value: '31'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/recruitmentwebsite flip % [95% CI]/1
+  value: '228'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/recruitmentwebsite flip % [95% CI]/2
+  value: '13.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/recruitmentwebsite flip % [95% CI]/3
+  value: '9.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r2:svm/recruitmentwebsite flip % [95% CI]/4
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 2
+- key: B21_ocr_flip#t4/r3:phobert/facebook (all) flip % [95% CI]
+  value: '9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/facebook (all) flip % [95% CI]/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/facebook (all) flip % [95% CI]/2
+  value: '12.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/facebook (all) flip % [95% CI]/3
+  value: '5.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/facebook (all) flip % [95% CI]/4
+  value: '20.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/flips
+  value: '63'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentgroup flip % [95% CI]
+  value: '1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentgroup flip % [95% CI]/1
+  value: '7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentgroup flip % [95% CI]/2
+  value: '14.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentgroup flip % [95% CI]/3
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentgroup flip % [95% CI]/4
+  value: '42.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentpage flip % [95% CI]
+  value: '8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentpage flip % [95% CI]/1
+  value: '65'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentpage flip % [95% CI]/2
+  value: '12.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentpage flip % [95% CI]/3
+  value: '4.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/publicfacebookrecruitmentpage flip % [95% CI]/4
+  value: '21.5'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/recruitmentwebsite flip % [95% CI]
+  value: '54'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/recruitmentwebsite flip % [95% CI]/1
+  value: '228'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/recruitmentwebsite flip % [95% CI]/2
+  value: '23.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/recruitmentwebsite flip % [95% CI]/3
+  value: '18.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r3:phobert/recruitmentwebsite flip % [95% CI]/4
+  value: '29.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 3
+- key: B21_ocr_flip#t4/r4:phobertens/facebook (all) flip % [95% CI]
+  value: '7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/facebook (all) flip % [95% CI]/1
+  value: '72'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/facebook (all) flip % [95% CI]/2
+  value: '9.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/facebook (all) flip % [95% CI]/3
+  value: '2.8'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/facebook (all) flip % [95% CI]/4
+  value: '16.7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/flips
+  value: '54'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/images
+  value: '300'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentgroup flip % [95% CI]
+  value: '1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentgroup flip % [95% CI]/1
+  value: '7'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentgroup flip % [95% CI]/2
+  value: '14.3'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentgroup flip % [95% CI]/3
+  value: '0.0'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentgroup flip % [95% CI]/4
+  value: '42.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentpage flip % [95% CI]
+  value: '6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentpage flip % [95% CI]/1
+  value: '65'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentpage flip % [95% CI]/2
+  value: '9.2'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentpage flip % [95% CI]/3
+  value: '3.1'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/publicfacebookrecruitmentpage flip % [95% CI]/4
+  value: '16.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/recruitmentwebsite flip % [95% CI]
+  value: '47'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/recruitmentwebsite flip % [95% CI]/1
+  value: '228'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/recruitmentwebsite flip % [95% CI]/2
+  value: '20.6'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/recruitmentwebsite flip % [95% CI]/3
+  value: '15.4'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
+- key: B21_ocr_flip#t4/r4:phobertens/recruitmentwebsite flip % [95% CI]/4
+  value: '25.9'
+  source: reports/progress2/figures/B21_ocr_flip.md table 4 row 4
 - key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
   value: '1672'
   source: reports/progress2/figures/B23_label_quality.md table 1 row 1
