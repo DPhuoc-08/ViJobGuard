@@ -171,3 +171,16 @@ def test_formats_table_needs_structured():
     _, p = fake_proba(truth["label"].to_numpy(), 0.6, seed=2)
     with pytest.raises(ValueError, match="structured oof.csv"):
         formats_table(truth, {"m": {"oof_page": p}})
+
+
+def test_markdown_describes_known_models_and_marks_base():
+    from src.eval.compare import MODEL_NOTES
+    t = make_truth()
+    y = t["label"].to_numpy()
+    preds = {m: fake_proba(y, a, s)[1] for m, a, s in [("svm", 0.8, 1), ("phobert", 0.6, 2), ("phobert_ens", 0.7, 3), ("other", 0.5, 4)]}
+    md = to_markdown(compare_table(y, preds, n=50), paired_table(y, preds, "svm", n=50), "val", len(y), 50, 42)
+    for m in ("svm", "phobert", "phobert_ens"):
+        assert f"- `{m}`: {MODEL_NOTES[m]}" in md
+    assert "mô hình gốc của paired bootstrap" in md and md.count("mô hình gốc của paired bootstrap") == 1
+    assert "- `other`:" not in md                      # id không có mô tả thì không có dòng ghi chú
+    assert "seed 42" in md and "ensemble 3 seed (42, 43, 44)" in md and "số chính cho RQ1" in md
