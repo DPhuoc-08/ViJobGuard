@@ -142,13 +142,65 @@ def from_pretrained(n_features: int, model_name: str | None = None, **kw):
     return HybridClassifier(AutoModel.from_pretrained(model_name or MODEL_NAME), n_features, **kw)
 
 
-def make_trainer(model, args, train_dataset, eval_dataset=None, pad_token_id: int = 1):
-    """HF Trainer cho mô hình kết hợp; `args` là TrainingArguments (cùng cấu hình M3). pad của PhoBERT là 1."""
+def make_trainer(model, args, train_dataset, eval_dataset=None, pad_token_id: int = 1, compute_metrics=None):
+    """HF Trainer cho mô hình kết hợp; `args` là TrainingArguments (cùng cấu hình M3). pad của PhoBERT là 1.
+
+    Dừng nếu Trainer thấy hơn 1 GPU: batch hiệu dụng sẽ nhân lên (2 T4 → 32) và M4 không còn cùng cấu hình M3.
+    Gọi `restrict_to_one_gpu(os.environ)` (train_phobert) trước khi import torch."""
+    if args.n_gpu > 1:
+        raise RuntimeError(f"n_gpu={args.n_gpu}: the effective batch would differ from M3; "
+                           "call restrict_to_one_gpu(os.environ) before importing torch")
     from transformers import Trainer
 
     args.remove_unused_columns = False           # giữ cột features cho collate
     return Trainer(model=model, args=args, train_dataset=train_dataset, eval_dataset=eval_dataset,
-                   data_collator=make_collate(pad_token_id))
+                   data_collator=make_collate(pad_token_id), compute_metrics=compute_metrics)
+
+
+WEIGHTS_FILE = "model.safetensors"
+SPEC_FILE = "hybrid.json"
+FEATURES_FILE = "features.joblib"
+
+
+def save_model(model, fm, model_dir) -> None:
+    """Lưu đủ để dựng lại mô hình: trọng số, cấu hình encoder, kích thước đầu MLP và FeatureMatrix đã fit.
+    `features.joblib` học từ train (từ vựng, trung vị ngành) nên chỉ để ở checkpoints/, không commit."""
+    import json
+    from pathlib import Path
+
+    import joblib
+    from safetensors.torch import save_file
+
+    model_dir = Path(model_dir)
+    model_dir.mkdir(parents=True, exist_ok=True)
+    save_file({k: v.detach().cpu().contiguous() for k, v in model.state_dict().items()},
+              str(model_dir / WEIGHTS_FILE))
+    model.encoder.config.save_pretrained(model_dir)
+    spec = {"n_features": model.n_features, "hidden": model.head[0].out_features, "dropout": model.dropout.p,
+            "groups": list(fm.groups), "feature_names": list(fm.feature_names_)}
+    (model_dir / SPEC_FILE).write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    joblib.dump(fm, model_dir / FEATURES_FILE)
+
+
+def load_model(model_dir):
+    """(mô hình ở chế độ eval, FeatureMatrix) từ thư mục do `save_model` ghi. Chỉ nạp thư mục do nhóm tạo
+    (joblib chạy được mã tùy ý khi nạp)."""
+    import json
+    from pathlib import Path
+
+    import joblib
+    from safetensors.torch import load_file
+    from transformers import AutoConfig, AutoModel
+
+    model_dir = Path(model_dir)
+    spec = json.loads((model_dir / SPEC_FILE).read_text(encoding="utf-8"))
+    model = HybridClassifier(AutoModel.from_config(AutoConfig.from_pretrained(model_dir)), spec["n_features"],
+                             hidden=spec["hidden"], dropout=spec["dropout"])
+    model.load_state_dict(load_file(str(model_dir / WEIGHTS_FILE)))
+    fm = joblib.load(model_dir / FEATURES_FILE)
+    if list(fm.feature_names_) != spec["feature_names"]:
+        raise ValueError(f"{model_dir}: features.joblib does not match {SPEC_FILE}")
+    return model.eval(), fm
 
 
 def predict_proba(model, dataset, batch_size: int = 64, pad_token_id: int = 1, device=None) -> np.ndarray:

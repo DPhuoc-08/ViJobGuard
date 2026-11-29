@@ -1,4 +1,5 @@
-# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v1, CHƯA ĐÓNG BĂNG.
+# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v2, CHƯA ĐÓNG BĂNG.
+# v2 (T5 26/11): sau lượt chạy thử Sonnet trên bản ghép 11 mục, sửa câu chữ MTH-04 (câu so sánh mô tả trên trung bình CV) và PRO-06 ("mô hình được chọn").
 # v1 (T6 20/11): thêm tiêu chí của kế hoạch v4 (dạng đầu vào): ANA-02, MTH-08 mới; REQ-08, PRO-03, THE-06 mở rộng.
 # Quy trình (qa/README.md §3): nháp → chạy thử bằng Sonnet trên bản nháp BC2 để tìm chỗ mơ hồ → sửa câu chữ →
 # Phước duyệt → đóng băng: `shasum -a 256 qa/criteria/bc2.yaml > qa/criteria/SHA256SUMS`. Khi SHA256SUMS tồn tại,
@@ -27,7 +28,7 @@ documents:
 #     Hai cấu hình tham số của cùng một họ không tính là hai mô hình.
 #   - Không có thông tin thì UNVERIFIED, không đoán PASS. Không phải tìm cho đủ số lỗi nào.
 
-meta: {doc: BC2, version: 1, drafted: 2026-11-20, status: draft, approved_by_user: null, frozen: null}
+meta: {doc: BC2, version: 2, drafted: 2026-11-20, revised: 2026-11-26, status: draft, approved_by_user: null, frozen: null}
 
 criteria:
 # ------------------------------------------------------------ REQ: yêu cầu của thầy cho Tuần 10
@@ -59,7 +60,7 @@ criteria:
 - {id: PRO-05, group: proposal, check_by: reviewer, requirement: "Phân tích tin cần cảnh báo bị đoán là ít bất thường",
    pass_if: "Có số lượng và tỉ lệ tin WARNING/SEEDING bị đoán thành CLEAN của mô hình được chọn, kèm nhận xét nguyên nhân", source: "PROP mục 5"}
 - {id: PRO-06, group: proposal, check_by: reviewer, requirement: "Dự đoán chưa đủ chắc chắn theo ngưỡng validation kích hoạt rà soát thủ công",
-   pass_if: "Có đường rủi ro–độ phủ (hoặc bảng tương đương); ngưỡng độ chắc của mô hình được chọn trên OOF của CV theo một tiêu chí nêu rõ (không chọn trên val hay test); báo cáo trên val tỉ lệ tin bị chuyển rà soát và Macro F1 trên phần được giữ lại", source: "PROP mục 5; PLAN mục 3 (P1)"}
+   pass_if: "Có đường rủi ro–độ phủ (hoặc bảng tương đương); ít nhất mô hình được chọn ở mục chọn mô hình có ngưỡng độ chắc, và ngưỡng đó được chọn trên OOF của CV theo một tiêu chí nêu rõ (không chọn trên val hay test); báo cáo trên val tỉ lệ tin bị chuyển rà soát và Macro F1 trên phần được giữ lại", source: "PROP mục 5; PLAN mục 3 (P1)"}
 - {id: PRO-07, group: proposal, check_by: reviewer, requirement: "Hiệu chuẩn xác suất",
    pass_if: "Mọi mô hình trong bảng so sánh chính có ECE (nêu số bin) và biểu đồ độ tin cậy; nếu dùng temperature scaling thì nhiệt độ được fit trên OOF, không trên val", source: "PROP mục 5 ('nếu đủ thời gian'); PLAN mục 3 (P1)"}
 - {id: ANA-01, group: analysis, check_by: reviewer, requirement: "Độ tin cậy nhãn",
@@ -74,7 +75,7 @@ criteria:
 - {id: MTH-03, group: method, check_by: both, requirement: "Val chạy một lần cho mỗi cấu hình đã chọn",
    pass_if: "MECH M2-protocol là PASS và báo cáo không có hai số val khác nhau cho cùng một cấu hình", source: "PLAN mục 5"}
 - {id: MTH-04, group: method, check_by: reviewer, requirement: "Câu chữ đúng với khoảng tin cậy",
-   pass_if: "Mọi câu 'tốt hơn/vượt/cải thiện/kém hơn' giữa hai mô hình đi kèm KTC không chứa 0; KTC chứa 0 thì câu là 'chưa có bằng chứng khác biệt'. Xét mọi dòng [claim] trong MECH M4-wording", source: "PLAN mục 5"}
+   pass_if: "Mọi kết luận 'tốt hơn/vượt/cải thiện/kém hơn' giữa hai mô hình (RQ1, RQ2, luật chọn mô hình) đi kèm KTC không chứa 0; KTC chứa 0 thì câu là 'chưa có bằng chứng khác biệt'. Câu so sánh số trung bình CV (báo bằng trung bình ± độ lệch chuẩn theo giao thức) hoặc số từng lớp được chấp nhận khi chính câu đó hoặc câu liền kề ghi rõ là mô tả hoặc thăm dò, không kiểm định, và không rút ra kết luận 'tốt hơn'. Xét mọi dòng [claim] trong MECH M4-wording", source: "PLAN mục 5"}
 - {id: MTH-05, group: method, check_by: reviewer, requirement: "Transformer chạy nhiều seed",
    pass_if: "PhoBERT và PhoBERT+đặc trưng báo cáo ≥ 3 seed dưới dạng trung bình ± độ lệch chuẩn, và nêu cách tính KTC khi có nhiều seed", source: "PLAN mục 5"}
 - {id: MTH-06, group: method, check_by: reviewer, requirement: "AI không làm đáp án; có ghi chỗ dùng AI",
