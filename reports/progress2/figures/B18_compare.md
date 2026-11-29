@@ -2,6 +2,11 @@
 
 Mọi mô hình chấm trên cùng 1,000 tin val, từ file `preds/<model_id>/val.csv` (định dạng ở `docs/pred_format.md`). KTC 95%: bootstrap 1,000 lần theo tin, seed 42.
 
+- `svm`: TF-IDF + Linear SVM đã hiệu chuẩn (M1); là mô hình gốc của paired bootstrap.
+- `b8_lr`: TF-IDF + Logistic Regression (B8).
+- `phobert`: PhoBERT, một lần huấn luyện, seed 42; mô hình đóng băng (D14).
+- `phobert_ens`: PhoBERT, ensemble 3 seed (42, 43, 44); số chính cho RQ1.
+
 | Mô hình | Macro F1 [KTC 95%] | Accuracy | F1 clean | F1 warning | F1 seeding |
 |---|---|---|---|---|---|
 | `svm` | 0.6364 [0.6050, 0.6674] | 0.6600 | 0.7297 | 0.6138 | 0.5657 |
