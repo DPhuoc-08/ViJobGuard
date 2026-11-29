@@ -156,6 +156,25 @@ def _f(x: float) -> str:
     return f"{x:.4f}"
 
 
+# Mô tả từng mô hình, theo model_id; to_markdown ghi các dòng này vào file B18 nên chạy lại không làm mất ghi chú.
+# Mô hình không có ở đây (ví dụ mô hình kết hợp của #125) thì không có dòng ghi chú, thêm vào đây khi có id.
+MODEL_NOTES = {
+    "svm": "TF-IDF + Linear SVM đã hiệu chuẩn (M1)",
+    "b8_lr": "TF-IDF + Logistic Regression (B8)",
+    "phobert": "PhoBERT, một lần huấn luyện, seed 42; mô hình đóng băng (D14)",
+    "phobert_ens": "PhoBERT, ensemble 3 seed (42, 43, 44); số chính cho RQ1",
+}
+
+
+def model_notes(models, base: str | None = None) -> list[str]:
+    """Dòng ghi chú `model_id`: mô tả, theo thứ tự trong bảng; đánh dấu mô hình gốc của paired bootstrap."""
+    lines = []
+    for m in models:
+        if m in MODEL_NOTES:
+            lines.append(f"- `{m}`: {MODEL_NOTES[m]}" + ("; là mô hình gốc của paired bootstrap" if m == base else "") + ".")
+    return lines
+
+
 def to_markdown(table: pd.DataFrame, paired: pd.DataFrame | None, kind: str, n_rows: int, n_boot: int, seed: int,
                 fig_name: str | None = None) -> str:
     cls = " | ".join(f"F1 {lab}" for lab in LABELS)
@@ -167,6 +186,8 @@ def to_markdown(table: pd.DataFrame, paired: pd.DataFrame | None, kind: str, n_r
             f"Mọi mô hình chấm trên cùng {n_rows:,} tin val, từ file `preds/<model_id>/val.csv` "
             f"(định dạng ở `docs/pred_format.md`). KTC 95%: bootstrap {n_boot:,} lần theo tin, seed {seed}.",
             "",
+            *(notes := model_notes(table["model"], paired["base"].iloc[0] if paired is not None and len(paired) else None)),
+            *([""] if notes else []),
             f"| Mô hình | Macro F1 [KTC 95%] | Accuracy | {cls} |",
             "|---|---|---|---|---|---|",
         ]
