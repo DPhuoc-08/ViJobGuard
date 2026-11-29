@@ -60,20 +60,27 @@
 - {key: b6f_promise_kappa, value: 0.38, source: "reports/progress1/figures/B6_extractor_accuracy.md bảng B6f dòng 6"}
 - {key: b6e_missing_cells_checked, value: 950, source: "reports/progress1/figures/B6_extractor_accuracy.md dòng 94: 950/950 ô (50 tin × 19 trường)"}
 - {key: b10a_keycap_posts_count, value: 37, source: "reports/progress1/figures/B10a_obfuscation.md dòng 47–48: 37/38 tin tách chữ số là biểu tượng phím số"}
-- {key: b10a_any_ci_clean_low, value: 1.86, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 1,86–2,84"}
-- {key: b10a_any_ci_clean_high, value: 2.84, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2"}
-- {key: b10a_any_ci_warning_low, value: 3.44, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,44–4,93"}
-- {key: b10a_any_ci_warning_high, value: 4.93, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2"}
-- {key: b10a_any_ci_seeding_low, value: 3.07, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,07–4,75"}
-- {key: b10a_any_ci_seeding_high, value: 4.75, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2"}
+- {key: b10_any_clean_ci_low, value: 1.9, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 2,3 [1,9–2,8]"}
+- {key: b10_any_clean_ci_high, value: 2.8, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
+- {key: b10_any_warning, value: 4.1, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 4,1 [3,4–4,9]"}
+- {key: b10_any_warning_ci_low, value: 3.4, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
+- {key: b10_any_warning_ci_high, value: 4.9, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
+- {key: b10_any_seeding, value: 3.8, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,8 [3,1–4,7]"}
+- {key: b10_any_seeding_ci_low, value: 3.1, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
+- {key: b10_any_seeding_ci_high, value: 4.7, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
+- {key: b10_any_all, value: 3.3, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]"}
 - {key: b10_any_ci_all_low, value: 2.9, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]"}
 - {key: b10_any_ci_all_high, value: 3.7, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1"}
-- {key: b10a_nostyled_ci_clean_low, value: 0.25, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,25–0,68"}
-- {key: b10a_nostyled_ci_clean_high, value: 0.68, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5"}
-- {key: b10a_nostyled_ci_warning_low, value: 1.00, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 1,00–1,88"}
-- {key: b10a_nostyled_ci_warning_high, value: 1.88, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5"}
-- {key: b10a_nostyled_ci_seeding_low, value: 0.30, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,30–0,97"}
-- {key: b10a_nostyled_ci_seeding_high, value: 0.97, source: "reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5"}
+- {key: b10_nostyled_clean, value: 0.4, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,4 [0,2–0,7]"}
+- {key: b10_nostyled_clean_ci_low, value: 0.2, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
+- {key: b10_nostyled_clean_ci_high, value: 0.7, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
+- {key: b10_nostyled_warning, value: 1.4, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 1,4 [1,0–1,9]"}
+- {key: b10_nostyled_warning_ci_low, value: 1.0, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
+- {key: b10_nostyled_warning_ci_high, value: 1.9, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
+- {key: b10_nostyled_seeding, value: 0.5, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,5 [0,3–1,0]"}
+- {key: b10_nostyled_seeding_ci_low, value: 0.3, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
+- {key: b10_nostyled_all, value: 0.8, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,8 [0,6–1,0]"}
+- {key: b10_nostyled_all_ci_low, value: 0.6, source: "reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2"}
 - {key: h5_n_missing_mean_clean, value: 2.98, source: "reports/progress1/figures/H5_risk_by_label.md dòng 19"}
 - {key: h5_n_missing_mean_warning, value: 4.65, source: "reports/progress1/figures/H5_risk_by_label.md dòng 19"}
 - {key: h5_n_missing_mean_seeding, value: 2.69, source: "reports/progress1/figures/H5_risk_by_label.md dòng 19"}
@@ -164,4 +171,8 @@
 - {key: h5b_missing_max_age_v, value: 0.273, source: "reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 26"}
 - {key: rq2a_cv_std, value: 0.0123, source: "reports/progress1/results.csv dòng 24 (RQ2a): std 0.0123"}
 - {key: rq2b_cv_delta_vs_p0, value: 0.0042, source: "reports/progress1/results.csv dòng 25 (RQ2b): delta_f1_p0 +0.0042"}
-- {key: rq2b_cv_std, value: 0.0167, source: "reports/progress1/results.csv dòng 25 (RQ2b): std 0.0167"}
+- {key: rq2b_cv_fold0_delta, value: 0.0024, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: rq2b_cv_fold1_delta, value: 0.0051, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: rq2b_cv_fold2_delta, value: -0.0003, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: rq2b_cv_fold3_delta, value: 0.0064, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: rq2b_cv_fold4_delta, value: 0.0074, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}

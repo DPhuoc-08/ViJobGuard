@@ -13968,51 +13968,72 @@
 - key: P1_select#t1/r2:phobert/τ
   value: '0.5869'
   source: reports/progress2/figures/P1_select.md table 1 row 2
+- key: manual:b10_any_all
+  value: '3.3'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]'
 - key: manual:b10_any_ci_all_high
   value: '3.7'
   source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
 - key: manual:b10_any_ci_all_low
   value: '2.9'
   source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]'
-- key: manual:b10a_any_ci_clean_high
-  value: '2.84'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
-- key: manual:b10a_any_ci_clean_low
-  value: '1.86'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 1,86–2,84'
-- key: manual:b10a_any_ci_seeding_high
-  value: '4.75'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
-- key: manual:b10a_any_ci_seeding_low
-  value: '3.07'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,07–4,75'
-- key: manual:b10a_any_ci_warning_high
-  value: '4.93'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2
-- key: manual:b10a_any_ci_warning_low
-  value: '3.44'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 2: 3,44–4,93'
+- key: manual:b10_any_clean_ci_high
+  value: '2.8'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_any_clean_ci_low
+  value: '1.9'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 2,3 [1,9–2,8]'
+- key: manual:b10_any_seeding
+  value: '3.8'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,8 [3,1–4,7]'
+- key: manual:b10_any_seeding_ci_high
+  value: '4.7'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_any_seeding_ci_low
+  value: '3.1'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_any_warning
+  value: '4.1'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 4,1 [3,4–4,9]'
+- key: manual:b10_any_warning_ci_high
+  value: '4.9'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_any_warning_ci_low
+  value: '3.4'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1
+- key: manual:b10_nostyled_all
+  value: '0.8'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,8 [0,6–1,0]'
+- key: manual:b10_nostyled_all_ci_low
+  value: '0.6'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
+- key: manual:b10_nostyled_clean
+  value: '0.4'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,4 [0,2–0,7]'
+- key: manual:b10_nostyled_clean_ci_high
+  value: '0.7'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
+- key: manual:b10_nostyled_clean_ci_low
+  value: '0.2'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
+- key: manual:b10_nostyled_seeding
+  value: '0.5'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 0,5 [0,3–1,0]'
+- key: manual:b10_nostyled_seeding_ci_low
+  value: '0.3'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
+- key: manual:b10_nostyled_warning
+  value: '1.4'
+  source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2: 1,4 [1,0–1,9]'
+- key: manual:b10_nostyled_warning_ci_high
+  value: '1.9'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
+- key: manual:b10_nostyled_warning_ci_low
+  value: '1.0'
+  source: reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 2
 - key: manual:b10a_keycap_posts_count
   value: '37'
   source: 'reports/progress1/figures/B10a_obfuscation.md dòng 47–48: 37/38 tin tách chữ số là biểu tượng phím số'
-- key: manual:b10a_nostyled_ci_clean_high
-  value: '0.68'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
-- key: manual:b10a_nostyled_ci_clean_low
-  value: '0.25'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,25–0,68'
-- key: manual:b10a_nostyled_ci_seeding_high
-  value: '0.97'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
-- key: manual:b10a_nostyled_ci_seeding_low
-  value: '0.3'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 0,30–0,97'
-- key: manual:b10a_nostyled_ci_warning_high
-  value: '1.88'
-  source: reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5
-- key: manual:b10a_nostyled_ci_warning_low
-  value: '1.0'
-  source: 'reports/progress1/figures/B10a_obfuscation.md bảng 1 dòng 5: 1,00–1,88'
 - key: manual:b10c_overall_train_salary_median
   value: '8.6'
   source: 'reports/progress1/figures/B10c_salary_deviation.md dòng 3: overall train median 8.6'
@@ -14448,9 +14469,21 @@
 - key: manual:rq2b_cv_delta_vs_p0
   value: '0.0042'
   source: 'reports/progress1/results.csv dòng 25 (RQ2b): delta_f1_p0 +0.0042'
-- key: manual:rq2b_cv_std
-  value: '0.0167'
-  source: 'reports/progress1/results.csv dòng 25 (RQ2b): std 0.0167'
+- key: manual:rq2b_cv_fold0_delta
+  value: '0.0024'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:rq2b_cv_fold1_delta
+  value: '0.0051'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:rq2b_cv_fold2_delta
+  value: '-0.0003'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:rq2b_cv_fold3_delta
+  value: '0.0064'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:rq2b_cv_fold4_delta
+  value: '0.0074'
+  source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
 - key: manual:vietnamese_multi_syllable_word_types_percent
   value: '85'
   source: PhoBERT paper, chú thích 1 (dẫn Thang et al. 2008)
