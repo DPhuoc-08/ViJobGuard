@@ -1,6 +1,6 @@
-# Hiệu chuẩn, ngưỡng rà soát, độ tin cậy nhãn, dạng đầu vào, app: ghi chú vấn đáp (Phước)
+# Hiệu chuẩn, ngưỡng rà soát, độ tin cậy nhãn, dạng đầu vào, chọn mô hình, app: ghi chú vấn đáp (Phước)
 
-Số liệu lấy từ mục 5.5, 5.6, 5.7 của BC2 và `reports/progress2/registry.csv` (P1, P1b, P2). Số nào đổi sau G2 (thêm SVM) thì cập nhật ở đây.
+Số liệu lấy từ mục 2.1, 2.5, 5.5, 5.6, 5.7, 7 của BC2 và `reports/progress2/registry.csv` (P1, P1b, P1c, P2). Bản v2 (CN 29/11) thêm SVM, lý thuyết 2.1 và 2.5, và mục chọn mô hình.
 
 ## Giải thích phần phụ trách
 
@@ -8,25 +8,36 @@ Số liệu lấy từ mục 5.5, 5.6, 5.7 của BC2 và `reports/progress2/regi
 
 **P1: hiệu chuẩn và ngưỡng rà soát** (cam kết ở mục 5 của proposal: dự đoán chưa đủ chắc thì khuyến nghị rà soát thủ công).
 - *Hiệu chuẩn:* temperature scaling, $p = \mathrm{softmax}(z/T)$. Mỗi mô hình có một tham số $T$, fit bằng NLL trên OOF của train. Với LR, $z$ là log-xác suất. Đo bằng ECE top-label 15 bin, $\mathrm{ECE} = \sum_b \frac{|B_b|}{n}\,|\mathrm{acc}(B_b) - \mathrm{conf}(B_b)|$, kèm NLL và Brier. Khi đo ECE "sau" thì dùng cross-fitting: fit $T$ trên 4 fold, đo trên fold còn lại, để không đo trên chính dữ liệu đã fit.
-- *Kết quả:* LR có $T$ = 0,761 (thiếu tự tin), PhoBERT có $T$ = 1,429 (tự tin quá mức, khớp Guo 2017). ECE của LR từ 0,0633 xuống 0,0174, của PhoBERT từ 0,1050 xuống 0,0312.
-- *Ngưỡng:* điểm độ chắc là MSP (xác suất lớn nhất) sau hiệu chuẩn. Ngân sách rà soát là 20%, nên $\tau$ là phân vị 20% của MSP trên OOF (LR 0,4928, PhoBERT 0,5869). Tin có MSP < $\tau$ được khuyến nghị rà soát.
+- *Kết quả:* LR có $T$ = 0,761 (thiếu tự tin), PhoBERT có $T$ = 1,429 (tự tin quá mức, khớp Guo 2017). ECE của LR từ 0,0633 xuống 0,0174, của PhoBERT từ 0,1050 xuống 0,0312. SVM có ECE trước hiệu chuẩn thấp nhất (0,0417), có thể vì xác suất của nó đã qua sigmoid (Platt) trong lúc huấn luyện; $T$ = 0,861, ECE sau 0,0135.
+- *Ngưỡng:* điểm độ chắc là MSP (xác suất lớn nhất) sau hiệu chuẩn. Ngân sách rà soát là 20%, nên $\tau$ là phân vị 20% của MSP trên OOF (LR 0,4928, PhoBERT 0,5869, SVM 0,5050). Tin có MSP < $\tau$ được khuyến nghị rà soát.
 - *Trên val (một lần, đọc file dự đoán đã có):*
   - LR chuyển rà 17,9%; Macro F1 phần giữ lại 0,6548 → 0,6965, hiệu số +0,0417 [+0,0271; +0,0578].
   - PhoBERT chuyển rà 22,9%; 0,6892 → 0,7536, hiệu số +0,0644 [+0,0445; +0,0846].
+  - SVM chuyển rà 20,6%; 0,6364 → 0,6927, hiệu số +0,0564 [+0,0364; +0,0758].
   - Mốc bỏ ngẫu nhiên cùng số tin giữ Macro F1 gần như nguyên (0,6546 và 0,6892). Vậy phần tăng đến từ thứ tự độ chắc, không phải từ việc giữ ít tin hơn.
-- *Đường rủi ro–độ phủ:* AURC của PhoBERT 0,1578, của LR 0,2199. Chưa kiểm định có cặp, và chênh lệch này gồm cả phần do PhoBERT đoán đúng nhiều hơn.
+- *Đường rủi ro–độ phủ:* AURC của PhoBERT 0,1578, của LR 0,2199, của SVM 0,2116. Chưa kiểm định có cặp, và chênh lệch này gồm cả phần do PhoBERT đoán đúng nhiều hơn.
 
 **P2: độ tin cậy nhãn** (confident learning, Northcutt 2021).
 - *Cách gắn cờ:* ngưỡng mỗi lớp $t_j$ là xác suất trung bình của lớp $j$ trên các tin mang nhãn $j$. Tin được gợi ý lớp $k$ khi $p_k \ge t_k$; bị gắn cờ khi lớp gợi ý khác nhãn gốc. Dùng xác suất OOF **chưa hiệu chuẩn**.
 - *Số cờ:* LR 1.672 tin (19,8%), PhoBERT 1.732 tin (20,5%). Nhiễu ước lượng từ $Q$: 28,1% và 24,7%. Cặp WARNING↔SEEDING chỉ chiếm khoảng 31% số cờ, nên dự đoán "≥ một nửa" sai. Hướng đông nhất là WARNING → CLEAN.
 - *Đối chiếu với tin đăng lại khác nhãn* (nhóm A, 719 tin): tỉ lệ cờ khoảng 33%, so với khoảng 19% ở nhóm B; KTC theo cụm không chứa 0. Đây là kiểm tra yếu (xem câu 7).
-- *Đọc tay mù 50 tin bị cờ:* 31/50 (62,0%, Wilson [48,2%; 74,1%]) khác nhãn gốc; 24 tin trùng nhãn gợi ý.
+- *Đọc tay mù 50 tin bị cờ:* 31/50 (62,0%, Wilson [48,2%; 74,1%]) khác nhãn gốc; 24 tin trùng nhãn gợi ý. Phước tự đọc và tự gán, không dùng AI. Bằng chứng: [Phước điền nơi lưu, ví dụ file gán tay có lịch sử sửa].
 - *Phạm vi:* chỉ gắn cờ, không xóa, không huấn luyện lại.
 
 **I0 và B24: dạng đầu vào.**
 - *Vì sao cần:* mô hình học trên tin có cấu trúc (19 trường, trường trống ghi "(trống)"), còn app nhận văn bản tự do. Đưa cả tin vào trường Mô tả qua `build_text()` làm LR đoán 89% WARNING (Macro F1 0,31). Vì vậy văn bản tự do đi qua `preprocess_free_text()`.
 - *Ba dạng:* có cấu trúc, trang tuyển dụng, bài đăng; định nghĩa một chỗ ở `INPUT_FORMATS`. Mô hình fold học trên dạng có cấu trúc rồi dự đoán fold giữ lại ở cả ba dạng. Dạng phụ không đo trên val.
 - *Kết quả:* Macro F1 giảm ở 5/5 fold. PhoBERT ở dạng bài đăng giảm −0,0790 ± 0,0066. Tỉ lệ chuyển rà ở dạng bài đăng tăng lên khoảng 34%.
+
+**Lý thuyết 2.1 và 2.5** (Phước viết thay Hiệp từ v8).
+- *TF-IDF:* idf làm mượt $\ln\frac{1+N}{1+\mathrm{df}}+1$, tf tuyến tính dưới $1+\ln c$, chuẩn hóa $L_2$; từ vựng học lại trong từng fold.
+- *LR và SVM:* cùng TF-IDF và chính quy hóa $L_2$, khác ở hàm mất mát (log so với hinge bình phương), cách xử lý ba lớp (softmax chung so với một-chống-phần-còn-lại) và cách có xác suất (trực tiếp so với Platt qua `CalibratedClassifierCV` 3 phần). Ba phần này chia theo tin, không theo cụm, nên sigmoid có thể học trên bản gần trùng.
+- *Bootstrap:* KTC phân vị 95%, $R$ = 1.000, hạt giống cố định. So hai mô hình bằng paired bootstrap trên hiệu số; KTC không chứa 0 mới viết "cao hơn". Bootstrap theo cụm khi dữ liệu có tin gần trùng. Trên CV chỉ báo trung bình ± độ lệch chuẩn và số fold cùng dấu, đó là so sánh mô tả.
+
+**Mục 7: chọn mô hình** (luật chốt trước khi chạy val).
+- Mỗi họ một ứng viên. Chọn ứng viên có Macro F1 val cao nhất; nếu KTC của hiệu số với ứng viên rẻ hơn kế tiếp chứa 0 thì chọn theo độ trễ CPU và bộ nhớ. Thứ tự chi phí: LR < SVM < PhoBERT < kết hợp. Mô hình được chọn phải chạy được trên văn bản tự do.
+- Val: LR 0,6548, SVM 0,6364, PhoBERT seed 42 0,6892. PhoBERT − SVM +0,0528 [+0,0218; +0,0834] không chứa 0, nên chọn PhoBERT. So với LR cũng không chứa 0 (+0,0344 [+0,0047; +0,0646]), nên kết luận không đổi dù so với mô hình nào. Mô hình kết hợp: [cập nhật khi có số].
+- Kết luận phụ thuộc seed: ensemble và hai seed còn lại so với LR có KTC chứa 0.
 
 **A1: app.**
 - FastAPI (`/health`, `/predict`, `/docs`) cùng giao diện Gradio, chạy Docker trên Render free; mô hình là TF-IDF + LR.
@@ -39,7 +50,7 @@ Số liệu lấy từ mục 5.5, 5.6, 5.7 của BC2 và `reports/progress2/regi
 - Người chấm là subagent mới, chỉ nhận đường dẫn. Người viết không tự chấm. UNVERIFIED không tính là PASS.
 - Giới hạn của M3: bắt được số không có nguồn, không bắt được số bị thay bằng một số hợp lệ khác.
 
-## Mười câu hỏi dự kiến
+## Câu hỏi dự kiến (10 câu gốc và 2 câu thêm ở v2)
 
 1. **Vì sao temperature scaling mà không dùng Platt hay isotonic?** Temperature scaling chỉ có một tham số, nên khó overfit trên khoảng 8.400 tin. Nó không đổi argmax, nên Macro F1 giữ nguyên và chỉ xác suất thay đổi. Nó cũng áp thẳng được cho ba lớp. Isotonic nhiều bậc tự do hơn và cần nhiều dữ liệu hơn cho mỗi lớp.
 
@@ -60,5 +71,9 @@ Số liệu lấy từ mục 5.5, 5.6, 5.7 của BC2 và `reports/progress2/regi
 9. **App bảo mật dữ liệu ViReCAX thế nào, sao chạy Render mà không chạy Hugging Face Spaces?** Trọng số ở repo private trên Hugging Face Hub, ảnh Docker chỉ chứa code, token chỉ đọc nằm trong biến môi trường của Render. App không trả lại văn bản ViReCAX và không lưu văn bản người dùng. Spaces chạy Docker trên CPU miễn phí nay cần gói PRO (lỗi 402 ngày 18/11), nên nhóm chọn Render free. Gói này không đủ RAM cho PhoBERT và OCR, nên nơi chạy app cuối sẽ chọn lại theo mô hình được chọn.
 
 10. **Làm sao biết số trong báo cáo không bị bịa hay chọn trên test?** Test khóa bằng `lock.py`: cần manifest, và chỉ chạy được một lần. M2 kiểm mỗi cấu hình chạy val tối đa một lần, và dòng registry được commit trước dòng kết quả. Kiểm tra này chỉ so thứ tự commit, không so thời điểm chạy thật; các trường hợp lệch được ghi trong mục 1 của BC2. M3 bắt số không có nguồn trong `facts.yaml`. Còn số bị thay bằng một số hợp lệ khác thì do người chấm đối chiếu.
+
+11. **Vì sao so PhoBERT với SVM mà không so với LR, khi LR cao hơn SVM?** Luật chốt trước là so với ứng viên rẻ hơn kế tiếp, và SVM đứng ngay dưới PhoBERT theo chi phí. Nhóm không đổi luật sau khi thấy số. Mục 7 ghi thêm hiệu số so với LR để người đọc thấy kết luận không phụ thuộc vào chỗ này: cả hai KTC đều không chứa 0. Giữa LR và SVM thì KTC chứa 0, nên chưa có bằng chứng khác biệt.
+
+12. **Vì sao seed 42 thắng mà ensemble lại không phải ứng viên? Có phải chọn seed tốt nhất không?** Seed 42 là seed duy nhất chạy CV theo cấu hình đăng ký trước, nên chỉ nó có OOF để học $T$, $\tau$. Việc chọn seed 42 có trước khi có số val. Điểm val của nó cao nhất trong ba seed là trùng hợp, và báo cáo nói rõ kết luận RQ1 phụ thuộc seed.
 
 Ghi chú: bản này do Claude soạn nháp. Phước đọc lại và tự nói được từng câu trả lời trước buổi vấn đáp.
