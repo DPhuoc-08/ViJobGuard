@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.request
 from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
-from pathlib import Path
+from pathlib import Path, PurePath
 
 import yaml
 
@@ -100,10 +100,16 @@ def check_protocol():
     return res("M2-protocol", "FAIL" if items else "PASS", detail, items)
 
 
+def _git_path(path: PurePath, root: PurePath | None = None) -> str:
+    """Đường dẫn tương đối theo kiểu git (dấu `/`). Trên Windows `str()` cho dấu `\\`, mà `git show <sha>:<path>`
+    chỉ nhận `/`, nên M2-registry đọc không được bản registry cũ và ra UNVERIFIED."""
+    return PurePath(path).relative_to(REPO if root is None else root).as_posix()   # REPO đọc lúc gọi (test monkeypatch)
+
+
 def _blame_times(path: Path) -> dict[int, dt.datetime] | None:
     """Thời điểm commit của từng dòng (1-based). None nếu file chưa được theo dõi bởi git."""
-    out = subprocess.run(["git", "-C", str(REPO), "blame", "--line-porcelain", "--", str(path.relative_to(REPO))],
-                         capture_output=True, text=True)
+    out = subprocess.run(["git", "-C", str(REPO), "blame", "--line-porcelain", "--", _git_path(path)],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0:
         return None
     times, line, cur = {}, 0, None
@@ -127,15 +133,16 @@ def _first_added_times(path: Path, key: str = "ma") -> dict[str, dt.datetime] | 
     Dùng cho registry.csv thay cho blame: điền `phan_tich` sau khi có kết quả (đúng quy trình) sửa lại dòng,
     nên blame cho thời điểm của lần sửa, làm dòng registry trông như đăng ký SAU dòng kết quả. Thời điểm cần so
     là lúc giả thuyết lần đầu xuất hiện. None nếu file chưa được theo dõi bởi git."""
-    rel = str(path.relative_to(REPO))
+    rel = _git_path(path)
     out = subprocess.run(["git", "-C", str(REPO), "log", "--reverse", "--format=%H %ct", "--", rel],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
     if out.returncode != 0 or not out.stdout.strip():
         return None
     first: dict[str, dt.datetime] = {}
     for line in out.stdout.splitlines():
         sha, ct = line.split()
-        show = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{rel}"], capture_output=True, text=True)
+        show = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{rel}"], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
         if show.returncode != 0:            # commit xóa file
             continue
         for row in csv.DictReader(show.stdout.splitlines()):
