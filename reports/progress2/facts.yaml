@@ -8556,6 +8556,150 @@
 - key: B19_phobert_rq1#t7/r6:phobertens, seeding/đoán warning/1
   value: '9.8'
   source: reports/progress2/figures/B19_phobert_rq1.md table 7 row 6
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Bị đoán CLEAN
+  value: '718'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Bị đoán nhãn còn lại
+  value: '529'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Số tin
+  value: '2.767'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Bị đoán CLEAN
+  value: '464'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Bị đoán nhãn còn lại
+  value: '294'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Số tin
+  value: '2.016'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Bị đoán CLEAN
+  value: '891'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Bị đoán nhãn còn lại
+  value: '323'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Số tin
+  value: '2.767'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Bị đoán CLEAN
+  value: '699'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Bị đoán nhãn còn lại
+  value: '332'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Số tin
+  value: '2.016'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Bị đoán CLEAN
+  value: '730'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Bị đoán nhãn còn lại
+  value: '531'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Mô hình
+  value: '42'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Số tin
+  value: '2.767'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Bị đoán CLEAN
+  value: '306'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Bị đoán nhãn còn lại
+  value: '224'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Mô hình
+  value: '42'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Số tin
+  value: '2.016'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Phép đo
+  value: '8'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Số tin A
+  value: '514'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Số tin B
+  value: '4.269'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/Số tin A
+  value: '514'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/Số tin B
+  value: '4.269'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Phép đo
+  value: '42'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Số tin A
+  value: '514'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Số tin B
+  value: '4.269'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Phép đo
+  value: '2'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Phép đo/1
+  value: '3'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Số tin A
+  value: '514'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Số tin B
+  value: '4.269'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]
+  value: '629'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]
+  value: '515'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]
+  value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Mô hình
+  value: '8'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin M
+  value: '1.182'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin O
+  value: '823'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Số tin R
+  value: '2.778'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]
+  value: '725'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]
+  value: '544'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]
+  value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Mô hình
+  value: '42'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin M
+  value: '1.036'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin O
+  value: '755'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin R
+  value: '2.992'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
 - key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
   value: '1672'
   source: reports/progress2/figures/B23_label_quality.md table 1 row 1
