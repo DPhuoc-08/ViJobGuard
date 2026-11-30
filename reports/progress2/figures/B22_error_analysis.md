@@ -29,7 +29,7 @@ Nhóm A: tin train thuộc ít nhất một cặp gần trùng (cosine ≥ 0,7, 
 | đa số (≥ 2/3 mô hình đoán CLEAN) | 514 | 23,0% | 4.269 | 27,4% | −0,0447 [−0,1164; +0,0501] |
 
 Hướng đã đăng ký (3): KTC của hiệu số theo phép đo đa số chứa 0 hoặc âm, sai.
-Hạn chế: một tin thuộc nhóm A có tin gần trùng mang nhãn CLEAN; mô hình thấy hai văn bản gần như giống nhau nên cho xác suất gần nhau, vì vậy chênh lệch này phần nào có sẵn từ cách định nghĩa nhóm, chưa phải bằng chứng về nguyên nhân.
+Hạn chế: nhóm A gồm các tin thuộc ít nhất một cặp gần trùng mang hai nhãn khác nhau (không đòi hỏi tin kia là CLEAN); mô hình thấy hai văn bản gần như giống nhau nên cho xác suất gần nhau, vì vậy chênh lệch này phần nào có sẵn từ cách định nghĩa nhóm, chưa phải bằng chứng về nguyên nhân.
 
 ## 3. Đối chiếu với tin bị cờ nhãn đáng ngờ (#127)
 

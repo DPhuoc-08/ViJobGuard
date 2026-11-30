@@ -49,7 +49,7 @@ Tin WARNING có từ 6 trường trống trở lên hiếm khi bị đoán CLEAN
 
 ### Nhóm tin thuộc cặp gần trùng khác nhãn
 
-Một nguồn lỗi khác có thể là nhãn nhiễu: 719 tin huấn luyện thuộc ít nhất một cặp gần trùng (độ tương đồng từ 0,7) mang hai nhãn khác nhau. Trong số tin WARNING và SEEDING, nhóm này gồm 514 tin. Tỉ lệ bị PhoBERT đoán CLEAN ở nhóm này là 18,7%, so với 22,0% ở phần còn lại (4.269 tin). Hiệu số −0,0334 có khoảng tin cậy 95% theo cụm là [−0,0922; +0,0443], chứa 0, nên chưa có bằng chứng rằng nhóm có nhãn xung đột bị đoán CLEAN nhiều hơn hay ít hơn. Nhóm này được định nghĩa từ các cặp có một tin CLEAN, nên chênh lệch phần nào có sẵn từ cách định nghĩa.
+Một nguồn lỗi khác có thể là nhãn nhiễu: 719 tin huấn luyện thuộc ít nhất một cặp gần trùng (độ tương đồng từ 0,7) mang hai nhãn khác nhau. Trong số tin WARNING và SEEDING, nhóm này gồm 514 tin. Tỉ lệ bị PhoBERT đoán CLEAN ở nhóm này là 18,7%, so với 22,0% ở phần còn lại (4.269 tin). Hiệu số −0,0334 có khoảng tin cậy 95% theo cụm là [−0,0922; +0,0443], chứa 0, nên chưa có bằng chứng rằng nhóm có nhãn xung đột bị đoán CLEAN nhiều hơn hay ít hơn. Nhóm này được định nghĩa từ các cặp gần trùng mang hai nhãn khác nhau: mô hình thấy hai văn bản gần như giống nhau nhưng nhãn gốc khác nhau, nên chênh lệch phần nào có sẵn từ cách định nghĩa nhóm.
 
 ### Hạn chế
 
