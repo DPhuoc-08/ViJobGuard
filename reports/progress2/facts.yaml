@@ -8700,6 +8700,342 @@
 - key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Số tin R
   value: '2.992'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22b_missing_fields#t1/r1:CLEAN/Tổng
+  value: '3654'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 1
+- key: B22b_missing_fields#t1/r1:CLEAN/Đoán CLEAN
+  value: '2977'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 1
+- key: B22b_missing_fields#t1/r1:CLEAN/Đoán SEEDING
+  value: '415'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 1
+- key: B22b_missing_fields#t1/r1:CLEAN/Đoán WARNING
+  value: '262'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 1
+- key: B22b_missing_fields#t1/r2:WARNING/Tổng
+  value: '2767'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 2
+- key: B22b_missing_fields#t1/r2:WARNING/Đoán CLEAN
+  value: '730'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 2
+- key: B22b_missing_fields#t1/r2:WARNING/Đoán SEEDING
+  value: '531'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 2
+- key: B22b_missing_fields#t1/r2:WARNING/Đoán WARNING
+  value: '1506'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 2
+- key: B22b_missing_fields#t1/r3:SEEDING/Tổng
+  value: '2016'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 3
+- key: B22b_missing_fields#t1/r3:SEEDING/Đoán CLEAN
+  value: '306'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 3
+- key: B22b_missing_fields#t1/r3:SEEDING/Đoán SEEDING
+  value: '1486'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 3
+- key: B22b_missing_fields#t1/r3:SEEDING/Đoán WARNING
+  value: '224'
+  source: reports/progress2/figures/B22b_missing_fields.md table 1 row 3
+- key: B22b_missing_fields#t2/r1:CLEAN -> WARNING/KTC Wilson dưới (%)
+  value: '6.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 1
+- key: B22b_missing_fields#t2/r1:CLEAN -> WARNING/KTC Wilson trên (%)
+  value: '8.1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 1
+- key: B22b_missing_fields#t2/r1:CLEAN -> WARNING/Mẫu số
+  value: '3654'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 1
+- key: B22b_missing_fields#t2/r1:CLEAN -> WARNING/Số tin
+  value: '262'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 1
+- key: B22b_missing_fields#t2/r1:CLEAN -> WARNING/Tỉ lệ (%)
+  value: '7.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 1
+- key: B22b_missing_fields#t2/r2:CLEAN -> SEEDING/KTC Wilson dưới (%)
+  value: '10.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 2
+- key: B22b_missing_fields#t2/r2:CLEAN -> SEEDING/KTC Wilson trên (%)
+  value: '12.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 2
+- key: B22b_missing_fields#t2/r2:CLEAN -> SEEDING/Mẫu số
+  value: '3654'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 2
+- key: B22b_missing_fields#t2/r2:CLEAN -> SEEDING/Số tin
+  value: '415'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 2
+- key: B22b_missing_fields#t2/r2:CLEAN -> SEEDING/Tỉ lệ (%)
+  value: '11.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 2
+- key: B22b_missing_fields#t2/r3:WARNING -> CLEAN/KTC Wilson dưới (%)
+  value: '24.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 3
+- key: B22b_missing_fields#t2/r3:WARNING -> CLEAN/KTC Wilson trên (%)
+  value: '28.1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 3
+- key: B22b_missing_fields#t2/r3:WARNING -> CLEAN/Mẫu số
+  value: '2767'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 3
+- key: B22b_missing_fields#t2/r3:WARNING -> CLEAN/Số tin
+  value: '730'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 3
+- key: B22b_missing_fields#t2/r3:WARNING -> CLEAN/Tỉ lệ (%)
+  value: '26.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 3
+- key: B22b_missing_fields#t2/r4:WARNING -> SEEDING/KTC Wilson dưới (%)
+  value: '17.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 4
+- key: B22b_missing_fields#t2/r4:WARNING -> SEEDING/KTC Wilson trên (%)
+  value: '20.7'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 4
+- key: B22b_missing_fields#t2/r4:WARNING -> SEEDING/Mẫu số
+  value: '2767'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 4
+- key: B22b_missing_fields#t2/r4:WARNING -> SEEDING/Số tin
+  value: '531'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 4
+- key: B22b_missing_fields#t2/r4:WARNING -> SEEDING/Tỉ lệ (%)
+  value: '19.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 4
+- key: B22b_missing_fields#t2/r5:SEEDING -> CLEAN/KTC Wilson dưới (%)
+  value: '13.7'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 5
+- key: B22b_missing_fields#t2/r5:SEEDING -> CLEAN/KTC Wilson trên (%)
+  value: '16.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 5
+- key: B22b_missing_fields#t2/r5:SEEDING -> CLEAN/Mẫu số
+  value: '2016'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 5
+- key: B22b_missing_fields#t2/r5:SEEDING -> CLEAN/Số tin
+  value: '306'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 5
+- key: B22b_missing_fields#t2/r5:SEEDING -> CLEAN/Tỉ lệ (%)
+  value: '15.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 5
+- key: B22b_missing_fields#t2/r6:SEEDING -> WARNING/KTC Wilson dưới (%)
+  value: '9.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 6
+- key: B22b_missing_fields#t2/r6:SEEDING -> WARNING/KTC Wilson trên (%)
+  value: '12.6'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 6
+- key: B22b_missing_fields#t2/r6:SEEDING -> WARNING/Mẫu số
+  value: '2016'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 6
+- key: B22b_missing_fields#t2/r6:SEEDING -> WARNING/Số tin
+  value: '224'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 6
+- key: B22b_missing_fields#t2/r6:SEEDING -> WARNING/Tỉ lệ (%)
+  value: '11.1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 6
+- key: B22b_missing_fields#t2/r7:WARNING hoặc SEEDING -> CLEAN/KTC Wilson dưới (%)
+  value: '20.5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 7
+- key: B22b_missing_fields#t2/r7:WARNING hoặc SEEDING -> CLEAN/KTC Wilson trên (%)
+  value: '22.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 7
+- key: B22b_missing_fields#t2/r7:WARNING hoặc SEEDING -> CLEAN/Mẫu số
+  value: '4783'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 7
+- key: B22b_missing_fields#t2/r7:WARNING hoặc SEEDING -> CLEAN/Số tin
+  value: '1036'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 7
+- key: B22b_missing_fields#t2/r7:WARNING hoặc SEEDING -> CLEAN/Tỉ lệ (%)
+  value: '21.7'
+  source: reports/progress2/figures/B22b_missing_fields.md table 2 row 7
+- key: B22b_missing_fields#t3/r1:0/Bị đoán CLEAN
+  value: '74'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r1:0/KTC Wilson dưới (%)
+  value: '24.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r1:0/KTC Wilson trên (%)
+  value: '35.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r1:0/Số tin
+  value: '251'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r1:0/Số trường trống
+  value: '0'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r1:0/Tỉ lệ (%)
+  value: '29.5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 1
+- key: B22b_missing_fields#t3/r2:1-2/Bị đoán CLEAN
+  value: '259'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/KTC Wilson dưới (%)
+  value: '34.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/KTC Wilson trên (%)
+  value: '42.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/Số tin
+  value: '674'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/Số trường trống
+  value: '1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/Số trường trống/1
+  value: '-2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r2:1-2/Tỉ lệ (%)
+  value: '38.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 2
+- key: B22b_missing_fields#t3/r3:3-5/Bị đoán CLEAN
+  value: '294'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/KTC Wilson dưới (%)
+  value: '37.0'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/KTC Wilson trên (%)
+  value: '44.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/Số tin
+  value: '725'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/Số trường trống
+  value: '3'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/Số trường trống/1
+  value: '-5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r3:3-5/Tỉ lệ (%)
+  value: '40.6'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 3
+- key: B22b_missing_fields#t3/r4:6+/Bị đoán CLEAN
+  value: '103'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t3/r4:6+/KTC Wilson dưới (%)
+  value: '7.7'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t3/r4:6+/KTC Wilson trên (%)
+  value: '11.1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t3/r4:6+/Số tin
+  value: '1117'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t3/r4:6+/Số trường trống
+  value: '6'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t3/r4:6+/Tỉ lệ (%)
+  value: '9.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 3 row 4
+- key: B22b_missing_fields#t4/r1:0/Bị đoán CLEAN
+  value: '31'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r1:0/KTC Wilson dưới (%)
+  value: '8.3'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r1:0/KTC Wilson trên (%)
+  value: '16.0'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r1:0/Số tin
+  value: '268'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r1:0/Số trường trống
+  value: '0'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r1:0/Tỉ lệ (%)
+  value: '11.6'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 1
+- key: B22b_missing_fields#t4/r2:1-2/Bị đoán CLEAN
+  value: '116'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/KTC Wilson dưới (%)
+  value: '10.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/KTC Wilson trên (%)
+  value: '15.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/Số tin
+  value: '904'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/Số trường trống
+  value: '1'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/Số trường trống/1
+  value: '-2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r2:1-2/Tỉ lệ (%)
+  value: '12.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 2
+- key: B22b_missing_fields#t4/r3:3-5/Bị đoán CLEAN
+  value: '129'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/KTC Wilson dưới (%)
+  value: '17.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/KTC Wilson trên (%)
+  value: '24.2'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/Số tin
+  value: '620'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/Số trường trống
+  value: '3'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/Số trường trống/1
+  value: '-5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r3:3-5/Tỉ lệ (%)
+  value: '20.8'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 3
+- key: B22b_missing_fields#t4/r4:6+/Bị đoán CLEAN
+  value: '30'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t4/r4:6+/KTC Wilson dưới (%)
+  value: '9.5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t4/r4:6+/KTC Wilson trên (%)
+  value: '18.5'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t4/r4:6+/Số tin
+  value: '224'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t4/r4:6+/Số trường trống
+  value: '6'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t4/r4:6+/Tỉ lệ (%)
+  value: '13.4'
+  source: reports/progress2/figures/B22b_missing_fields.md table 4 row 4
+- key: B22b_missing_fields#t5/r1:CLEAN (nhãn gốc)/Số tin
+  value: '3654'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 1
+- key: B22b_missing_fields#t5/r1:CLEAN (nhãn gốc)/Trung bình
+  value: '2.98'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 1
+- key: B22b_missing_fields#t5/r2:WARNING đoán đúng/Số tin
+  value: '1506'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 2
+- key: B22b_missing_fields#t5/r2:WARNING đoán đúng/Trung bình
+  value: '5.97'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 2
+- key: B22b_missing_fields#t5/r3:WARNING bị đoán CLEAN/Số tin
+  value: '730'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 3
+- key: B22b_missing_fields#t5/r3:WARNING bị đoán CLEAN/Trung bình
+  value: '3.21'
+  source: reports/progress2/figures/B22b_missing_fields.md table 5 row 3
+- key: B22b_missing_fields#t6/r1:514/Hiệu số A - B
+  value: '-0.0334'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/KTC dưới
+  value: '-0.0922'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/KTC trên
+  value: '0.0443'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/Số tin A
+  value: '514'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/Số tin B
+  value: '4269'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/Tỉ lệ A bị đoán CLEAN (%)
+  value: '18.7'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
+- key: B22b_missing_fields#t6/r1:514/Tỉ lệ B bị đoán CLEAN (%)
+  value: '22.0'
+  source: reports/progress2/figures/B22b_missing_fields.md table 6 row 1
 - key: B23_label_quality#t1/r1:b8lr/Bị gắn cờ
   value: '1672'
   source: reports/progress2/figures/B23_label_quality.md table 1 row 1
