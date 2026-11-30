@@ -186,3 +186,24 @@ def test_results_committed_before_registry_fails(tmp_path, monkeypatch):
     commit("register M3 late")
     out = mech_check.check_registry()
     assert out["status"] == "FAIL" and "before its registry row" in out["items"][0]
+
+
+def test_git_paths_use_forward_slashes_on_windows(monkeypatch):
+    """Trên Windows, `git show sha:path` không nhận dấu "\\": đường dẫn gửi cho git phải dạng posix."""
+    from pathlib import PureWindowsPath
+    from types import SimpleNamespace
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append((cmd, kw))
+        return SimpleNamespace(returncode=1, stdout="")
+
+    repo = PureWindowsPath("C:/repo")
+    monkeypatch.setattr(mech_check, "REPO", repo)
+    monkeypatch.setattr(mech_check.subprocess, "run", fake_run)
+    path = repo / "reports" / "progress2" / "registry.csv"
+    assert mech_check._first_added_times(path) is None
+    assert mech_check._blame_times(path) is None
+    for cmd, kw in calls:
+        assert cmd[-1] == "reports/progress2/registry.csv"
+        assert kw.get("encoding") == "utf-8"

@@ -102,8 +102,9 @@ def check_protocol():
 
 def _blame_times(path: Path) -> dict[int, dt.datetime] | None:
     """Thời điểm commit của từng dòng (1-based). None nếu file chưa được theo dõi bởi git."""
-    out = subprocess.run(["git", "-C", str(REPO), "blame", "--line-porcelain", "--", str(path.relative_to(REPO))],
-                         capture_output=True, text=True)
+    # as_posix() để đường dẫn giống nhau trên Windows; utf-8 vì file có tiếng Việt (Windows mặc định cp1252)
+    out = subprocess.run(["git", "-C", str(REPO), "blame", "--line-porcelain", "--", path.relative_to(REPO).as_posix()],
+                         capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
         return None
     times, line, cur = {}, 0, None
@@ -127,15 +128,16 @@ def _first_added_times(path: Path, key: str = "ma") -> dict[str, dt.datetime] | 
     Dùng cho registry.csv thay cho blame: điền `phan_tich` sau khi có kết quả (đúng quy trình) sửa lại dòng,
     nên blame cho thời điểm của lần sửa, làm dòng registry trông như đăng ký SAU dòng kết quả. Thời điểm cần so
     là lúc giả thuyết lần đầu xuất hiện. None nếu file chưa được theo dõi bởi git."""
-    rel = str(path.relative_to(REPO))
+    rel = path.relative_to(REPO).as_posix()   # `git show sha:path` chỉ nhận dấu "/" (Windows)
     out = subprocess.run(["git", "-C", str(REPO), "log", "--reverse", "--format=%H %ct", "--", rel],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0 or not out.stdout.strip():
         return None
     first: dict[str, dt.datetime] = {}
     for line in out.stdout.splitlines():
         sha, ct = line.split()
-        show = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{rel}"], capture_output=True, text=True)
+        show = subprocess.run(["git", "-C", str(REPO), "show", f"{sha}:{rel}"], capture_output=True, text=True,
+                              encoding="utf-8")
         if show.returncode != 0:            # commit xóa file
             continue
         for row in csv.DictReader(show.stdout.splitlines()):
