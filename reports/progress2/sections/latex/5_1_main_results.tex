@@ -5,7 +5,7 @@ Mục này so sánh ba họ mô hình trên cùng dữ liệu v2, cùng độ đ
 
 \subsubsection{Độ đo}
 
-Macro F1 là trung bình cộng của F1 ba lớp, mỗi lớp một trọng số bằng nhau, không tính theo số tin của lớp. Với lớp $c$, $F1_c = 2P_cR_c/(P_c+R_c)$, trong đó $P_c$ là precision và $R_c$ là recall của lớp đó \cite{sokolova2009systematic}. Nhãn không cân bằng: trên validation CLEAN có 447 tin, WARNING 307 và SEEDING 246 (lớp CLEAN chiếm 44,7\%). Accuracy vì vậy thưởng cho việc đoán đúng lớp đông; Macro F1 buộc hai lớp cần cảnh báo (WARNING, SEEDING) có trọng số ngang CLEAN, đúng với mục tiêu của đồ án. Accuracy và P, R, F1 từng lớp vẫn được báo kèm.
+Macro F1 và F1 từng lớp được định nghĩa ở mục ef{sec:metrics-theory}. Nhãn không cân bằng: trên validation CLEAN có 447 tin, WARNING 307 và SEEDING 246 (lớp CLEAN chiếm 44,7\%). Accuracy vì vậy thưởng cho việc đoán đúng lớp đông; Macro F1 buộc hai lớp cần cảnh báo (WARNING, SEEDING) có trọng số ngang CLEAN, đúng với mục tiêu của đồ án. Accuracy và P, R, F1 từng lớp vẫn được báo kèm.
 
 \subsubsection{Bảng so sánh chính}
 
@@ -86,9 +86,9 @@ Hình \ref{fig:main-confusion} là ma trận nhầm lẫn trên validation của
 \label{fig:main-confusion}
 \end{figure}
 
-Cả ba mô hình đều nhầm nhiều nhất sang CLEAN. Với TF-IDF + SVM, 82 trong 246 tin SEEDING (33,3\%) bị đoán CLEAN và 96 trong 307 tin WARNING (31,3\%) bị đoán CLEAN. Với TF-IDF + LR, cặp nhầm nhiều nhất là WARNING thành CLEAN: 83 trong 307 tin (27,0\%). Với PhoBERT, cặp đó là WARNING thành CLEAN với 80 trong 307 tin (26,1\%), kế đó là WARNING thành SEEDING với 62 tin (20,2\%). PhoBERT giảm rõ lỗi SEEDING thành CLEAN, từ 82 xuống 41 tin (33,3\% xuống 16,7\%), nhưng WARNING vẫn là lớp có recall thấp nhất ở cả ba mô hình (0,5668 đến 0,5700 ở hai mô hình TF-IDF và 0,5375 ở PhoBERT).
+Cả ba mô hình đều nhầm nhiều nhất sang CLEAN. Với TF-IDF + SVM, 82 trong 246 tin SEEDING (33,3\%) bị đoán CLEAN và 96 trong 307 tin WARNING (31,3\%) bị đoán CLEAN. Với TF-IDF + LR, cặp nhầm nhiều nhất là WARNING thành CLEAN: 83 trong 307 tin (27,0\%). Với PhoBERT, cặp đó là WARNING thành CLEAN với 80 trong 307 tin (26,1\%), kế đó là WARNING thành SEEDING với 62 tin (20,2\%). PhoBERT giảm rõ lỗi SEEDING thành CLEAN, từ 82 xuống 41 tin (33,3\% xuống 16,7\%), nhưng WARNING vẫn là lớp có recall thấp nhất ở LR (0,5700) và PhoBERT (0,5375); ở SVM, lớp có recall thấp nhất là SEEDING (0,5163), còn WARNING là 0,5668.
 
 \subsubsection{Nhận xét}
 
-Trên cross-validation và validation, thứ tự Macro F1 giống nhau: PhoBERT cao nhất, hai mô hình TF-IDF thấp hơn và gần nhau. Phần lợi của PhoBERT đến chủ yếu từ lớp SEEDING (F1 0,6618 so với 0,5657 của SVM và 0,6166 của LR) và CLEAN; F1 lớp WARNING của ba mô hình chênh nhau dưới 0,014. Một giải thích khả dĩ là PhoBERT đọc được ngữ cảnh mà n-gram bỏ qua, nhưng nhóm chưa có phép kiểm riêng cho giải thích này. PhoBERT đổi lại bằng precision SEEDING thấp hơn (0,6040) và recall WARNING thấp nhất, tức mô hình tốt nhất vẫn bỏ sót hơn một nửa số tin WARNING; nguyên nhân được phân tích ở mục \ref{sec:error-analysis}. Mô hình được chọn cho ứng dụng nêu ở mục \ref{sec:model-selection}.
+Trên cross-validation và validation, thứ tự Macro F1 giống nhau: PhoBERT cao nhất, hai mô hình TF-IDF thấp hơn và gần nhau. Phần lợi của PhoBERT đến chủ yếu từ lớp SEEDING (F1 0,6618 so với 0,5657 của SVM và 0,6166 của LR) và CLEAN; F1 lớp WARNING của ba mô hình chênh nhau dưới 0,014. Một giải thích khả dĩ là PhoBERT đọc được ngữ cảnh mà n-gram bỏ qua, nhưng nhóm chưa có phép kiểm riêng cho giải thích này. PhoBERT đổi lại bằng precision SEEDING thấp hơn (0,6040) và recall WARNING thấp nhất, tức mô hình tốt nhất vẫn bỏ sót gần một nửa số tin WARNING (142 trong 307 tin, 46,25\%); nguyên nhân được phân tích ở mục \ref{sec:error-analysis}. Mô hình được chọn cho ứng dụng nêu ở mục \ref{sec:model-selection}.
 
