@@ -1,7 +1,7 @@
 \subsection{Ảnh hưởng của OCR đến dự đoán và cơ chế rà soát}
 \label{sec:rq3-protocol}
 
-Mục này trình bày kết quả đo chất lượng nhận dạng chữ trên ảnh dựng và ảnh chụp màn hình thật theo đường ống OCR đã cố định (mục \ref{sec:ocr-cer}), phân tích liên hệ giữa điểm tin cậy nhận dạng và sai số ký tự, cùng giao thức đánh giá tỉ lệ đổi dự đoán và ngưỡng chuyển rà soát thủ công cho câu hỏi nghiên cứu thứ ba.
+Mục này trình bày kết quả đo chất lượng nhận dạng chữ trên ảnh dựng và ảnh chụp màn hình thật theo đường ống OCR đã cố định (mục \ref{sec:ocr-cer}), phân tích liên hệ giữa điểm tin cậy nhận dạng và sai số ký tự, cùng kết quả đo tỉ lệ đổi dự đoán và đánh giá ngưỡng chuyển rà soát thủ công cho câu hỏi nghiên cứu thứ ba.
 
 \subsubsection{Tỉ lệ lỗi ký tự (CER) theo loại ảnh và phân rã lỗi}
 
@@ -97,10 +97,50 @@ Với mô hình $f_m$, đặt $y^{\mathrm{ref}}_{im}=f_m(r_i)$ và $y^{\mathrm{o
 
 Tỉ lệ này được mô tả theo mô hình và theo ba khoảng CER xác định trước: dưới 10\%, từ 10\% đến dưới 25\%, và từ 25\% trở lên. Do kết quả ở Bảng \ref{tab:ocr-sources} cho thấy phần lớn ảnh web bị dồn vào nhóm CER từ 25\% trở lên vì thứ tự cột, nhóm đăng ký bổ sung thêm hai bảng phụ trước khi sinh dự đoán: tách tỉ lệ đổi dự đoán theo ba khoảng sai số ký tự không tính thứ tự (dưới 5\%, từ 5\% đến dưới 10\%, từ 10\% trở lên) và theo nguồn ảnh (trang web nhiều cột so với Facebook một cột). Một dự đoán thay đổi chưa đủ để kết luận trở thành sai: dự đoán từ bản chép cũng có thể sai. Chỉ khi có nhãn phân loại chuẩn mới tính được Macro F1 và hiệu số $\Delta F=F^{\mathrm{ocr}}-F^{\mathrm{ref}}$. Phép so sánh hiệu số dùng paired bootstrap trên cùng các tin nguồn; các trang hoặc biến thể của cùng một tin được giữ cùng cụm. Nếu khoảng tin cậy của hiệu số chứa không, kết luận là “chưa có bằng chứng khác biệt”.
 
-Để hỗ trợ sử dụng thực tế, đặt $q_i$ là trung bình độ tin cậy của các dòng có điểm trong ảnh $i$; dòng không có điểm bị bỏ qua. Ảnh có $q_i<\tau$, hoặc không có dòng nào có điểm, được chuyển sang rà thủ công. Ngưỡng chỉ được chọn trên ảnh thật. Các tin nguồn được chia ngẫu nhiên với hạt giống cố định thành hai nửa bằng nhau, mọi ảnh của cùng một tin nằm ở cùng một nửa. Trên nửa dùng để chọn, $\tau$ là giá trị nhỏ nhất sao cho tập ảnh chuyển rà chứa ít nhất 80\% số ảnh đổi dự đoán. Mỗi mô hình có một ngưỡng $\tau$ riêng; giá trị $\tau$ được ghi vào sổ đăng ký trước khi đo trên nửa còn lại và không được chọn lại theo nửa này. Trên nửa đánh giá, nhóm báo cáo tỉ lệ ảnh chuyển rà, tỉ lệ ca đổi dự đoán được bắt kèm khoảng tin cậy 95\% bootstrap theo tin nguồn, và tỉ lệ đổi dự đoán trong phần được xử lý tự động. Để so sánh với rà ngẫu nhiên cùng tỉ lệ chuyển rà trên nửa đánh giá, nhóm tính hiệu số giữa tỉ lệ bắt ca đổi dự đoán và tỉ lệ ảnh chuyển rà, ước lượng khoảng tin cậy 95\% bằng bootstrap ghép cặp theo tin nguồn với 1.000 lần lấy mẫu lại và kết luận “chưa có bằng chứng độ tin cậy OCR tốt hơn rà ngẫu nhiên” nếu khoảng tin cậy chứa 0. Ứng dụng triển khai dùng ngưỡng $\tau$ của mô hình được chọn sau bước đóng băng mô hình.
+Để hỗ trợ sử dụng thực tế, đặt $q_i$ là trung bình độ tin cậy của các dòng có điểm trong ảnh $i$; dòng không có điểm bị bỏ qua. Ảnh có $q_i<\tau$, hoặc không có dòng nào có điểm, được chuyển sang rà thủ công. Ngưỡng chỉ được chọn trên ảnh thật. Các tin nguồn được chia ngẫu nhiên với hạt giống cố định thành hai nửa bằng nhau, mọi ảnh của cùng một tin nằm ở cùng một nửa. Trên nửa dùng để chọn, $\tau$ là giá trị nhỏ nhất sao cho tập ảnh chuyển rà chứa ít nhất 80\% số ảnh đổi dự đoán. Mỗi mô hình có một ngưỡng $\tau$ riêng; giá trị $\tau$ được ghi vào sổ đăng ký trước khi đo trên nửa còn lại và không được chọn lại theo nửa này. Trên nửa đánh giá, nhóm báo cáo tỉ lệ ảnh chuyển rà, tỉ lệ ca đổi dự đoán được bắt kèm khoảng tin cậy 95\% bootstrap theo tin nguồn, và tỉ lệ đổi dự đoán trong phần được xử lý tự động. Để so sánh với rà ngẫu nhiên cùng tỉ lệ chuyển rà trên nửa đánh giá, nhóm tính hiệu số giữa tỉ lệ bắt ca đổi dự đoán và tỉ lệ ảnh chuyển rà, ước lượng khoảng tin cậy 95\% bằng bootstrap ghép cặp theo tin nguồn với 1.000 lần lấy mẫu lại. Nếu khoảng tin cậy chứa 0, kết luận là chưa có bằng chứng về lợi thế của độ tin cậy OCR so với rà ngẫu nhiên. Ứng dụng triển khai dùng ngưỡng $\tau$ của mô hình được chọn sau bước đóng băng mô hình.
 
 Ảnh dựng từ tập test được giữ cho đánh giá sau khi mở khóa test theo giao thức chung. Kết quả của chúng không được dùng để chọn ngưỡng rà soát. Khi có nhãn chuẩn và được phép đánh giá, cần báo đồng thời độ phủ tự động, khối lượng chuyển sang người và chất lượng phân loại trên phần được giữ, vì một ngưỡng loại nhiều ảnh có thể làm chất lượng phần còn lại trông thuận lợi hơn.
 
-Phần tỉ lệ đổi dự đoán và ngưỡng rà soát $\tau$ trên 300 ảnh thật hiện giữ ở mức giao thức và sẽ được điền từ nguồn số liệu đã kiểm tra ngay khi đầy đủ dự đoán của các họ mô hình sau bước đóng băng mô hình sẵn sàng.
-
 Ảnh dựng hiển thị văn bản có cấu trúc và còn các dòng “(trống)”. Vì vậy, hiệu số Macro F1 trên ảnh dựng chỉ đo ảnh hưởng của nhiễu OCR, không đo ảnh hưởng do mất cấu trúc trường. Ảnh hưởng của việc mất cấu trúc được đánh giá riêng ở mục \ref{sec:input-formats}.
+
+\subsubsection{Kết quả trên ảnh chụp màn hình thật}
+
+Bảng \ref{tab:rq3-flips} trình bày kết quả trên 300 ảnh thật cho TF-IDF + hồi quy logistic, TF-IDF + SVM và hai cấu hình PhoBERT. Tỉ lệ quan sát của hồi quy logistic và SVM thấp nhất ở nhóm CER dưới 10\%. Hai cấu hình PhoBERT có tỉ lệ thấp nhất ở nhóm CER giữa. Tỉ lệ đổi dự đoán ở nhóm CER từ 25\% trở lên cao hơn nhóm dưới 10\% ở cả bốn mô hình. Chỉ SVM có tỉ lệ tăng qua từng khoảng. Các chênh lệch theo khoảng CER được trình bày dưới dạng mô tả. Nhóm CER từ 25\% trở lên chủ yếu là ảnh trang web nhiều cột (Bảng \ref{tab:ocr-sources}), nên cần diễn giải mức CER cùng nguồn ảnh. Mô hình kết hợp chưa có kết quả trong lượt này.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tỉ lệ đổi dự đoán trên ảnh thật theo mô hình và khoảng CER. KTC 95\% toàn tập được tính bằng bootstrap theo tin nguồn.}
+\label{tab:rq3-flips}
+\begin{tabular}{@{}p{.18\linewidth}p{.25\linewidth}p{.12\linewidth}p{.15\linewidth}p{.12\linewidth}@{}}
+\hline
+\textbf{Mô hình} & \textbf{Toàn tập [KTC 95\%]} & \textbf{CER $<$ 10\%} & \textbf{10\% $\leq$ CER $<$ 25\%} & \textbf{CER $\geq$ 25\%} \\
+\hline
+TF-IDF + LR & 10,0\% [6,7; 13,3] & 6,5\% & 14,5\% & 9,8\% \\
+TF-IDF + SVM & 11,7\% [8,0; 15,7] & 3,2\% & 5,5\% & 16,4\% \\
+PhoBERT (đơn) & 21,0\% [16,0; 26,0] & 14,5\% & 7,3\% & 27,3\% \\
+PhoBERT (ensemble) & 18,0\% [13,7; 22,7] & 9,7\% & 5,5\% & 24,6\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Trong phân tích bổ sung theo nguồn, tỉ lệ đổi dự đoán trên trang web và Facebook lần lượt là 10,5\% và 8,3\% với hồi quy logistic, 13,6\% và 5,6\% với SVM. Chênh lệch quan sát của cả hai mô hình đều nhỏ hơn chênh lệch CER toàn tập giữa hai nguồn (42,34\% và 12,00\% ở Bảng \ref{tab:ocr-sources}), phù hợp dự đoán cho mô hình túi từ. Hai cấu hình PhoBERT cũng cho chênh lệch quan sát nhỏ hơn chênh lệch CER toàn tập (23,7\% và 12,5\% với PhoBERT đơn, 20,6\% và 9,7\% với ensemble). Khi chia theo sai số ký tự không tính thứ tự, tỉ lệ quan sát của hồi quy logistic tăng qua các khoảng, còn SVM và hai cấu hình PhoBERT không theo xu hướng này. Nhóm sai số từ 10\% trở lên chỉ có 8 ảnh.
+
+Bảng \ref{tab:rq3-review} áp dụng các ngưỡng đã đăng ký trên 150 ảnh của nửa đánh giá. Các ngưỡng chuyển từ 70,0\% đến 84,0\% ảnh sang rà thủ công. Tỉ lệ bắt ca quan sát được của PhoBERT đơn và ensemble lần lượt là 78,3\% và 76,9\% trên nửa đánh giá. KTC 95\% của hiệu số so với rà ngẫu nhiên chứa 0 ở cả bốn mô hình. Chưa có bằng chứng độ tin cậy OCR trung bình giúp bắt được nhiều ca đổi dự đoán hơn rà ngẫu nhiên ở cùng tỉ lệ chuyển rà.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kết quả rà thủ công trên nửa đánh giá. Hiệu so với rà ngẫu nhiên tính bằng điểm phần trăm. KTC 95\% của tỉ lệ bắt ca và hiệu số tính bằng bootstrap theo tin nguồn.}
+\label{tab:rq3-review}
+\begin{tabular}{@{}p{.18\linewidth}p{.11\linewidth}p{.20\linewidth}p{.23\linewidth}p{.15\linewidth}@{}}
+\hline
+\textbf{Mô hình} & \textbf{Ảnh chuyển rà} & \textbf{Ca đổi được bắt [KTC 95\%]} & \textbf{Hiệu so với rà ngẫu nhiên [KTC 95\%]} & \textbf{Ca đổi trong phần tự động} \\
+\hline
+TF-IDF + LR & 82,7\% & 13/15 [66,7\%; 100,0\%] & +4,0 [$-$15,3; +19,3] & 7,7\% \\
+TF-IDF + SVM & 84,0\% & 15/17 [71,4\%; 100,0\%] & +4,2 [$-$12,6; +18,0] & 8,3\% \\
+PhoBERT (đơn) & 75,3\% & 18/23 [59,1\%; 94,7\%] & +2,9 [$-$14,8; +18,0] & 13,5\% \\
+PhoBERT (ensemble) & 70,0\% & 20/26 [58,3\%; 93,1\%] & +6,9 [$-$9,4; +22,8] & 13,3\% \\
+\hline
+\end{tabular}
+\end{table}
