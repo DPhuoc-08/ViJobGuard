@@ -112,7 +112,8 @@ Bảng \ref{tab:rq3-flips} trình bày kết quả trên 300 ảnh thật cho TF
 \small
 \caption{Tỉ lệ đổi dự đoán trên ảnh thật theo mô hình và khoảng CER. KTC 95\% toàn tập được tính bằng bootstrap theo tin nguồn.}
 \label{tab:rq3-flips}
-\begin{tabular}{@{}p{.18\linewidth}p{.25\linewidth}p{.12\linewidth}p{.15\linewidth}p{.12\linewidth}@{}}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
 \hline
 \textbf{Mô hình} & \textbf{Toàn tập [KTC 95\%]} & \textbf{CER $<$ 10\%} & \textbf{10\% $\leq$ CER $<$ 25\%} & \textbf{CER $\geq$ 25\%} \\
 \hline
@@ -121,7 +122,8 @@ TF-IDF + SVM & 11,7\% [8,0; 15,7] & 3,2\% & 5,5\% & 16,4\% \\
 PhoBERT (đơn) & 21,0\% [16,0; 26,0] & 14,5\% & 7,3\% & 27,3\% \\
 PhoBERT (ensemble) & 18,0\% [13,7; 22,7] & 9,7\% & 5,5\% & 24,6\% \\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 Trong phân tích bổ sung theo nguồn, tỉ lệ đổi dự đoán trên trang web và Facebook lần lượt là 10,5\% và 8,3\% với hồi quy logistic, 13,6\% và 5,6\% với SVM. Chênh lệch quan sát của cả hai mô hình đều nhỏ hơn chênh lệch CER toàn tập giữa hai nguồn (42,34\% và 12,00\% ở Bảng \ref{tab:ocr-sources}), phù hợp dự đoán cho mô hình túi từ. Hai cấu hình PhoBERT cũng cho chênh lệch quan sát nhỏ hơn chênh lệch CER toàn tập (23,7\% và 12,5\% với PhoBERT đơn, 20,6\% và 9,7\% với ensemble). Khi chia theo sai số ký tự không tính thứ tự, tỉ lệ quan sát của hồi quy logistic tăng qua các khoảng, còn SVM và hai cấu hình PhoBERT không theo xu hướng này. Nhóm sai số từ 10\% trở lên chỉ có 8 ảnh.
@@ -133,14 +135,16 @@ Bảng \ref{tab:rq3-review} áp dụng các ngưỡng đã đăng ký trên 150 
 \small
 \caption{Kết quả rà thủ công trên nửa đánh giá. Hiệu so với rà ngẫu nhiên tính bằng điểm phần trăm. KTC 95\% của tỉ lệ bắt ca và hiệu số tính bằng bootstrap theo tin nguồn.}
 \label{tab:rq3-review}
-\begin{tabular}{@{}p{.18\linewidth}p{.11\linewidth}p{.20\linewidth}p{.23\linewidth}p{.15\linewidth}@{}}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
 \hline
-\textbf{Mô hình} & \textbf{Ảnh chuyển rà} & \textbf{Ca đổi được bắt [KTC 95\%]} & \textbf{Hiệu so với rà ngẫu nhiên [KTC 95\%]} & \textbf{Ca đổi trong phần tự động} \\
+\textbf{Mô hình} & \shortstack[r]{\textbf{Ảnh}\\\textbf{chuyển rà}} & \shortstack[r]{\textbf{Ca đổi được bắt}\\\textbf{[KTC 95\%]}} & \shortstack[r]{\textbf{Hiệu so với rà ngẫu nhiên}\\\textbf{[KTC 95\%]}} & \shortstack[r]{\textbf{Ca đổi trong}\\\textbf{phần tự động}} \\
 \hline
 TF-IDF + LR & 82,7\% & 13/15 [66,7\%; 100,0\%] & +4,0 [$-$15,3; +19,3] & 7,7\% \\
 TF-IDF + SVM & 84,0\% & 15/17 [71,4\%; 100,0\%] & +4,2 [$-$12,6; +18,0] & 8,3\% \\
 PhoBERT (đơn) & 75,3\% & 18/23 [59,1\%; 94,7\%] & +2,9 [$-$14,8; +18,0] & 13,5\% \\
 PhoBERT (ensemble) & 70,0\% & 20/26 [58,3\%; 93,1\%] & +6,9 [$-$9,4; +22,8] & 13,3\% \\
 \hline
-\end{tabular}
+\end{tabular}%
+}
 \end{table}

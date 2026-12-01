@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 % Standalone preview of Dat's BC2 sections; compile with XeLaTeX.
-% Repo: run from reports/progress2; Prism: upload flat files into one folder.
+% Repo: run from reports/progress2. Prism: keep the figure under figures/.
 \documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
 \setmainfont{TeX Gyre Termes}
@@ -18,20 +18,21 @@
 \section{Cơ sở lý thuyết}
 \setcounter{subsection}{3}
 \bcpart{2_4_ocr_cer}
-\setcounter{subsection}{4}
-\phantomsection\label{sec:metrics-theory}
+\refstepcounter{subsection}\label{sec:metrics-theory}
 \setcounter{section}{3}
 \section{Phương pháp và mô hình}
 \setcounter{subsection}{1}
-\phantomsection\label{sec:phobert-method}
-\setcounter{subsection}{2}
+\refstepcounter{subsection}\label{sec:phobert-method}
 \bcpart{4_3_risk_features}
 \setcounter{section}{4}
 \section{Kết quả và thảo luận}
+\setcounter{subsection}{1}
+\refstepcounter{subsection}\label{sec:rq1}
 \setcounter{subsection}{3}
 \bcpart{5_4_rq3_protocol}
 \setcounter{subsection}{6}
-\phantomsection\label{sec:input-formats}
+\refstepcounter{subsection}\label{sec:input-formats}
+\clearpage
 \bibliographystyle{plain}
 \IfFileExists{references_bc2_dat.bib}{\bibliography{references_bc2_dat}}{\bibliography{references}}
 \end{document}
