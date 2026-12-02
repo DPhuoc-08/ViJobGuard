@@ -81,7 +81,7 @@ Bảng \ref{tab:rq3-flips} trình bày kết quả trên 300 ảnh thật cho TF
 | PhoBERT (đơn) | 21,0% [16,0; 26,0] | 14,5% | 7,3% | 27,3% |
 | PhoBERT (ensemble) | 18,0% [13,7; 22,7] | 9,7% | 5,5% | 24,6% |
 
-Bảng. Tỉ lệ đổi dự đoán trên ảnh thật theo mô hình và khoảng CER. KTC 95% toàn tập được tính bằng bootstrap theo tin nguồn. \label{tab:rq3-flips}
+Bảng: Tỉ lệ đổi dự đoán trên ảnh thật theo mô hình và khoảng CER. KTC 95% toàn tập được tính bằng bootstrap theo tin nguồn. \label{tab:rq3-flips}
 
 Trong phân tích bổ sung theo nguồn, tỉ lệ đổi dự đoán trên trang web và Facebook lần lượt là 10,5% và 8,3% với hồi quy logistic, 13,6% và 5,6% với SVM. Chênh lệch quan sát của cả hai mô hình đều nhỏ hơn chênh lệch CER toàn tập giữa hai nguồn (42,34% và 12,00% ở Bảng \ref{tab:ocr-sources}), phù hợp dự đoán cho mô hình túi từ. Hai cấu hình PhoBERT cũng cho chênh lệch quan sát nhỏ hơn chênh lệch CER toàn tập (23,7% và 12,5% với PhoBERT đơn, 20,6% và 9,7% với ensemble). Khi chia theo sai số ký tự không tính thứ tự, tỉ lệ quan sát của hồi quy logistic tăng qua các khoảng, còn SVM và hai cấu hình PhoBERT không theo xu hướng này. Nhóm sai số từ 10% trở lên chỉ có 8 ảnh.
 
@@ -94,4 +94,6 @@ Bảng \ref{tab:rq3-review} áp dụng các ngưỡng đã đăng ký trên 150 
 | PhoBERT (đơn) | 75,3% | 18/23 [59,1%; 94,7%] | +2,9 [−14,8; +18,0] | 13,5% |
 | PhoBERT (ensemble) | 70,0% | 20/26 [58,3%; 93,1%] | +6,9 [−9,4; +22,8] | 13,3% |
 
-Bảng. Kết quả rà thủ công trên nửa đánh giá. Hiệu so với rà ngẫu nhiên tính bằng điểm phần trăm. KTC 95% của tỉ lệ bắt ca và hiệu số tính bằng bootstrap theo tin nguồn. \label{tab:rq3-review}
+Bảng: Kết quả rà thủ công trên nửa đánh giá. Hiệu so với rà ngẫu nhiên tính bằng điểm phần trăm. KTC 95% của tỉ lệ bắt ca và hiệu số tính bằng bootstrap theo tin nguồn. \label{tab:rq3-review}
+
+Từ kết quả ở Bảng \ref{tab:rq3-review}, vì các ngưỡng đã đăng ký chuyển 70,0%–84,0% ảnh sang rà thủ công mà chưa có bằng chứng về lợi thế của độ tin cậy OCR trung bình so với rà ngẫu nhiên, ứng dụng triển khai nên hiển thị chỉ số này như thông tin tham khảo cho người dùng thay vì dùng làm ngưỡng cứng để chặn dự đoán.
