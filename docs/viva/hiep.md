@@ -1,0 +1,59 @@
+# Hạ tầng đánh giá, SVM, B18, B22: ghi chú vấn đáp (Hiệp)
+
+Số liệu lấy từ mục 4.1, 5.1, 6 của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis}.md` và `reports/progress2/registry.csv` (M1, B22). Chưa có số nào trên test.
+
+## Giải thích phần phụ trách
+
+**File dự đoán chung và `compare.py` (#112).**
+- Mỗi mô hình ghi `preds/<model_id>/{oof,val}.csv`: `recruitment_id`, ba xác suất `p_clean, p_warning, p_seeding` (OOF thêm `fold`). Không có văn bản, không có nhãn thật, nên commit được. Quy định ở `docs/pred_format.md`; `src/eval/preds.py` kiểm đủ tin, đúng fold, tổng xác suất bằng 1.
+- Nhãn dự đoán là argmax; hòa thì lấy nhãn đứng trước trong clean, warning, seeding.
+- `src/eval/compare.py` đọc file dự đoán và nhãn rồi sinh bảng. Trên val: Macro F1, KTC 95% bootstrap (1.000 lần theo tin, seed 42), P/R/F1 từng lớp, paired bootstrap so với mô hình gốc, ma trận nhầm lẫn. Trên OOF: trung bình ± độ lệch chuẩn qua 5 fold, không có KTC theo tin vì train có cụm tin gần trùng.
+- Lợi ích: người làm mô hình không tự viết phần đánh giá, nên số giữa các mô hình so được với nhau.
+
+**CI (#113).** `.github/workflows/ci.yml` chạy trên mọi PR vào `main`: `pytest`, rồi `mech_check --only protocol,registry,privacy`. CI không có dữ liệu ViReCAX, nên test cần `data/` tự bỏ qua. `fetch-depth: 0` vì kiểm tra registry dùng `git blame` để so thời điểm commit.
+
+**Khóa test (#114).** `src/eval/lock.py` là nơi duy nhất đọc nhãn test.
+- Từ chối nếu thiếu `freeze_manifest.yaml`, test đã mở (có `test_lock.yaml` hoặc dòng `che_do=test`), hash trọng số lệch, hoặc commit của mô hình không nằm trong lịch sử HEAD.
+- Thứ tự: dự đoán mọi mô hình trên cả ba dạng đầu vào, ghi xác suất, ghi file đánh dấu, rồi mới dùng nhãn. Predictor lỗi thì khóa vẫn mở và chưa ghi gì.
+- `--check` kiểm manifest và hash mà không đọc test. Test chưa mở; việc đó ở #136, sau khi nộp BC2.
+
+**SVM (M1, #123).**
+- TF-IDF n-gram âm tiết (`min_df=2`, tf sublinear) và `LinearSVC` bọc `CalibratedClassifierCV` (sigmoid, `cv=3`) để có xác suất.
+- Lưới 12 cấu hình giống LR: n-gram (1,1)/(1,2), $C \in \{0{,}1; 1; 10\}$, `class_weight` không đặt/`balanced`. Chọn bằng 5-fold CV theo cột `fold`; TF-IDF và bộ hiệu chuẩn fit lại trong từng fold.
+- Chọn (1,2), $C=1$, không đặt trọng số lớp: CV 0,6303 ± 0,0160. 5/12 cấu hình nằm trong một độ lệch chuẩn của cấu hình tốt nhất.
+- Val (một lần): 0,6364 [0,6050; 0,6674]; SVM − LR = −0,0184 [−0,0374; +0,0018], chứa 0, nên chưa có bằng chứng khác biệt. Giả thuyết đăng ký trước đúng.
+
+**B18: bảng so sánh chính trên val.**
+- LR 0,6548 [0,6246; 0,6846]; SVM 0,6364 [0,6050; 0,6674]; PhoBERT seed 42 0,6892 [0,6586; 0,7193]; ensemble 3 seed 0,6828 [0,6536; 0,7122].
+- So với SVM (mô hình gốc): PhoBERT +0,0528 [+0,0218; +0,0834], ensemble +0,0464 [+0,0149; +0,0770], LR +0,0184 [−0,0018; +0,0374].
+
+**B22: phân tích lỗi trên OOF.**
+- WARNING → CLEAN: LR 25,9%, SVM 32,2%, PhoBERT 26,4%. SEEDING → CLEAN: LR 23,0%, SVM 34,7%, PhoBERT 15,2%.
+- Dự đoán đăng ký "WARNING → CLEAN cao hơn SEEDING → CLEAN ở cả ba" sai vì SVM ngược lại.
+- Tin thuộc cặp gần trùng khác nhãn **không** bị đoán CLEAN nhiều hơn (đa số 2/3 mô hình: 23,0% so với 27,4%, −0,0447 [−0,1164; +0,0501]). Dự đoán này cũng sai.
+- Phân tích thêm (không đăng ký trước): với PhoBERT, tin WARNING có từ 6 trường trống chỉ bị đoán CLEAN 9,2%, nhóm 1–5 trường trống 38,4–40,6%.
+- Phần đọc tay 50 tin **không có số**: bảng mã đặt trước và mẫu đã rút, nhưng mã do Claude gán nháp bị bỏ vì luật cấm dùng AI làm đáp án, và nhóm chưa gán tay.
+
+## Câu hỏi dự kiến
+
+1. **Vì sao cần định dạng dự đoán chung, sao không để mỗi người tự tính Macro F1?** Tự tính thì dễ lệch nhau ở thứ tự nhãn, tập tin, cách phá hòa và cách bootstrap. Định dạng chung cho mọi mô hình chấm trên cùng tin bằng cùng một hàm, và paired bootstrap cần đúng điều đó. File chỉ có id và xác suất nên không đưa văn bản ViReCAX lên repo. Một bẫy cụ thể: `predict_proba` của scikit-learn xếp cột theo `classes_` (clean, seeding, warning), phải sắp lại theo `LABELS`.
+
+2. **Paired bootstrap làm thế nào, và khác gì so hai KTC riêng?** Lấy mẫu lại tin có hoàn lại 1.000 lần, mỗi lần tính cả hai mô hình trên cùng mẫu rồi lấy hiệu số; KTC là phân vị 2,5% và 97,5% của hiệu số. Hai mô hình thường đúng sai trên cùng những tin dễ và khó, nên hiệu số dao động ít hơn. Ví dụ KTC riêng của SVM và PhoBERT chồng nhau, nhưng KTC của hiệu số không chứa 0.
+
+3. **Vì sao trên OOF không báo KTC bootstrap?** Train có các cụm tin gần trùng. Bootstrap theo tin giả định các tin độc lập, nên KTC sẽ hẹp hơn thực tế. Với CV mình báo trung bình ± độ lệch chuẩn qua 5 fold và nói rõ là so sánh mô tả. Muốn có KTC thì lấy mẫu lại theo cụm, như phép so nhóm gần trùng ở B22. Val bootstrap theo tin; tin val gần trùng với train đã bị bỏ, nhưng nhóm chưa kiểm các tin val gần trùng với nhau.
+
+4. **Khóa test bằng code có thật sự chặn được không?** Nó chặn lỡ tay, không chặn người cố ý. Ai có file dữ liệu vẫn đọc được nhãn bằng pandas, và ai sửa code thì bỏ được khóa. File đánh dấu nằm ở máy chạy, nên phải commit và push ngay sau lần chạy, nếu không máy khác vẫn mở được; script in lời nhắc đó. Phần bảo đảm còn lại là review PR, registry commit trước, và người chứng kiến lượt chạy.
+
+5. **Vì sao ghi xác suất test trước rồi mới tính chỉ số?** Nếu một predictor lỗi thì chưa dùng nhãn, chưa ghi gì và khóa vẫn mở, nên sửa và chạy lại được mà không thành mở test hai lần. Từ lúc ghi file đánh dấu, mọi lần chạy sau bị từ chối. Xác suất đã lưu cho phép sinh B18, H12 và phần OCR mà không phải dự đoán lại.
+
+6. **SVM không có xác suất, nhóm lấy ở đâu và rủi ro gì?** Platt scaling qua `CalibratedClassifierCV` 3 phần trong phần train của mỗi fold: SVM học trên hai phần, sigmoid học trên phần còn lại, xác suất cuối là trung bình ba cặp. Fold giữ lại không tham gia. Rủi ro: ba phần chia theo tin, không theo cụm, nên sigmoid có thể học trên bản gần trùng và tự tin quá mức. Bước này cũng có thể đổi nhãn dự đoán so với điểm gốc của SVM.
+
+7. **Vì sao LR và SVM cho kết quả gần nhau? SVM có kém hơn không?** Hai mô hình cùng đặc trưng TF-IDF và cùng chính quy hóa $L_2$, đều tuyến tính; khác ở hàm mất mát, cách xử lý ba lớp và cách có xác suất. Trên val hiệu số có KTC chứa 0 nên mình không viết SVM kém hơn, chỉ viết chưa có bằng chứng khác biệt. Có khác ở từng lớp (recall SEEDING: SVM 0,5163, LR 0,6504), nhưng mình không kiểm định riêng từng lớp. Giải thích do trọng số lớp (LR `balanced`, SVM không) là giả thuyết, chưa kiểm.
+
+8. **Điểm CV dùng để chọn rồi lại báo, có lạc quan không?** Có thể hơi lạc quan vì cùng năm fold vừa chọn vừa báo. Số để so mô hình là val, chỉ chạy một lần cho cấu hình đã chọn. `svm.py` dừng trước khi đọc val nếu `results.csv` đã có dòng val mã M1.
+
+9. **B22 cho biết mô hình sai vì đâu?** Chưa kết luận được nguyên nhân. Có số đếm: tỉ lệ bị đoán CLEAN theo mô hình và theo số trường trống. Mối liên hệ với trường trống phù hợp với cách giải thích rằng tin WARNING thiếu nhiều trường thì dễ nhận ra, còn tin đủ trường nhưng bị gán vì mâu thuẫn hay không xác thực được thì giống CLEAN. Đó là phân tích thêm sau khi đã thấy số và là tương quan, không phải thí nghiệm nhân quả. Với SEEDING, số trường trống không giải thích rõ.
+
+10. **Vì sao bỏ phần đọc tay đã đăng ký?** Lượt gán mã nháp do Claude làm, mà luật nhóm cấm dùng AI tạo đáp án. Nhóm không kịp gán tay nên bỏ cả phần đó, không báo số N1–N9, và ghi sai lệch so với đăng ký vào cột kết quả của registry; các cột đăng ký trước giữ nguyên. Hệ quả: chưa trả lời được lỗi do nhãn đáng ngờ hay do mô hình bỏ lỡ dấu hiệu.
+
+Ghi chú: bản này do Claude soạn nháp từ code và báo cáo trong repo. Hiệp đọc lại và tự nói được từng câu trả lời trước buổi vấn đáp.
