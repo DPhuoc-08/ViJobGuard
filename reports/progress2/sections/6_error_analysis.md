@@ -24,9 +24,9 @@ Bảng \ref{tab:err-examples} nêu bốn tin bị PhoBERT đoán CLEAN: hai tin 
 | Nhãn gốc | Nội dung chính của tin | Điều đáng chú ý |
 |---|---|---|
 | WARNING | Tập đoàn tuyển nhân viên chăm sóc khách hàng và chốt đơn; mô tả, điều kiện và quyền lợi đều có; lương cứng cộng phần trăm doanh số. | Trường lương ghi hình thức khoán với khoảng từ 7 đến 50 triệu đồng; lời giải thích đi kèm nhãn trong dữ liệu ghi thông tin hợp đồng và lương không nhất quán. |
-| WARNING | Tuyển nhân viên bán hàng cho một khu vực; mô tả hai câu, không yêu cầu bằng cấp hay kinh nghiệm; lương 8 đến 9 triệu đồng mỗi tháng. | Văn bản đủ đọc; lý do WARNING là chưa xác thực được công ty có đúng địa chỉ nêu hay không. |
+| WARNING | Tuyển nhân viên bán hàng cho một khu vực; mô tả ngắn, không yêu cầu bằng cấp hay kinh nghiệm; lương 8 đến 9 triệu đồng mỗi tháng. | Văn bản đủ đọc; lý do WARNING là chưa xác thực được công ty có đúng địa chỉ nêu hay không. |
 | SEEDING | Tuyển nhân viên kinh doanh đèn LED; mô tả nhiệm vụ dài và chi tiết; lương 10 đến 20 triệu đồng. | Lời giải thích đi kèm nhãn ghi mô tả có nêu quyền lợi hấp dẫn người đọc, nhưng đoạn đó không nổi bật trong văn bản. |
-| SEEDING | Tuyển nhân viên phục vụ tại một cơ sở dịch vụ; lương cơ bản 5 triệu đồng, kèm tiền boa và lời nêu thu nhập trung bình 9 đến 11 triệu đồng mỗi tháng. | Lời nêu thu nhập cao hơn nhiều so với lương cơ bản; các trường khác đều đầy đủ. |
+| SEEDING | Tuyển nhân viên phục vụ tại một cơ sở dịch vụ; lương cơ bản 5 triệu đồng, kèm tiền boa và lời nêu thu nhập trung bình 9 đến 11 triệu đồng mỗi tháng. | Theo nhóm, lời nêu thu nhập cao hơn nhiều so với lương cơ bản; lời giải thích đi kèm nhãn không nêu lý do cụ thể. |
 
 Bảng: Bốn tin WARNING hoặc SEEDING bị PhoBERT đoán CLEAN (nội dung tóm lược). \label{tab:err-examples}
 
@@ -53,4 +53,4 @@ Một nguồn lỗi khác có thể là nhãn nhiễu: 719 tin huấn luyện th
 
 ### Hạn chế
 
-Việc gán mã nguyên nhân bằng tay cho một mẫu 50 tin chưa được làm: nhóm không dùng mã do AI gán thay cho người đọc, nên mục này chỉ gồm các phép đếm. Số trường trống là một thước đo thô; một trường được coi là trống khi chỉ có khoảng trắng hoặc không có giá trị. Bốn tin ví dụ được chọn ngẫu nhiên rồi tóm lược; chưa có người đối chiếu bản tóm lược với tin gốc. Mọi số trong mục đều trên tập huấn luyện (OOF) trừ khi nói rõ là validation.
+Việc gán mã nguyên nhân bằng tay cho một mẫu 50 tin chưa được làm: nhóm không dùng mã do AI gán thay cho người đọc, nên mục này chỉ gồm các phép đếm. Số trường trống là một thước đo thô; một trường được coi là trống khi chỉ có khoảng trắng hoặc không có giá trị. Bốn tin ví dụ được chọn ngẫu nhiên rồi tóm lược. Bốn bản tóm lược đã được đối chiếu với tin gốc. Mọi số trong mục đều trên tập huấn luyện (OOF) trừ khi nói rõ là validation.
