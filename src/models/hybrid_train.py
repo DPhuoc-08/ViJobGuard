@@ -3,8 +3,9 @@
 Giao thức theo dòng M4 của reports/progress2/registry.csv (commit trước khi chạy):
 - cấu hình như M3 (configs/hybrid.json): lr 3e-5 cho cả encoder và đầu MLP, 4 epoch, batch 16, max_len 256, fp16, 1 GPU;
   MLP 256, dropout 0,1; không dò tham số;
-- CV: đặc trưng fit trong phần train của fold; ablation (bỏ lần lượt từng nhóm) chỉ chạy CV;
+- CV: đặc trưng fit trong phần train của fold; ablation (bỏ lần lượt từng nhóm) được so sánh bằng CV;
 - toàn train: seed 42/43/44; val chỉ được đọc MỘT lần, sau khi cả ba seed đã huấn luyện xong (`predict-val`).
+  Có thể lưu riêng checkpoint `nomissing` cho RQ3 sau khi đăng ký lượt chạy.
 Không đọc test.
 
     # trên GPU (Kaggle): scripts/run_hybrid_kaggle.py gọi lần lượt
@@ -12,11 +13,14 @@ Không đọc test.
     python -m src.models.hybrid_train full --seed 42                    # huấn luyện toàn train, KHÔNG đọc val
     python -m src.models.hybrid_train predict-val --seeds 42 43 44      # đọc val một lần, dự đoán bằng cả ba mô hình
     # gộp và viết B20 trên máy: python -m src.models.hybrid_report
+    # RQ3: checkpoint văn bản tự do, chỉ dùng toàn train
+    python -m src.models.hybrid_train full --variant nomissing --seed 42
 
 Đầu ra:
     preds/<id>_f<k>/{oof[,oof_page,oof_post]}.csv     fold giữ lại (bị .gitignore); page/post chỉ ở biến thể bỏ nhóm `missing`
     checkpoints/<id>_f<k>/{metrics.json,train_log.json}
     checkpoints/hybrid_s<seed>/{model/,metrics.json,train_log.json}
+    checkpoints/hybrid_nomissing_s<seed>/{model/,metrics.json,train_log.json}
     preds/hybrid_s<seed>/val.csv
 """
 from __future__ import annotations
@@ -56,6 +60,7 @@ VARIANTS = {
     "nokeyword": ("hybrid_nokeyword", _without("keyword"), "keyword"),
     "noobfuscation": ("hybrid_noobfuscation", _without("obfuscation"), "obfuscation"),
 }
+FULL_TRAIN_VARIANTS = ("full", "nomissing")
 
 
 @dataclass
@@ -71,8 +76,8 @@ class HybridConfig(Config):
 DERIVED_KEYS = ("model_id", "groups", "formats", "out_dir", "variant")
 
 
-def seed_id(seed: int) -> str:
-    return f"{FINAL_ID}_s{seed}"
+def seed_id(seed: int, variant: str = "full") -> str:
+    return f"{VARIANTS[variant][0]}_s{seed}"
 
 
 def formats_of(groups) -> tuple[str, ...]:
@@ -105,10 +110,13 @@ def fold_config(path, variant: str, fold: int, **overrides) -> HybridConfig:
     return make_config(path, variant, fold=fold, model_id=mid, **overrides)
 
 
-def seed_config(path, seed: int, **overrides) -> HybridConfig:
-    """Cấu hình huấn luyện toàn train: chỉ bản đủ đặc trưng (registry M4)."""
-    overrides.setdefault("out_dir", str(CHECKPOINTS_DIR / seed_id(seed)))
-    return make_config(path, "full", seed=seed, model_id=seed_id(seed), **overrides)
+def seed_config(path, seed: int, *, variant: str = "full", **overrides) -> HybridConfig:
+    """Cấu hình toàn train cho bản đủ đặc trưng hoặc checkpoint RQ3."""
+    if variant not in FULL_TRAIN_VARIANTS:
+        raise ValueError(f"unsupported full train variant {variant!r}; expected one of {FULL_TRAIN_VARIANTS}")
+    model_id = seed_id(seed, variant)
+    overrides.setdefault("out_dir", str(CHECKPOINTS_DIR / model_id))
+    return make_config(path, variant, seed=seed, model_id=model_id, **overrides)
 
 
 # ---------------------------------------------------------------- phần cần torch (GPU khi chạy thật)
@@ -303,6 +311,7 @@ def main(argv: list[str] | None = None) -> None:
             p.add_argument("--fold", type=int, required=True)
         elif name == "full":
             p.add_argument("--seed", type=int, required=True)
+            p.add_argument("--variant", choices=FULL_TRAIN_VARIANTS, default="full")
         else:
             p.add_argument("--seeds", nargs="+", type=int, default=list(DEFAULT_SEEDS))
     args = ap.parse_args(argv)
@@ -310,7 +319,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "fold":
         run_fold(fold_config(args.config, args.variant, args.fold, **dirs))
     elif args.cmd == "full":
-        train_full(seed_config(args.config, args.seed, **dirs))
+        train_full(seed_config(args.config, args.seed, variant=args.variant, **dirs))
     else:
         predict_val(args.config, args.seeds, **dirs)
 
