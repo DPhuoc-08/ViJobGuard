@@ -186,3 +186,12 @@ def test_results_committed_before_registry_fails(tmp_path, monkeypatch):
     commit("register M3 late")
     out = mech_check.check_registry()
     assert out["status"] == "FAIL" and "before its registry row" in out["items"][0]
+
+
+def test_git_path_uses_forward_slashes_on_windows_paths():
+    # `git show <sha>:<path>` chỉ nhận "/"; trên Windows str(Path) cho "\" làm M2-registry ra UNVERIFIED
+    from pathlib import PureWindowsPath
+    root = PureWindowsPath(r"C:\Users\x\ViJobGuard")
+    path = root / "reports" / "progress2" / "registry.csv"
+    assert mech_check._git_path(path, root) == "reports/progress2/registry.csv"
+    assert mech_check._git_path(mech_check.REPO / "qa" / "README.md") == "qa/README.md"
