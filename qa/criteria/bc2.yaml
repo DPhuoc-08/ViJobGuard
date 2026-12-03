@@ -1,4 +1,5 @@
-# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v2, CHƯA ĐÓNG BĂNG.
+# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v3, CHƯA ĐÓNG BĂNG.
+# v3 (CN 29/11): sau lượt chạy thử Sonnet trên bản ghép toàn báo cáo, sửa câu chữ MTH-06 cho khớp ngoại lệ D13 của kế hoạch v6 (B6 dùng nhãn Claude gán, có ghi rõ) và D18 của v10 (bản chép AI soạn nháp, người rà từng dòng).
 # v2 (T5 26/11): sau lượt chạy thử Sonnet trên bản ghép 11 mục, sửa câu chữ MTH-04 (câu so sánh mô tả trên trung bình CV) và PRO-06 ("mô hình được chọn").
 # v1 (T6 20/11): thêm tiêu chí của kế hoạch v4 (dạng đầu vào): ANA-02, MTH-08 mới; REQ-08, PRO-03, THE-06 mở rộng.
 # Quy trình (qa/README.md §3): nháp → chạy thử bằng Sonnet trên bản nháp BC2 để tìm chỗ mơ hồ → sửa câu chữ →
@@ -28,7 +29,7 @@ documents:
 #     Hai cấu hình tham số của cùng một họ không tính là hai mô hình.
 #   - Không có thông tin thì UNVERIFIED, không đoán PASS. Không phải tìm cho đủ số lỗi nào.
 
-meta: {doc: BC2, version: 2, drafted: 2026-11-20, revised: 2026-11-26, status: draft, approved_by_user: null, frozen: null}
+meta: {doc: BC2, version: 3, drafted: 2026-11-20, revised: 2026-11-29, status: draft, approved_by_user: null, frozen: null}
 
 criteria:
 # ------------------------------------------------------------ REQ: yêu cầu của thầy cho Tuần 10
@@ -79,7 +80,7 @@ criteria:
 - {id: MTH-05, group: method, check_by: reviewer, requirement: "Transformer chạy nhiều seed",
    pass_if: "PhoBERT và PhoBERT+đặc trưng báo cáo ≥ 3 seed dưới dạng trung bình ± độ lệch chuẩn, và nêu cách tính KTC khi có nhiều seed", source: "PLAN mục 5"}
 - {id: MTH-06, group: method, check_by: reviewer, requirement: "AI không làm đáp án; có ghi chỗ dùng AI",
-   pass_if: "Nhãn chuẩn, bản chép chuẩn và số đo của bộ trích đặc trưng đều do người làm; có đoạn nêu chỗ đã dùng công cụ AI. Không có câu nào cho thấy AI gán nhãn chuẩn", source: "PLAN mục 4.5"}
+   pass_if: "Nhãn chuẩn, bản chép chuẩn và số đo của bộ trích đặc trưng đều do người làm, trừ ngoại lệ D13: kiểm định bộ trích đặc trưng (B6) dùng nhãn tham chiếu do Claude gán hai lượt, và báo cáo ghi rõ nguồn gán đó ở chỗ dùng số. Bản chép chuẩn do AI soạn nháp rồi người rà từng dòng với ảnh gốc được tính là do người làm nếu báo cáo ghi rõ quy trình này (D18); có đoạn nêu chỗ đã dùng công cụ AI. Không có câu nào cho thấy AI gán nhãn lớp chuẩn (CLEAN/WARNING/SEEDING) hoặc nhãn chuẩn mà không ghi rõ", source: "PLAN mục 4.5, D13 (v6), D18 (v10)"}
 - {id: MTH-07, group: method, check_by: script, requirement: "Giả thuyết đăng ký trước khi chạy",
    pass_if: "MECH M2-registry là PASS", source: "PLAN mục 4.3"}
 - {id: MTH-08, group: method, check_by: reviewer, requirement: "Văn bản tự do đi qua cùng pipeline, không thêm tên trường",
