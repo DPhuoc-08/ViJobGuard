@@ -176,3 +176,6 @@
 - {key: rq2b_cv_fold2_delta, value: -0.0003, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
 - {key: rq2b_cv_fold3_delta, value: 0.0064, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
 - {key: rq2b_cv_fold4_delta, value: 0.0074, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: v2_train_share_percent, value: 73.8, source: "docs/data_card.md bảng số tin v2: 8437/11425"}
+- {key: v2_val_share_percent, value: 8.8, source: "docs/data_card.md bảng số tin v2: 1000/11425"}
+- {key: v2_test_share_percent, value: 17.4, source: "docs/data_card.md bảng số tin v2: 1988/11425"}

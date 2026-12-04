@@ -1,11 +1,11 @@
-\subsection{Kết quả chính: so sánh các mô hình}
+\subsection{So sánh các mô hình trên cross-validation và validation}
 \label{sec:main-results}
 
-Mục này so sánh ba họ mô hình trên cùng dữ liệu v2, cùng độ đo Macro F1 và cùng hai chế độ: cross-validation 5 fold trên tập huấn luyện và một lần chạy trên validation. Ba họ là TF-IDF kết hợp hồi quy logistic (LR), TF-IDF kết hợp SVM tuyến tính đã hiệu chuẩn, và PhoBERT tinh chỉnh với hạt giống 42. Mô hình kết hợp PhoBERT với đặc trưng rủi ro chưa có kết quả validation tại thời điểm viết, nên chưa vào bảng; khi có sẽ thêm một dòng. Chưa có số nào trên tập test.
+Mục này so sánh ba họ mô hình trên cùng dữ liệu v2, cùng độ đo Macro F1 và cùng hai chế độ: cross-validation 5 fold trên tập huấn luyện và một lần chạy trên validation. Ba họ là TF-IDF kết hợp hồi quy logistic (LR), TF-IDF kết hợp SVM tuyến tính đã hiệu chuẩn, và PhoBERT tinh chỉnh với hạt giống 42. Mô hình kết hợp PhoBERT với đặc trưng rủi ro chưa có kết quả validation tại thời điểm viết, nên chưa vào bảng; khi có sẽ thêm một dòng. Mục này chỉ dùng cross-validation và validation; các lựa chọn mô hình không dùng tập test.
 
 \subsubsection{Độ đo}
 
-Macro F1 và F1 từng lớp được định nghĩa ở mục ef{sec:metrics-theory}. Nhãn không cân bằng: trên validation CLEAN có 447 tin, WARNING 307 và SEEDING 246 (lớp CLEAN chiếm 44,7\%). Accuracy vì vậy thưởng cho việc đoán đúng lớp đông; Macro F1 buộc hai lớp cần cảnh báo (WARNING, SEEDING) có trọng số ngang CLEAN, đúng với mục tiêu của đồ án. Accuracy và P, R, F1 từng lớp vẫn được báo kèm.
+Macro F1 và F1 từng lớp được định nghĩa ở mục \ref{sec:metrics-theory}. Nhãn không cân bằng: trên validation CLEAN có 447 tin, WARNING 307 và SEEDING 246 (lớp CLEAN chiếm 44,7\%). Accuracy vì vậy thưởng cho việc đoán đúng lớp đông; Macro F1 buộc hai lớp cần cảnh báo (WARNING, SEEDING) có trọng số ngang CLEAN, đúng với mục tiêu của đồ án. Accuracy và P, R, F1 từng lớp vẫn được báo kèm.
 
 \subsubsection{Bảng so sánh chính}
 
@@ -14,16 +14,16 @@ Cross-validation báo trung bình $\pm$ độ lệch chuẩn qua năm fold theo 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Macro F1 và accuracy của ba họ mô hình.}
+\caption{Macro F1 và accuracy của ba họ mô hình (tỉ lệ trong khoảng 0–1; cross-validation ghi trung bình $\pm$ độ lệch chuẩn).}
 \label{tab:main-compare}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
+\begin{tabular}{lllll}
 \hline
-Mô hình & Macro F1 CV (trung bình $\pm$ độ lệch chuẩn) & Macro F1 validation [KTC 95\%] & Accuracy validation \\
+Mô hình & Macro F1 CV & Accuracy CV & Macro F1 validation [KTC 95\%] & Accuracy validation \\
 \hline
-{TF-IDF + LR} & {0,6336 $\pm$ 0,0157} & {0,6548 [0,6246; 0,6846]} & {0,6680} \\
-{TF-IDF + SVM} & {0,6303 $\pm$ 0,0160} & {0,6364 [0,6050; 0,6674]} & {0,6600} \\
-{PhoBERT (hạt giống 42)} & {0,6921 $\pm$ 0,0159} & {0,6892 [0,6586; 0,7193]} & {0,7070} \\
+{TF-IDF + LR} & {0,6336 $\pm$ 0,0157} & {0,6480 $\pm$ 0,0166} & {0,6548 [0,6246; 0,6846]} & {0,6680} \\
+{TF-IDF + SVM} & {0,6303 $\pm$ 0,0160} & {0,6562 $\pm$ 0,0156} & {0,6364 [0,6050; 0,6674]} & {0,6600} \\
+{PhoBERT (hạt giống 42)} & {0,6921 $\pm$ 0,0159} & {0,7075 $\pm$ 0,0185} & {0,6892 [0,6586; 0,7193]} & {0,7070} \\
 \hline
 \end{tabular}}
 \end{table}
@@ -90,5 +90,4 @@ Cả ba mô hình đều nhầm nhiều nhất sang CLEAN. Với TF-IDF + SVM, 8
 
 \subsubsection{Nhận xét}
 
-Trên cross-validation và validation, thứ tự Macro F1 giống nhau: PhoBERT cao nhất, hai mô hình TF-IDF thấp hơn và gần nhau. Phần lợi của PhoBERT đến chủ yếu từ lớp SEEDING (F1 0,6618 so với 0,5657 của SVM và 0,6166 của LR) và CLEAN; F1 lớp WARNING của ba mô hình chênh nhau dưới 0,014. Một giải thích khả dĩ là PhoBERT đọc được ngữ cảnh mà n-gram bỏ qua, nhưng nhóm chưa có phép kiểm riêng cho giải thích này. PhoBERT đổi lại bằng precision SEEDING thấp hơn (0,6040) và recall WARNING thấp nhất, tức mô hình tốt nhất vẫn bỏ sót gần một nửa số tin WARNING (142 trong 307 tin, 46,25\%); nguyên nhân được phân tích ở mục \ref{sec:error-analysis}. Mô hình được chọn cho ứng dụng nêu ở mục \ref{sec:model-selection}.
-
+Trên cross-validation và validation, thứ tự Macro F1 giống nhau: PhoBERT cao nhất, hai mô hình TF-IDF thấp hơn và gần nhau. Accuracy trên cross-validation xếp SVM (0,6562) trên LR (0,6480), ngược với thứ tự Macro F1 của hai mô hình này; trên validation LR cao hơn SVM ở cả hai độ đo. Phần lợi của PhoBERT đến chủ yếu từ lớp SEEDING (F1 0,6618 so với 0,5657 của SVM và 0,6166 của LR) và CLEAN; F1 lớp WARNING của ba mô hình chênh nhau dưới 0,014. Một giải thích khả dĩ là PhoBERT đọc được ngữ cảnh mà n-gram bỏ qua, nhưng nhóm chưa có phép kiểm riêng cho giải thích này. PhoBERT đổi lại bằng precision SEEDING thấp hơn (0,6040) và recall WARNING thấp nhất, tức mô hình tốt nhất vẫn bỏ sót gần một nửa số tin WARNING (142 trong 307 tin); nguyên nhân được phân tích ở mục \ref{sec:error-analysis}. Mô hình được chọn cho ứng dụng nêu ở mục \ref{sec:model-selection}.
