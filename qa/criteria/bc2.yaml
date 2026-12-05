@@ -1,4 +1,8 @@
-# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v3, CHƯA ĐÓNG BĂNG.
+# Tiêu chí chấm Báo cáo tiến độ 2 (BC2) – BẢN NHÁP v4, CHƯA ĐÓNG BĂNG.
+# v4 (T6 04/12): thầy gửi mẫu "Báo cáo về mô hình" (TPL), hạn nộp T7 12/12; kế hoạch v11 (D19) cho BC2 có kết quả test từ một lần chạy G4.
+#   Thêm nhóm TPL (TPL-01..09: dàn ý, chia dữ liệu, tiền xử lý, kiến trúc học sâu, cấu hình huấn luyện, đường học, đánh giá trên test,
+#   overfit/underfit, bảng so sánh) và PRE (PRE-01..03: chú thích hình, tiêu đề bảng và đơn vị, văn phong). Sửa MTH-01 (cho phép số test
+#   từ một lần chạy, cấm chọn theo test), REQ-03 (đường học chuyển sang TPL-06), REQ-07 và ACA-01 (thêm nguồn TPL, trích dẫn kiến trúc).
 # v3 (CN 29/11): sau lượt chạy thử Sonnet trên bản ghép toàn báo cáo, sửa câu chữ MTH-06 cho khớp ngoại lệ D13 của kế hoạch v6 (B6 dùng nhãn Claude gán, có ghi rõ) và D18 của v10 (bản chép AI soạn nháp, người rà từng dòng).
 # v2 (T5 26/11): sau lượt chạy thử Sonnet trên bản ghép 11 mục, sửa câu chữ MTH-04 (câu so sánh mô tả trên trung bình CV) và PRO-06 ("mô hình được chọn").
 # v1 (T6 20/11): thêm tiêu chí của kế hoạch v4 (dạng đầu vào): ANA-02, MTH-08 mới; REQ-08, PRO-03, THE-06 mở rộng.
@@ -11,6 +15,7 @@
 #   PROP = IntroML/proposal.pdf (mục 2 RQ1–RQ3, mục 4, mục 5)
 #   PLAN = IntroML/plan-to-w10.md (luật nhóm mục 4, giao thức đánh giá mục 5, quyết định D2 ở mục 9: BC2 không có kết quả test)
 #   BC1  = báo cáo tiến độ 1 đã nộp
+#   TPL  = IntroML/ml-model.pdf (mẫu "Báo cáo về mô hình" của thầy cho BC2: Cấu trúc nội dung trang 1–2, Yêu cầu về trình bày trang 3)
 #
 # Tài liệu được chấm (khóa dùng trong `location` của verdict; đường dẫn tương đối với repo, ghi đè bằng --doc):
 documents:
@@ -29,7 +34,7 @@ documents:
 #     Hai cấu hình tham số của cùng một họ không tính là hai mô hình.
 #   - Không có thông tin thì UNVERIFIED, không đoán PASS. Không phải tìm cho đủ số lỗi nào.
 
-meta: {doc: BC2, version: 3, drafted: 2026-11-20, revised: 2026-11-29, status: draft, approved_by_user: null, frozen: null}
+meta: {doc: BC2, version: 4, drafted: 2026-11-20, revised: 2026-12-04, status: draft, approved_by_user: null, frozen: null}
 
 criteria:
 # ------------------------------------------------------------ REQ: yêu cầu của thầy cho Tuần 10
@@ -38,7 +43,7 @@ criteria:
 - {id: REQ-02, group: requirement, check_by: reviewer, requirement: "Lý giải lựa chọn mô hình",
    pass_if: "Mỗi họ mô hình có ít nhất một câu nêu vì sao chọn, gắn với đặc điểm bài toán hoặc dữ liệu (ví dụ PhoBERT vì tiếng Việt cần tách từ; LR vì là baseline mạnh của n-gram), có trích dẫn", source: "MLP Bước 4"}
 - {id: REQ-03, group: requirement, check_by: reviewer, requirement: "Trình bày quá trình huấn luyện và các thông số",
-   pass_if: "Mỗi mô hình có bảng hoặc đoạn liệt kê tham số cuối cùng (ví dụ n-gram, C, class_weight; lr, epoch, batch, max_len, seed), phần cứng và thời gian huấn luyện; transformer có đường loss train/val", source: "MLP Bước 4"}
+   pass_if: "Mỗi mô hình có bảng hoặc đoạn liệt kê tham số cuối cùng (ví dụ n-gram, C, class_weight; lr, epoch, batch, max_len, seed), phần cứng và thời gian huấn luyện (đường học xét ở TPL-06)", source: "MLP Bước 4"}
 - {id: REQ-04, group: requirement, check_by: reviewer, requirement: "Độ đo phù hợp, định nghĩa đúng",
    pass_if: "Macro F1 được định nghĩa là trung bình F1 của các lớp với trọng số bằng nhau (không theo số mẫu); có thêm P/R/F1 từng lớp và accuracy; có lý do chọn Macro F1 gắn với phân bố nhãn", source: "MLP Bước 5; PROP mục 5"}
 - {id: REQ-05, group: requirement, check_by: reviewer, requirement: "Ma trận nhầm lẫn",
@@ -46,7 +51,7 @@ criteria:
 - {id: REQ-06, group: requirement, check_by: reviewer, requirement: "Tinh chỉnh tham số",
    pass_if: "Nêu không gian tham số đã thử của từng họ, cách chọn (5-fold CV theo cột fold) và cấu hình được chọn kèm điểm CV", source: "MLP Bước 5"}
 - {id: REQ-07, group: requirement, check_by: reviewer, requirement: "Phân tích kết quả, không chỉ liệt kê số",
-   pass_if: "Có mục phân tích lỗi với số đếm theo loại lỗi và 3–5 ví dụ đã che thông tin, và ít nhất một giải thích nguyên nhân được kiểm bằng số liệu", source: "MLP Bước 5, tiêu chí 'phân tích kết quả sâu sắc'"}
+   pass_if: "Có mục phân tích lỗi với số đếm theo loại lỗi và 3–5 ví dụ đã che thông tin, và ít nhất một giải thích nguyên nhân được kiểm bằng số liệu; mỗi ví dụ sai có giả thuyết vì sao sai (nhiễu, đặc trưng không rõ…)", source: "MLP Bước 5, tiêu chí 'phân tích kết quả sâu sắc'; TPL Thảo luận & Phân tích lỗi"}
 - {id: REQ-08, group: requirement, check_by: reviewer, requirement: "Đã chọn được mô hình tốt nhất",
    pass_if: "Nêu rõ một mô hình được chọn, luật chọn (val Macro F1; KTC hiệu số chứa 0 thì chọn theo ràng buộc triển khai) và áp dụng luật đó đúng với số trong bảng; nêu mô hình được chọn chạy được trên văn bản tự do (nếu là mô hình kết hợp thì nêu bản dùng cho app là biến thể bỏ cờ thiếu trường và ghi cả hai số)", source: "MLP mốc Tuần 10; PLAN mục 5 (luật G2, v4)"}
 # ------------------------------------------------------------ PRO: cam kết trong proposal
@@ -68,9 +73,35 @@ criteria:
    pass_if: "Có số tin bị gắn cờ nhãn đáng ngờ theo cặp nhãn, phương pháp gắn cờ có trích dẫn (confident learning), tỉ lệ xác nhận nhãn sai khi đọc tay một mẫu có cỡ nêu rõ; nêu rõ tin bị gắn cờ không bị xóa và không dùng để huấn luyện lại", source: "MLP tiêu chí 'phân tích kết quả sâu sắc'; PLAN mục 3 (P2)"}
 - {id: ANA-02, group: analysis, check_by: reviewer, requirement: "Độ bền theo dạng đầu vào (B24)",
    pass_if: "Định nghĩa ba dạng đầu vào (có cấu trúc, trang tuyển dụng, bài đăng); có bảng Macro F1 trên OOF của mọi mô hình trong bảng so sánh chính ở ba dạng (mô hình kết hợp ở dạng phụ là biến thể bỏ cờ thiếu trường), kèm hiệu số so với dạng có cấu trúc và độ bất định của hiệu số; có hiệu chuẩn hoặc tỉ lệ chuyển rà soát của ngưỡng P1 trên dạng phụ; ghi rõ dạng phụ là mô phỏng để kiểm tra độ bền, không phải hiệu năng thực tế; không có số của dạng phụ trên val", source: "PROP mục 1, 2; PLAN mục 3 (P1, v4), mục 5"}
+# ------------------------------------------------------------ TPL: mẫu "Báo cáo về mô hình" (v4)
+- {id: TPL-01, group: template, check_by: reviewer, requirement: "Dàn ý theo mẫu",
+   pass_if: "Báo cáo có đủ các phần của mẫu theo đúng thứ tự: Giới thiệu bài toán; Tổng quan dữ liệu đầu vào; Lựa chọn mô hình và kiến trúc; Cấu hình huấn luyện; Kết quả thực nghiệm; Thảo luận và phân tích lỗi (được xen thêm mục khác, ví dụ cơ sở lý thuyết, kế hoạch)", source: "TPL Cấu trúc nội dung"}
+- {id: TPL-02, group: template, check_by: reviewer, requirement: "Tỉ lệ chia dữ liệu và lý do",
+   pass_if: "Nêu số tin và tỉ lệ phần trăm của train/val/test, và giải thích vì sao chọn cách chia này (ví dụ giữ bộ chia gốc để so được với bài báo, loại tin rò rỉ, CV thay cho tập val lớn)", source: "TPL Tổng quan dữ liệu đầu vào"}
+- {id: TPL-03, group: template, check_by: reviewer, requirement: "Tóm tắt tiền xử lý",
+   pass_if: "Có một chỗ tóm tắt các bước tiền xử lý trước khi vào mô hình: chuẩn hóa văn bản, mã hóa (TF-IDF, tách từ và token hóa cho PhoBERT, mã hóa nhãn), xử lý dữ liệu thiếu, và nêu có hay không tăng cường dữ liệu", source: "TPL Tổng quan dữ liệu đầu vào"}
+- {id: TPL-04, group: template, check_by: reviewer, requirement: "Kiến trúc mô hình học sâu",
+   pass_if: "Mỗi mô hình học sâu (PhoBERT, và mô hình kết hợp nếu có kết quả) có sơ đồ kiến trúc, số lượng tham số (tổng, kèm cách đếm hoặc nguồn) và các hàm kích hoạt được dùng (trong encoder, ở đầu phân loại, ở đầu ra)", source: "TPL Lựa chọn Mô hình & Kiến trúc"}
+- {id: TPL-05, group: template, check_by: reviewer, requirement: "Cấu hình huấn luyện",
+   pass_if: "Mỗi họ mô hình nêu hàm mất mát và lý do; thuật toán tối ưu; với mô hình học sâu thêm tốc độ học và có hay không bộ điều chỉnh tốc độ học; các siêu tham số chính; và phương pháp tinh chỉnh tham số (grid search, random search hay thủ công)", source: "TPL Cấu hình huấn luyện"}
+- {id: TPL-06, group: template, check_by: reviewer, requirement: "Đường học (bắt buộc)",
+   pass_if: "Mỗi mô hình học sâu có biểu đồ loss và một metric (accuracy hoặc Macro F1) trên cả tập huấn luyện và tập kiểm định theo từng epoch (tập kiểm định được là fold giữ lại của CV nếu nói rõ), kèm nhận xét về hội tụ và dao động", source: "TPL Kết quả thực nghiệm"}
+- {id: TPL-07, group: template, check_by: reviewer, requirement: "Đánh giá trên tập test",
+   pass_if: "Mọi mô hình đã đóng băng có Accuracy, Precision, Recall, F1 (từng lớp và Macro) trên test, và có ma trận nhầm lẫn trên test kèm nhận xét các lớp bị dự đoán sai nhiều nhất bằng số", source: "TPL Kết quả thực nghiệm"}
+- {id: TPL-08, group: template, check_by: reviewer, requirement: "Overfitting/underfitting",
+   pass_if: "Có số trên tập huấn luyện và trên test (kèm CV hoặc val) cho từng mô hình, kết luận mô hình đang ở trạng thái nào dựa trên các số đó, và nêu các biện pháp đã thực hiện để hạn chế (điều chuẩn, chọn epoch bằng CV, dropout…)", source: "TPL Thảo luận & Phân tích lỗi"}
+- {id: TPL-09, group: template, check_by: reviewer, requirement: "Bảng so sánh hiệu năng giữa các mô hình",
+   pass_if: "Có một bảng đặt các mô hình cạnh nhau với cùng độ đo trên val và test (ít nhất Macro F1 và Accuracy)", source: "TPL Thảo luận & Phân tích lỗi"}
+# ------------------------------------------------------------ PRE: yêu cầu về trình bày của mẫu (v4)
+- {id: PRE-01, group: presentation, check_by: reviewer, requirement: "Chú thích hình bên dưới",
+   pass_if: "Mọi hình (đồ thị, sơ đồ) có chú thích đặt bên dưới hình", source: "TPL Yêu cầu về trình bày (2)"}
+- {id: PRE-02, group: presentation, check_by: reviewer, requirement: "Tiêu đề bảng bên trên, có đơn vị",
+   pass_if: "Mọi bảng số liệu có tiêu đề đặt bên trên bảng, và đơn vị đo rõ ràng cho các cột cần đơn vị (%, điểm phần trăm, giây, phút, số tin…)", source: "TPL Yêu cầu về trình bày (2)"}
+- {id: PRE-03, group: presentation, check_by: reviewer, requirement: "Văn phong khoa học",
+   pass_if: "Văn phong khoa học, khách quan, ngắn gọn; không có văn nói hoặc từ cảm thán", source: "TPL Yêu cầu về trình bày (1)"}
 # ------------------------------------------------------------ MTH: tính đúng đắn của phương pháp
-- {id: MTH-01, group: method, check_by: reviewer, requirement: "Không dùng test để chọn; BC2 chưa có kết quả test",
-   pass_if: "Không có câu nào cho thấy tham số, ngưỡng, epoch, đặc trưng hay mô hình được chọn bằng tập test; không có số Macro F1 trên test (test mở khóa sau BC2 theo D2)", source: "PLAN mục 5, mục 9 (D2); PROP mục 5"}
+- {id: MTH-01, group: method, check_by: both, requirement: "Không dùng test để chọn; số test từ đúng một lần chạy",
+   pass_if: "Không có câu nào cho thấy tham số, ngưỡng, epoch, đặc trưng hay mô hình được chọn hoặc chỉnh lại bằng tập test; mô hình được chọn ở mục chọn mô hình dựa trên val, và báo cáo nói rõ test chỉ để báo cáo; mọi số trên test đến từ một lần chạy duy nhất (MECH M2-protocol PASS, có manifest khóa test)", source: "PLAN mục 5, mục 9 (D19, v11); PROP mục 5"}
 - {id: MTH-02, group: method, check_by: reviewer, requirement: "CV đúng cách",
    pass_if: "Ghi rõ 5-fold theo cột fold có sẵn (gom theo cluster_id) và mọi thống kê học từ dữ liệu (TF-IDF, trung vị lương, từ khóa, scaler) được học lại trong từng fold", source: "PLAN mục 5"}
 - {id: MTH-03, group: method, check_by: both, requirement: "Val chạy một lần cho mỗi cấu hình đã chọn",
@@ -113,7 +144,7 @@ criteria:
 - {id: ETH-02, group: ethics, check_by: reviewer, requirement: "Nhãn không phải kết luận pháp lý",
    pass_if: "Có câu nêu CLEAN/WARNING/SEEDING là mức độ bất thường theo ViReCAX, không khẳng định một tin là lừa đảo", source: "PROP mục 2, 6.2"}
 - {id: ACA-01, group: integrity, check_by: reviewer, requirement: "Trích dẫn phương pháp và công cụ",
-   pass_if: "Có trích dẫn cho ViReCAX, PhoBERT, VnCoreNLP, scikit-learn, PaddleOCR, VietOCR, bootstrap, và cho mọi đoạn code hoặc phương pháp mượn được nêu trong báo cáo", source: "MLP Quy định chung"}
+   pass_if: "Có trích dẫn cho ViReCAX, PhoBERT, VnCoreNLP, scikit-learn, PaddleOCR, VietOCR, bootstrap, và cho mọi kiến trúc mô hình dùng lại (Transformer, BERT, RoBERTa), mọi đoạn code hoặc phương pháp mượn được nêu trong báo cáo", source: "MLP Quy định chung; TPL Yêu cầu về trình bày (3)"}
 - {id: GEN-01, group: general, check_by: both, requirement: "Thông tin chung đúng",
    pass_if: "Trang bìa có mã môn CSC14005, tên đề tài, GVHD TS. Bùi Tiến Lên, đủ 5 thành viên kèm MSSV; MECH không có [wrong-course-code]", source: "PROP trang bìa"}
 - {id: GEN-02, group: general, check_by: both, requirement: "Định dạng số kiểu Việt Nam",
