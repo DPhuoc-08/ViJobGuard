@@ -3,7 +3,7 @@
 Giao thức theo dòng M4 của reports/progress2/registry.csv (commit trước khi chạy):
 - cấu hình như M3 (configs/hybrid.json): lr 3e-5 cho cả encoder và đầu MLP, 4 epoch, batch 16, max_len 256, fp16, 1 GPU;
   MLP 256, dropout 0,1; không dò tham số;
-- CV: đặc trưng fit trong phần train của fold; ablation (bỏ lần lượt từng nhóm) được so sánh bằng CV;
+- CV: đặc trưng fit trong phần train của fold; ablation (bỏ lần lượt từng nhóm) chỉ chạy CV;
 - toàn train: seed 42/43/44; val chỉ được đọc MỘT lần, sau khi cả ba seed đã huấn luyện xong (`predict-val`).
   Có thể lưu riêng checkpoint `nomissing` cho RQ3 sau khi đăng ký lượt chạy.
 Không đọc test.
