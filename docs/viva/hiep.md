@@ -1,6 +1,6 @@
 # Hạ tầng đánh giá, SVM, B18, B22: ghi chú vấn đáp (Hiệp)
 
-Số liệu lấy từ mục 4.1, 5.1, 6 của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis}.md` và `reports/progress2/registry.csv` (M1, B22). Chưa có số nào trên test.
+Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 (so sánh) và 7.2 (phân tích lỗi) của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis,B27_train_insample}.md` và `reports/progress2/registry.csv` (M1, B22). Chưa có số nào trên test.
 
 ## Giải thích phần phụ trách
 
@@ -55,5 +55,9 @@ Số liệu lấy từ mục 4.1, 5.1, 6 của BC2 (`reports/progress2/sections/
 9. **B22 cho biết mô hình sai vì đâu?** Chưa kết luận được nguyên nhân. Có số đếm: tỉ lệ bị đoán CLEAN theo mô hình và theo số trường trống. Mối liên hệ với trường trống phù hợp với cách giải thích rằng tin WARNING thiếu nhiều trường thì dễ nhận ra, còn tin đủ trường nhưng bị gán vì mâu thuẫn hay không xác thực được thì giống CLEAN. Đó là phân tích thêm sau khi đã thấy số và là tương quan, không phải thí nghiệm nhân quả. Với SEEDING, số trường trống không giải thích rõ.
 
 10. **Vì sao bỏ phần đọc tay đã đăng ký?** Lượt gán mã nháp do Claude làm, mà luật nhóm cấm dùng AI tạo đáp án. Nhóm không kịp gán tay nên bỏ cả phần đó, không báo số N1–N9, và ghi sai lệch so với đăng ký vào cột kết quả của registry; các cột đăng ký trước giữ nguyên. Hệ quả: chưa trả lời được lỗi do nhãn đáng ngờ hay do mô hình bỏ lỡ dấu hiệu.
+
+11. **Accuracy CV xếp SVM trên LR, còn Macro F1 xếp LR trên SVM. Vì sao?** Accuracy CV: SVM 0,6562, LR 0,6480; Macro F1 CV: LR 0,6336, SVM 0,6303 (cả hai hiệu số nhỏ so với độ lệch chuẩn khoảng 0,016). Accuracy đếm mọi tin như nhau nên thưởng cho việc đoán đúng lớp đông CLEAN (44,7% ở validation), còn Macro F1 cho ba lớp trọng số bằng nhau. Cấu hình đã chọn của SVM không đặt trọng số lớp, còn LR dùng `balanced`, và trên validation recall SEEDING của SVM thấp hơn (0,5163 so với 0,6504). Nên một cách giải thích khả dĩ là SVM nghiêng về lớp đông. Nhóm chưa có phép kiểm riêng cho giải thích này, và hai hiệu số CV đều nhỏ nên không nên diễn giải mạnh.
+
+12. **Điểm train cao hơn CV nhiều như vậy thì mô hình overfit hay underfit? Một phần có phải do nhãn nhiễu không?** B27 (mô hình fit trên toàn train rồi dự đoán lại train): LR Macro F1 train 0,8542 so với CV 0,6336; SVM 0,9572 so với 0,6303. Train cao thì không phải underfit; khoảng cách lớn (0,2206 với LR, 0,3269 với SVM) là dấu hiệu overfit, rõ hơn ở SVM. Biện pháp đã dùng là chọn $C$ bằng CV (và lưới có $C$ nhỏ). Khoảng cách không hoàn toàn do mô hình học thuộc: nhãn có nhiễu (mục độ tin cậy nhãn) nên CV và val có một trần, nhưng nhóm chưa đo được bao nhiêu khoảng cách là do trần đó. Số trên test sẽ thêm vào sau G4.
 
 Ghi chú: bản này do Claude soạn nháp từ code và báo cáo trong repo. Hiệp đọc lại và tự nói được từng câu trả lời trước buổi vấn đáp.
