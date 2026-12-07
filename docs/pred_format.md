@@ -8,6 +8,7 @@ không phải tự viết phần đánh giá và số giữa các mô hình so �
 ```
 preds/<model_id>/oof.csv    # dự đoán out-of-fold trên train (5-fold theo cột `fold`)
 preds/<model_id>/val.csv    # dự đoán val, mô hình fit trên toàn bộ train
+preds/<model_id>/train_insample.csv  # cùng mô hình, dự đoán lại chính train (#206); chỉ để xét overfitting, cột như val.csv
 preds/<model_id>/test.csv        # dạng structured; chỉ do src/eval/lock.py ghi, một lần, sau khi đóng băng (#114)
 preds/<model_id>/test_page.csv   # cùng mô hình, đầu vào dạng page
 preds/<model_id>/test_post.csv   # cùng mô hình, đầu vào dạng post
