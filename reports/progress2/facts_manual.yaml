@@ -183,3 +183,6 @@
 - {key: phobert_cls_head_params, value: 592899, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số bắt đầu bằng 'classifier' (768x768+768+768x3+3)"}
 - {key: phobert_base_vocab_size, value: 64001, source: "vinai/phobert-base config.json: vocab_size"}
 - {key: phobert_base_dropout, value: 0.1, source: "vinai/phobert-base config.json: hidden_dropout_prob, attention_probs_dropout_prob; classifier_dropout null"}
+- {key: v2_train_share_percent, value: 73.8, source: "docs/data_card.md bảng số tin v2: 8437/11425"}
+- {key: v2_val_share_percent, value: 8.8, source: "docs/data_card.md bảng số tin v2: 1000/11425"}
+- {key: v2_test_share_percent, value: 17.4, source: "docs/data_card.md bảng số tin v2: 1988/11425"}
