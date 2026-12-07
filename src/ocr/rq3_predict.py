@@ -1,4 +1,4 @@
-"""Generate RQ3 free-text predictions (reference.csv, ocr.csv) for real images (#129).
+"""Generate RQ3 free-text predictions for real images or synthetic test posts (#129).
 
 Implements the plan-to-w10 v4 input contract: both the human reference branch and the OCR
 branch go through ``prepare_free_texts()`` (``preprocess_free_text()``), never ``build_text()``.
@@ -23,8 +23,10 @@ import pandas as pd
 
 from src.data.clean import clean_value
 from src.data.load import LABELS
+from src.eval import lock
 from src.eval.preds import MODEL_ID, proba_in_label_order
 from src.ocr.rq3 import prepare_free_texts, write_image_preds
+from src.ocr.rq3_synthetic import load_g4, load_synthetic_texts
 
 DEFAULT_PIPELINE = "vietocr:vgg_transformer"
 HASH_FIELDS = ("image_sha256", "reference_sha256")
@@ -493,23 +495,37 @@ def generate_rq3_preds(
         pipeline=pipeline,
         reference_provenance=reference_provenance,
     )
-    ref_proba, ref_classes = predictor_fn(ref_texts)
-    ocr_proba, ocr_classes = predictor_fn(ocr_texts)
-
-    model_dir = out_dir / model_id
-    if model_dir.is_symlink():
-        raise ValueError("Symlink not allowed for model output directory")
-    ref_path = write_image_preds(model_dir / "reference.csv", image_ids, ref_proba, classes=ref_classes)
-    ocr_path = write_image_preds(model_dir / "ocr.csv", image_ids, ocr_proba, classes=ocr_classes)
+    ref_path, ocr_path = write_rq3_preds(
+        out_dir / model_id, image_ids, {"reference": ref_texts, "ocr": ocr_texts}, predictor_fn,
+    )
     return ref_path, ocr_path
+
+
+def write_rq3_preds(model_dir: Path, ids: list[str], texts: dict[str, list[str]], predictor_fn: Callable) -> tuple[Path, ...]:
+    if model_dir.is_symlink() or model_dir.parent.is_symlink():
+        raise ValueError("Symlink not allowed for prediction output directory")
+    predicted = {branch: predictor_fn(values) for branch, values in texts.items()}
+    return tuple(write_image_preds(model_dir / f"{branch}.csv", ids, proba, classes=classes)
+                 for branch, (proba, classes) in predicted.items())
+
+
+def verify_synthetic_weights(model_id: str, weights: Path, manifest_path: Path, marker_path: Path) -> None:
+    manifest, _ = load_g4(manifest_path, marker_path)
+    frozen = next((row for row in manifest["models"] if row["model_id"] == model_id), None)
+    if frozen is None or _sha256_file(weights) != frozen["sha256"]:
+        raise ValueError("Model ID and weights must match an entry in the G4 freeze manifest")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Generate RQ3 v4 free-text predictions (reference.csv and ocr.csv) for real OCR images."
+        description="Generate RQ3 free-text predictions for real OCR images or synthetic test posts."
     )
     parser.add_argument("--ocr-csv", type=Path, required=True, help="Completed run_ocr ocr_outputs.csv")
-    parser.add_argument("--references", type=Path, required=True, help="Directory of approved <image_id>.txt files")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--references", type=Path, help="Directory of approved <image_id>.txt files for real images")
+    source.add_argument("--synthetic-dataset", type=Path, help="Folder containing the synthetic test image manifest")
+    parser.add_argument("--freeze-manifest", type=Path, default=lock.MANIFEST_PATH)
+    parser.add_argument("--test-marker", type=Path, default=lock.MARKER_PATH)
     parser.add_argument("--out-dir", type=Path, required=True, help="Output root directory (writes <model_id>/*.csv)")
     parser.add_argument("--model-id", required=True, help="Model directory name (lowercase, digits, underscore)")
     parser.add_argument(
@@ -546,6 +562,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--splits-dir is only supported with --backend b8-train or svm-train")
     if (args.segment or args.device is not None) and args.backend not in ("hf-seqcls", "hybrid"):
         parser.error("--segment and --device are only supported with --backend hf-seqcls or hybrid")
+    if args.synthetic_dataset:
+        if args.reference_provenance or args.extra_model_paths or args.backend in ("b8-train", "svm-train"):
+            parser.error("Synthetic predictions require one frozen checkpoint and the synthetic dataset manifest")
+        weights = args.model_path if args.backend == "joblib" else args.model_path / HYBRID_WEIGHTS_FILE
+        verify_synthetic_weights(args.model_id, weights, args.freeze_manifest, args.test_marker)
 
     if args.backend == "joblib":
         estimator = load_joblib_estimator(args.model_path, args.meta_json)
@@ -577,6 +598,12 @@ def main(argv: list[str] | None = None) -> int:
             device=args.device,
         )
 
+    if args.synthetic_dataset:
+        ids, texts = load_synthetic_texts(args.synthetic_dataset, args.ocr_csv, pipeline=args.pipeline)
+        paths = write_rq3_preds(args.out_dir / args.model_id, ids, texts, predictor)
+        print(f"Wrote RQ3 predictions for {args.model_id} ({len(ids)} posts): " + ", ".join(map(str, paths)))
+        return 0
+
     ref_path, ocr_path = generate_rq3_preds(
         args.ocr_csv,
         args.references,
@@ -595,5 +622,5 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ValueError, FileNotFoundError) as exc:
+    except (ValueError, OSError, lock.LockError) as exc:
         raise SystemExit(str(exc)) from None

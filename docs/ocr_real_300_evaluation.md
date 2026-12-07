@@ -99,3 +99,33 @@ Lệnh gộp kiểm tra cột CSV, khoảng ID từng người, dấu thời gia
   - [`SHA256SUMS`](https://drive.google.com/file/d/1omCf3LrFfK3JGvIkjjC2x4tPCc7T3zQ4/view): `0f0de1102b0018d2ada70c0c404c1f755a9c96774daf322fdb0966ab0b68d2d9`
 
 Việc gán nhãn phân loại của #51 không thay thế tham chiếu ký tự của #46.
+
+## ΔMacro F1 trên ảnh dựng sau G4
+
+Dùng manifest và file đánh dấu từ G4 (#136), cùng thư mục `synthetic_test_v2`
+và lượt OCR `20261112T073342_094944Z`. Mỗi tin có một đầu vào cho từng nhánh sau khi
+ghép trang theo thứ tự. Ba nhánh dùng cùng trọng số, cấu hình và chuẩn hóa văn bản tự do.
+
+Chạy lệnh dưới đây cho mỗi mô hình trong manifest. Ví dụ dùng checkpoint
+PhoBERT và bật tách từ theo cấu hình đã chốt. Với mô hình tuyến tính, dùng
+`--backend joblib` và tệp mô hình văn bản đã đóng băng. Dùng đường dẫn cục bộ
+của checkpoint. Script đối chiếu SHA-256 với manifest G4.
+
+```bash
+python -m src.ocr.rq3_predict \
+  --synthetic-dataset data/ocr_pairs/synthetic_test_v2 \
+  --ocr-csv data/ocr_pairs/b7_runs/20261112T073342_094944Z/ocr_outputs.csv \
+  --out-dir data/ocr_pairs/rq3_synthetic_preds \
+  --model-id phobert --backend hf-seqcls --model-path "$PHOBERT_MODEL_DIR" --segment
+
+python -m src.ocr.rq3_synthetic \
+  --dataset data/ocr_pairs/synthetic_test_v2 \
+  --preds-dir data/ocr_pairs/rq3_synthetic_preds \
+  --out reports/progress2/figures/B21_synthetic_delta.md
+python -m qa.scripts.facts
+```
+
+Lệnh tính điểm lấy nhãn qua `lock.read_test_labels()` sau G4. Xác suất
+`test.csv` từ G4 đo đầu vào có cấu trúc. Mốc của phép đo OCR là văn bản gốc
+hiển thị trên chính các ảnh dựng, được chạy qua cùng pipeline với văn bản OCR.
+Chỉ đưa bảng tổng hợp vào báo cáo. Dự đoán theo từng tin lưu ngoài Git.
