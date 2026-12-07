@@ -13716,6 +13716,45 @@
 - key: B9_thresholds#t2/r3:warning/removed
   value: '0.412'
   source: reports/progress1/figures/B9_thresholds.md table 2 row 3
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV Macro F1 (mean ± sd)
+  value: '0.6336'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV Macro F1 (mean ± sd)/1
+  value: '0.0157'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV accuracy (mean ± sd)
+  value: '0.6480'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV accuracy (mean ± sd)/1
+  value: '0.0166'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV Macro F1 (mean ± sd)
+  value: '0.6303'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV Macro F1 (mean ± sd)/1
+  value: '0.0160'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV accuracy (mean ± sd)
+  value: '0.6562'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV accuracy (mean ± sd)/1
+  value: '0.0156'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV Macro F1 (mean ± sd)
+  value: '0.6921'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV Macro F1 (mean ± sd)/1
+  value: '0.0159'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV accuracy (mean ± sd)
+  value: '0.7075'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV accuracy (mean ± sd)/1
+  value: '0.0185'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/Model
+  value: '42'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
 - key: H13_confidence_cer#t1/r1:syntheticclean/95% CI high
   value: '-0.576'
   source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
@@ -16062,6 +16101,15 @@
 - key: manual:rq2b_cv_fold4_delta
   value: '0.0074'
   source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:v2_test_share_percent
+  value: '17.4'
+  source: 'docs/data_card.md bảng số tin v2: 1988/11425'
+- key: manual:v2_train_share_percent
+  value: '73.8'
+  source: 'docs/data_card.md bảng số tin v2: 8437/11425'
+- key: manual:v2_val_share_percent
+  value: '8.8'
+  source: 'docs/data_card.md bảng số tin v2: 1000/11425'
 - key: manual:vietnamese_multi_syllable_word_types_percent
   value: '85'
   source: PhoBERT paper, chú thích 1 (dẫn Thang et al. 2008)
