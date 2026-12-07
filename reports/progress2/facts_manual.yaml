@@ -176,3 +176,10 @@
 - {key: rq2b_cv_fold2_delta, value: -0.0003, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
 - {key: rq2b_cv_fold3_delta, value: 0.0064, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
 - {key: rq2b_cv_fold4_delta, value: 0.0074, source: "reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074"}
+- {key: phobert_cls_total_params, value: 135000579, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tổng"}
+- {key: phobert_cls_embedding_params, value: 49353216, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số có 'embeddings' trong tên"}
+- {key: phobert_cls_encoder_params, value: 85054464, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số có '.encoder.' trong tên"}
+- {key: phobert_cls_params_per_layer, value: 7087872, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): encoder chia 12 khối"}
+- {key: phobert_cls_head_params, value: 592899, source: "transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained(\"vinai/phobert-base\", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số bắt đầu bằng 'classifier' (768x768+768+768x3+3)"}
+- {key: phobert_base_vocab_size, value: 64001, source: "vinai/phobert-base config.json: vocab_size"}
+- {key: phobert_base_dropout, value: 0.1, source: "vinai/phobert-base config.json: hidden_dropout_prob, attention_probs_dropout_prob; classifier_dropout null"}
