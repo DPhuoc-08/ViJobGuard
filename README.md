@@ -29,6 +29,8 @@ python -c "import py_vncorenlp; py_vncorenlp.download_model(save_dir='vncorenlp'
 python -m src.prep.segment   # lần đầu khoảng 6,5 phút trên CPU, cache ở data/segmented/
 ```
 
+**Tái lập từng số trong báo cáo** (thứ tự lệnh, lệnh nào cần GPU hay dữ liệu gốc, kết quả chạy thử trên bản checkout sạch) và **đóng ZIP nộp bài**: [docs/reproduce.md](docs/reproduce.md).
+
 ## Cấu trúc
 
 - `src/data`: đọc, làm sạch, khử trùng lặp, chia tập (Phước)
