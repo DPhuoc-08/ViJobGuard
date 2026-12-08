@@ -254,11 +254,19 @@ def test_append_result_rejects_test_rows_without_the_lock(tmp_path):
                       ktc95="0.4-0.6", f1_clean="0.5", f1_warning="0.5", f1_seeding="0.5")
 
 
-def test_example_manifest_is_valid_in_shape_but_not_the_real_one():
+def test_example_manifest_is_valid_in_shape():
     ex = Path(lock.PROGRESS2 / "freeze_manifest.example.yaml")
     man = yaml.safe_load(ex.read_text(encoding="utf-8"))
     assert set(lock.MODEL_FIELDS) <= set(man["models"][0])
-    assert not lock.MANIFEST_PATH.exists(), "freeze_manifest.yaml must not exist before the models are frozen (G2)"
+
+
+def test_real_manifest_lists_the_models_frozen_for_g4():
+    """Sau G2 (#125, D19) manifest thật có đúng ba mô hình; predictor phải import được (không đọc test)."""
+    man = lock.load_manifest()
+    assert [m["model_id"] for m in man["models"]] == ["b8_lr", "svm", "phobert"]
+    for m in man["models"]:
+        module, func = m["predictor"].split(":")
+        assert callable(getattr(__import__(module, fromlist=[func]), func))
 
 
 def test_only_lock_py_reads_test_labels():
