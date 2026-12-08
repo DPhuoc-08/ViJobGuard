@@ -33,7 +33,7 @@ Sau mỗi lượt Q-C, Q-J, Q-R: `python -m qa.scripts.review_stamp stamp <kết
 | M4 | (Kiểm một mục lẻ thì thêm `--partial` để bỏ các kiểm cấp toàn văn như mã môn.) Mã nội bộ trong thân bài, "Tuần n", "issue", "#n", `??`, sai mã môn, lỗi bib, số kiểu Anh; liệt kê mọi câu so sánh để người chấm đối chiếu KTC | Có câu so sánh thì kết quả là UNVERIFIED, không bao giờ PASS |
 | M5 | SĐT, email trong `reports/`, `app/`, báo cáo | Không bắt mặt nạ của tác giả (`09XXXXXX08`) |
 | M6 | Tái lập từng byte các bảng trong `qa/reproduce.yaml`, chạy trong worktree tạm của HEAD | Cần `data/`; bật bằng `--reproduce` |
-| M7 | Các ca trong `qa/app_cases.yaml` trên URL công khai | UNVERIFIED cho đến khi có URL |
+| M7 | Các ca trong `qa/app_cases.yaml` trên URL công khai; ca ảnh gửi file do `qa/scripts/app_inputs.py` sinh | UNVERIFIED cho đến khi có URL, và khi còn ca `pending` (ca chưa chạy được). Độ trễ p50/p95 và RAM: `python -m qa.scripts.app_bench` (#219) |
 
 **Kiểm thử ngày 17/11 trên `main.pdf` của BC1** (bản 15/11, trước khi sửa): M4 bắt đủ các lỗi cơ học đã biết (sai mã môn, mã nội bộ H2/H3/H11/B8/B13/B14 trong thân bài, "Tuần 7", "issue", "Ga”el", chỗ giữ chỗ "#12" ở kết luận), có 1 báo động giả ("annex #15" trong tài liệu tham khảo). Các lỗi về nội dung (hình chèn hai lần, sai phạm vi báo cáo, mâu thuẫn giữa các mục) không thuộc phạm vi của script; những lỗi đó dành cho Q-C và Q-J.
 

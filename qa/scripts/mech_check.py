@@ -342,10 +342,19 @@ def check_app(url: str | None):
     url = url or (cfg or {}).get("base_url")
     if not url:
         return res("M7-app", "UNVERIFIED", "no public app URL yet (qa/app_cases.yaml base_url is empty)")
-    items, ok = [], 0
+    items, ok, pending = [], 0, []
     for c in cfg.get("cases", []):
+        if c.get("pending"):                # ca chưa chạy được (ví dụ app chưa có luồng ảnh): không tính là PASS
+            pending.append(f"{c['name']}: pending: {c['pending']}")
+            continue
         body, headers = None, {}
-        if "json" in c:
+        if "upload" in c:                   # ca ảnh: file sinh tự động, gửi multipart
+            from qa.scripts.app_inputs import make_file, multipart
+            up = c["upload"]
+            name, data, ctype = make_file(up["kind"])
+            body, ct = multipart(up.get("field", "file"), name, data, ctype)
+            headers = {"Content-Type": ct}
+        elif "json" in c:
             payload = dict(c["json"])
             if c.get("repeat_text"):            # tin rất dài: lặp lại câu mẫu n lần
                 payload["text"] = payload["text"] * int(c["repeat_text"])
@@ -374,7 +383,11 @@ def check_app(url: str | None):
             ok += 1
     if not cfg.get("cases"):
         return res("M7-app", "UNVERIFIED", "no cases in qa/app_cases.yaml")
-    return res("M7-app", "FAIL" if items else "PASS", f"{ok}/{len(cfg['cases'])} cases passed on {url}", items)
+    detail = f"{ok}/{len(cfg['cases'])} cases passed on {url}"
+    if pending:
+        detail += f", {len(pending)} pending (not run)"
+    status = "FAIL" if items else ("UNVERIFIED" if pending else "PASS")
+    return res("M7-app", status, detail, items + pending)
 
 
 # ---------------------------------------------------------------- main

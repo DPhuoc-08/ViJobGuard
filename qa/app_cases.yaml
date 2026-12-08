@@ -52,3 +52,73 @@ cases:
     json: {content: "sai tên trường"}
     expect_status: [400, 422]
     max_seconds: 10
+  # ---- Ca biên bổ sung (#219, A4). Văn bản do Hiệp tự viết, không lấy từ ViReCAX.
+  - name: predict-too-long
+    method: POST
+    path: /predict
+    json: {text: "Tuyển gấp nhân viên văn phòng, đi làm ngay, thu nhập hấp dẫn. "}
+    repeat_text: 900          # khoảng 56.700 ký tự, vượt MAX_CHARS 50.000
+    expect_status: [413, 413]
+    max_seconds: 30
+  - name: predict-title-only
+    method: POST
+    path: /predict
+    json: {text: "Tuyển nhân viên kho"}
+    expect_status: [200, 200]
+    expect_keys: [label, probs]
+    max_seconds: 30
+  - name: predict-masked-phone
+    method: POST
+    path: /predict
+    json: {text: "Cần tuyển phụ bếp làm ca tối, lương 7 triệu/tháng. Liên hệ chị Lan 09xx xxx x12 hoặc nhắn Zalo cùng số."}
+    expect_status: [200, 200]
+    expect_keys: [label, probs]
+    max_seconds: 30
+  - name: predict-html-only
+    method: POST
+    path: /predict
+    json: {text: "<div><br/></div><p>&nbsp;</p>"}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-text-not-string
+    method: POST
+    path: /predict
+    json: {text: 12345}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-extra-field
+    method: POST
+    path: /predict
+    json: {text: "Tuyển nhân viên bán hàng, lương 8 triệu.", lang: "vi"}
+    expect_status: [400, 422]
+    max_seconds: 10
+  # Ca ảnh: app chưa có luồng ảnh (A2 #217, endpoint OCR ở A6 #221). Khi có, sửa path và field theo
+  # endpoint thật rồi xóa dòng pending. Ảnh do qa/scripts/app_inputs.py sinh (nền trắng, không lấy dữ liệu).
+  - name: image-wrong-format
+    method: POST
+    path: /ocr
+    upload: {field: file, kind: not_image}
+    expect_status: [400, 422]
+    max_seconds: 15
+    pending: "no image endpoint yet (A2 #217, A6 #221)"
+  - name: image-too-many-pixels
+    method: POST
+    path: /ocr
+    upload: {field: file, kind: huge_pixels_png}
+    expect_status: [400, 422]
+    max_seconds: 15
+    pending: "no image endpoint yet (A2 #217, A6 #221)"
+  - name: image-too-large-file
+    method: POST
+    path: /ocr
+    upload: {field: file, kind: oversized_bytes}
+    expect_status: [413, 413]
+    max_seconds: 60
+    pending: "no image endpoint yet (A2 #217, A6 #221)"
+  - name: image-no-text
+    method: POST
+    path: /ocr
+    upload: {field: file, kind: blank_png}
+    expect_status: [200, 422]
+    max_seconds: 60
+    pending: "no image endpoint yet (A2 #217, A6 #221)"

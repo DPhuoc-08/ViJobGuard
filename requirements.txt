@@ -16,3 +16,4 @@ fonttools
 
 # QA scripts (qa/) và CI
 pyyaml
+psutil      # qa/scripts/app_bench.py --local đo RAM của app (#219)
