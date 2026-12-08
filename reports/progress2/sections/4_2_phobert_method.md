@@ -16,46 +16,25 @@ Văn bản tự do (người dùng dán vào ứng dụng, văn bản đọc t�
 
 **Ảnh hưởng của giới hạn 256 token.** Trên tập huấn luyện, 41,8% số tin dài hơn 256 token, và tỉ lệ này khác nhau theo nhãn: 30,8% ở CLEAN, 45,5% ở WARNING và 56,9% ở SEEDING. Vì cắt phần cuối, tiêu đề không bao giờ bị mất; nhóm thông tin công ty mất hoàn toàn ở 18,9% số tin và nhóm lương, tuổi mất hoàn toàn ở 26,3% số tin. Đồ án giữ cách cắt phần đầu cho mọi thí nghiệm PhoBERT và chưa so sánh với cách đổi thứ tự trường hay cắt đầu kết hợp cuối. Đây là một hạn chế: mô hình không thấy một phần các trường mà mô hình dựa trên toàn văn bản vẫn dùng được.
 
-### Cấu hình huấn luyện
+### Kiến trúc
 
-Bộ phân loại ba lớp được gắn trên `vinai/phobert-base` và fine-tune toàn bộ tham số bằng lớp Trainer của thư viện Transformers \cite{wolf2020transformers}, hàm mất mát cross-entropy không đặt trọng số lớp. Các tham số được liệt kê ở Bảng \ref{tab:phobert-config}.
+Mô hình là PhoBERT-base \cite{nguyen2020phobert} với một đầu phân loại ba lớp, dựng bằng thư viện Transformers \cite{wolf2020transformers}. Hình \ref{fig:phobert-arch} tóm tắt luồng dữ liệu; các phần như sau, kích thước lấy từ tệp cấu hình của mô hình \cite{phobert_config}.
 
-| Tham số | Giá trị |
-|---|---|
-| Tốc độ học thử nghiệm | $2\cdot10^{-5}$ và $3\cdot10^{-5}$ |
-| Số epoch | tối đa 4, đánh giá sau mỗi epoch |
-| Kích thước lô huấn luyện | 16 |
-| Độ dài tối đa | 256 token |
-| Bộ tối ưu | AdamW, tốc độ học giảm tuyến tính, không khởi động |
-| Suy giảm trọng số | 0 |
-| Độ chính xác | 16 bit hỗn hợp |
-| Hạt giống khi cross-validation | 42 |
-| Phần cứng | một GPU NVIDIA T4 trên Kaggle |
+1. **Lớp nhúng.** Mỗi token con được ánh xạ thành một vectơ 768 chiều từ bảng 64.001 token, cộng với vectơ vị trí (tối đa 258 vị trí), rồi qua chuẩn hóa lớp và dropout.
+2. **Bộ mã hóa.** 12 khối mã hóa Transformer giống nhau (mục \ref{sec:phobert-theory}). Mỗi khối có self-attention 12 đầu và một mạng truyền thẳng hai lớp 768 → 3.072 → 768; sau mỗi khối con có kết nối tắt và chuẩn hóa lớp.
+3. **Đầu phân loại.** Lấy vectơ của token `<s>` ở lớp cuối, cho qua dropout, một lớp tuyến tính 768 → 768, hàm tanh, dropout, rồi lớp tuyến tính 768 → 3 cho ra ba giá trị logit.
 
-Bảng: Tham số huấn luyện PhoBERT. \label{tab:phobert-config}
+Hình: Kiến trúc PhoBERT-base với đầu phân loại ba lớp. Số trong ngoặc là kích thước ma trận; sơ đồ vẽ bằng TikZ trong bản LaTeX. \label{fig:phobert-arch}
 
-Vì hệ số suy giảm trọng số bằng 0, AdamW ở đây cập nhật giống Adam. Mỗi fold (4 epoch) mất khoảng 6,1 phút huấn luyện; mỗi lần huấn luyện trên toàn bộ tập huấn luyện mất 7,1 đến 7,2 phút.
+**Hàm kích hoạt.** Mạng truyền thẳng trong mỗi khối mã hóa dùng GELU \cite{phobert_config}. Trọng số chú ý trong self-attention được chuẩn hóa bằng softmax. Đầu phân loại dùng tanh giữa hai lớp tuyến tính. Ở đầu ra, softmax biến ba logit thành xác suất của CLEAN, WARNING và SEEDING; xác suất này được dùng khi tính hàm mất mát (mục \ref{sec:phobert-config}) và khi dự đoán. Dropout có tỉ lệ 0,1 ở lớp nhúng, trong self-attention, sau mỗi khối con và ở đầu phân loại (đầu phân loại không đặt tỉ lệ riêng nên dùng tỉ lệ chung).
 
-### Chọn cấu hình bằng cross-validation
+**Số tham số.** Bảng \ref{tab:phobert-params} đếm tham số theo từng phần. Tổng là 135.000.579 tham số, trong đó đầu phân loại mới chỉ có 592.899; mọi tham số đều được cập nhật khi fine-tune.
 
-Cấu hình được chọn bằng 5-fold cross-validation trên 8.437 tin huấn luyện, theo cột fold đã cố định từ trước. Các tin gần trùng thuộc cùng một cụm và cả cụm nằm trong một fold, nên mô hình không được đánh giá trên bản sao của tin đã học. Với mỗi tốc độ học và mỗi số epoch, điểm của cấu hình là trung bình Macro F1 trên năm fold giữ lại. Luật chọn được ghi vào sổ đăng ký trước khi chạy: lấy cặp (tốc độ học, epoch) có trung bình cao nhất; nếu các cặp chênh nhau không quá 0,002 thì chọn tốc độ học nhỏ hơn, rồi số epoch ít hơn. Tập validation và tập test không được đọc ở bước này. Theo luật trên, cấu hình được chọn là tốc độ học $3\cdot10^{-5}$ với 4 epoch; điểm số ở mục \ref{sec:rq1}.
+| Thành phần | Số tham số |
+|---|---:|
+| Lớp nhúng (token, vị trí, chuẩn hóa lớp) | 49.353.216 |
+| 12 khối mã hóa (mỗi khối 7.087.872) | 85.054.464 |
+| Đầu phân loại (768 → 768 → 3) | 592.899 |
+| **Tổng** | **135.000.579** |
 
-Hai điểm cần nêu kèm theo. Thứ nhất, cùng năm fold vừa dùng để chọn cấu hình vừa dùng để báo điểm của cấu hình được chọn, nên điểm cross-validation đó có thể hơi lạc quan. Thứ hai, lưới chỉ gồm hai tốc độ học và tối đa 4 epoch; giá trị được chọn nằm ở biên của lưới epoch, nên chưa biết huấn luyện lâu hơn có cho kết quả khác không.
-
-### Mô hình cuối và cách dùng tập validation
-
-Với cấu hình đã chọn, mô hình được huấn luyện lại trên toàn bộ tập huấn luyện với ba hạt giống 42, 43 và 44, không đánh giá giữa chừng. Sau khi huấn luyện xong, mỗi mô hình dự đoán tập validation đúng một lần; kết quả validation không được dùng để đổi cấu hình.
-
-Phân tích đã đăng ký trước cho validation gồm hai phần: trung bình và độ lệch chuẩn của Macro F1 giữa ba hạt giống; và khoảng tin cậy bootstrap tính trên hạt giống 42 làm đại diện, kèm ghi chú chờ người phụ trách đánh giá (Hiệp) xác nhận.
-
-Hạt giống 42 là hạt giống đã chạy cross-validation theo cấu hình đăng ký trước nên là mô hình có dự đoán ngoài fold. Vì vậy nó được dùng cho hiệu chuẩn (mục \ref{sec:calib-results}) và là mô hình được đóng băng để đánh giá trên test (mục \ref{sec:final-plan}). Hạt giống này **không được chọn theo điểm validation**.
-
-Ngoài ra, đồ án báo một mô hình gộp (ensemble) bằng cách lấy trung bình xác suất của ba hạt giống rồi chọn lớp có xác suất lớn nhất:
-
-$$
-\bar p_k(x)=\frac13\sum_{s=1}^{3}p_k^{(s)}(x),\qquad \hat y(x)=\arg\max_k \bar p_k(x).
-$$
-
-Khi báo cáo, người phụ trách đánh giá chốt dùng mô hình gộp để tính khoảng tin cậy bootstrap và so sánh ghép cặp với mô hình cơ sở. Đây là **chỗ lệch so với đăng ký**: cách báo này được quyết định **sau khi đã có số validation** của từng hạt giống; không mô hình nào được huấn luyện hay chạy lại để phục vụ quyết định đó. Vì vậy mục \ref{sec:rq1} báo cả phân tích đã đăng ký lẫn mô hình gộp. Mô hình gộp chỉ dùng để trả lời câu hỏi nghiên cứu thứ nhất. Ensemble thường cho điểm cao hơn trung bình của các mô hình thành phần, nên phần chênh giữa hai số này không được xem là một phát hiện.
-
-Dự đoán ngoài fold của cấu hình được chọn (hạt giống 42) được giữ lại cho phần hiệu chuẩn và ngưỡng rà soát ở mục \ref{sec:calib-theory}.
+Bảng: Số tham số của PhoBERT-base với đầu phân loại ba lớp (đơn vị: tham số). Đếm bằng thư viện Transformers từ cấu hình `vinai/phobert-base` với ba nhãn. \label{tab:phobert-params}
