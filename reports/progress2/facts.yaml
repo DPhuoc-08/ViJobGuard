@@ -10200,6 +10200,42 @@
 - key: B24_formats_cv#t1/r9:svm/Số fold kém hơn/1
   value: '5'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B27_train_insample#t1/r1:TF-IDF + LR/CV Macro F1
+  value: '0.6336'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/CV accuracy
+  value: '0.6480'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Gap Macro F1
+  value: '0.2206'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Gap accuracy
+  value: '0.2102'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Train Macro F1
+  value: '0.8542'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Train accuracy
+  value: '0.8582'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/CV Macro F1
+  value: '0.6303'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/CV accuracy
+  value: '0.6562'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Gap Macro F1
+  value: '0.3269'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Gap accuracy
+  value: '0.3021'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Train Macro F1
+  value: '0.9572'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Train accuracy
+  value: '0.9583'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
 - key: B2_funnel#t1/r1:raw (ViReCAX)/test
   value: '2412'
   source: reports/progress1/figures/B2_funnel.md table 1 row 1

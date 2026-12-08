@@ -25,8 +25,8 @@ PROB_COLS = tuple(f"p_{label}" for label in LABELS)
 # Dự đoán OOF theo dạng đầu vào (kế hoạch v4): "oof" là dạng có cấu trúc (chính); hai dạng phụ chỉ có OOF, không có val.
 OOF_KINDS = ("oof", "oof_page", "oof_post")
 FORMAT_OF = {"oof": "structured", "oof_page": "page", "oof_post": "post"}
-COLUMNS = {"val": ("recruitment_id", *PROB_COLS), **{k: ("recruitment_id", *PROB_COLS, "fold") for k in OOF_KINDS}}
-SPLIT_OF = {"val": "val", **{k: "train" for k in OOF_KINDS}}      # file nào dự đoán cho tập nào
+COLUMNS = {"val": ("recruitment_id", *PROB_COLS), "train_insample": ("recruitment_id", *PROB_COLS), **{k: ("recruitment_id", *PROB_COLS, "fold") for k in OOF_KINDS}}
+SPLIT_OF = {"val": "val", "train_insample": "train", **{k: "train" for k in OOF_KINDS}}      # file nào dự đoán cho tập nào
 SUM_TOL = 1e-3
 N_FOLDS = 5
 MODEL_ID = re.compile(r"^[a-z0-9_]+$")
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     required = parse_kinds(args.kinds)
     kw = {"version": args.version} if args.version else {}
-    for kind in ("oof", "val", "oof_page", "oof_post"):
+    for kind in ("oof", "val", "oof_page", "oof_post", "train_insample"):
         if kind not in required and not path_of(args.model_id, kind, args.preds_dir).exists():
             print(f"{args.model_id}/{kind}.csv: not present (optional)")
             continue
