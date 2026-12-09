@@ -106,17 +106,33 @@ Dùng manifest và file đánh dấu từ G4 (#136), cùng thư mục `synthetic
 và lượt OCR `20261112T073342_094944Z`. Mỗi tin có một đầu vào cho từng nhánh sau khi
 ghép trang theo thứ tự. Ba nhánh dùng cùng trọng số, cấu hình và chuẩn hóa văn bản tự do.
 
-Chạy lệnh dưới đây cho mỗi mô hình trong manifest. Ví dụ dùng checkpoint
-PhoBERT và bật tách từ theo cấu hình đã chốt. Với mô hình tuyến tính, dùng
-`--backend joblib` và tệp mô hình văn bản đã đóng băng. Dùng đường dẫn cục bộ
-của checkpoint. Script đối chiếu SHA-256 với manifest G4.
+G4 chỉ gồm `b8_lr`, `svm`, `phobert` seed 42 theo quyết định D19 ở #125.
+Hybrid chuyển sang cuối kỳ; ensemble không thuộc danh sách G4. Trước khi chạy,
+cần Phước duyệt điều kiện định lượng `B21-synth` ở #210 và Hiệp bàn giao
+`test_lock.yaml` của #136 khớp `freeze_manifest.yaml`; không tự tạo marker.
+Mỗi cặp mô hình–loại ảnh xác nhận dự đoán giảm khi ΔMacro F1 < 0 và cận trên
+KTC 95% < 0; KTC chứa 0 thì chưa có bằng chứng khác biệt. So sánh mức giảm
+giữa ảnh nhiễu và ảnh sạch chỉ là so sánh điểm theo đăng ký.
+
+Dùng đúng tệp checkpoint có SHA-256 trong manifest G4, không fit lại để thay
+checkpoint hoặc sửa hash cho khớp file khác. Backend `joblib` lấy các bước văn bản
+đã fit từ pipeline DataFrame của G4 trong bộ nhớ, không đổi tệp trọng số.
+PhoBERT bật tách từ theo cấu hình đã chốt. Chạy từ thư mục gốc repo:
 
 ```bash
+for model in b8_lr svm; do
+  python -m src.ocr.rq3_predict \
+    --synthetic-dataset data/ocr_pairs/synthetic_test_v2 \
+    --ocr-csv data/ocr_pairs/b7_runs/20261112T073342_094944Z/ocr_outputs.csv \
+    --out-dir data/ocr_pairs/rq3_synthetic_preds \
+    --model-id "$model" --backend joblib --model-path "checkpoints/$model.joblib" || exit 1
+done
+
 python -m src.ocr.rq3_predict \
   --synthetic-dataset data/ocr_pairs/synthetic_test_v2 \
   --ocr-csv data/ocr_pairs/b7_runs/20261112T073342_094944Z/ocr_outputs.csv \
   --out-dir data/ocr_pairs/rq3_synthetic_preds \
-  --model-id phobert --backend hf-seqcls --model-path "$PHOBERT_MODEL_DIR" --segment
+  --model-id phobert --backend hf-seqcls --model-path checkpoints/phobert_s42/model --segment
 
 python -m src.ocr.rq3_synthetic \
   --dataset data/ocr_pairs/synthetic_test_v2 \

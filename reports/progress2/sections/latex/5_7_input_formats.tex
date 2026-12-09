@@ -1,7 +1,7 @@
 \subsection{Độ bền theo dạng đầu vào}
 \label{sec:input-formats}
 
-Dữ liệu ViReCAX có cấu trúc: mỗi tin có đủ các trường, kể cả những trường để trống. Người dùng ứng dụng thì thường chỉ có ảnh chụp một trang tuyển dụng hoặc một bài đăng trên mạng xã hội. Để ước lượng mô hình giảm bao nhiêu khi đầu vào ít thông tin hơn, cùng một tin được ghép theo ba dạng: dạng có cấu trúc dùng để huấn luyện (mọi trường, có tên trường, trường trống ghi “(trống)”); dạng trang tuyển dụng (chỉ các trường có giá trị, vẫn có tên trường); và dạng bài đăng (chỉ tiêu đề và mô tả, không có tên trường). Cả ba dạng dùng cùng một hàm ghép văn bản và cùng bước chuẩn hóa.
+Mục này đo Macro F1 giảm bao nhiêu khi đầu vào ít thông tin hơn, dùng ba dạng đầu vào định nghĩa ở mục \ref{sec:input-def}: dạng có cấu trúc dùng để huấn luyện, dạng trang tuyển dụng và dạng bài đăng.
 
 Mô hình của mỗi fold được huấn luyện trên dạng có cấu trúc, rồi dự đoán fold giữ lại ở cả ba dạng. Hiệu số giữa dạng phụ và dạng có cấu trúc được tính trong từng fold, sau đó lấy trung bình và độ lệch chuẩn qua 5 fold. Theo giao thức, dạng phụ không được đo trên validation. Mục này không báo khoảng tin cậy bootstrap theo tin, vì tập huấn luyện có các cụm tin gần trùng. Số ở đây là trung bình theo fold, nên có thể lệch chút ít ở chữ số thứ tư so với số tính gộp trên toàn bộ dự đoán ngoài fold ở mục \ref{sec:calib-results}.
 

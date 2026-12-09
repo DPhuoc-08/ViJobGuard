@@ -10200,6 +10200,42 @@
 - key: B24_formats_cv#t1/r9:svm/Số fold kém hơn/1
   value: '5'
   source: reports/progress2/figures/B24_formats_cv.md table 1 row 9
+- key: B27_train_insample#t1/r1:TF-IDF + LR/CV Macro F1
+  value: '0.6336'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/CV accuracy
+  value: '0.6480'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Gap Macro F1
+  value: '0.2206'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Gap accuracy
+  value: '0.2102'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Train Macro F1
+  value: '0.8542'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r1:TF-IDF + LR/Train accuracy
+  value: '0.8582'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 1
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/CV Macro F1
+  value: '0.6303'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/CV accuracy
+  value: '0.6562'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Gap Macro F1
+  value: '0.3269'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Gap accuracy
+  value: '0.3021'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Train Macro F1
+  value: '0.9572'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
+- key: B27_train_insample#t1/r2:TF-IDF + SVM/Train accuracy
+  value: '0.9583'
+  source: reports/progress2/figures/B27_train_insample.md table 1 row 2
 - key: B2_funnel#t1/r1:raw (ViReCAX)/test
   value: '2412'
   source: reports/progress1/figures/B2_funnel.md table 1 row 1
@@ -13716,6 +13752,45 @@
 - key: B9_thresholds#t2/r3:warning/removed
   value: '0.412'
   source: reports/progress1/figures/B9_thresholds.md table 2 row 3
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV Macro F1 (mean ± sd)
+  value: '0.6336'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV Macro F1 (mean ± sd)/1
+  value: '0.0157'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV accuracy (mean ± sd)
+  value: '0.6480'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r1:TF-IDF + LR/CV accuracy (mean ± sd)/1
+  value: '0.0166'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 1
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV Macro F1 (mean ± sd)
+  value: '0.6303'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV Macro F1 (mean ± sd)/1
+  value: '0.0160'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV accuracy (mean ± sd)
+  value: '0.6562'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r2:TF-IDF + SVM/CV accuracy (mean ± sd)/1
+  value: '0.0156'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 2
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV Macro F1 (mean ± sd)
+  value: '0.6921'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV Macro F1 (mean ± sd)/1
+  value: '0.0159'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV accuracy (mean ± sd)
+  value: '0.7075'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/CV accuracy (mean ± sd)/1
+  value: '0.0185'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: CV_accuracy#t1/r3:PhoBERT (seed 42)/Model
+  value: '42'
+  source: reports/progress2/figures/CV_accuracy.md table 1 row 3
 - key: H13_confidence_cer#t1/r1:syntheticclean/95% CI high
   value: '-0.576'
   source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
@@ -16011,6 +16086,9 @@
 - key: manual:h5b_urgency_v_cluster
   value: '0.187'
   source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 5
+- key: manual:phobert_base_dropout
+  value: '0.1'
+  source: 'vinai/phobert-base config.json: hidden_dropout_prob, attention_probs_dropout_prob; classifier_dropout null'
 - key: manual:phobert_base_hidden_size
   value: '768'
   source: 'vinai/phobert-base config.json: hidden_size'
@@ -16026,6 +16104,27 @@
 - key: manual:phobert_base_num_layers
   value: '12'
   source: 'huggingface.co/vinai/phobert-base/blob/main/config.json: num_hidden_layers (xem 2026-11-25)'
+- key: manual:phobert_base_vocab_size
+  value: '64001'
+  source: 'vinai/phobert-base config.json: vocab_size'
+- key: manual:phobert_cls_embedding_params
+  value: '49353216'
+  source: 'transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained("vinai/phobert-base", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số có ''embeddings''
+    trong tên'
+- key: manual:phobert_cls_encoder_params
+  value: '85054464'
+  source: 'transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained("vinai/phobert-base", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số có ''.encoder.'' trong
+    tên'
+- key: manual:phobert_cls_head_params
+  value: '592899'
+  source: 'transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained("vinai/phobert-base", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tham số bắt đầu bằng ''classifier''
+    (768x768+768+768x3+3)'
+- key: manual:phobert_cls_params_per_layer
+  value: '7087872'
+  source: 'transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained("vinai/phobert-base", num_labels=3)), đếm p.numel() theo tên tham số (07/12): encoder chia 12 khối'
+- key: manual:phobert_cls_total_params
+  value: '135000579'
+  source: 'transformers AutoModelForSequenceClassification.from_config(AutoConfig.from_pretrained("vinai/phobert-base", num_labels=3)), đếm p.numel() theo tên tham số (07/12): tổng'
 - key: manual:phobert_cv_tie_tolerance
   value: '0.002'
   source: 'reports/progress2/registry.csv, dòng M3: hòa trong 0,002'
@@ -16062,6 +16161,15 @@
 - key: manual:rq2b_cv_fold4_delta
   value: '0.0074'
   source: 'reports/progress1/results.csv dòng 25 (RQ2b): fold deltas +0.0024 +0.0051 -0.0003 +0.0064 +0.0074'
+- key: manual:v2_test_share_percent
+  value: '17.4'
+  source: 'docs/data_card.md bảng số tin v2: 1988/11425'
+- key: manual:v2_train_share_percent
+  value: '73.8'
+  source: 'docs/data_card.md bảng số tin v2: 8437/11425'
+- key: manual:v2_val_share_percent
+  value: '8.8'
+  source: 'docs/data_card.md bảng số tin v2: 1000/11425'
 - key: manual:vietnamese_multi_syllable_word_types_percent
   value: '85'
   source: PhoBERT paper, chú thích 1 (dẫn Thang et al. 2008)

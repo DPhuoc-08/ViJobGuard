@@ -11,6 +11,24 @@ from src.eval import lock
 from src.ocr import rq3_predict, rq3_synthetic
 
 
+@pytest.mark.parametrize("model_id", ["b8_lr", "svm"])
+def test_frozen_dataframe_checkpoint_accepts_free_text_without_refit(tmp_path, model_id):
+    import joblib
+    from src.models.frozen import build
+
+    texts = [f"tuyển dụng {word}" for word in ("kế toán", "đóng phí", "quảng cáo") for _ in range(6)]
+    frame = pd.DataFrame({"text": texts})
+    full = build(model_id).fit(frame, np.repeat(LABELS, 6))
+    weights = tmp_path / "model.joblib"
+    joblib.dump(full, weights)
+    expected_hash = lock.sha256_file(weights)
+    estimator = rq3_predict.load_joblib_estimator(weights)
+    actual, classes = rq3_predict.predict_with_estimator(estimator, texts)
+    np.testing.assert_allclose(actual, full.predict_proba(frame), atol=1e-12)
+    assert list(classes) == list(full.classes_)
+    assert lock.sha256_file(weights) == expected_hash
+
+
 def test_synthetic_rq3_uses_one_prediction_per_post_and_scores_only_after_g4(tmp_path, monkeypatch):
     rows, ocr_rows = [], []
     for post, count in (("03", 2), ("02", 1), ("01", 1)):

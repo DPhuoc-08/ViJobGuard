@@ -174,7 +174,16 @@ def load_joblib_estimator(model_path: Path, meta_path: Path | None = None):
             raise ValueError("Model meta.json must contain a valid sha256")
         if _sha256_file(model_path) != expected:
             raise ValueError(f"{model_path.name} sha256 does not match {meta_path.name}")
-    return joblib.load(model_path)
+    estimator = joblib.load(model_path)
+    # G4 stores DataFrame pipelines; reuse fitted text steps without refitting.
+    steps = getattr(estimator, "named_steps", {})
+    if "features" in steps:
+        from app.export_model import to_text_pipeline
+
+        return to_text_pipeline(estimator)
+    if list(steps) == ["select", "tfidf", "clf"]:
+        return estimator[1:]
+    return estimator
 
 
 def fit_b8_text_pipeline(splits_dir: Path | None = None):
