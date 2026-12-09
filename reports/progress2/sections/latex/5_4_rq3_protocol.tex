@@ -93,7 +93,7 @@ Loại ảnh & Số ảnh & Ảnh thiếu điểm & Nhóm tin nguồn & Trung v�
 
 \subsubsection{Giao thức đánh giá tỉ lệ đổi dự đoán và ngưỡng rà soát}
 
-Thiết kế đánh giá so sánh hai đầu vào của cùng một mô hình đã cố định: văn bản được người chép từ ảnh và văn bản OCR của chính ảnh đó. Hai nhánh dùng cùng hàm chuẩn hóa văn bản tự do, không ghép các trường dữ liệu như dữ liệu huấn luyện, và cùng bộ phân loại; mô hình kết hợp dùng biến thể bỏ cờ thiếu trường. Việc đối chiếu dựa trên mã ảnh để tránh ghép nhầm các bản của những tin khác nhau.
+Thiết kế đánh giá so sánh hai đầu vào của cùng một mô hình đã cố định: văn bản được người rà từ ảnh và văn bản OCR của chính ảnh đó. Hai nhánh dùng cùng hàm chuẩn hóa văn bản tự do, không ghép các trường dữ liệu như dữ liệu huấn luyện, và cùng bộ phân loại. Mô hình kết hợp chưa có kết quả và được chuyển sang giai đoạn cuối (mục \ref{sec:rq2}); nếu đánh giá trên ảnh thật thì dùng biến thể bỏ cờ thiếu trường. Việc đối chiếu dựa trên mã ảnh để tránh ghép nhầm các bản của những tin khác nhau.
 
 Với mô hình $f_m$, đặt $y^{\mathrm{ref}}_{im}=f_m(r_i)$ và $y^{\mathrm{ocr}}_{im}=f_m(h_i)$. Tỉ lệ đổi dự đoán được định nghĩa:
 
@@ -156,3 +156,11 @@ PhoBERT (ensemble) & 70,0\% & 20/26 [58,3\%; 93,1\%] & +6,9 [$-$9,4; +22,8] & 13
 \end{table}
 
 Từ kết quả ở Bảng \ref{tab:rq3-review}, vì các ngưỡng đã đăng ký chuyển 70,0\%--84,0\% ảnh sang rà thủ công mà chưa có bằng chứng về lợi thế của độ tin cậy OCR trung bình so với rà ngẫu nhiên, ứng dụng triển khai nên hiển thị chỉ số này như thông tin tham khảo cho người dùng thay vì dùng làm ngưỡng cứng để chặn dự đoán.
+
+\subsubsection{Phạm vi kết luận và phần đánh giá trên ảnh dựng}
+
+Kết quả trên ảnh thật trả lời về độ nhạy của dự đoán với đầu vào OCR và hiệu quả của điểm tin cậy nhận dạng khi tìm ca đổi dự đoán. Chúng không xác định dự đoán nào đúng, nên không thay thế phép đo chất lượng phân loại có nhãn chuẩn. Tương quan âm giữa điểm nhận dạng và CER cũng không bảo đảm ngưỡng nhận dạng hữu ích cho phân loại; hai phép đo có mục tiêu khác nhau.
+
+Phép đo Macro F1 trên ảnh dựng dự kiến dùng đúng các mô hình đã đóng băng: TF-IDF + hồi quy logistic, TF-IDF + SVM và PhoBERT đơn, seed 42. PhoBERT ensemble trong bảng ảnh thật không thuộc danh sách đánh giá test; mô hình kết hợp cũng không được đưa vào phép đo này. Các trang của cùng một tin được ghép theo thứ tự trước khi dự đoán, rồi so sánh văn bản hiển thị gốc với OCR ảnh sạch và OCR ảnh nhiễu bằng cùng trọng số và cách chuẩn hóa. KTC 95\% của hiệu số dùng bootstrap ghép cặp 1.000 lần theo tin nguồn, không coi từng trang là mẫu độc lập.
+
+Tại thời điểm tổng hợp bản này, phép đo trên ảnh dựng chưa có kết quả đã kiểm chứng vì còn chờ hoàn tất mở khóa test theo giao thức chung (mục \ref{sec:test-results}). Vì vậy chưa thể kết luận OCR làm giảm Macro F1 bao nhiêu; không điền số chưa chạy hoặc suy ra mức giảm từ CER hay tỉ lệ đổi dự đoán. Sau khi có bảng kết quả hợp lệ, phần này cần bổ sung Macro F1 của văn bản gốc, OCR ảnh sạch, OCR ảnh nhiễu và KTC của từng hiệu số. Tập test không được dùng để chọn lại mô hình, cấu hình OCR hoặc ngưỡng rà soát.

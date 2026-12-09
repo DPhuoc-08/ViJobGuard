@@ -10,6 +10,12 @@ Nhóm đo chất lượng OCR trên 141 ảnh dựng sạch, 141 ảnh dựng nh
 
 Ở câu hỏi nghiên cứu thứ ba, văn bản tham chiếu và OCR của cùng ảnh đi qua `preprocess_free_text()` và cùng bộ phân loại cố định, không qua `build_text()` (mô hình kết hợp bỏ cờ thiếu trường). Giao thức đo tỉ lệ đổi dự đoán (`FlipRate`) kèm khoảng tin cậy 95% bootstrap theo tin nguồn trên ba khoảng CER cố định (dưới 10%, 10% đến dưới 25%, từ 25% trở lên). Nhóm chia đôi tin nguồn ảnh thật bằng hạt giống cố định: nửa chọn tìm ngưỡng độ tin cậy nhỏ nhất bắt ít nhất 80% ca đổi dự đoán để ghi sổ đăng ký trước khi đo một lần trên nửa đánh giá, kèm hiệu số tỉ lệ bắt ca đổi dự đoán trừ tỉ lệ rà ngẫu nhiên (bootstrap ghép cặp 1.000 lần; khoảng tin cậy 95% chứa 0 thì chưa có bằng chứng độ tin cậy OCR có lợi thế so với rà ngẫu nhiên). Trên 300 ảnh thật, tỉ lệ đổi dự đoán là 10,0% với TF-IDF + hồi quy logistic, 11,7% với TF-IDF + SVM, 21,0% với PhoBERT đơn và 18,0% với ensemble. Trên 150 ảnh giữ lại để đánh giá ngưỡng, các mô hình chuyển 70,0%–84,0% ảnh sang rà và cả bốn KTC 95% của hiệu số so với rà ngẫu nhiên đều chứa 0. Mô hình kết hợp chưa có kết quả trong lượt này. Mức thay đổi Macro F1 trên ảnh dựng từ tập test sẽ được đo sau khi mở khóa test.
 
+### Trạng thái trước khi ghép báo cáo
+
+Phần RQ3 được ghép vào mục kết quả thực nghiệm theo dàn ý mới; tên file nguồn được giữ để các liên kết hiện có hoạt động. Bảng ảnh thật gồm cả PhoBERT đơn và ensemble, nhưng phép đo trên ảnh dựng từ test chỉ dùng TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42 đã đóng băng. Mô hình kết hợp chuyển sang cuối kỳ và không tham gia đánh giá test. Hiện chưa có kết quả ΔMacro F1 trên ảnh dựng đã kiểm chứng; chỉ báo được sau khi nhận bằng chứng mở khóa test và checkpoint đúng tổng kiểm.
+
+Khi trả lời vấn đáp, cần phân biệt rõ: CER đo lỗi ký tự; tỉ lệ đổi dự đoán đo độ nhạy; ΔMacro F1 cần nhãn phân loại chuẩn. Các trang cùng tin phải ghép trước khi dự đoán và lấy mẫu bootstrap theo tin. Điểm tin cậy OCR không phải xác suất dự đoán phân loại đúng, và kết quả hiện tại chưa ủng hộ dùng nó làm ngưỡng cứng chặn dự đoán trong ứng dụng.
+
 ## Mười câu hỏi dự kiến
 
 1. **Vì sao pipeline tách riêng phát hiện vùng chữ và nhận dạng ký tự, đồng thời chọn VietOCR thay vì dùng trọn bộ nhận dạng của PaddleOCR?**
