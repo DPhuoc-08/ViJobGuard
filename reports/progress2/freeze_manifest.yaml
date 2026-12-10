@@ -4,11 +4,13 @@
 # Trọng số không commit (checkpoints/ trong .gitignore). LR, SVM: sinh bằng `python -m src.models.frozen` (fit lại cấu hình
 # đã chốt trên toàn train, xác suất val trùng preds/<model>/val.csv đã commit). PhoBERT: trọng số của #124 (Kaggle), hash
 # lấy từ B19_phobert_final.md; chép thư mục checkpoints/phobert_s42/model/ về máy chạy lock.
+# 10/12 (#136): hash LR, SVM cập nhật theo file sinh lại trên máy chạy G4 (byte joblib đổi theo môi trường; xác suất val
+# khớp preds đã commit, lệch tối đa 1,4e-08 LR, 5,0e-09 SVM). Cấu hình và commit giữ nguyên.
 data_version: v2
 models:
   - model_id: b8_lr
     commit: 6bf866af1dc2895bcda9f63bc162d9e9da67707e
-    sha256: 2f1627261afffb23f485b8d850bdb30329afd0d8ca2e7fc4dc2e91400007b27d
+    sha256: 4d7d868f63580a2417d5b096cdf0921fa1e17467a6ff54b0c6700b9f3fb21ff9
     weights: checkpoints/b8_lr.joblib
     predictor: src.models.frozen:predict_sklearn
     config:
@@ -18,7 +20,7 @@ models:
       class_weight: balanced
   - model_id: svm
     commit: 6bf866af1dc2895bcda9f63bc162d9e9da67707e
-    sha256: 7e4907da114c6d687e3e3c62a1379c7d096131282498bfecea2ac2b2b8fc77d6
+    sha256: c40218eba667442b85bd9560566c2b931c5a797e5cda4a0083739e7645861efa
     weights: checkpoints/svm.joblib
     predictor: src.models.frozen:predict_sklearn
     config:
