@@ -82,3 +82,11 @@ python -m src.eval.preds hybrid_nosalary --kinds oof            # tương tự c
 - `checkpoints/hybrid_s<seed>/model/` gồm trọng số và `features.joblib` (học từ train): giữ ở Drive, **không commit**. Nạp lại bằng `hybrid.load_model` (chỉ nạp thư mục do nhóm tạo).
 - Ablation chỉ chạy CV. `hybrid_report` chỉ gộp biến thể đã đủ 5 fold, biến thể còn lại ghi "Chưa chạy".
 - Test CPU cho cả chuỗi trên bằng tin giả: `pytest tests/test_hybrid_train.py`.
+
+# Dự đoán một văn bản tự do (`predict.py`, #130)
+
+```bash
+python -m src.models.predict --text "<văn bản>"                    # PhoBERT (cần Java 17, vncorenlp/, trọng số); --model b8_lr cho LR
+python -m src.models.predict_bench --model phobert                  # độ trễ + RAM trên CPU, 50 văn bản tự soạn
+```
+`predict(text, model="phobert"|"b8_lr") -> {"label", "probs": {clean, warning, seeding}}`. Văn bản đi qua `preprocess_free_text()` (PhoBERT tách từ thêm, không cache), không qua `build_text()`. Trọng số nạp theo `freeze_manifest.yaml` và bị từ chối nếu SHA-256 khác; đặt `VIJOBGUARD_WEIGHTS_<MODEL_ID>` nếu file nằm ngoài `checkpoints/`, hoặc `HF_MODEL_REPO` + `HF_TOKEN` để tải từ repo private. Thẻ mô hình và số độ trễ: `docs/model_card.md`.
