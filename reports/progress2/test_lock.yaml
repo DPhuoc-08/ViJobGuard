@@ -1,0 +1,14 @@
+opened: '2026-12-11'
+by: Phước
+ma: G4
+data_version: v2
+manifest_sha256: 00fa022f71a3aa4c7e8a3d50b0dc06a089bec638f00d5199d4a1cc7cdb8e250d
+n_test: 1988
+input_formats:
+- structured
+- page
+- post
+models:
+- b8_lr
+- svm
+- phobert
