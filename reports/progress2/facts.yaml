@@ -14232,6 +14232,27 @@
 - key: CV_accuracy#t1/r3:PhoBERT (seed 42)/Model
   value: '42'
   source: reports/progress2/figures/CV_accuracy.md table 1 row 3
+- key: G4_macro_precision_recall#t1/r1:b8lr/Macro Precision
+  value: '0.6374'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 1
+- key: G4_macro_precision_recall#t1/r1:b8lr/Macro Recall
+  value: '0.6332'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 1
+- key: G4_macro_precision_recall#t1/r1:b8lr/Mô hình
+  value: '8'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 1
+- key: G4_macro_precision_recall#t1/r2:svm/Macro Precision
+  value: '0.6370'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 2
+- key: G4_macro_precision_recall#t1/r2:svm/Macro Recall
+  value: '0.6043'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 2
+- key: G4_macro_precision_recall#t1/r3:phobert/Macro Precision
+  value: '0.7072'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 3
+- key: G4_macro_precision_recall#t1/r3:phobert/Macro Recall
+  value: '0.6989'
+  source: reports/progress2/figures/G4_macro_precision_recall.md table 1 row 3
 - key: H13_confidence_cer#t1/r1:syntheticclean/95% CI high
   value: '-0.576'
   source: reports/progress2/figures/H13_confidence_cer.md table 1 row 1
