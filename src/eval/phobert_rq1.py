@@ -58,7 +58,7 @@ def mean_over_folds(stats: list[dict[int, dict]]) -> dict[int, dict]:
         raise ValueError("folds do not have the same epochs")
     out = {}
     for e in epochs:
-        col = {k: np.array([s[e][k] for s in stats]) for k in ("train_loss", "eval_loss", "f1")}
+        col = {k: np.array([s[e][k] for s in stats]) for k in stats[0][e]}    # train_loss, eval_loss, f1 (+ fit_*)
         out[e] = {k: float(v.mean()) for k, v in col.items()}
         out[e].update({f"{k}_sd": float(v.std(ddof=1)) for k, v in col.items()})
     return out
