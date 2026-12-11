@@ -104,10 +104,21 @@ Bảng: Kết quả rà thủ công trên nửa đánh giá. Hiệu so với rà
 
 Từ kết quả ở Bảng \ref{tab:rq3-review}, vì các ngưỡng đã đăng ký chuyển 70,0%–84,0% ảnh sang rà thủ công mà chưa có bằng chứng về lợi thế của độ tin cậy OCR trung bình so với rà ngẫu nhiên, ứng dụng triển khai nên hiển thị chỉ số này như thông tin tham khảo cho người dùng thay vì dùng làm ngưỡng cứng để chặn dự đoán.
 
-### Phạm vi kết luận và phần đánh giá trên ảnh dựng
+### Mức thay đổi Macro F1 trên ảnh dựng
 
 Kết quả trên ảnh thật trả lời về độ nhạy của dự đoán với đầu vào OCR và hiệu quả của điểm tin cậy nhận dạng khi tìm ca đổi dự đoán. Chúng không xác định dự đoán nào đúng, nên không thay thế phép đo chất lượng phân loại có nhãn chuẩn. Tương quan âm giữa điểm nhận dạng và CER cũng không bảo đảm ngưỡng nhận dạng hữu ích cho phân loại; hai phép đo có mục tiêu khác nhau.
 
-Phép đo Macro F1 trên ảnh dựng dự kiến dùng đúng các mô hình đã đóng băng: TF-IDF + hồi quy logistic, TF-IDF + SVM và PhoBERT đơn, seed 42. PhoBERT ensemble trong bảng ảnh thật không thuộc danh sách đánh giá test; mô hình kết hợp cũng không được đưa vào phép đo này. Các trang của cùng một tin được ghép theo thứ tự trước khi dự đoán, rồi so sánh văn bản hiển thị gốc với OCR ảnh sạch và OCR ảnh nhiễu bằng cùng trọng số và cách chuẩn hóa. KTC 95% của hiệu số dùng bootstrap ghép cặp 1.000 lần theo tin nguồn, không coi từng trang là mẫu độc lập. Với từng mô hình và loại ảnh, tiêu chí xác nhận Macro F1 giảm là hiệu số âm và cận trên KTC dưới 0. So sánh mức giảm giữa ảnh nhiễu và ảnh sạch chỉ dựa trên ước lượng điểm.
+Sau G4 (mục \ref{sec:test-results}), nhóm đo trên 100 tin nguồn với đúng ba checkpoint đã đóng băng: TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42. Các trang của cùng một tin được ghép theo thứ tự trước khi dự đoán. Cả ba nhánh dùng cùng trọng số và chuẩn hóa văn bản tự do. Mốc là văn bản hiển thị gốc của chính các ảnh dựng. KTC 95% của hiệu số dùng bootstrap ghép cặp 1.000 lần theo tin nguồn. Theo đăng ký trước G4, chỉ xác nhận mức giảm ở từng cặp mô hình–loại ảnh nếu hiệu số âm và cận trên KTC dưới 0.
 
-Tại thời điểm tổng hợp bản này, phép đo trên ảnh dựng chưa có kết quả đã kiểm chứng vì còn chờ hoàn tất mở khóa test theo giao thức chung (mục \ref{sec:test-results}). Vì vậy chưa thể kết luận OCR làm giảm Macro F1 bao nhiêu; không điền số chưa chạy hoặc suy ra mức giảm từ CER hay tỉ lệ đổi dự đoán. Sau khi có bảng kết quả hợp lệ, phần này cần bổ sung Macro F1 của văn bản gốc, OCR ảnh sạch, OCR ảnh nhiễu và KTC của từng hiệu số. Tập test không được dùng để chọn lại mô hình, cấu hình OCR hoặc ngưỡng rà soát.
+| Mô hình | Loại ảnh | Macro F1 gốc | Macro F1 OCR | ΔMacro F1 [KTC 95%] |
+|---|---|---:|---:|---:|
+| TF-IDF + LR | Sạch | 0,5269 | 0,5135 | −0,0134 [−0,0488; +0,0142] |
+| TF-IDF + LR | Nhiễu | 0,5269 | 0,5004 | −0,0266 [−0,0706; +0,0067] |
+| TF-IDF + SVM | Sạch | 0,5392 | 0,5530 | +0,0138 [−0,0162; +0,0534] |
+| TF-IDF + SVM | Nhiễu | 0,5392 | 0,5443 | +0,0051 [−0,0402; +0,0526] |
+| PhoBERT seed 42 | Sạch | 0,6109 | 0,5962 | −0,0147 [−0,0835; +0,0606] |
+| PhoBERT seed 42 | Nhiễu | 0,6109 | 0,5302 | −0,0807 [−0,1685; +0,0059] |
+
+Bảng: Hiệu Macro F1 (OCR trừ gốc) trên ảnh dựng từ test. Hiệu được tính trước khi làm tròn. \label{tab:rq3-synth}
+
+Cả sáu KTC ở Bảng \ref{tab:rq3-synth} đều chứa 0: chưa có bằng chứng khác biệt cho từng cặp và không cặp nào đạt tiêu chí xác nhận mức giảm. Ước lượng điểm của ΔMacro F1 trên ảnh nhiễu thấp hơn trên ảnh sạch ở cả ba mô hình, kể cả SVM có hiệu số dương ở hai loại ảnh. So sánh này chỉ mang tính mô tả. Kết quả áp dụng cho điều kiện dựng ảnh đã thử; tập test không được dùng để chọn lại mô hình, cấu hình OCR hay ngưỡng rà soát.
