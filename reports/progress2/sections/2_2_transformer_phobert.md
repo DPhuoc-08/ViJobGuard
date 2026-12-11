@@ -16,8 +16,10 @@ với $d_k$ là số chiều của khóa. Hàng thứ $i$ của ma trận sau so
 **Nhiều đầu chú ý (multi-head).** Thay vì một phép chú ý duy nhất, mô hình chạy song song $h$ phép chú ý trên các phép chiếu khác nhau rồi ghép lại:
 
 $$
-\operatorname{MultiHead}(X)=\operatorname{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\,W^O,\qquad
-\mathrm{head}_j=\operatorname{Attention}(XW^Q_j,\,XW^K_j,\,XW^V_j).
+\begin{aligned}
+\operatorname{MultiHead}(X)&=\operatorname{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\,W^O,\\
+\mathrm{head}_j&=\operatorname{Attention}(XW^Q_j,\,XW^K_j,\,XW^V_j).
+\end{aligned}
 $$
 
 Mỗi đầu có thể học một loại quan hệ khác nhau giữa các token. Các vị trí đệm (padding), được thêm vào để các chuỗi trong một lô dài bằng nhau, bị che bằng mặt nạ chú ý nên không đóng góp vào kết quả.
