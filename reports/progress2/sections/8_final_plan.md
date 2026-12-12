@@ -1,28 +1,46 @@
 ## Kế hoạch giai đoạn cuối
 \label{sec:final-plan}
 
-Giai đoạn cuối có ba phần việc: đánh giá trên tập test, hoàn thiện ứng dụng, và tổng hợp sản phẩm nộp.
+Giai đoạn cuối tập trung hoàn tất câu hỏi nghiên cứu thứ hai bằng mô hình kết hợp, hoàn thiện ứng dụng và tổng hợp sản phẩm nộp. G4 đã mở test một lần cho ba mô hình đóng băng (mục \ref{sec:test-results}). Phép đo OCR trên ảnh dựng đã hoàn tất trong cùng lượt mở; cả sáu KTC của hiệu số chứa 0 (mục \ref{sec:rq3-protocol}). Giai đoạn cuối không mở lại test. Mô hình huấn luyện hoặc chọn sau G4 chỉ báo kết quả cross-validation và validation.
 
-### Đánh giá trên tập test
+### Mô hình kết hợp và câu hỏi nghiên cứu thứ hai
 
-Sau khi nộp báo cáo này, nhóm đóng băng các mô hình trong bảng so sánh chính, kể cả mô hình được chọn ở mục 7. Với PhoBERT, mô hình được đóng băng là lần chạy seed 42 huấn luyện trên toàn bộ tập huấn luyện, vì tham số nhiệt độ và ngưỡng rà soát ở mục \ref{sec:calib-results} được học trên dự đoán ngoài fold của chính cấu hình này; ensemble ba seed chỉ dùng để báo số trên validation cho câu hỏi nghiên cứu thứ nhất. Mỗi mô hình đóng băng đi kèm tham số nhiệt độ và ngưỡng rà soát học trên dự đoán ngoài fold của đúng mô hình đó, trước khi mở test. Sau đó tập test được mở một lần cho các mô hình đã đóng băng. Trên tập test, nhóm báo Macro F1 và khoảng tin cậy của các mô hình, Macro F1 ở ba dạng đầu vào, và ảnh hưởng của OCR trên các ảnh dựng từ tin test. Không có lựa chọn nào được thực hiện trên tập test; mốc so sánh của mỗi mô hình là số validation của chính mô hình đã đóng băng (với PhoBERT là seed 42, không phải ensemble); nếu kết quả trên test khác validation, báo cáo cuối kỳ sẽ nêu khác biệt đó thay vì chọn lại. Mọi thay đổi làm sau khi mở test sẽ được báo riêng như phân tích sau, không thay cho kết quả đã đóng băng.
+Mô hình kết hợp PhoBERT với đặc trưng rủi ro đã có mã huấn luyện nhưng chưa có kết quả (mục \ref{sec:rq2}). Ở giai đoạn cuối, nhóm chạy đúng thiết kế đã đăng ký trước: cross-validation 5 fold theo cụm với cùng các fold của PhoBERT, huấn luyện toàn tập huấn luyện với ba seed, đọc validation một lần sau khi cả ba seed đã huấn luyện xong, và ablation bỏ từng nhóm đặc trưng chỉ trên cross-validation. Kết luận đặc trưng rủi ro bổ sung giá trị chỉ được viết khi cả hai điều kiện của luật đã đăng ký cùng đạt. Mô hình kết hợp không có số test.
+
+Biến thể bỏ cờ thiếu trường được huấn luyện riêng để đo trên ảnh thật trong câu hỏi nghiên cứu thứ ba (mục \ref{sec:rq3-protocol}), vì văn bản tự do và văn bản OCR không có cấu trúc trường. Kết quả của biến thể này được báo cùng bảng tỉ lệ đổi dự đoán của các mô hình khác. Các đặc trưng còn lại (lương, từ khóa, chữ che giấu) phải được trích bằng cùng một hàm khi huấn luyện và khi dự đoán trên văn bản tự do; nếu lúc huấn luyện chúng lấy từ trường có cấu trúc thì phân bố đặc trưng ở hai lúc sẽ lệch nhau, và đây sẽ được nêu là hạn chế của phép so sánh.
 
 ### Ứng dụng
 
-**Hiện trạng.** Bản đầu tiên của ứng dụng gồm một REST API viết bằng FastAPI, với các đường dẫn kiểm tra trạng thái, dự đoán và trang tài liệu API, cùng một giao diện Gradio gọi vào API này. Ứng dụng dùng mô hình baseline TF-IDF + hồi quy logistic huấn luyện trên tập huấn luyện. Trọng số được lưu ở một kho riêng tư trên Hugging Face Hub, đúng điều kiện sử dụng của ViReCAX. Ứng dụng không lưu văn bản người dùng nhập và không trả lại văn bản của bộ dữ liệu. Một bộ ca kiểm thử do nhóm tự viết được chạy tự động trên địa chỉ công khai. Ứng dụng đang chạy trên gói miễn phí của Render. Gói này có hai giới hạn: ứng dụng ngủ khi không có truy cập, nên yêu cầu đầu tiên sau đó mất gần một phút; và bộ nhớ không đủ để chạy PhoBERT cùng OCR.
+**Hiện trạng.** Bản đầu tiên của ứng dụng gồm một REST API viết bằng FastAPI, với các đường dẫn kiểm tra trạng thái, dự đoán và trang tài liệu API, cùng một giao diện Gradio gọi vào API này. Ứng dụng dùng mô hình TF-IDF + hồi quy logistic huấn luyện trên tập huấn luyện. Trọng số được lưu ở một kho riêng tư trên Hugging Face Hub, đúng điều kiện sử dụng của ViReCAX. Ứng dụng không lưu văn bản người dùng nhập và không trả lại văn bản của bộ dữ liệu. Ứng dụng đang chạy trên gói miễn phí của Render; gói này ngủ khi không có truy cập và không đủ bộ nhớ để chạy PhoBERT cùng OCR.
 
 **Bản cuối.** Bản cuối của ứng dụng cần các phần sau.
 
-- Chọn mô hình cho ứng dụng: so sánh bằng CV trên hai dạng phụ giữa mô hình được chọn ở mục 7 và một bản huấn luyện trộn nhiều dạng đầu vào. Nếu bản trộn được chọn, giả thuyết được ghi vào sổ đăng ký trước khi chạy, validation chạy một lần, và báo cáo cuối kỳ nêu rõ. Việc chọn này cần xong trước khi mở test để mô hình của ứng dụng nằm trong danh sách đóng băng; nếu không kịp, báo cáo cuối kỳ ghi rõ mô hình của ứng dụng không có số trên test. Vì phép chọn dùng dự đoán ngoài fold ở hai dạng phụ, số độ bền của mô hình được chọn trên chính các dự đoán đó không còn là ước lượng không thiên lệch. Nếu mô hình được chọn là mô hình kết hợp, ứng dụng dùng biến thể bỏ cờ thiếu trường, vì văn bản tự do không có trường.
-- Đầu vào ảnh: người dùng tải ảnh, ứng dụng chạy OCR, người dùng sửa được văn bản OCR rồi dự đoán lại.
-- Kết quả: hiển thị xác suất của ba nhãn sau hiệu chuẩn. Tham số nhiệt độ và ngưỡng rà soát phải được học lại cho đúng mô hình được triển khai (mục \ref{sec:calib-results}).
-- Khuyến nghị rà soát thủ công: khi độ tin cậy OCR dưới ngưỡng chọn ở phần đánh giá OCR (mục \ref{sec:rq3-protocol}), hoặc khi độ chắc của mô hình dưới ngưỡng rà soát. Hai ngưỡng được chọn riêng, nên tỉ lệ chuyển rà của luật kết hợp sẽ cao hơn từng ngưỡng riêng lẻ; tỉ lệ này sẽ được đo trên nửa ảnh thật dùng để đánh giá ngưỡng OCR, không dùng nửa đã chọn ngưỡng và không dùng ảnh dựng từ test, trước khi triển khai.
-- Giải thích: hiển thị các tín hiệu rủi ro tìm thấy trong tin (Phúc và Phước).
-- Kiểm thử: bộ ca biên và đo độ trễ (Hiệp). Ứng dụng được coi là xong khi mọi ca kiểm thử đạt trên địa chỉ công khai.
-- Nơi chạy: tùy mô hình được chọn ở mục 7. Gói hiện tại chạy được TF-IDF + hồi quy logistic nhưng không đủ cho PhoBERT cùng OCR. Bản cuối có thêm OCR, nên nhóm đo bộ nhớ cần cho OCR cùng mô hình được chọn, rồi chọn nền tảng phù hợp trong ngân sách triển khai đã nêu ở đề cương. Nhóm chuẩn bị video demo dự phòng nếu dịch vụ đám mây gặp lỗi lúc bảo vệ.
+- **Chọn mô hình cho ứng dụng.** Ứng viên mặc định là PhoBERT seed 42, mô hình được chọn ở mục \ref{sec:model-selection}. Người dùng thường dán bài đăng hoặc chụp trang tuyển dụng, không nhập theo từng trường, nên nhóm so sánh mô hình này với một bản huấn luyện trộn nhiều dạng đầu vào. Lợi ích trên hai dạng *page* và *post* (mục \ref{sec:input-formats}) chỉ được đo bằng cross-validation trên cùng các fold, so bằng hiệu số từng fold. Nếu bản trộn được chọn, giả thuyết được ghi vào sổ đăng ký trước khi chạy, validation chạy một lần và chỉ ở dạng có cấu trúc, để kiểm bản trộn không làm kém dạng chính; dạng phụ không được đo trên validation (mục \ref{sec:input-def}). Bản trộn không có số test, và ứng dụng ghi rõ điều này. Ngoài Macro F1, lựa chọn còn phải cân nhắc độ bền với OCR, độ trễ và bộ nhớ: trên ảnh thật, PhoBERT đổi dự đoán ở 21,0% số ảnh so với 10,0% của TF-IDF + hồi quy logistic (mục \ref{sec:rq3-protocol}), và kết quả test dạng có cấu trúc không đo ưu thế trên văn bản tự do của ứng dụng (mục \ref{sec:model-selection}).
+- **Nơi chạy.** Trước khi chốt mô hình cho ứng dụng, nhóm đo bộ nhớ và thời gian xử lý trên CPU của OCR cùng từng mô hình ứng viên. Ứng viên nào không chạy được trên một nền tảng trong ngân sách triển khai đã nêu ở đề cương thì không được chọn; nền tảng được chốt theo mức đo của mô hình được chọn.
+- **Đầu vào ảnh.** Người dùng tải ảnh, ứng dụng chạy OCR, người dùng sửa được văn bản OCR rồi dự đoán lại. Văn bản tự do và văn bản OCR đi qua hàm chuẩn hóa văn bản tự do, không ghép trường (mục \ref{sec:input-def}).
+- **Kết quả và khuyến nghị rà soát.** Ứng dụng hiển thị xác suất của ba nhãn sau hiệu chuẩn và khuyến nghị rà soát thủ công khi độ chắc của mô hình dưới ngưỡng rà soát. Tham số nhiệt độ và ngưỡng được học lại trên dự đoán ngoài fold ở dạng có cấu trúc của đúng mô hình được triển khai (mục \ref{sec:calib-results}). Vì ngân sách rà soát 20% được đặt trên dạng có cấu trúc, nhóm đo thêm tỉ lệ chuyển rà theo cùng ngưỡng trên văn bản chép tay và văn bản OCR của 300 ảnh thật. Số này chỉ để mô tả mức rà thực tế trong ứng dụng, không dùng để chọn lại ngưỡng. Độ tin cậy OCR được hiển thị như thông tin tham khảo, không dùng làm ngưỡng chặn dự đoán, vì trên ảnh thật, khoảng tin cậy 95% của hiệu số giữa rà theo độ tin cậy OCR và rà ngẫu nhiên đều chứa 0 ở cả bốn mô hình (mục \ref{sec:rq3-protocol}).
+- **Giải thích.** Mỗi dấu hiệu rủi ro tìm thấy trong tin được hiển thị kèm câu trích từ chính văn bản người dùng nhập và một khuyến nghị xác minh có nguồn. Đây là gợi ý để người dùng tự kiểm tra, không thay cho kết luận của mô hình.
+- **Triển khai và kiểm thử.** Trọng số được triển khai phải trùng tổng kiểm SHA-256 đã ghi trong danh sách đóng băng: bản đóng băng trước khi mở test, hoặc bản trộn đã đăng ký và đóng băng sau khi được chọn; đường dẫn kiểm tra trạng thái trả về mã và tổng kiểm của mô hình. Bộ ca biên cho văn bản và ảnh do nhóm tự viết, không lấy tin của ViReCAX. Ứng dụng được coi là xong khi mọi ca kiểm thử đạt trên địa chỉ công khai, kèm số đo độ trễ và bộ nhớ. Nhóm quay một video demo ngắn để dùng nếu dịch vụ đám mây gặp lỗi lúc bảo vệ.
 
-Giao diện sẽ nhắc người dùng dán đủ tin (lương, công ty, liên hệ) khi có thể. Kết quả ở mục \ref{sec:input-formats} cho thấy trên dạng bài đăng mô phỏng, Macro F1 giảm và tỉ lệ tin cần rà soát tăng; tỉ lệ thực tế trên văn bản người dùng nhập sẽ được đo trên văn bản tự do và ảnh OCR.
+Giao diện nhắc người dùng dán đủ tin (lương, công ty, liên hệ) khi có thể, vì ở mục \ref{sec:input-formats}, Macro F1 giảm khi tin chỉ còn dạng bài đăng.
 
 ### Sản phẩm nộp cuối kỳ
 
-Báo cáo cuối kỳ gộp Báo cáo tiến độ 1 đã sửa, báo cáo này và phần ứng dụng. Nhóm nộp kèm mã nguồn dạng ZIP có hướng dẫn tái lập, slide trình bày, và tài liệu chuẩn bị vấn đáp của từng thành viên. Nếu còn thời gian sau các việc trên, nhóm thử hai hướng mới so với ViReCAX: kiểm thử hành vi của mô hình theo kiểu CheckList \cite{ribeiro2020checklist}, và chức năng báo một tin giống bao nhiêu tin đã biết trong dữ liệu (chỉ trả số đếm, không trả văn bản của ViReCAX).
+Báo cáo cuối kỳ gộp Báo cáo tiến độ 1 đã sửa, báo cáo này và phần ứng dụng, trình bày theo bảy bước của đề bài môn học. Số liệu và định nghĩa được thống nhất giữa các mục trước khi ghép. Nhóm nộp kèm mã nguồn dạng ZIP có hướng dẫn tái lập từ dữ liệu thô đến từng số chính, mô hình đã lưu theo cách không phân phối lại dữ liệu ViReCAX, slide trình bày và tài liệu chuẩn bị vấn đáp của từng thành viên. Bảng \ref{tab:final-plan} tóm tắt người phụ trách.
+
+Bảng: Phân công giai đoạn cuối \label{tab:final-plan}
+
+| Việc | Phụ trách (dự phòng) |
+|---|---|
+| Ứng dụng bản cuối: chọn mô hình, nơi chạy, luồng ảnh, khuyến nghị rà soát | Phước (Đạt) |
+| Lớp giải thích của ứng dụng | Phúc (Phước) |
+| OCR trong ứng dụng | Đạt (Phước) |
+| Bộ ca biên, độ trễ và bộ nhớ | Hiệp (Khang) |
+| Triển khai bản cuối với trọng số đã ghi tổng kiểm | Khang (Phước) |
+| Video demo dự phòng | Đạt (Khang) |
+| Báo cáo cuối kỳ: dàn ý, sửa BC1 và BC2, mục ứng dụng, ghép và kiểm tra | Phước (Hiệp) |
+| Mã nguồn ZIP, hướng dẫn tái lập, cách nộp mô hình | Hiệp (Khang) |
+| Slide bảo vệ | Khang (Phúc) |
+| Chuẩn bị vấn đáp | Mỗi thành viên; Đạt điều phối câu hỏi chung |
+
+Nếu còn thời gian sau các việc trên, nhóm thử hai hướng mới so với ViReCAX: kiểm thử hành vi của mô hình theo kiểu CheckList \cite{ribeiro2020checklist} trên tin của tập huấn luyện hoặc validation, và chức năng báo một tin giống bao nhiêu tin đã biết trong tập huấn luyện. Chức năng thứ hai chỉ trả số đếm, không trả văn bản và không kế thừa nhãn của tin ViReCAX.
