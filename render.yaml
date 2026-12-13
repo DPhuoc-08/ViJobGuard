@@ -11,6 +11,6 @@ services:
     healthCheckPath: /health
     envVars:
       - key: HF_MODEL_REPO
-        value: DPhuoc-08/vijobguard-models
+        value: vijobguard/vijobguard-models
       - key: HF_TOKEN
         sync: false
