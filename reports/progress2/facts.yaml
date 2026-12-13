@@ -15093,6 +15093,303 @@
 - key: H5_risk_by_label#t2/r9:missingjobtype/p
   value: '1'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
+- key: H6_phobert_curve_cv#t1/r1:1/Epoch
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Loss Trainer ghi
+  value: '0.9378'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Loss fold giữ lại (± sd)
+  value: '0.8249'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Loss fold giữ lại (± sd)/1
+  value: '0.0478'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Loss train (± sd)
+  value: '0.7817'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Loss train (± sd)/1
+  value: '0.0361'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Macro F1 fold giữ lại (± sd)
+  value: '0.6288'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0154'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Macro F1 train (± sd)
+  value: '0.6480'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r1:1/Macro F1 train (± sd)/1
+  value: '0.0218'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 1
+- key: H6_phobert_curve_cv#t1/r2:2/Epoch
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Loss Trainer ghi
+  value: '0.7554'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Loss fold giữ lại (± sd)
+  value: '0.7311'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Loss fold giữ lại (± sd)/1
+  value: '0.0346'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Loss train (± sd)
+  value: '0.6234'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Loss train (± sd)/1
+  value: '0.0185'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Macro F1 fold giữ lại (± sd)
+  value: '0.6801'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0199'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Macro F1 train (± sd)
+  value: '0.7362'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r2:2/Macro F1 train (± sd)/1
+  value: '0.0103'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 2
+- key: H6_phobert_curve_cv#t1/r3:3/Epoch
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Loss Trainer ghi
+  value: '0.6408'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Loss fold giữ lại (± sd)
+  value: '0.7435'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Loss fold giữ lại (± sd)/1
+  value: '0.0499'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Loss train (± sd)
+  value: '0.5417'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Loss train (± sd)/1
+  value: '0.0176'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Macro F1 fold giữ lại (± sd)
+  value: '0.6892'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0204'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Macro F1 train (± sd)
+  value: '0.7763'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r3:3/Macro F1 train (± sd)/1
+  value: '0.0148'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 3
+- key: H6_phobert_curve_cv#t1/r4:4/Epoch
+  value: '4'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Loss Trainer ghi
+  value: '0.5402'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Loss fold giữ lại (± sd)
+  value: '0.7632'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Loss fold giữ lại (± sd)/1
+  value: '0.0412'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Loss train (± sd)
+  value: '0.4831'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Loss train (± sd)/1
+  value: '0.0171'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Macro F1 fold giữ lại (± sd)
+  value: '0.6894'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Macro F1 fold giữ lại (± sd)/1
+  value: '0.0179'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Macro F1 train (± sd)
+  value: '0.8090'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t1/r4:4/Macro F1 train (± sd)/1
+  value: '0.0113'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 1 row 4
+- key: H6_phobert_curve_cv#t2/r1:1/Epoch
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 1
+- key: H6_phobert_curve_cv#t2/r1:1/Macro F1 train - fold giữ lại
+  value: '0.0192'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 1
+- key: H6_phobert_curve_cv#t2/r2:2/Epoch
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 2
+- key: H6_phobert_curve_cv#t2/r2:2/Macro F1 train - fold giữ lại
+  value: '0.0561'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 2
+- key: H6_phobert_curve_cv#t2/r2:2/Đổi Macro F1 fold giữ lại
+  value: '0.0513'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 2
+- key: H6_phobert_curve_cv#t2/r2:2/Đổi Macro F1 train
+  value: '0.0882'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 2
+- key: H6_phobert_curve_cv#t2/r2:2/Đổi loss fold giữ lại
+  value: '-0.0938'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 2
+- key: H6_phobert_curve_cv#t2/r3:3/Epoch
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 3
+- key: H6_phobert_curve_cv#t2/r3:3/Macro F1 train - fold giữ lại
+  value: '0.0871'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 3
+- key: H6_phobert_curve_cv#t2/r3:3/Đổi Macro F1 fold giữ lại
+  value: '0.0091'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 3
+- key: H6_phobert_curve_cv#t2/r3:3/Đổi Macro F1 train
+  value: '0.0401'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 3
+- key: H6_phobert_curve_cv#t2/r3:3/Đổi loss fold giữ lại
+  value: '0.0124'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 3
+- key: H6_phobert_curve_cv#t2/r4:4/Epoch
+  value: '4'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 4
+- key: H6_phobert_curve_cv#t2/r4:4/Macro F1 train - fold giữ lại
+  value: '0.1196'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 4
+- key: H6_phobert_curve_cv#t2/r4:4/Đổi Macro F1 fold giữ lại
+  value: '0.0001'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 4
+- key: H6_phobert_curve_cv#t2/r4:4/Đổi Macro F1 train
+  value: '0.0327'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 4
+- key: H6_phobert_curve_cv#t2/r4:4/Đổi loss fold giữ lại
+  value: '0.0197'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 2 row 4
+- key: H6_phobert_curve_cv#t3/r1:0/Fold
+  value: '0'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 1
+- key: H6_phobert_curve_cv#t3/r1:0/Đổi Macro F1
+  value: '-0.0032'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 1
+- key: H6_phobert_curve_cv#t3/r1:0/Đổi loss giữ lại
+  value: '0.0270'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 1
+- key: H6_phobert_curve_cv#t3/r2:1/Fold
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 2
+- key: H6_phobert_curve_cv#t3/r2:1/Đổi Macro F1
+  value: '0.0051'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 2
+- key: H6_phobert_curve_cv#t3/r2:1/Đổi loss giữ lại
+  value: '0.0173'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 2
+- key: H6_phobert_curve_cv#t3/r3:2/Fold
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 3
+- key: H6_phobert_curve_cv#t3/r3:2/Đổi Macro F1
+  value: '-0.0038'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 3
+- key: H6_phobert_curve_cv#t3/r3:2/Đổi loss giữ lại
+  value: '0.0296'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 3
+- key: H6_phobert_curve_cv#t3/r4:3/Fold
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 4
+- key: H6_phobert_curve_cv#t3/r4:3/Đổi Macro F1
+  value: '0.0014'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 4
+- key: H6_phobert_curve_cv#t3/r4:3/Đổi loss giữ lại
+  value: '0.0041'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 4
+- key: H6_phobert_curve_cv#t3/r5:4/Fold
+  value: '4'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 5
+- key: H6_phobert_curve_cv#t3/r5:4/Đổi Macro F1
+  value: '0.0013'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 5
+- key: H6_phobert_curve_cv#t3/r5:4/Đổi loss giữ lại
+  value: '0.0204'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 5
+- key: H6_phobert_curve_cv#t3/r6:Trung bình/Đổi Macro F1
+  value: '0.0001'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 6
+- key: H6_phobert_curve_cv#t3/r6:Trung bình/Đổi loss giữ lại
+  value: '0.0197'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 3 row 6
+- key: H6_phobert_curve_cv#t4/r1:0/Chạy lại
+  value: '0.7153'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 1
+- key: H6_phobert_curve_cv#t4/r1:0/Fold
+  value: '0'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 1
+- key: H6_phobert_curve_cv#t4/r1:0/Hiệu số
+  value: '0.0016'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 1
+- key: H6_phobert_curve_cv#t4/r1:0/Lần gốc
+  value: '0.7137'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 1
+- key: H6_phobert_curve_cv#t4/r2:1/Chạy lại
+  value: '0.6869'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 2
+- key: H6_phobert_curve_cv#t4/r2:1/Fold
+  value: '1'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 2
+- key: H6_phobert_curve_cv#t4/r2:1/Hiệu số
+  value: '-0.0047'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 2
+- key: H6_phobert_curve_cv#t4/r2:1/Lần gốc
+  value: '0.6916'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 2
+- key: H6_phobert_curve_cv#t4/r3:2/Chạy lại
+  value: '0.6962'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 3
+- key: H6_phobert_curve_cv#t4/r3:2/Fold
+  value: '2'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 3
+- key: H6_phobert_curve_cv#t4/r3:2/Hiệu số
+  value: '-0.0046'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 3
+- key: H6_phobert_curve_cv#t4/r3:2/Lần gốc
+  value: '0.7009'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 3
+- key: H6_phobert_curve_cv#t4/r4:3/Chạy lại
+  value: '0.6673'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 4
+- key: H6_phobert_curve_cv#t4/r4:3/Fold
+  value: '3'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 4
+- key: H6_phobert_curve_cv#t4/r4:3/Hiệu số
+  value: '-0.0075'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 4
+- key: H6_phobert_curve_cv#t4/r4:3/Lần gốc
+  value: '0.6748'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 4
+- key: H6_phobert_curve_cv#t4/r5:4/Chạy lại
+  value: '0.6811'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 5
+- key: H6_phobert_curve_cv#t4/r5:4/Fold
+  value: '4'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 5
+- key: H6_phobert_curve_cv#t4/r5:4/Hiệu số
+  value: '0.0018'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 5
+- key: H6_phobert_curve_cv#t4/r5:4/Lần gốc
+  value: '0.6793'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 5
+- key: H6_phobert_curve_cv#t4/r6:Trung bình/Chạy lại
+  value: '0.6894'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 6
+- key: H6_phobert_curve_cv#t4/r6:Trung bình/Hiệu số
+  value: '-0.0027'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 6
+- key: H6_phobert_curve_cv#t4/r6:Trung bình/Lần gốc
+  value: '0.6921'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 6
+- key: H6_phobert_curve_cv#t4/r7:Độ lệch chuẩn/Chạy lại
+  value: '0.0179'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 7
+- key: H6_phobert_curve_cv#t4/r7:Độ lệch chuẩn/Lần gốc
+  value: '0.0159'
+  source: reports/progress2/figures/H6_phobert_curve_cv.md table 4 row 7
 - key: H6_phobert_loss#t1/r1:1/Epoch
   value: '1'
   source: reports/progress2/figures/H6_phobert_loss.md table 1 row 1
