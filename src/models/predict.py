@@ -164,11 +164,11 @@ def _load_phobert(path: Path) -> Callable[[str], np.ndarray]:
     from safetensors.torch import load_file
     from transformers import AutoConfig, AutoModelForSequenceClassification
 
-    from src.models.phobert_data import encode
+    from src.models.phobert_data import encode, from_hub
 
     base = os.environ.get("VIJOBGUARD_PHOBERT_BASE", PHOBERT_BASE)
-    config = AutoConfig.from_pretrained(base, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)),
-                                        label2id={k: i for i, k in enumerate(LABELS)})
+    config = from_hub(AutoConfig.from_pretrained, base, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)),
+                      label2id={k: i for i, k in enumerate(LABELS)})
     model = AutoModelForSequenceClassification.from_config(config)
     model.load_state_dict(load_file(str(path)), strict=True)   # thiếu hay thừa khóa là lỗi, không đoán
     return phobert_proba(model.eval(), lambda texts: encode(texts, MAX_LEN))
