@@ -31,12 +31,15 @@ def test_means_figure_and_markdown(tmp_path):
     matplotlib.use("Agg")
     from src.viz.style import save_fig
 
-    mean = mean_over_folds([pc.fold_stats(log(0.0)), pc.fold_stats(log(0.02))])
+    stats = [pc.fold_stats(log(0.0)), pc.fold_stats(log(0.02))]
+    mean = mean_over_folds(stats)
     assert mean[2]["fit_f1"] == pytest.approx(0.91) and mean[2]["fit_f1_sd"] == pytest.approx(np.std([0.9, 0.92], ddof=1))
     fig = pc.plot_curve(mean)
     assert [len(ax.get_legend().get_texts()) for ax in fig.axes] == [2, 2]       # mỗi ô: một đường train, một fold giữ lại
     assert save_fig(fig, f"{pc.NAME}.png", figures_dir=tmp_path, close=True).stat().st_size > 0
-    md = pc.curve_markdown(mean, rerun=np.array([0.70, 0.72]), base=np.array([0.71, 0.71]))
+    md = pc.curve_markdown(mean, stats, rerun=np.array([0.70, 0.72]), base=np.array([0.71, 0.71]))
+    assert "| 1 | +0.1500 | | | |" in md and "| 2 | +0.2000 | +0.1500 | +0.1000 | -0.4000 |" in md
+    assert "Số fold loss tăng: 0/2; số fold Macro F1 tăng: 2/2." in md
     assert "| 0 | 0.7100 | 0.7000 | -0.0100 |" in md and "## Nhận xét" in md
     assert "+0.2000" in md                                                       # khoảng cách train − giữ lại ở epoch 2
     assert pc.NAME != "H6_phobert_loss_cv" and pc.MODEL != pc.BASE

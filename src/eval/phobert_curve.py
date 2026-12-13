@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.eval.phobert_rq1 import epoch_stats, mean_over_folds
+from src.eval.phobert_rq1 import epoch_stats, last_epochs_markdown, mean_over_folds
 from src.eval.preds import N_FOLDS, PREDS_DIR, read_preds
 from src.models.phobert_cv import (CHECKPOINTS_DIR, FIGURES_DIR, check_last_epoch, fold_id, fold_scores,
                                    load_fold_logs)
@@ -62,9 +62,26 @@ def plot_curve(mean: dict[int, dict]):
     return fig
 
 
-def curve_markdown(mean: dict[int, dict], rerun: np.ndarray, base: np.ndarray) -> str:
+def gap_markdown(mean: dict[int, dict]) -> list[str]:
+    """Khoảng cách Macro F1 train − fold giữ lại ở mỗi epoch và thay đổi của fold giữ lại so với epoch trước."""
+    lines = ["## Khoảng cách và thay đổi theo epoch (trung bình 5 fold)", "",
+             "| Epoch | Macro F1 train - fold giữ lại | Đổi Macro F1 train | Đổi Macro F1 fold giữ lại "
+             "| Đổi loss fold giữ lại |",
+             "|---|---|---|---|---|"]
+    prev = None
+    for e, v in mean.items():
+        step = ("| | | |" if prev is None else
+                f"| {v['fit_f1'] - prev['fit_f1']:+.4f} | {v['f1'] - prev['f1']:+.4f} | "
+                f"{v['eval_loss'] - prev['eval_loss']:+.4f} |")
+        lines.append(f"| {e} | {v['fit_f1'] - v['f1']:+.4f} {step}")
+        prev = v
+    return lines
+
+
+def curve_markdown(mean: dict[int, dict], stats: list[dict[int, dict]], rerun: np.ndarray, base: np.ndarray) -> str:
     """Bảng theo epoch, bảng so với lần CV gốc và nhận xét; mọi số tính từ tham số truyền vào."""
     first, last = min(mean), max(mean)
+    prev = sorted(mean)[-2]
     lines = [f"# H6 (CV, có đường train): `{BASE}` chạy lại, trung bình 5 fold", "",
              "| Epoch | Loss train (± sd) | Loss fold giữ lại (± sd) | Macro F1 train (± sd) | Macro F1 fold giữ lại (± sd) "
              "| Loss Trainer ghi |",
@@ -75,7 +92,8 @@ def curve_markdown(mean: dict[int, dict], rerun: np.ndarray, base: np.ndarray) -
     lines += ["", "Hình vẽ loss và Macro F1 train đo ở cuối mỗi epoch trên toàn bộ phần train của fold khi dropout tắt, cùng "
               "cách đo với fold giữ lại. Cột \"Loss Trainer ghi\" là trung bình các mốc ghi log (mỗi 50 bước) trong epoch, "
               "đo khi dropout bật và trọng số còn đang đổi; chỉ để đối chiếu, không vẽ.", "",
-              f"![Loss và Macro F1 theo epoch]({NAME}.png)", "",
+              f"![Loss và Macro F1 theo epoch]({NAME}.png)", "", *gap_markdown(mean), "",
+              *last_epochs_markdown(stats), "",
               "## So với lần CV gốc (Macro F1 fold giữ lại, epoch cuối, tính từ `oof.csv`)", "",
               "| Fold | Lần gốc | Chạy lại | Hiệu số |", "|---|---|---|---|"]
     lines += [f"| {k} | {b:.4f} | {r:.4f} | {r - b:+.4f} |" for k, (b, r) in enumerate(zip(base, rerun))]
@@ -83,7 +101,9 @@ def curve_markdown(mean: dict[int, dict], rerun: np.ndarray, base: np.ndarray) -
               f"| Độ lệch chuẩn | {base.std(ddof=1):.4f} | {rerun.std(ddof=1):.4f} | |", "", "## Nhận xét", "",
               f"Khoảng cách Macro F1 giữa train và fold giữ lại là {mean[first]['fit_f1'] - mean[first]['f1']:+.4f} ở epoch "
               f"{first} và {mean[last]['fit_f1'] - mean[last]['f1']:+.4f} ở epoch {last}; ở epoch cuối Macro F1 train là "
-              f"{mean[last]['fit_f1']:.4f}, fold giữ lại là {mean[last]['f1']:.4f}. Lần chạy lại chỉ để vẽ đường train: "
+              f"{mean[last]['fit_f1']:.4f}, fold giữ lại là {mean[last]['f1']:.4f}. Từ epoch {prev} sang epoch {last}, "
+              f"Macro F1 train đổi {mean[last]['fit_f1'] - mean[prev]['fit_f1']:+.4f} còn fold giữ lại đổi "
+              f"{mean[last]['f1'] - mean[prev]['f1']:+.4f}. Lần chạy lại chỉ để vẽ đường train: "
               f"số CV trích trong báo cáo vẫn là của lần gốc ({base.mean():.4f}), lần này lệch "
               f"{rerun.mean() - base.mean():+.4f}.", ""]
     return "\n".join(lines)
@@ -120,7 +140,7 @@ def main(argv: list[str] | None = None) -> None:
 
     mean = mean_over_folds(stats)
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / f"{NAME}.md").write_text(curve_markdown(mean, scores, base), encoding="utf-8")
+    (args.out_dir / f"{NAME}.md").write_text(curve_markdown(mean, stats, scores, base), encoding="utf-8")
     save_fig(plot_curve(mean), f"{NAME}.png", figures_dir=args.out_dir, close=True)
     print(f"held-out Macro F1: rerun {scores.mean():.4f}, original {base.mean():.4f}; saved {NAME} to {args.out_dir}")
 

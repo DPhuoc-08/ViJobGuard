@@ -3,9 +3,9 @@
 
 Mục này chỉ có PhoBERT. TF-IDF với LR và SVM giải một bài toán tối ưu lồi một lần, không huấn luyện theo epoch nên không có đường học (mục \ref{sec:classic-config}).
 
-\textbf{Nguồn số liệu.} Theo giao thức ở mục \ref{sec:setup}, tập validation chỉ được chạy một lần cho mô hình đã chốt. Mô hình cuối vì vậy được huấn luyện trên toàn bộ tập huấn luyện mà không đánh giá giữa các epoch. Đường học dưới đây lấy từ 5-fold cross-validation của cấu hình được chọn (tốc độ học $3\cdot10^{-5}$, 4 epoch, hạt giống 42; mục \ref{sec:phobert-method}). Ở mỗi fold, mô hình học trên bốn fold, và fold giữ lại đóng vai trò tập validation. Số trong Bảng \ref{tab:lc-epochs} là trung bình năm fold.
+\textbf{Nguồn số liệu.} Theo giao thức ở mục \ref{sec:setup}, tập validation chỉ được chạy một lần cho mô hình đã chốt. Mô hình cuối vì vậy được huấn luyện trên toàn bộ tập huấn luyện mà không đánh giá giữa các epoch. Đường học dưới đây lấy từ một lần chạy lại 5-fold cross-validation của cấu hình đã chọn (tốc độ học $3\cdot10^{-5}$, 4 epoch, hạt giống 42; mục \ref{sec:phobert-method}), có ghi thêm số đo trên phần huấn luyện. Ở mỗi fold, mô hình học trên bốn fold, và fold giữ lại đóng vai trò tập validation. Số trong Bảng \ref{tab:lc-epochs} là trung bình năm fold.
 
-Hai đường ``train'' và ``fold giữ lại'' không đo theo cùng một cách. Loss huấn luyện của một epoch là trung bình các mốc ghi log (mỗi 50 bước) trong epoch đó. Các mốc này được đo khi dropout đang bật và trọng số vẫn đang thay đổi, nên đây là giá trị gần đúng và thường cao hơn loss đo ở cuối epoch. Loss và Macro F1 trên fold giữ lại được đo một lần ở cuối mỗi epoch, khi dropout đã tắt.
+Cả hai đường được đo ở cuối mỗi epoch, khi dropout đã tắt: đường train đo trên toàn bộ bốn fold đã học, đường còn lại đo trên fold giữ lại. Vì đo cùng một cách, khoảng cách giữa hai đường so sánh được trực tiếp.
 
 \begin{table}[htbp]
 \centering
@@ -13,31 +13,31 @@ Hai đường ``train'' và ``fold giữ lại'' không đo theo cùng một cá
 \caption{Loss và Macro F1 theo epoch của PhoBERT, trung bình năm fold ($\pm$ độ lệch chuẩn giữa các fold).}
 \label{tab:lc-epochs}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
+\begin{tabular}{lllll}
 \hline
-Epoch & Loss huấn luyện & Loss fold giữ lại & Macro F1 fold giữ lại \\
+Epoch & Loss train & Loss fold giữ lại & Macro F1 train & Macro F1 fold giữ lại \\
 \hline
-1 & 0,9436 & 0,8385 $\pm$ 0,0334 & 0,6151 $\pm$ 0,0264 \\
-2 & 0,7748 & 0,7471 $\pm$ 0,0492 & 0,6736 $\pm$ 0,0318 \\
-3 & 0,6612 & 0,7449 $\pm$ 0,0391 & 0,6824 $\pm$ 0,0185 \\
-4 & 0,5623 & 0,7555 $\pm$ 0,0293 & 0,6921 $\pm$ 0,0159 \\
+1 & 0,7817 $\pm$ 0,0361 & 0,8249 $\pm$ 0,0478 & 0,6480 $\pm$ 0,0218 & 0,6288 $\pm$ 0,0154 \\
+2 & 0,6234 $\pm$ 0,0185 & 0,7311 $\pm$ 0,0346 & 0,7362 $\pm$ 0,0103 & 0,6801 $\pm$ 0,0199 \\
+3 & 0,5417 $\pm$ 0,0176 & 0,7435 $\pm$ 0,0499 & 0,7763 $\pm$ 0,0148 & 0,6892 $\pm$ 0,0204 \\
+4 & 0,4831 $\pm$ 0,0171 & 0,7632 $\pm$ 0,0412 & 0,8090 $\pm$ 0,0113 & 0,6894 $\pm$ 0,0179 \\
 \hline
 \end{tabular}}
 \end{table}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\linewidth]{figures/H6_phobert_loss_cv.png}
-\caption{Loss và Macro F1 theo epoch của PhoBERT, trung bình năm fold.}
+\includegraphics[width=\linewidth]{figures/H6_phobert_curve_cv.png}
+\caption{Loss và Macro F1 theo epoch của PhoBERT trên phần huấn luyện và fold giữ lại, trung bình năm fold (thanh dọc: độ lệch chuẩn).}
 \label{fig:lc-loss}
 \end{figure}
 
-\textbf{Hội tụ.} Loss huấn luyện giảm đều qua bốn epoch, từ 0,9436 xuống 0,5623. Loss trên fold giữ lại giảm mạnh từ epoch 1 sang epoch 2 (0,8385 xuống 0,7471), gần như đứng yên ở epoch 3 (0,7449), rồi tăng nhẹ ở epoch 4 (0,7555). Macro F1 trên fold giữ lại tăng qua cả bốn epoch. Hai bước tăng cuối (+0,0088 và +0,0097) nhỏ hơn bước tăng đầu (+0,0585).
+\textbf{Hội tụ.} Loss train giảm đều qua bốn epoch, từ 0,7817 xuống 0,4831, và Macro F1 train tăng đều, từ 0,6480 lên 0,8090. Loss trên fold giữ lại giảm từ epoch 1 sang epoch 2 (0,8249 xuống 0,7311), rồi tăng ở hai epoch sau (0,7435 và 0,7632). Macro F1 trên fold giữ lại tăng mạnh từ epoch 1 sang epoch 2 (+0,0513), tăng nhẹ ở epoch 3 (+0,0091) và đi ngang ở epoch 4 (+0,0001).
 
-\textbf{Khoảng cách giữa train và fold giữ lại.} Ở epoch 1 và 2, loss huấn luyện cao hơn loss giữ lại, một phần vì cách đo nói ở trên. Từ epoch 3, loss huấn luyện thấp hơn loss giữ lại và khoảng cách tăng ở epoch 4. So trong từng fold, từ epoch 3 sang epoch 4 loss giữ lại tăng ở 4 trên 5 fold (trung bình +0,0106), trong khi Macro F1 tăng ở cả 5 fold (trung bình +0,0097). Loss tăng cùng Macro F1 có thể xảy ra nếu mô hình gán xác suất cao hơn cho một số dự đoán sai. Hai độ đo chưa đủ để kết luận tác động của việc huấn luyện thêm epoch. Mục \ref{sec:fit-analysis} đối chiếu thêm điểm train và test.
+\textbf{Khoảng cách giữa train và fold giữ lại.} Khoảng cách Macro F1 tăng qua từng epoch: 0,0192, 0,0561, 0,0871 và 0,1196. Từ epoch 3 sang epoch 4, Macro F1 train tăng 0,0327 trong khi fold giữ lại gần như không đổi, còn loss giữ lại tăng ở cả 5 fold (trung bình +0,0197). Như vậy phần học thêm ở epoch 4 khớp vào phần huấn luyện mà không cải thiện trên dữ liệu chưa thấy, một dấu hiệu quá khớp. Mục \ref{sec:fit-analysis} đối chiếu thêm điểm train và test.
 
-\textbf{Dao động.} Không có bước nhảy bất thường giữa các epoch. Độ lệch chuẩn của Macro F1 giữa năm fold giảm từ 0,0264 (epoch 1) xuống 0,0159 (epoch 4). Độ lệch chuẩn của loss giữ lại lớn nhất ở epoch 2 (0,0492) rồi giảm còn 0,0293. Ở các epoch cuối, kết quả giữa các fold ổn định hơn.
+\textbf{Dao động.} Không có bước nhảy bất thường giữa các epoch. Độ lệch chuẩn của Macro F1 trên fold giữ lại nằm trong khoảng 0,0154 đến 0,0204 và không giảm rõ theo epoch. Độ lệch chuẩn của loss giữ lại lớn nhất ở epoch 3 (0,0499).
 
-\textbf{Hệ quả cho cấu hình.} Số epoch được chọn bằng Macro F1 trung bình của cross-validation, không bằng loss. Vì Macro F1 vẫn tăng ở epoch 4, cấu hình giữ 4 epoch. Epoch 4 là biên của lưới thử, nên chưa biết số epoch lớn hơn có tốt hơn không. Việc loss giữ lại tăng cũng gợi ý rằng xác suất của mô hình cần được hiệu chuẩn trước khi dùng làm ngưỡng rà soát.
+\textbf{Hệ quả cho cấu hình.} Số epoch được chọn bằng Macro F1 trung bình của lần cross-validation đầu, không bằng loss: ở lần đó Macro F1 ở epoch 3 là 0,6824 và ở epoch 4 là 0,6921. Lần chạy lại cho 0,6894 ở epoch 4, lệch -0,0027 (từng fold lệch từ -0,0075 đến +0,0018), nhưng epoch 3 và epoch 4 gần bằng nhau. Vậy lợi ích của epoch thứ tư không lặp lại giữa hai lần chạy cùng hạt giống. Cấu hình vẫn giữ 4 epoch vì đã đóng băng trước khi chạy test; lần chạy lại chỉ để vẽ đường học, không dùng để chọn lại. Điểm cross-validation của PhoBERT trong báo cáo vẫn là 0,6921 của lần đầu. Việc loss giữ lại tăng cũng gợi ý rằng xác suất của mô hình cần được hiệu chuẩn trước khi dùng làm ngưỡng rà soát.
 
-\textbf{Hạn chế.} Lần chạy cross-validation chỉ ghi Macro F1 trên fold giữ lại, không ghi Macro F1 trên phần huấn luyện theo từng epoch. Vì vậy phía train chỉ có loss.
+\textbf{Hạn chế.} Hai lần chạy cùng hạt giống không cho kết quả trùng tuyệt đối, có thể vì phép tính trên GPU không tất định hoặc môi trường chạy đã đổi phiên bản thư viện. Điểm train theo epoch đo trên mô hình của từng fold (học trên bốn fold), không phải mô hình cuối học trên toàn tập huấn luyện. Lưới thử dừng ở 4 epoch.
