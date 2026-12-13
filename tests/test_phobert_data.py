@@ -63,3 +63,32 @@ def test_several_short_texts_stay_whole():
     assert [len(ids) for ids in encoded] == n_tokens(shorts)
     assert all(len(ids) < MAX_LEN for ids in encoded)
     assert all(ids[0] == tok.cls_token_id and ids[-1] == tok.sep_token_id for ids in encoded)
+
+
+def _raise(exc):
+    def load(name, **kw):
+        raise exc
+    return load
+
+
+def test_gated_repo_error_says_to_set_hf_token(monkeypatch):
+    """#240: vinai/phobert-base là repo gated; lỗi 401 phải chỉ rõ cần HF_TOKEN (không cần mạng, không cần token)."""
+    import transformers
+    monkeypatch.setattr(phobert_data, "_tokenizer", None)
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained",
+                        _raise(OSError("You are trying to access a gated repo.\n401 Client Error.")))
+    with pytest.raises(OSError, match="HF_TOKEN") as info:
+        get_tokenizer()
+    assert "gated repo" in str(info.value) and isinstance(info.value.__cause__, OSError)
+    assert phobert_data._tokenizer is None   # lỗi không được lưu vào cache
+
+
+def test_other_load_errors_are_not_rewritten():
+    original = OSError("disk full")
+    with pytest.raises(OSError) as info:
+        phobert_data.from_hub(_raise(original), "vinai/phobert-base")
+    assert info.value is original
+
+
+def test_from_hub_passes_name_and_kwargs():
+    assert phobert_data.from_hub(lambda name, **kw: (name, kw), "m", num_labels=3) == ("m", {"num_labels": 3})

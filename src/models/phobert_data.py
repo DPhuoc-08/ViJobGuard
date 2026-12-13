@@ -13,13 +13,27 @@ LABEL2ID = {label: i for i, label in enumerate(LABELS)}   # clean=0, warning=1, 
 
 _tokenizer = None
 
+GATED_HINT = (f"{MODEL_NAME} is a gated repo on Hugging Face: set the HF_TOKEN environment variable to a read-only "
+              f"token of an account that has accepted its terms at https://huggingface.co/{MODEL_NAME} (#240)")
+
+
+def from_hub(load, name: str, **kw):
+    """Gọi `load(name, **kw)` (ví dụ AutoTokenizer.from_pretrained); lỗi gated/401 được đổi thành OSError nói rõ cần HF_TOKEN."""
+    try:
+        return load(name, **kw)
+    except OSError as e:
+        msg = str(e)
+        if "gated repo" in msg or "401" in msg:
+            raise OSError(f"{GATED_HINT}. Original error: {msg.splitlines()[0] if msg else type(e).__name__}") from e
+        raise
+
 
 def get_tokenizer():
     """Nạp tokenizer ở lần gọi đầu tiên; các lần sau dùng lại."""
     global _tokenizer
     if _tokenizer is None:
         from transformers import AutoTokenizer
-        _tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+        _tokenizer = from_hub(AutoTokenizer.from_pretrained, MODEL_NAME)
     return _tokenizer
 
 
