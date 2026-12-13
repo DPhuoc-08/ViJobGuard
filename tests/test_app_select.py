@@ -95,3 +95,43 @@ def test_compare_reports_fold_deltas():
     mixed = {f: y.copy() for f in a2.FORMATS}
     t = a2.compare(y, fold, frozen, mixed)
     assert (t["delta_mean"] > 0).all() and (t["worse_folds"] == 0).all()
+
+
+# ---------------------------------------------------------------- bước 2: val một lần
+def _val_setup(tmp_path, chosen=a2.MIXED_ID, row=a2.VAL_MA):
+    train, preds, _ = _setup(tmp_path)
+    val = fake_split(60, seed=9, with_fold=False)
+    write_preds(a2.FROZEN_ID, "val", val["recruitment_id"], np.random.default_rng(1).dirichlet(np.ones(3), len(val)),
+                preds_dir=preds)
+    fig = tmp_path / "fig"
+    fig.mkdir()
+    (fig / a2.OUT_NAME).write_text(f"# A2\n\n**Mô hình chọn cho app: `{chosen}`.**\n", encoding="utf-8")
+    reg = tmp_path / "registry_val.csv"
+    pd.DataFrame([{"ngay": "2026-12-13", "nguoi": "x", "ma": row, "gia_thuyet": "", "du_doan": "", "ly_do": "",
+                   "phan_tich": ""}]).to_csv(reg, index=False)
+    from tests.test_evaluate import HEADER
+    results = tmp_path / "results.csv"
+    results.write_text(HEADER + "\n", encoding="utf-8")
+    kw = dict(texts=_texts(train), val_text=val["text"], preds_dir=preds, fig_dir=fig, registry=reg, results=results,
+              checkpoint=tmp_path / "ck" / "m.joblib", require_commit=False)
+    return train, val, kw
+
+
+def test_val_once_writes_row_preds_checkpoint_and_runs_once(tmp_path):
+    train, val, kw = _val_setup(tmp_path)
+    res = a2.val_once(train, val, **kw)
+    assert res["row"]["che_do"] == "val" and res["row"]["ma"] == a2.VAL_MA and "delta vs base" in res["row"]["ghi_chu"]
+    assert len(read_preds(a2.MIXED_ID, "val", val["recruitment_id"], preds_dir=kw["preds_dir"])) == len(val)
+    assert len(res["sha256"]) == 64 and (tmp_path / "ck" / "m.joblib").exists()
+    assert "không có số test" in res["path"].read_text(encoding="utf-8")
+    with pytest.raises(RuntimeError, match="run once"):
+        a2.val_once(train, val, **kw)
+    assert len(pd.read_csv(kw["results"])) == 1             # lần thứ hai không ghi thêm dòng
+
+
+@pytest.mark.parametrize("chosen,row,match", [(a2.FROZEN_ID, a2.VAL_MA, "does not choose"), (a2.MIXED_ID, "A2", "ma=A2-val")])
+def test_val_once_refuses_before_reading_val(tmp_path, monkeypatch, chosen, row, match):
+    train, val, kw = _val_setup(tmp_path, chosen, row)
+    monkeypatch.setattr(a2, "fit_mixed", lambda *a, **k: pytest.fail("must not fit or read val"))
+    with pytest.raises(RuntimeError, match=match):
+        a2.val_once(train, val, **kw)
