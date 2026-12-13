@@ -10,6 +10,7 @@ FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Re
 
 | Phương thức | Đường dẫn | Vào | Ra |
 |---|---|---|---|
+| POST | `/ocr` | Dữ liệu nhị phân của một ảnh | `text`, `mean_conf`, `model_id`, `threshold`, `needs_review` |
 | GET | `/health` | | `{"status": "ok", "model_id", "model_sha256"}` |
 | POST | `/predict` | `{"text": "<toàn bộ tin>"}` | `{"label": "clean"\|"warning"\|"seeding", "probs": {...}}` |
 
@@ -26,6 +27,29 @@ pytest tests/test_app.py
 ```
 
 Không có `data/` thì đặt `HF_MODEL_REPO=<user>/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
+
+## OCR trên CPU (#221, tùy chọn)
+
+Endpoint nhận trực tiếp byte ảnh, không bọc JSON hoặc multipart. Chỉ dùng ảnh đã che thông tin cá nhân. Sau khi chạy lệnh xuất mô hình ở trên, dùng môi trường Python 3.12 riêng cho app kèm OCR, với đủ RAM và trọng số cục bộ.
+
+```bash
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install -r requirements-app.txt -r requirements-ocr.txt
+python -m src.ocr.prepare_models
+uvicorn app.main:app --port 7860 --workers 1
+# Từ terminal khác
+curl --fail-with-body -H 'Content-Type: application/octet-stream' --data-binary @masked.png http://127.0.0.1:7860/ocr
+```
+
+Có thể đặt `VIJOBGUARD_OCR_MODELS_DIR` tới thư mục đã chuẩn bị và `VIJOBGUARD_OCR_CACHE_DIR` tới thư mục cache ghi được. Engine chỉ nạp khi ảnh hợp lệ đầu tiên đến. Docker mặc định cho Render A1 chỉ cài phụ thuộc văn bản. Khi thiếu engine, trọng số hoặc ngưỡng cho mô hình đang phục vụ, OCR trả **503**, còn `/predict` vẫn dùng được. Ảnh vượt 20 MiB trả **413**. Ảnh rỗng, hỏng, nhiều khung, ngoài PNG/JPEG/WebP/BMP, quá 25 triệu pixel hoặc cạnh quá 32.768 pixel trả **422**.
+
+`mean_conf` là trung bình điểm các dòng có điểm. Dùng đúng ngưỡng O4 của `model_id` trong [manifest B21](../reports/progress2/b21_selection_manifest.json), chọn trên nửa chọn của ảnh thật. Điểm thiếu hoặc nhỏ hơn ngưỡng bật `needs_review`. Khi bằng ngưỡng thì không bật. Đây là lời nhắc kiểm tra bản chép, độc lập với độ chắc phân loại P1. A2 có thể hiển thị văn bản để người dùng sửa rồi gửi riêng đến `/predict`. Không tự gán nhãn cho ảnh.
+
+### Đo thử để chọn máy chạy A2
+
+CPU i5-11400H, một tiến trình FastAPI với B8 LR, PaddleOCR 3.7.0 và VietOCR 0.3.13, một luồng cho mỗi engine. Gọi tuần tự bằng FastAPI TestClient trên bốn PNG đã che `real_001` đến `real_004` trong thư mục `redacted`. Đo bằng `perf_counter` quanh mỗi POST, không tính đọc file và truyền qua mạng. Thời gian lần đầu gồm nạp OCR là **20,72 giây**. Ba lần sau lần lượt **15,66 / 39,14 / 7,12 giây**. Cả bốn trả 200 và có văn bản, ba ảnh đầu được đề nghị rà soát.
+
+Đỉnh RSS của cả tiến trình Linux (`ru_maxrss / 1024`) tăng từ **237,0 MiB** sau khi nạp LR lên **1.499,1 MiB** sau bốn ảnh. Gói 512 MB không đủ. Mẫu nhỏ này chưa đo tải đồng thời, ảnh lớn nhất hay mô hình PhoBERT. Cần đo lại khi chốt cấu hình triển khai.
 
 ## Deploy lên Render (gói free)
 

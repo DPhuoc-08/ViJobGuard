@@ -15,7 +15,10 @@ qa-private/
 .git/
 __pycache__/
 notebooks/
-reports/
+reports/*
+!reports/progress2/
+reports/progress2/*
+!reports/progress2/b21_selection_manifest.json
 vncorenlp/
 BUILD_LOG.md
 .env
