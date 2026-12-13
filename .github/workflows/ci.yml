@@ -26,6 +26,9 @@ jobs:
       MPLBACKEND: Agg
       PYTHONIOENCODING: utf-8
       HF_HUB_DISABLE_TELEMETRY: "1"
+      # vinai/phobert-base là repo gated từ 12/12 (#240): tải tokenizer/config cần token CHỈ ĐỌC của tài khoản
+      # đã chấp nhận điều khoản; transformers/huggingface_hub tự đọc HF_TOKEN. Secret không truyền sang PR từ fork.
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
