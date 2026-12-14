@@ -26,7 +26,7 @@ python -m qa.scripts.mech_check --only app --app-url http://127.0.0.1:7860
 pytest tests/test_app.py
 ```
 
-Không có `data/` thì đặt `HF_MODEL_REPO=<user>/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
+Không có `data/` thì đặt `HF_MODEL_REPO=vijobguard/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
 
 ## OCR trên CPU (#221, tùy chọn)
 
@@ -58,13 +58,13 @@ Hugging Face Spaces chạy Docker/Gradio trên CPU miễn phí nay cần gói PR
 Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hình đã huấn luyện và app công khai"); ảnh Docker chỉ chứa code (Dockerfile chép đúng các file liệt kê, kèm `.dockerignore`). App tải mô hình lúc khởi động.
 
 1. `hf auth login` bằng token có quyền write (chạy trong terminal của bạn; token không đưa vào chat hay repo).
-2. `python -m app.export_model --push DPhuoc-08/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
+2. `python -m app.export_model --push vijobguard/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
 3. Tạo token **fine-grained chỉ đọc** repo ở bước 2.
 4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3.
 5. Đợi build xong, mở `https://<tên service>.onrender.com/health`.
 6. Điền URL vào đầu file này và `base_url` trong `qa/app_cases.yaml`, rồi chạy `python -m qa.scripts.mech_check --only app`.
 
-Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=DPhuoc-08/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
+Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
 `/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` của mô hình đã đóng băng (G4).
 
