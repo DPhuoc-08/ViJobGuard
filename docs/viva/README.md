@@ -58,11 +58,11 @@ Các liên kết trong từng câu trỏ tới **mục báo cáo BC2**. Tên m�
 
 **20. Vì sao nên dán cả tin và cho phép sửa OCR?** Dạng post chỉ có tiêu đề và mô tả nên mất tín hiệu về lương, công ty và liên hệ. Văn bản người dùng sửa được chuẩn hóa trực tiếp trước dự đoán. Không điền hàng loạt trường trống giả. Xem [Ba dạng đầu vào](../../reports/progress2/sections/2_3_input_formats.md) và [mục 6.4](../../reports/progress2/sections/6_4_test_eval.md).
 
-**21. Có thể quảng bá điểm 0,6921 cho mọi bản app không?** Không. Điểm đó thuộc checkpoint PhoBERT seed 42 trên test có cấu trúc. A1 dùng LR. A2 còn phải chọn mô hình cho văn bản tự do và kiểm tra tài nguyên. Nếu huấn luyện bản trộn mới thì bản đó chưa có điểm test. Xem [mục 8](../../reports/progress2/sections/8_final_plan.md) và [yêu cầu A2](https://github.com/DPhuoc-08/ViJobGuard/issues/217).
+**21. Vì sao app chọn `b8_lr_mix` dù PhoBERT seed 42 có Macro F1 test 0,6921?** Điểm đó thuộc đúng checkpoint PhoBERT trên test có cấu trúc. App nhận văn bản tự do nên A2 chọn `b8_lr_mix` theo CV trên dạng `page` và `post`. Bản trộn đạt luật chọn đã đăng ký; trên validation có cấu trúc, KTC của chênh lệch với `b8_lr` chứa 0. `b8_lr_mix` không tham gia G4 và không có điểm test. Xem [CV theo dạng đầu vào](../../reports/progress2/figures/A2_app_model_cv.md), [kết quả validation](../../reports/progress2/figures/A2_val.md) và [yêu cầu A2](https://github.com/DPhuoc-08/ViJobGuard/issues/217).
 
 ## Buổi hỏi chéo đề xuất
 
-Mỗi người trả lời ba câu ngoài phần mình phụ trách, tối đa một phút mỗi câu. Người hỏi đọc câu hỏi, người trả lời đóng tài liệu. Sau mỗi lượt, mở nguồn đối chiếu rồi ghi vào [#226](https://github.com/DPhuoc-08/ViJobGuard/issues/226) những câu còn vướng. Bảng dưới là phân công đề xuất, chưa ghi nhận kết quả.
+Mỗi người trả lời ba câu ngoài phần mình phụ trách, tối đa một phút mỗi câu. Người hỏi đọc câu hỏi, người trả lời đóng tài liệu. Sau mỗi lượt, mở nguồn đối chiếu rồi ghi những câu còn vướng vào [trao đổi của nhóm](https://github.com/DPhuoc-08/ViJobGuard/issues/226). Bảng dưới là phân công đề xuất, chưa ghi nhận kết quả.
 
 | Người hỏi | Người trả lời | Ba câu | Trọng tâm |
 |---|---|---|---|
