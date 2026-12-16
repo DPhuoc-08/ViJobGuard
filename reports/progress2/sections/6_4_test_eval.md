@@ -9,7 +9,7 @@ Tập test được mở một lần cho ba mô hình đóng băng (mục \ref{s
 | TF-IDF + SVM | 0,6424 | 0,6121 [0,5896; 0,6328] | 0,5859 [0,5644; 0,6086] | 0,5691 [0,5465; 0,5922] |
 | PhoBERT seed 42 | 0,7103 | 0,6921 [0,6706; 0,7132] | 0,6361 [0,6139; 0,6568] | 0,5946 [0,5716; 0,6169] |
 
-Accuracy và cột Macro F1 đầu tiên dùng dạng có cấu trúc. Macro F1 test có cấu trúc nằm trong KTC val tương ứng của cả ba mô hình: LR [0,6246; 0,6846], SVM [0,6050; 0,6674] và PhoBERT [0,6586; 0,7193]. Thứ tự PhoBERT, LR, SVM giữ nguyên; điểm ở dạng page và post đều thấp hơn dạng có cấu trúc. Các quan sát này phù hợp với dự đoán G4 đã đăng ký; việc một điểm nằm trong KTC val không chứng minh val và test tương đương.
+Accuracy và cột Macro F1 đầu tiên dùng dạng có cấu trúc. Macro F1 test có cấu trúc nằm trong KTC val tương ứng của cả ba mô hình: LR [0,6246; 0,6846], SVM [0,6050; 0,6674] và PhoBERT [0,6586; 0,7193]. Thứ tự PhoBERT, LR, SVM giữ nguyên; điểm ở dạng page và post đều thấp hơn dạng có cấu trúc. Các quan sát này phù hợp với dự đoán đã đăng ký trước khi mở test; việc một điểm nằm trong KTC val không chứng minh val và test tương đương.
 
 | Mô hình | CLEAN: P / R / F1 | WARNING: P / R / F1 | SEEDING: P / R / F1 | Macro P / R |
 |---|---:|---:|---:|---:|

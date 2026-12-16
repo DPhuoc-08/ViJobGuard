@@ -161,7 +161,7 @@ Từ kết quả ở Bảng \ref{tab:rq3-review}, vì các ngưỡng đã đăng
 
 Kết quả trên ảnh thật trả lời về độ nhạy của dự đoán với đầu vào OCR và hiệu quả của điểm tin cậy nhận dạng khi tìm ca đổi dự đoán. Chúng không xác định dự đoán nào đúng, nên không thay thế phép đo chất lượng phân loại có nhãn chuẩn. Tương quan âm giữa điểm nhận dạng và CER cũng không bảo đảm ngưỡng nhận dạng hữu ích cho phân loại; hai phép đo có mục tiêu khác nhau.
 
-Sau G4 (mục \ref{sec:test-results}), nhóm đo trên 100 tin nguồn với đúng ba checkpoint đã đóng băng: TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42. Các trang của cùng một tin được ghép theo thứ tự trước khi dự đoán. Cả ba nhánh dùng cùng trọng số và chuẩn hóa văn bản tự do. Mốc là văn bản hiển thị gốc của chính các ảnh dựng. KTC 95\% của hiệu số dùng bootstrap ghép cặp 1.000 lần theo tin nguồn. Theo đăng ký trước G4, chỉ xác nhận mức giảm ở từng cặp mô hình--loại ảnh nếu hiệu số âm và cận trên KTC dưới 0.
+Sau khi mở test (mục \ref{sec:test-results}), nhóm đo trên 100 tin nguồn với đúng ba checkpoint đã đóng băng: TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42. Các trang của cùng một tin được ghép theo thứ tự trước khi dự đoán. Cả ba nhánh dùng cùng trọng số và chuẩn hóa văn bản tự do. Mốc là văn bản hiển thị gốc của chính các ảnh dựng. KTC 95\% của hiệu số dùng bootstrap ghép cặp 1.000 lần theo tin nguồn. Theo đăng ký trước khi mở test, chỉ xác nhận mức giảm ở từng cặp mô hình--loại ảnh nếu hiệu số âm và cận trên KTC dưới 0.
 
 \begin{table}[htbp]
 \centering
