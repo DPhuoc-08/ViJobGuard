@@ -10,7 +10,17 @@ Nhóm đo chất lượng OCR trên 141 ảnh dựng sạch, 141 ảnh dựng nh
 
 Ở câu hỏi nghiên cứu thứ ba, văn bản tham chiếu và OCR của cùng ảnh đi qua `preprocess_free_text()` và cùng bộ phân loại cố định, không qua `build_text()` (mô hình kết hợp bỏ cờ thiếu trường). Giao thức đo tỉ lệ đổi dự đoán (`FlipRate`) kèm khoảng tin cậy 95% bootstrap theo tin nguồn trên ba khoảng CER cố định (dưới 10%, 10% đến dưới 25%, từ 25% trở lên). Nhóm chia đôi tin nguồn ảnh thật bằng hạt giống cố định: nửa chọn tìm ngưỡng độ tin cậy nhỏ nhất bắt ít nhất 80% ca đổi dự đoán để ghi sổ đăng ký trước khi đo một lần trên nửa đánh giá, kèm hiệu số tỉ lệ bắt ca đổi dự đoán trừ tỉ lệ rà ngẫu nhiên (bootstrap ghép cặp 1.000 lần; khoảng tin cậy 95% chứa 0 thì chưa có bằng chứng độ tin cậy OCR có lợi thế so với rà ngẫu nhiên). Trên 300 ảnh thật, tỉ lệ đổi dự đoán là 10,0% với TF-IDF + hồi quy logistic, 11,7% với TF-IDF + SVM, 21,0% với PhoBERT đơn và 18,0% với ensemble. Trên 150 ảnh giữ lại để đánh giá ngưỡng, các mô hình chuyển 70,0%–84,0% ảnh sang rà và cả bốn KTC 95% của hiệu số so với rà ngẫu nhiên đều chứa 0. Mô hình kết hợp chưa có kết quả trong lượt này. Mức thay đổi Macro F1 trên ảnh dựng đã được đo sau G4.
 
-### Trạng thái trước khi ghép báo cáo
+### Kết quả cuối BC2 cần nhớ khi vấn đáp
+
+Ở [mục 6.4](../../reports/progress2/sections/6_4_test_eval.md), G4 mở test một lần trên 1.988 tin cho ba mô hình đã đóng băng. Macro F1 / Accuracy ở dạng có cấu trúc lần lượt là **0,6316 / 0,6489** (LR), **0,6121 / 0,6424** (SVM) và **0,6921 / 0,7103** (PhoBERT seed 42). Cả ba đúng dự đoán G4. Macro F1 test nằm trong khoảng tin cậy 95% của validation tương ứng, thứ tự giữ nguyên và hai dạng page, post đều có điểm thấp hơn dạng có cấu trúc. Điều này chưa chứng minh hai tập tương đương.
+
+Nhóm [chọn PhoBERT seed 42](../../reports/progress2/sections/7_model_selection.md) dựa vào validation và quy tắc đã đặt trước. Seed này có dự đoán ngoài fold để hiệu chuẩn. Không chọn lại sau G4. Bản A1 dùng B8 LR. Cấu hình cuối cho app còn phụ thuộc đánh giá trên văn bản tự do và tài nguyên triển khai theo [A2](https://github.com/DPhuoc-08/ViJobGuard/issues/217).
+
+Trong [A6](https://github.com/DPhuoc-08/ViJobGuard/pull/242), `POST /ocr` trả bản chép và điểm trung bình dòng. O4 bật cờ khi thiếu điểm hoặc điểm nhỏ hơn ngưỡng [đã khóa cho mô hình](../../reports/progress2/b21_selection_manifest.json). Người dùng cần được xem và sửa văn bản trước khi gọi `/predict`. P1 xem xét độ chắc của bộ phân loại ở bước sau. Một bản chép sai vẫn có thể được bộ phân loại gán xác suất rất cao.
+
+Xem [câu hỏi chung và lượt hỏi chéo](README.md) để ôn các phần ngoài OCR.
+
+### Phân tích kết quả OCR ở mục 6.7
 
 Phần RQ3 được ghép vào mục kết quả thực nghiệm theo dàn ý mới; tên file nguồn được giữ để các liên kết hiện có hoạt động. Bảng ảnh thật gồm cả PhoBERT đơn và ensemble, nhưng phép đo trên ảnh dựng từ test chỉ dùng TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42 đã đóng băng. Mô hình kết hợp chuyển sang cuối kỳ và không tham gia đánh giá test. Trên 100 tin dựng từ test, ΔMacro F1 sạch / nhiễu lần lượt là −0,0134 / −0,0266 (LR), +0,0138 / +0,0051 (SVM) và −0,0147 / −0,0807 (PhoBERT). Cả sáu KTC 95% ghép cặp đều chứa 0; chưa có bằng chứng khác biệt cho từng cặp. Ước lượng điểm ở ảnh nhiễu thấp hơn ảnh sạch ở cả ba mô hình, chỉ là so sánh mô tả.
 

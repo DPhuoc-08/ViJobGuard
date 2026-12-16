@@ -13,11 +13,20 @@ rồi kiểm xác suất của hai pipeline trùng nhau trên train.
     python -m app.export_model --check-format         # thêm bảng lệch train/serve (app/README.md)
     python -m app.export_model --push <user>/<repo>   # tải lên repo PRIVATE trên Hugging Face Hub
 
+Mô hình đã đóng băng (không fit lại, #220): `--from-joblib` nhận file joblib của run_baseline (pipeline nhận
+DataFrame), kiểm SHA-256 của file nguồn với KNOWN_SHA256, tách bước TF-IDF + LR như trên, kiểm xác suất trùng
+pipeline nguồn trên văn bản train, rồi ghi models/<model_id>/. meta.json giữ cả `source_sha256` (file đóng băng)
+lẫn `sha256` (file app tải về). Byte joblib đổi theo lần dump nên hai hash khác nhau; xác suất thì giống hệt.
+
+    python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix
+    python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix --push vijobguard/vijobguard-models
+
 Trọng số chỉ được để ở repo private (docs/data_card.md, mục "Mô hình đã huấn luyện và app công khai").
 """
 import argparse
 import hashlib
 import json
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +46,21 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "b8_lr"
 OUT_DIR = ROOT / "models" / MODEL_ID
 LR_OVERRIDE = {"class_weight": "balanced"}   # cấu hình B8 đã chọn bằng CV (results.csv, "B8 grid 10/12; selected")
+MAX_GAP = 1e-12
+
+# SHA-256 của file joblib đóng băng được phép xuất cho app. b8_lr: reports/progress2/freeze_manifest.yaml (G4);
+# b8_lr_mix: A2 (#217, PR #248), file Phước gửi, cùng cấu hình B8, học trên train trộn ba dạng.
+KNOWN_SHA256 = {
+    "b8_lr": "4d7d868f63580a2417d5b096cdf0921fa1e17467a6ff54b0c6700b9f3fb21ff9",
+    "b8_lr_mix": "e27388a865db7110b5498a744d2a7c5afffcd7defaebffa348e3e5d7688e294d",
+}
+FROZEN_INFO = {
+    "b8_lr": ("TF-IDF syllable 1-2gram + LR class_weight=balanced (B8), frozen for G4",
+              "train (v2, structured format); no val/test; reports/progress2/freeze_manifest.yaml"),
+    "b8_lr_mix": ("TF-IDF syllable 1-2gram + LR class_weight=balanced (B8 config), trained on train mixed in three "
+                  "input formats (structured, page, post); A2, #217",
+                  "train (v2) x 3 formats; no val/test; reports/progress2/figures/A2_app_model_cv.md"),
+}
 
 
 def fit_b8(train: pd.DataFrame) -> Pipeline:
@@ -86,6 +110,56 @@ def check_serve_format(train: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def export_frozen(src: Path, model_id: str, texts: Sequence[str], out_dir: Path | None = None,
+                  expected_sha256: str | None = None) -> dict:
+    """Xuất một mô hình đã đóng băng cho app, không fit lại.
+
+    `src` là joblib của run_baseline (Pipeline nhận DataFrame). `texts`: văn bản để kiểm xác suất của file app trùng
+    file nguồn (train; không dùng val/test). Hash nguồn sai, pipeline có đặc trưng ngoài văn bản, hoặc xác suất lệch
+    quá MAX_GAP thì dừng, không ghi gì.
+    """
+    expected = expected_sha256 or KNOWN_SHA256.get(model_id)
+    if expected is None:
+        raise SystemExit(f"no known sha256 for {model_id!r}; add it to KNOWN_SHA256 (from the freeze record) first")
+    src = Path(src)
+    digest = sha256(src)
+    if digest != expected:
+        raise SystemExit(f"{src.name}: sha256 {digest} != expected {expected} for {model_id}; not exporting")
+    full = joblib.load(src)
+    model = to_text_pipeline(full)
+    text_col = full.named_steps["features"].transformer_list[0][1].named_steps["select"].kw_args["text_col"]
+    texts = list(texts)
+    p_full = full.predict_proba(pd.DataFrame({text_col: texts}))
+    p_text = model.predict_proba(texts)
+    gap = float(np.abs(p_full - p_text).max())
+    if gap > MAX_GAP:
+        raise AssertionError(f"exported pipeline differs from {src.name} (max |dp| = {gap:.2e})")
+
+    out_dir = Path(out_dir) if out_dir is not None else ROOT / "models" / model_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "model.joblib"
+    joblib.dump(model, path, compress=3)
+    description, trained_on = FROZEN_INFO.get(model_id, ("frozen run_baseline pipeline", "see freeze record"))
+    meta = {
+        "model_id": model_id,
+        "description": description,
+        "classes": [str(c) for c in model.classes_],
+        "trained_on": trained_on,
+        "source_file": src.name,
+        "source_sha256": digest,
+        "check": f"max |dp| vs source on {len(texts)} train texts = {gap:.1e}",
+        "input": "list[str] of P0 text; for free text use src.data.clean.preprocess_free_text",
+        "sklearn_version": sklearn.__version__,
+        "numpy_version": np.__version__,
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "sha256": sha256(path),
+    }
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Saved {path} ({path.stat().st_size / 1e6:.1f} MB) from {src.name} (sha256 {digest[:8]}..., matches)")
+    print(f"app sha256 {meta['sha256']}; max |dp| vs source = {gap:.1e}")
+    return meta
+
+
 def export(out_dir: Path = OUT_DIR) -> dict:
     train = load_data("train")
     full = fit_b8(train)
@@ -117,7 +191,7 @@ def export(out_dir: Path = OUT_DIR) -> dict:
     return meta
 
 
-def push(repo_id: str, out_dir: Path = OUT_DIR) -> None:
+def push(repo_id: str, out_dir: Path = OUT_DIR, model_id: str = MODEL_ID) -> None:
     from huggingface_hub import HfApi
 
     api = HfApi()
@@ -125,16 +199,25 @@ def push(repo_id: str, out_dir: Path = OUT_DIR) -> None:
     info = api.repo_info(repo_id, repo_type="model")
     if not info.private:
         raise SystemExit(f"{repo_id} is public; model weights may only go to a private repo (docs/data_card.md)")
-    api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=out_dir, path_in_repo=MODEL_ID,
-                      commit_message=f"Upload {MODEL_ID}")
-    print(f"Uploaded {out_dir} to {repo_id}/{MODEL_ID} (private)")
+    api.upload_folder(repo_id=repo_id, repo_type="model", folder_path=out_dir, path_in_repo=model_id,
+                      commit_message=f"Upload {model_id}")
+    print(f"Uploaded {out_dir} to {repo_id}/{model_id} (private)")
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Export the B8 model for the app.")
     ap.add_argument("--check-format", action="store_true", help="print the train/serve format table (train OOF)")
-    ap.add_argument("--push", metavar="REPO_ID", help="upload models/b8_lr to this private HF model repo")
+    ap.add_argument("--push", metavar="REPO_ID", help="upload models/<model_id> to this private HF model repo")
+    ap.add_argument("--from-joblib", type=Path, metavar="PATH",
+                    help="export this frozen run_baseline joblib instead of fitting (sha256 must match KNOWN_SHA256)")
+    ap.add_argument("--model-id", default=MODEL_ID, help=f"model id for --from-joblib (default {MODEL_ID})")
     a = ap.parse_args(argv)
+    if a.from_joblib:
+        out_dir = ROOT / "models" / a.model_id
+        export_frozen(a.from_joblib, a.model_id, load_data("train")["text"].tolist(), out_dir)
+        if a.push:
+            push(a.push, out_dir, a.model_id)
+        return
     if a.check_format:
         print(check_serve_format(load_data("train")).to_string(index=False))
     export()

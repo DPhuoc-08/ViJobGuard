@@ -59,6 +59,14 @@ def uncached_texts(train, formats, cache_dir) -> list[str]:
     return list(dict.fromkeys(missing))
 
 
+def next_step(configs) -> str:
+    """Lệnh gộp sau khi chạy xong. Các lần chạy `eval_train` (#204) KHÔNG đi qua phobert_cv, vì module đó ghi đè B19."""
+    ids = [c.model_id for c in configs]
+    if all(c.eval_train for c in configs):
+        return f"build the train/held-out curves with: python -m src.eval.phobert_curve --model {' '.join(ids)}"
+    return "merge with: python -m src.models.phobert_cv --models " + " ".join(ids)
+
+
 def run_fold(config: str, fold: int, model_id: str, batch_size: int, splits_dir, segmented_dir) -> None:
     cmd = build_command(config, fold, model_id, splits_dir, segmented_dir)
     print(f"\n=== {model_id} fold {fold}: {' '.join(cmd)}", flush=True)
@@ -110,8 +118,7 @@ def main(argv: list[str] | None = None) -> None:
                 print(f"skip {cfg.model_id} fold {fold}: metrics.json exists", flush=True)
                 continue
             run_fold(config, fold, cfg.model_id, cfg.batch_size, args.splits_dir, args.segmented_dir)
-    print("\nall requested folds done; merge with: python -m src.models.phobert_cv --models "
-          + " ".join(load_config(ROOT / c).model_id for c in args.configs), flush=True)
+    print("\nall requested folds done; " + next_step([load_config(ROOT / c) for c in args.configs]), flush=True)
 
 
 if __name__ == "__main__":
