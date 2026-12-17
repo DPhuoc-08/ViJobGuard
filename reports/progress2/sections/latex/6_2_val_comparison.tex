@@ -9,7 +9,7 @@ Macro F1 và F1 từng lớp được định nghĩa ở mục \ref{sec:metrics-
 
 \subsubsection{Bảng so sánh chính}
 
-Cross-validation báo trung bình $\pm$ độ lệch chuẩn qua năm fold theo cột fold. Validation báo Macro F1 kèm khoảng tin cậy 95\% bootstrap 1.000 lần theo tin. Mỗi cấu hình chạy trên validation đúng một lần.
+Bảng \ref{tab:main-compare} ghi Macro F1 và accuracy của ba họ mô hình. Cross-validation báo trung bình $\pm$ độ lệch chuẩn qua năm fold theo cột fold. Validation báo Macro F1 kèm khoảng tin cậy 95\% bootstrap 1.000 lần theo tin. Mỗi cấu hình chạy trên validation đúng một lần.
 
 \begin{table}[htbp]
 \centering
@@ -54,7 +54,7 @@ Mô hình & Lớp & Precision & Recall & F1 \\
 
 \subsubsection{Hiệu số giữa các mô hình}
 
-Hiệu số Macro F1 trên validation được tính bằng paired bootstrap 1.000 lần theo tin, cùng mẫu cho cả hai mô hình, lấy TF-IDF + SVM làm mô hình gốc vì đây là ứng viên rẻ hơn kế tiếp của PhoBERT (luật chọn ở mục \ref{sec:model-selection}).
+Hiệu số Macro F1 trên validation được tính bằng paired bootstrap 1.000 lần theo tin, cùng mẫu cho cả hai mô hình, lấy TF-IDF + SVM làm mô hình gốc vì đây là ứng viên rẻ hơn kế tiếp của PhoBERT (luật chọn ở mục \ref{sec:model-selection}). Bảng \ref{tab:main-delta} ghi các hiệu số này.
 
 \begin{table}[htbp]
 \centering

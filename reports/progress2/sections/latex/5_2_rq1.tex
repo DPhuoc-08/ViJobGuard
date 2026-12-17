@@ -137,7 +137,7 @@ Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & P
 
 \textbf{Trên test, mô hình đã đóng băng (hạt giống 42) cao hơn mô hình cơ sở.} Hiệu số Macro F1 so với mô hình cơ sở là +0,0606 [+0,0398; +0,0822], không chứa 0 (mục \ref{sec:test-results}). Hiệu số này chỉ tính ở dạng có cấu trúc và cho một hạt giống; mô hình gộp và hạt giống 43, 44 không chạy trên test. Vì vậy, với mô hình đã đóng băng và đầu vào có cấu trúc, PhoBERT tinh chỉnh cho Macro F1 cao hơn TF-IDF kết hợp hồi quy logistic; mức phụ thuộc hạt giống thấy trên validation vẫn là giới hạn của kết luận này.
 
-Riêng hai lớp khó, kết quả không cùng chiều. Ở SEEDING, F1 của PhoBERT cao hơn trên cả cross-validation (0,6679 so với 0,5778) và validation (0,6556 so với 0,6166). Ở WARNING, F1 cao hơn một ít trên cross-validation (0,6321 so với 0,6081) nhưng thấp hơn trên validation (0,6106 so với 0,6239). Đồ án không tính khoảng tin cậy cho F1 từng lớp, nên không rút kết luận thống kê cho riêng lớp nào.
+Riêng hai lớp khó, kết quả không hoàn toàn cùng chiều. Ở SEEDING, F1 của PhoBERT cao hơn trên cả cross-validation (0,6679 so với 0,5778) và validation (mô hình gộp 0,6556, hạt giống 42 là 0,6618, so với 0,6166). Ở WARNING, F1 cao hơn một ít trên cross-validation (0,6321 so với 0,6081). Trên validation, chiều của WARNING phụ thuộc đại diện: mô hình gộp thấp hơn (0,6106 so với 0,6239), còn hạt giống 42 cao hơn một ít (0,6274). Trên test, hạt giống 42 cao hơn mô hình cơ sở ở cả WARNING (0,6185 so với 0,5841) và SEEDING (0,6778 so với 0,5914). Đồ án không tính khoảng tin cậy cho F1 từng lớp, nên không rút kết luận thống kê cho riêng lớp nào.
 
 \subsubsection{Giới hạn của phép so sánh}
 

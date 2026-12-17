@@ -24,7 +24,7 @@ Nhóm dùng $x'_j=\log(1+x_j)$ cho các biến đếm lệch phải ($n_{\text{m
 z_j = \frac{x'_j - \mu_j}{s_j}, \qquad s_j = \begin{cases}\sigma_j & \text{khi }\sigma_j>0,\\ 1 & \text{khi }\sigma_j=0.\end{cases}
 \]
 
-Trong đánh giá chéo 5 fold theo cụm tin gần trùng, nhóm chỉ dùng 4 fold huấn luyện để lập từ vựng, tính trung vị lương theo ngành, trung bình $\mu_j$ và độ lệch chuẩn $\sigma_j$ của từng cột. Các bước này không dùng nhãn. Nhóm áp dụng nguyên các giá trị đã học cho fold giữ lại.
+Trong đánh giá chéo 5 fold theo cụm tin gần trùng, nhóm chỉ dùng 4 fold huấn luyện để lập từ vựng, tính trung vị lương theo ngành, trung bình $\mu_j$ và độ lệch chuẩn $\sigma_j$ của từng cột. Các bước này không dùng nhãn. Nhóm áp dụng nguyên các giá trị đã học cho fold giữ lại. Riêng danh sách từ khóa rủi ro được lập một lần trước khi chạy cross-validation, dựa trên phân tích n-gram đặc trưng của từng nhãn trên toàn bộ tập huấn luyện ở Báo cáo tiến độ 1, và không lập lại trong từng fold. Vì vậy, điểm cross-validation của các mô hình dùng nhóm từ khóa có thể lạc quan; với RQ2, số trên validation mới là bằng chứng chính.
 
 Chỉ đầu vào có cấu trúc mới có đủ 20 cột về trường trống (mục~\ref{sec:input-def}). Với dạng trang tuyển dụng, bài đăng và văn bản tự do từ người dùng hoặc OCR, biến thể bỏ cờ thiếu trường chỉ giữ 15 đặc trưng về lương, từ khóa và chữ che giấu. Bài đăng và văn bản tự do không có trường lương riêng, nên bộ trích xuất ghi nhận trạng thái thiếu lương ngay cả khi nội dung có nhắc đến một khoản tiền.
 
