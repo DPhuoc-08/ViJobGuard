@@ -178,3 +178,48 @@ def test_evaluate_rejects_unregistered_model_before_reading_val(tmp_path):
     with pytest.raises(ValueError, match="no registered"):
         cal.evaluate_registered(["a", "b"], out, preds, tmp_path / "fig", n=50, require_commit=False, train=tr, val=va)
     assert not cal.evaluate_file("a", tmp_path / "fig").exists()
+
+
+# ---------------------------------------------------------------- bước 3: test sau G4
+def _test_setup(tmp_path, with_row=True):
+    p, y = synthetic(600, sharpen=2.5, seed=7)
+    ids = [f"t{i}" for i in range(len(y))]
+    truth = pd.DataFrame({"recruitment_id": ids, "label": [LABELS[i] for i in y]})
+    preds = {fmt: pd.DataFrame({"recruitment_id": ids[::-1], **{c: p[::-1, k] for k, c in enumerate(cal.PROB_COLS)}})
+             for fmt in cal.TEST_FORMATS}                     # đảo thứ tự để kiểm bước căn theo id
+    thr = tmp_path / "p1_thresholds.yaml"
+    thr.write_text(yaml.safe_dump({"models": {"m": {"temperature": 2.0, "tau": 0.5}}}), encoding="utf-8")
+    reg = tmp_path / "registry.csv"
+    rows = [{"ngay": "2026-12-12", "nguoi": "x", "ma": "P1" + ("-test" if with_row else ""), "gia_thuyet": "",
+             "du_doan": "", "ly_do": "", "phan_tich": ""}]
+    pd.DataFrame(rows).to_csv(reg, index=False)
+    return truth, preds, thr, reg
+
+
+def test_evaluate_test_reports_three_formats_once(tmp_path):
+    truth, preds, thr, reg = _test_setup(tmp_path)
+    fig = tmp_path / "fig"
+    res = cal.evaluate_test(["m"], lambda: truth, lambda m, f: preds[f], thr, fig, reg, n=50, require_commit=False)
+    t = res["table"]
+    assert list(t["data"]) == ["test (structured)", "test (page)", "test (post)"]
+    assert (t["ece_after"] < t["ece_before"]).all()          # T = 2 làm dự đoán quá tự tin bớt tự tin
+    text = (fig / cal.TEST_FILE).read_text(encoding="utf-8")
+    assert text.startswith("# P1 bước 3") and "P1-test" in text and "| `m` | test (post) |" in text
+    with pytest.raises(RuntimeError, match="written once"):
+        cal.evaluate_test(["m"], lambda: truth, lambda m, f: preds[f], thr, fig, reg, n=50, require_commit=False)
+
+
+def test_evaluate_test_needs_registry_row_before_reading_labels(tmp_path):
+    truth, preds, thr, reg = _test_setup(tmp_path, with_row=False)
+
+    def read_labels():
+        raise AssertionError("labels must not be read without a registered P1-test row")
+    with pytest.raises(RuntimeError, match="P1-test"):
+        cal.evaluate_test(["m"], read_labels, lambda m, f: preds[f], thr, tmp_path, reg, n=50, require_commit=False)
+
+
+def test_evaluate_test_rejects_incomplete_predictions(tmp_path):
+    truth, preds, thr, reg = _test_setup(tmp_path)
+    preds["page"] = preds["page"].iloc[1:]
+    with pytest.raises(ValueError, match="do not cover exactly"):
+        cal.evaluate_test(["m"], lambda: truth, lambda m, f: preds[f], thr, tmp_path, reg, n=50, require_commit=False)
