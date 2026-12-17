@@ -1,7 +1,11 @@
 \subsection{Đặc trưng rủi ro thủ công và các tín hiệu mới so với ViReCAX}
 \label{sec:risk-features}
 
-Bài báo gốc của bộ dữ liệu ViReCAX \cite{nguyen2026virecax} ghép 19 thuộc tính của tin tuyển dụng thành một chuỗi duy nhất rồi phân loại bằng các kiến trúc ngôn ngữ tiền huấn luyện, không sử dụng đặc trưng số trích xuất thủ công đi kèm văn bản. Ba đặc điểm của dữ liệu gợi ý việc biểu diễn tường minh một nhóm đặc trưng rủi ro để ghép cạnh mô hình ngôn ngữ (chỉ xét là hướng mới so với cách biểu diễn thuần chuỗi của ViReCAX, không khẳng định mới so với toàn bộ các nghiên cứu trước). Thứ nhất, nhãn WARNING gắn chặt với tình trạng khuyết thông tin bắt buộc, trong khi ở giới hạn 256 token của PhoBERT (mục \ref{sec:phobert-method}), 41,8\% tin huấn luyện bị cắt phần cuối làm 18,9\% số tin mất hoàn toàn cụm thông tin công ty và 26,3\% mất hoàn toàn cụm lương, tuổi. Thứ hai, hướng dẫn gán nhãn của ViReCAX coi mức lương cao hoặc thấp bất thường là dấu hiệu tiêu cực, nhưng mô hình văn bản chỉ nhìn thấy các chữ số rời mà không có mốc tham chiếu của ngành nghề tương ứng. Thứ ba, phần phân tích lỗi của bài báo gốc ghi nhận các lối diễn đạt thúc ép ngắn (“tuyển nhanh”, “đi làm ngay”) và văn phong tự do nhiều biến thể; riêng quy trình chuẩn hóa chữ thường kèm bỏ biểu tượng cảm xúc vẫn để nguyên chữ kiểu toán học Unicode hoặc chữ đồng hình hệ Cyrillic nằm lẫn trong từ tiếng Việt. Toàn bộ bước thiết kế, kiểm tra độ chính xác bộ trích xuất và thống kê phân bố dưới đây chỉ thực hiện trên tập huấn luyện (8.437 tin, gồm 3.654 tin CLEAN, 2.767 tin WARNING và 2.016 tin SEEDING, thuộc 7.410 cụm tin gần trùng); tập validation và tập test không được đọc.
+Bài báo gốc về ViReCAX \cite{nguyen2026virecax} ghép 19 thuộc tính của mỗi tin thành một chuỗi để phân loại. Nhóm đề xuất bổ sung một vectơ đặc trưng số bên cạnh biểu diễn văn bản (mục~\ref{sec:fusion-theory}). Tính mới ở đây chỉ xét so với cách biểu diễn của ViReCAX.
+
+Có ba lý do để thử cách ghép này. Thứ nhất, ở giới hạn 256 token của PhoBERT (mục~\ref{sec:phobert-method}), 41,8\% tin huấn luyện bị cắt phần cuối. Tính trên toàn bộ tin huấn luyện, 18,9\% mất hẳn cụm thông tin công ty và 26,3\% mất hẳn cụm lương, tuổi. Cờ thiếu trường giúp phân biệt trường vốn để trống với trường có nội dung nằm ngoài đoạn mô hình đọc. Thứ hai, mức lương viết trong tin không cho biết trực tiếp nó cao hay thấp so với mặt bằng của ngành. Thứ ba, các cụm thúc ép như “tuyển nhanh”, “đi làm ngay” và các biến thể ký tự như chữ kiểu toán học hay chữ Cyrillic giống chữ Latin có thể được đếm riêng.
+
+Nhóm chỉ dùng tập huấn luyện để thiết kế và kiểm tra bộ trích xuất, cũng như thống kê phân bố: 8.437 tin thuộc 7.410 cụm gần trùng, gồm 3.654 tin CLEAN, 2.767 tin WARNING và 2.016 tin SEEDING.
 
 \subsubsection{Bốn nhóm đặc trưng và quy tắc trích xuất không rò rỉ}
 
@@ -14,45 +18,51 @@ Ma trận đặc trưng đầu vào gồm 35 cột chia thành bốn nhóm, kh�
 \item \textbf{Nhóm chữ bị che giấu (6 đặc trưng đếm).} Sáu quy tắc đếm trực tiếp trên văn bản còn giữ nguyên chữ hoa, biểu tượng cảm xúc và chữ kiểu: (i) viết biến dạng tên ứng dụng liên hệ như \texttt{z.a.l.o} hoặc \texttt{Z@lo}; (ii) chèn dấu chấm, gạch hoặc khoảng trắng vào giữa các chữ cái của một từ có nguyên âm dài tối thiểu 4 chữ cái và xuất hiện ít nhất 20 lần trong từ vựng huấn luyện (nhờ điều kiện từ vựng và nguyên âm nên chữ viết tắt nghề nghiệp hay tên viết tắt đã ẩn danh của bộ dữ liệu như \texttt{N.T.T} không bị tính nhầm); (iii) tách rời từ 8 chữ số điện thoại trở lên hoặc viết bằng biểu tượng phím số; (iv) viết chuỗi từ 7 chữ số trở lên bằng chữ; (v) cài ký tự đồng hình Cyrillic, Hy Lạp hoặc ký hiệu giống chữ vào trong một từ chữ Latin; và (vi) dùng chữ kiểu toán học Unicode. Các chuỗi mặt nạ ẩn danh có sẵn của tác giả dữ liệu như \texttt{09XXXXXX08} được loại trừ.
 \end{enumerate}
 
-Các biến đếm ($n_{\text{miss}}$, 6 cột từ khóa và 6 cột chữ che giấu) có phân phối lệch phải nên được nén logarit trước khi chuẩn hóa cùng các cột còn lại bằng \texttt{StandardScaler} của thư viện scikit-learn \cite{pedregosa2011sklearn}:
+Nhóm dùng $x'_j=\log(1+x_j)$ cho các biến đếm lệch phải ($n_{\text{miss}}$, 6 cột từ khóa và 6 cột chữ che giấu). Các cờ nhị phân giữ nguyên và cột độ lớn lương đã lấy logarit ở bước trích xuất. Sau đó, \texttt{StandardScaler} của scikit-learn \cite{pedregosa2011sklearn} chuẩn hóa từng cột $x'_j$:
 
 \[
-x'_j = \log(1 + x_j), \qquad z_j = \frac{x'_j - \mu_j}{\sigma_j}.
+z_j = \frac{x'_j - \mu_j}{s_j}, \qquad s_j = \begin{cases}\sigma_j & \text{khi }\sigma_j>0,\\ 1 & \text{khi }\sigma_j=0.\end{cases}
 \]
 
-Trong đánh giá chéo 5 fold theo cột fold cố định (gom theo cụm tin gần trùng), mọi đại lượng phụ thuộc dữ liệu — gồm từ vựng kiểm tra từ chèn ký tự, bảng trung vị lương theo ngành $\tilde{s}_g$, cùng trung bình $\mu_j$ và độ lệch chuẩn $\sigma_j$ — đều được ước lượng lại chỉ trên 4 fold huấn luyện rồi mới áp sang fold giữ lại, không đọc nhãn lớp. Theo quy ước chung về dạng đầu vào (mục \ref{sec:input-formats}), nhóm 20 cột thiếu trường chỉ tồn tại ở dạng có cấu trúc. Ở hai dạng mô phỏng phụ (trang tuyển dụng, bài đăng) và trên văn bản tự do từ người dùng hoặc OCR, văn bản không đi qua hàm ghép trường hay điền “(trống)”, và ma trận đặc trưng bỏ nhóm cờ thiếu trường để giữ lại 15 đặc trưng của ba nhóm lương, từ khóa và chữ che giấu (riêng dạng bài đăng và văn bản tự do không có trường lương tách rời nên nhóm lương nhận trạng thái không ghi lương).
+Trong đánh giá chéo 5 fold theo cụm tin gần trùng, nhóm chỉ dùng 4 fold huấn luyện để lập từ vựng, tính trung vị lương theo ngành, trung bình $\mu_j$ và độ lệch chuẩn $\sigma_j$ của từng cột. Các bước này không dùng nhãn. Nhóm áp dụng nguyên các giá trị đã học cho fold giữ lại.
 
-\subsubsection{Độ chính xác của bộ trích xuất đặc trưng}
+Chỉ đầu vào có cấu trúc mới có đủ 20 cột về trường trống (mục~\ref{sec:input-def}). Với dạng trang tuyển dụng, bài đăng và văn bản tự do từ người dùng hoặc OCR, biến thể bỏ cờ thiếu trường chỉ giữ 15 đặc trưng về lương, từ khóa và chữ che giấu. Bài đăng và văn bản tự do không có trường lương riêng, nên bộ trích xuất ghi nhận trạng thái thiếu lương ngay cả khi nội dung có nhắc đến một khoản tiền.
+
+\subsubsection{Kiểm tra bộ trích xuất đặc trưng}
 
 Trên tập huấn luyện, 19 cờ thiếu trường khớp tuyệt đối với trạng thái cột rỗng (950/950 ô trên mẫu kiểm tra cơ học 50 tin). Để kiểm tra ý nghĩa ngữ nghĩa, các cờ này được đối chiếu với nhãn khía cạnh \texttt{not\_mentioned} của ViReCAX trên toàn bộ 8.437 tin huấn luyện kèm khoảng tin cậy (KTC) Wilson 95\% \cite{wilson1927probable}. Cờ trống tên công ty gần như trùng với nhãn khía cạnh công ty không được đề cập: bắt đúng 1.066 ca trên 1.119 tin có cờ và 1.085 tin mang nhãn \texttt{not\_mentioned}, đạt precision 95,3\% [93,9\%; 96,4\%] và recall 98,2\% [97,3\%; 98,9\%]; trong khi định nghĩa đòi toàn bộ cụm trường công ty cùng trống không bật ở tin nào (recall 0,0\%) vì địa điểm và số điện thoại luôn có mặt. Ngược lại, việc trống cả lương tối thiểu lẫn lương tối đa bắt được 302/308 tin không đề cập khía cạnh thông tin khác (recall 98,1\% [95,8\%; 99,1\%]) nhưng precision so với nhãn \texttt{not\_mentioned} chỉ đạt 32,4\% (302/933, [29,4\%; 35,4\%]), bởi 600 trong 933 tin trống lương được người gán của ViReCAX xếp vào nhãn khía cạnh tiêu cực. Vì vậy, cờ thiếu lương được dùng như đặc trưng phản ánh việc khuyết mức lương chứ không coi là bản thay thế cho nhãn khía cạnh.
 
-Với sáu đặc trưng từ khóa, phiên bản đầu được rà lỗi trên một mẫu thăm dò 50 tin huấn luyện để hoàn thiện quy tắc gấp gạch dưới, thêm mẫu giấy tờ đi kèm từ “gốc”, bổ sung bốn cụm gấp gáp và loại bỏ cụm “việc nhẹ” (vốn trùng bản không dấu với “việc nhé”). Sau khi khóa danh sách từ khóa, độ chính xác được đo độc lập trên một mẫu mới gồm 50 tin huấn luyện lấy ngẫu nhiên từ các cụm tin không trùng với mẫu đầu, kết hợp với ba mẫu ngẫu nhiên 30 tin cho mỗi đặc trưng hiếm (tổng cộng 90 tin rút từ 120 tin khớp đòi phí, 232 tin khớp giấy tờ gốc và 103 tin khớp lời hứa trên tập huấn luyện). Cần nêu rõ nguồn gán: nhãn tham chiếu trên mẫu 50 tin mới và 90 tin đặc trưng hiếm do trợ lý AI Claude gán mù hai lượt độc lập (lượt hai không xem lượt một, thực hiện trước khi chạy bộ trích xuất và không kèm nhãn lớp của tin; chưa có nhãn gán độc lập của người, nên các con số này không được gọi là gán tay và chỉ dùng để kiểm tra lỗi khớp mẫu của biểu thức chính quy). Giữa hai lượt gán của cùng mô hình, mức trùng khớp đạt từ 47/50 đến 50/50 trên mẫu mới (hệ số $\kappa$ bằng 1,00 ở giấy tờ gốc và liên hệ ngoài nền tảng, 0,94 ở gấp gáp, 0,77 ở giấy tờ tùy thân, và 0,38 ở hứa hẹn do rất ít ca dương) và từ 28/30 đến 30/30 trên các mẫu đặc trưng hiếm. Riêng bộ luật chữ che giấu được người đọc kiểm tra thủ công trên 20 tin ngẫu nhiên bị gắn cờ trong tập huấn luyện (ẩn nhãn lớp). Bảng \ref{tab:extractor-acc} tổng hợp kết quả kiểm định.
+\textbf{Từ khóa.} Trên 50 tin thăm dò, nhóm sửa cách xử lý dấu gạch dưới, thêm mẫu giấy tờ đi kèm từ “gốc” và bốn cụm gấp gáp, đồng thời bỏ cụm “việc nhẹ” vì khi bỏ dấu sẽ trùng với “việc nhé”. Sau khi khóa quy tắc, nhóm lấy ngẫu nhiên 50 tin mới từ các cụm khác mẫu đầu. Với mỗi tín hiệu hiếm, nhóm lấy thêm 30 tin ngẫu nhiên trong số tin khớp quy tắc: 120 tin về phí, 232 tin về giấy tờ gốc và 103 tin về lời hứa.
+
+\textbf{Nguồn tham chiếu.} Claude gán nhãn cho 50 tin mới và 90 tin thuộc ba mẫu hiếm qua hai lượt, không xem nhãn lớp; lượt sau không xem kết quả lượt trước. Hai lượt của cùng mô hình trùng nhau ở 47/50 đến 50/50 tin trên mẫu mới và 28/30 đến 30/30 tin trên từng mẫu hiếm. Trên mẫu mới, $\kappa$ bằng 1,00 cho giấy tờ gốc và liên hệ ngoài nền tảng, 0,94 cho gấp gáp, 0,77 cho giấy tờ tùy thân và 0,38 cho lời hứa. Các số này đo tính nhất quán của cùng một mô hình. Chưa có người gán độc lập cho các mẫu từ khóa, nên kết quả chỉ dùng để rà lỗi khớp mẫu. Riêng nhóm chữ che giấu, người rà kiểm tra thủ công 20 tin chọn ngẫu nhiên trong số tin bị gắn cờ, với nhãn lớp được ẩn.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Độ chính xác của các quy tắc trích xuất đặc trưng trên tập huấn luyện. Với ba đặc trưng từ khóa hiếm (bản gốc, lời hứa, đóng phí), cột precision lấy từ mẫu ngẫu nhiên 30 tin bị bắt để có cỡ mẫu đủ đọc, còn cột recall ghi số quan sát trên mẫu 50 tin mới.}
+\caption[Kiểm tra quy tắc trích xuất trên tập huấn luyện]{Kiểm tra quy tắc trích xuất trên tập huấn luyện. Với ba từ khóa hiếm (bản gốc, lời hứa, đóng phí), precision tính trên 30 tin được quy tắc gắn cờ cho từng loại; recall tính trên mẫu 50 tin mới. Hai cột này dùng các mẫu khác nhau.}
 \label{tab:extractor-acc}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{p{0.3\linewidth}p{0.3\linewidth}p{0.2\linewidth}p{0.2\linewidth}}
+\begin{tabular}{@{}*{2}{>{\raggedright\arraybackslash}p{.26\linewidth}}*{2}{>{\raggedright\arraybackslash}p{.22\linewidth}}@{}}
 \hline
-Đặc trưng / nhóm quy tắc & Nguồn kiểm tra (người gán tham chiếu) & Precision (\%) [KTC 95\%] & Recall (\%) [KTC 95\%] \\
+Đặc trưng & Mẫu và tham chiếu & \shortstack[l]{Precision (\%)\\{[KTC 95\%]}} & \shortstack[l]{Recall (\%)\\{[KTC 95\%]}} \\
 \hline
 Trống tên công ty (so với khía cạnh công ty) & 8.437 tin huấn luyện (nhãn ViReCAX) & 95,3 [93,9; 96,4] (1.066 / 1.119) & 98,2 [97,3; 98,9] (1.066 / 1.085) \\
 Trống hai cột lương (so với khía cạnh khác) & 8.437 tin huấn luyện (nhãn ViReCAX) & 32,4 [29,4; 35,4] (302 / 933) & 98,1 [95,8; 99,1] (302 / 308) \\
 Đòi giấy tờ tùy thân & 50 tin mới, khác cụm mẫu đầu (Claude 2 lượt) & 100,0 [61,0; 100,0] (6/6) & 100,0 [61,0; 100,0] (6/6) \\
 Liên hệ ngoài nền tảng & 50 tin mới, khác cụm mẫu đầu (Claude 2 lượt) & 91,7 [64,6; 98,5] (11/12) & 100,0 [74,1; 100,0] (11/11) \\
 Từ thúc ép gấp gáp & 50 tin mới, khác cụm mẫu đầu (Claude 2 lượt) & 88,9 [56,5; 98,0] (8/9) & 88,9 [56,5; 98,0] (8/9) \\
-Đòi bản gốc giấy tờ & 30 tin bị bắt / 50 tin mới (Claude 2 lượt) & 96,7 [83,3; 99,4] (29/30) & 100,0 [20,7; 100,0] (1/1) \\
-Lời hứa thu nhập dễ dàng & 30 tin bị bắt / 50 tin mới (Claude 2 lượt) & 93,3 [78,7; 98,2] (28/30) & 0,0 [0,0; 49,0] (0/4) \\
-Yêu cầu đóng phí hoặc đặt cọc & 30 tin bị bắt / 50 tin mới (Claude 2 lượt) & 6,7 [1,8; 21,3] (2/30) & -- (không xác định; 0 ca dương trên mẫu 50 tin, 1 ca bắt nhầm) \\
+Đòi bản gốc giấy tờ & 30 tin gắn cờ / 50 tin mới (Claude 2 lượt) & 96,7 [83,3; 99,4] (29/30) & 100,0 [20,7; 100,0] (1/1) \\
+Lời hứa thu nhập dễ dàng & 30 tin gắn cờ / 50 tin mới (Claude 2 lượt) & 93,3 [78,7; 98,2] (28/30) & 0,0 [0,0; 49,0] (0/4) \\
+Yêu cầu đóng phí hoặc đặt cọc & 30 tin gắn cờ / 50 tin mới (Claude 2 lượt) & 6,7 [1,8; 21,3] (2/30) & Không xác định: 0 ca dương, 1 ca gắn cờ nhầm \\
 Chữ bị che giấu (gộp 6 mẫu) & 20 tin bị gắn cờ (người đọc kiểm tra mù) & 100,0 (20/20) & -- (chưa đo trên toàn tập) \\
 \hline
 \end{tabular}%
 }
 \end{table}
 
-Ba đặc trưng xuất hiện thường xuyên (giấy tờ tùy thân, liên hệ ngoài nền tảng và gấp gáp) không bộc lộ lỗi khớp nhầm hàng loạt, dù khoảng tin cậy trên mẫu 50 tin còn rộng do mỗi nhóm chỉ có từ 6 đến 11 ca dương. Ở chiều ngược lại, kiểm tra chi tiết làm rõ ba giới hạn quan trọng cho bước diễn giải. Thứ nhất, đặc trưng yêu cầu đóng phí có precision chỉ đạt 6,7\% (2/30): trong 28 ca khớp nhầm có 17 câu phủ định chưa bị chặn (viết tắt “ko thu phí” hoặc từ phủ định đứng cách cụm khóa quá 12 ký tự như “không qua trung gian thu phí”) và 11 ca nói về khoản tiền của khách hàng hoặc nghiệp vụ nội bộ (tiền đặt cọc giao dịch bất động sản, thu phí bảo hiểm). Nhóm giữ nguyên bộ từ khóa đã chốt để tránh chỉnh sửa hậu nghiệm trên cùng tập đánh giá, nhưng ghi nhận biến đếm này chủ yếu mang nhiễu. Thứ hai, ở đặc trưng giấy tờ gốc, cả 29/30 ca khớp đúng đều diễn đạt điều kiện mang theo căn cước hoặc chứng minh thư bản gốc khi nhận việc, không có tin nào nói nhà tuyển dụng giữ lại giấy tờ gốc. Thứ ba, đặc trưng lời hứa thu nhập đạt precision 93,3\% (28/30) trên các cụm cố định nhưng bỏ sót cả 4 ca quảng cáo hoa hồng và thưởng bằng con số cụ thể trên mẫu 50 tin mới. Với chữ che giấu, cả 20/20 tin đọc kiểm thủ công đều chứa đúng mẫu ký tự đã định nghĩa (gồm 17 tin dùng chữ kiểu toán học, 2 tin tách chữ số và 1 tin kết hợp chữ kiểu với ký tự đồng hình).
+Bảng~\ref{tab:extractor-acc} cho thấy KTC còn rộng ngay cả với ba tín hiệu thường gặp (giấy tờ tùy thân, liên hệ ngoài nền tảng và gấp gáp): mỗi tín hiệu chỉ có từ 6 đến 11 ca dương trên mẫu 50 tin. Với chữ che giấu, cả 20 tin được người rà kiểm tra đều chứa mẫu ký tự đã định nghĩa: 17 tin dùng chữ kiểu toán học, 2 tin tách chữ số và 1 tin kết hợp chữ kiểu với ký tự đồng hình. Do chỉ lấy tin đã gắn cờ, mẫu này không cho biết quy tắc bỏ sót bao nhiêu tin.
+
+\textbf{Ba giới hạn của từ khóa hiếm.} Quy tắc đóng phí chỉ khớp đúng 2/30 tin (6,7\%). Trong 28 ca nhầm, 17 ca là câu phủ định như “ko thu phí” hoặc “không qua trung gian thu phí”, 11 ca nói về tiền của khách hàng hoặc nghiệp vụ nội bộ. Nhóm giữ nguyên quy tắc đã khóa để tránh điều chỉnh theo mẫu đánh giá. Với giấy tờ gốc, cả 29 ca khớp đúng đều yêu cầu ứng viên mang theo bản gốc, không có ca nào cho thấy nhà tuyển dụng giữ giấy tờ. Với lời hứa thu nhập, quy tắc khớp đúng 28/30 tin đã gắn cờ nhưng bỏ sót cả 4 ca quảng cáo hoa hồng hoặc thưởng bằng con số cụ thể trong mẫu 50 tin mới.
 
 \subsubsection{Phân bố theo nhãn và các tín hiệu mới so với ViReCAX}
 
@@ -61,12 +71,14 @@ Trên toàn bộ 8.437 tin huấn luyện, mức độ gắn kết giữa từng
 \begin{table}[htbp]
 \centering
 \small
-\caption{Tỷ lệ phần trăm tin có đặc trưng theo nhãn trên tập huấn luyện kèm khoảng tin cậy Wilson 95\%. Dòng lương tính trên tin có lương dùng mẫu số 3.499 tin CLEAN, 2.023 tin WARNING và 1.939 tin SEEDING (tổng 7.461 tin).}
+\caption[Tỉ lệ tin có từng tín hiệu rủi ro theo nhãn]{Tỉ lệ tin có từng tín hiệu (\%) và KTC Wilson 95\%. Dòng chỉ xét tin có lương dùng 3.499 tin CLEAN, 2.023 tin WARNING và 1.939 tin SEEDING (tổng 7.461 tin). Cột cuối ghi $V$ toàn tập, sau đó là $V$ khi giữ một tin mỗi cụm và $p$ của kiểm định trên toàn tập. Với tín hiệu không kiểm định, cột này ghi số tin có tín hiệu trên tổng số tin.}
 \label{tab:risk-signals}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{p{0.3\linewidth}rrrrl}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}rrrrl@{}}
 \hline
-Tín hiệu trên tập huấn luyện & CLEAN ($n = 3.654$) & WARNING ($n = 2.767$) & SEEDING ($n = 2.016$) & Toàn tập ($n = 8.437$) & Cramér's $V$ (theo cụm) \\
+Tín hiệu trên tập huấn luyện & \shortstack[r]{CLEAN\\$n = 3.654$} & \shortstack[r]{WARNING\\$n = 2.767$} & \shortstack[r]{SEEDING\\$n = 2.016$} & \shortstack[r]{Toàn tập\\$n = 8.437$} & $V$ ($V$ theo cụm; $p$) \\
 \hline
 Yêu cầu đóng phí hoặc đặt cọc & 1,2 [0,9; 1,6] & 1,2 [0,9; 1,7] & 2,1 [1,6; 2,9] & 1,4 [1,2; 1,7] & 0,034 (0,032; $p = 0{,}008$) \\
 Đòi giấy tờ tùy thân & 8,8 [7,9; 9,8] & 19,7 [18,3; 21,2] & 11,2 [9,9; 12,6] & 12,9 [12,2; 13,7] & 0,143 (0,116; $p < 0{,}001$) \\
@@ -74,11 +86,12 @@ Yêu cầu đóng phí hoặc đặt cọc & 1,2 [0,9; 1,6] & 1,2 [0,9; 1,7] & 2
 Liên hệ ngoài nền tảng & 15,6 [14,5; 16,8] & 14,3 [13,1; 15,7] & 14,7 [13,3; 16,3] & 15,0 [14,2; 15,7] & 0,016 (0,005; $p = 0{,}338$) \\
 Từ thúc ép: nhóm gấp gáp & 16,0 [14,9; 17,2] & 32,8 [31,1; 34,6] & 35,8 [33,7; 37,9] & 26,2 [25,3; 27,2] & 0,205 (0,187; $p < 0{,}001$) \\
 Từ thúc ép: nhóm hứa hẹn & 0,8 [0,5; 1,1] & 1,2 [0,9; 1,7] & 2,1 [1,5; 2,8] & 1,2 [1,0; 1,5] & 0,047 (0,050; $p < 0{,}001$) \\
-Tín hiệu mới (b): gộp từ thúc ép & 16,7 [15,5; 18,0] & 33,7 [31,9; 35,5] & 37,2 [35,1; 39,3] & 27,2 [26,2; 28,1] & 0,208 (0,192; $p < 0{,}001$) \\
-Tín hiệu mới (a): chữ che giấu, mọi mẫu & 2,3 [1,9; 2,8] & 4,1 [3,4; 4,9] & 3,8 [3,1; 4,7] & 3,3 [2,9; 3,7] & -- (275 / 8.437 tin) \\
-Tín hiệu mới (a): chữ che giấu, trừ chữ kiểu & 0,4 [0,2; 0,7] & 1,4 [1,0; 1,9] & 0,5 [0,3; 1,0] & 0,8 [0,6; 1,0] & -- (64 / 8.437 tin) \\
-Tín hiệu mới (c): lương $>$ 2 $\times$ trung vị ngành (tin có lương) & 2,4 [2,0; 3,0] & 9,6 [8,4; 11,0] & 6,1 [5,1; 7,2] & 5,3 [4,8; 5,9] & -- (397 / 7.461 tin) \\
-Tín hiệu mới (c): lương $>$ 2 $\times$ trung vị ngành (mọi tin) & 2,3 [1,9; 2,9] & 7,0 [6,1; 8,0] & 5,9 [4,9; 7,0] & 4,7 [4,3; 5,2] & -- (397 / 8.437 tin) \\
+Từ thúc ép (gộp) & 16,7 [15,5; 18,0] & 33,7 [31,9; 35,5] & 37,2 [35,1; 39,3] & 27,2 [26,2; 28,1] & 0,208 (0,192; $p < 0{,}001$) \\
+\hline
+Chữ che giấu, mọi mẫu & 2,3 [1,9; 2,8] & 4,1 [3,4; 4,9] & 3,8 [3,1; 4,7] & 3,3 [2,9; 3,7] & -- (275 / 8.437 tin) \\
+Chữ che giấu, trừ chữ kiểu & 0,4 [0,2; 0,7] & 1,4 [1,0; 1,9] & 0,5 [0,3; 1,0] & 0,8 [0,6; 1,0] & -- (64 / 8.437 tin) \\
+Lương $> 2$ lần trung vị ngành (tin có lương) & 2,4 [2,0; 3,0] & 9,6 [8,4; 11,0] & 6,1 [5,1; 7,2] & 5,3 [4,8; 5,9] & -- (397 / 7.461 tin) \\
+Lương $> 2$ lần trung vị ngành (mọi tin) & 2,3 [1,9; 2,9] & 7,0 [6,1; 8,0] & 5,9 [4,9; 7,0] & 4,7 [4,3; 5,2] & -- (397 / 8.437 tin) \\
 \hline
 \end{tabular}%
 }
@@ -87,9 +100,17 @@ Tín hiệu mới (c): lương $>$ 2 $\times$ trung vị ngành (mọi tin) & 2,
 Kết quả trong Bảng \ref{tab:risk-signals} cho thấy ba điểm chính về các tín hiệu nội dung:
 
 \begin{itemize}
-\item \textbf{Từ thúc ép, giấy tờ và liên hệ ngoài nền tảng.} Gộp nhóm gấp gáp và hứa hẹn, có 33,7\% (932 / 2.767) tin WARNING và 37,2\% (750 / 2.016) tin SEEDING chứa ít nhất một cụm thúc ép, gấp khoảng hai lần tỷ lệ 16,7\% (611 / 3.654) ở CLEAN ($V = 0{,}208$, giữ ở mức $0{,}192$ khi khử trùng theo cụm); sự khác biệt này chủ yếu do nhóm gấp gáp đóng góp. Đòi giấy tờ tùy thân (19,7\% so với 8,8\%) và yêu cầu mang bản gốc (6,6\% so với 0,7\%) tập trung rõ ở lớp WARNING. Trái lại, dẫn liên hệ ngoài nền tảng có tỷ lệ ngang nhau ở cả ba lớp ($p = 0{,}338$, chưa có bằng chứng khác biệt giữa các nhãn vì Zalo cũng là kênh tiếp nhận hồ sơ phổ biến của tin hợp lệ), còn yêu cầu đóng phí không đạt ngưỡng Bonferroni ($p = 0{,}008 > 0{,}0023$) do nhiễu phủ định đã phân tích ở Bảng \ref{tab:extractor-acc}.
+\item \textbf{Từ thúc ép, giấy tờ và liên hệ ngoài nền tảng.} Có 33,7\% (932 / 2.767) tin WARNING và 37,2\% (750 / 2.016) tin SEEDING chứa từ ngữ gấp gáp hoặc hứa hẹn, so với 16,7\% (611 / 3.654) ở CLEAN ($V=0{,}208$ trên toàn tập, $0{,}192$ khi giữ một tin mỗi cụm). Chênh lệch chủ yếu nằm ở nhóm gấp gáp. Yêu cầu giấy tờ tùy thân và mang bản gốc cũng xuất hiện nhiều hơn ở WARNING so với CLEAN (19,7\% so với 8,8\% và 6,6\% so với 0,7\%). Với liên hệ ngoài nền tảng ($p=0{,}338$) và yêu cầu đóng phí ($p=0{,}008$), chưa có bằng chứng khác biệt giữa các nhãn ở ngưỡng Bonferroni $0{,}0023$. Riêng cờ đóng phí còn có nhiều ca khớp nhầm (Bảng~\ref{tab:extractor-acc}).
 \item \textbf{Chữ bị che giấu.} Tính cả sáu mẫu, tỷ lệ tin bị gắn cờ ở WARNING (4,1\%, 114 tin) và SEEDING (3,8\%, 77 tin) đều có khoảng tin cậy Wilson nằm tách khỏi CLEAN (2,3\%, 84 tin). Vì chữ kiểu toán học chiếm 217 trong 275 tin và thường chỉ phục vụ mục đích trang trí tiêu đề, việc tách riêng năm mẫu còn lại cho thấy sự chênh lệch nằm chủ yếu ở WARNING (1,4\%, 38 tin) so với CLEAN (0,4\%, 15 tin), trong khi SEEDING (0,5\%, 11 tin) gần với CLEAN; mẫu xuất hiện nhiều nhất ngoài chữ kiểu là số điện thoại viết bằng biểu tượng phím số (37 trong 38 tin của nhóm tách chữ số, riêng ở WARNING chiếm 0,90\%). Quy tắc đếm này chỉ ghi nhận dạng ký tự bất thường trên bề mặt, không khẳng định mục đích lách kiểm duyệt của người đăng.
-\item \textbf{Lương cao bất thường so với ngành.} Trên 7.461 tin có mức lương đọc được, tỷ lệ tin có lương trung điểm lớn hơn 2 lần trung vị ngành đạt 9,6\% (194 / 2.023) ở WARNING và 6,1\% (118 / 1.939) ở SEEDING, khoảng tin cậy không chồng lấp với mức 2,4\% (85 / 3.499) ở CLEAN. Chiều lệch thấp (dưới một nửa trung vị ngành) hiếm ở mọi nhãn (từ 1,3\% đến 4,4\%), và cách so theo từng ngành tách lớp rõ nét hơn so với dùng một ngưỡng gấp 2 lần trung vị chung không phân ngành (9,6\% so với 2,4\% đối chiếu với 12,8\% so với 4,3\%). Dù ngành Kinh doanh đóng góp nhiều ca nhất (118 / 397 tin do dải hoa hồng rộng), khi bỏ ngành này ra khỏi phép tính thì tỷ lệ trên tin có lương ở WARNING vẫn đạt 8,1\% so với 1,9\% ở CLEAN (SEEDING còn 3,9\%).
+\item \textbf{Lương cao bất thường so với ngành.} Trong 7.461 tin có mức lương đọc được, tỉ lệ tin có lương trung điểm lớn hơn 2 lần trung vị ngành là 9,6\% (194 / 2.023) ở WARNING, 6,1\% (118 / 1.939) ở SEEDING và 2,4\% (85 / 3.499) ở CLEAN. Nếu dùng trung vị chung thay cho trung vị ngành, tỉ lệ tương ứng ở WARNING và CLEAN là 12,8\% và 4,3\%. Ngành Kinh doanh chiếm 118 trong 397 tin có cờ lương cao theo ngành. Khi loại ngành này, tỉ lệ vẫn là 8,1\% ở WARNING, 3,9\% ở SEEDING và 1,9\% ở CLEAN. Các tỉ lệ này mô tả phân bố của cờ lương. Nhóm chưa so sánh Macro F1 giữa hai cách đặt ngưỡng.
 \end{itemize}
 
-Cần nhấn mạnh rằng mọi tỷ lệ và hệ số Cramér's $V$ nêu trên chỉ là thống kê mô tả đơn biến trên tập huấn luyện (hầu hết $V$ nhỏ hơn 0,30, tức mức liên hệ yếu đến vừa), không phải bằng chứng rằng các đặc trưng này làm tăng điểm phân loại khi ghép vào mô hình văn bản, bởi cả túi từ n-gram lẫn PhoBERT đều đã nhìn thấy trực tiếp phần lớn từ khóa và chuỗi “(trống)” trong văn bản đầu vào. Thử nghiệm tuyến tính sơ bộ trên 5 fold của tập huấn luyện minh họa rõ hiện tượng trùng lặp thông tin này: hồi quy logistic chỉ dùng 26 cột thiếu trường và từ khóa đạt Macro F1 trung bình 0,4944 $\pm$ 0,0123 (cao hơn mốc đoán lớp đa số 0,2015 ở cả 5/5 fold, chủ yếu nhờ lớp CLEAN đạt 0,6647 và WARNING đạt 0,5787 trong khi SEEDING chỉ đạt 0,2397). Mốc đối chiếu của thí nghiệm ghép đặc trưng dùng TF-IDF âm tiết 1--2 gram với hồi quy logistic không cân bằng trọng số lớp và đạt Macro F1 trung bình 0,6212. Cấu hình được chọn ở mục \ref{sec:rq1} dùng trọng số lớp cân bằng ($C=1$). Khi ghép thêm 26 cột thiếu trường và từ khóa vào mốc đối chiếu, Macro F1 trung bình đạt 0,6254 (hiệu trung bình $+0{,}0042$, hiệu từng fold lần lượt là $+0{,}0024$, $+0{,}0051$, $-0{,}0003$, $+0{,}0064$ và $+0{,}0074$, dương ở 4/5 fold; theo mục \ref{sec:metrics-theory}, đây chỉ là so sánh mô tả trên 5 fold, không thực hiện kiểm định thống kê để kết luận hơn kém). Việc kiểm định đầy đủ 35 đặc trưng thuộc cả bốn nhóm khi ghép cùng PhoBERT và khảo sát lược bỏ từng nhóm được trình bày ở phần kết quả câu hỏi nghiên cứu thứ hai; riêng hướng thống kê các câu chứa từ khóa rủi ro nằm sau vị trí cắt 256 token chưa có số liệu định lượng trong phạm vi báo cáo này.
+\subsubsection{Giá trị dự đoán trong thử nghiệm tuyến tính}
+
+Một đặc trưng có thể liên hệ với nhãn nhưng không bổ sung thông tin cho mô hình đã đọc văn bản. Chẳng hạn, cả từ khóa và chuỗi “(trống)” đều có thể xuất hiện ngay trong đầu vào của mô hình. Nhóm khảo sát riêng 26 đặc trưng gồm 20 cột về trường trống và 6 số đếm từ khóa trên cùng 5 fold huấn luyện.
+
+\textbf{Chỉ dùng đặc trưng thủ công.} Hồi quy logistic đạt Macro F1 trung bình 0,4944 $\pm$ 0,0123, cao hơn mốc luôn đoán lớp đông nhất (0,2015) ở cả 5 fold. F1 từng lớp là 0,6647 cho CLEAN, 0,5787 cho WARNING và 0,2397 cho SEEDING.
+
+\textbf{Ghép với TF-IDF.} Mốc đối chiếu là hồi quy logistic dùng n-gram một và hai âm tiết, không cân bằng trọng số lớp (Macro F1 0,6212). Mốc này khác cấu hình cân bằng ở mục~\ref{sec:rq1} (0,6336). Khi thêm 26 đặc trưng vào mốc không cân bằng, Macro F1 đạt 0,6254. Hiệu trung bình là $+0{,}0042$; hiệu từng fold lần lượt là $+0{,}0024$, $+0{,}0051$, $-0{,}0003$, $+0{,}0064$ và $+0{,}0074$. Hiệu dương ở 4/5 fold chỉ là kết quả mô tả (mục~\ref{sec:metrics-theory}).
+
+Thử nghiệm này không dùng PhoBERT và không xét hai nhóm lương, chữ che giấu. Vì vậy, chưa thể kết luận 35 đặc trưng có bổ sung giá trị cho PhoBERT hay không. Mục~\ref{sec:rq2} trình bày thiết kế so sánh và lược bỏ từng nhóm; báo cáo này chưa có kết quả của mô hình kết hợp. Nhóm cũng chưa định lượng số câu chứa từ khóa rủi ro nằm sau vị trí cắt 256 token.
