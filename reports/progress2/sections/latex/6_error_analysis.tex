@@ -35,8 +35,7 @@ Bảng \ref{tab:err-examples} nêu bốn tin bị PhoBERT đoán CLEAN: hai tin 
 \small
 \caption{Bốn tin WARNING hoặc SEEDING bị PhoBERT đoán CLEAN (nội dung tóm lược).}
 \label{tab:err-examples}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lll}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{5.6cm}}
 \hline
 Nhãn gốc & Nội dung chính của tin & Điều đáng chú ý \\
 \hline
@@ -45,7 +44,7 @@ Nhãn gốc & Nội dung chính của tin & Điều đáng chú ý \\
 {SEEDING} & {Tuyển nhân viên kinh doanh đèn LED; mô tả nhiệm vụ dài và chi tiết; lương 10 đến 20 triệu đồng.} & {Lời giải thích đi kèm nhãn ghi mô tả có nêu quyền lợi hấp dẫn người đọc, nhưng đoạn đó không nổi bật trong văn bản.} \\
 {SEEDING} & {Tuyển nhân viên phục vụ tại một cơ sở dịch vụ; lương cơ bản 5 triệu đồng, kèm tiền boa và lời nêu thu nhập trung bình 9 đến 11 triệu đồng mỗi tháng.} & {Theo nhóm, lời nêu thu nhập cao hơn nhiều so với lương cơ bản; lời giải thích đi kèm nhãn không nêu lý do cụ thể.} \\
 \hline
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 Ở cả bốn tin, văn bản đều đọc như một tin tuyển dụng bình thường; dấu hiệu khiến tin bị gán nhãn nằm ở mức lương không nhất quán, ở việc không xác thực được công ty, hoặc ở một lời hứa thu nhập. Nhóm chưa đếm các dấu hiệu này trên toàn bộ tập huấn luyện nên chưa kết luận chúng là nguyên nhân chung.

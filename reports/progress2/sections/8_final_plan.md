@@ -1,7 +1,7 @@
 ## Kế hoạch giai đoạn cuối
 \label{sec:final-plan}
 
-Giai đoạn cuối tập trung hoàn tất câu hỏi nghiên cứu thứ hai bằng mô hình kết hợp, hoàn thiện ứng dụng và tổng hợp sản phẩm nộp. G4 đã mở test một lần cho ba mô hình đóng băng (mục \ref{sec:test-results}). Phép đo OCR trên ảnh dựng đã hoàn tất trong cùng lượt mở; cả sáu KTC của hiệu số chứa 0 (mục \ref{sec:rq3-protocol}). Giai đoạn cuối không mở lại test. Mô hình huấn luyện hoặc chọn sau G4 chỉ báo kết quả cross-validation và validation.
+Giai đoạn cuối tập trung hoàn tất câu hỏi nghiên cứu thứ hai bằng mô hình kết hợp, hoàn thiện ứng dụng và tổng hợp sản phẩm nộp. Tập test đã được mở một lần cho ba mô hình đóng băng (mục \ref{sec:test-results}). Phép đo OCR trên ảnh dựng đã hoàn tất trong cùng lượt mở; cả sáu KTC của hiệu số chứa 0 (mục \ref{sec:rq3-protocol}). Giai đoạn cuối không mở lại test. Mô hình huấn luyện hoặc chọn sau lần mở test chỉ báo kết quả cross-validation và validation.
 
 ### Mô hình kết hợp và câu hỏi nghiên cứu thứ hai
 
