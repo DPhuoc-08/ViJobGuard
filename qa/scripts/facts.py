@@ -64,6 +64,8 @@ def facts_from_md(path: Path) -> list[dict]:
         for r_i, row in enumerate(rows, 1):
             label = _slug(row[0]) if row else "-"
             for c_i, cell in enumerate(row):
+                if re.fullmatch(r"`(?:[A-Za-z_]\w*|[0-9a-fA-F]{64})`", cell):  # mã mô hình hoặc SHA-256
+                    continue
                 # một ô có thể chứa nhiều số, ví dụ "0.6548 [0.6246; 0.6846]" hoặc "817–1280 × 743–1600"
                 for k, tok in enumerate(re.findall(r"-?\d[\d,]*(?:\.\d+)?%?", cell)):
                     r = parse_en_number(tok)
@@ -84,7 +86,8 @@ def facts_from_results() -> list[dict]:
                 if r is not None:
                     out.append({"key": f"results#{i}:{row['ma']}/{row['che_do']}/{col}", "value": str(r[0]),
                                 "source": f"reports/progress1/results.csv line {i}"})
-            for k, tok in enumerate(re.findall(r"-?\d+\.\d+", row.get("ktc95") or "")):
+            # Dấu nối giữa hai cận (0.61-0.68) không phải dấu âm.
+            for k, tok in enumerate(re.findall(r"(?<!\d)-?\d+\.\d+", row.get("ktc95") or "")):
                 out.append({"key": f"results#{i}:{row['ma']}/{row['che_do']}/ktc95/{k}", "value": tok,
                             "source": f"reports/progress1/results.csv line {i}"})
     return out
