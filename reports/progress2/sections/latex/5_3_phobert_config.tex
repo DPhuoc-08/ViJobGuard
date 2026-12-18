@@ -8,13 +8,13 @@ Mô hình ở mục \ref{sec:phobert-method} được fine-tune toàn bộ tham 
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Tham số huấn luyện PhoBERT.}
 \label{tab:phobert-config}
 \begin{tabular}{p{0.4\linewidth}p{0.5\linewidth}}
-\hline
+\toprule
 Tham số & Giá trị \\
-\hline
+\midrule
 {Tốc độ học thử nghiệm} & {$2\cdot10^{-5}$ và $3\cdot10^{-5}$} \\
 {Số epoch} & {tối đa 4, đánh giá sau mỗi epoch} \\
 {Kích thước lô huấn luyện} & {16} \\
@@ -24,7 +24,7 @@ Tham số & Giá trị \\
 {Độ chính xác} & {16 bit hỗn hợp} \\
 {Hạt giống khi cross-validation} & {42} \\
 {Phần cứng} & {một GPU NVIDIA T4 trên Kaggle} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 

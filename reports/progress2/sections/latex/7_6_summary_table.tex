@@ -5,18 +5,18 @@ Bảng \ref{tab:metric-summary} so sánh các mô hình đã đóng băng trên 
 
 \begin{table}[htbp]
 \centering
+\footnotesize
 \caption{Hiệu năng trên CV, val và test, kèm thời gian huấn luyện.}
 \label{tab:metric-summary}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrl}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & CV & Val & Test & Thời gian huấn luyện \\
-\hline
+\midrule
 TF-IDF + LR & 0,6336 / 0,6480 & 0,6548 / 0,6680 & 0,6316 / 0,6489 & 22,6 giây (CV, CPU) \\
 TF-IDF + SVM & 0,6303 / 0,6562 & 0,6364 / 0,6600 & 0,6121 / 0,6424 & 20,0 giây (CV, CPU) \\
 PhoBERT seed 42 & 0,6921 / 0,7075 & 0,6892 / 0,7070 & 0,6921 / 0,7103 & 7,1 phút (toàn train, GPU) \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 PhoBERT seed 42 đứng đầu theo cả hai độ đo trên test có cấu trúc. Xem mục \ref{sec:test-results} cho KTC và kết quả hai dạng đầu vào phụ. Ensemble chỉ dùng để báo cáo RQ1 trên val; mô hình kết hợp chưa có kết quả.

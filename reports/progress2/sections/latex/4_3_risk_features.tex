@@ -38,14 +38,13 @@ Trên tập huấn luyện, 19 cờ thiếu trường khớp tuyệt đối vớ
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption[Kiểm tra quy tắc trích xuất trên tập huấn luyện]{Kiểm tra quy tắc trích xuất trên tập huấn luyện. Với ba từ khóa hiếm (bản gốc, lời hứa, đóng phí), precision tính trên 30 tin được quy tắc gắn cờ cho từng loại; recall tính trên mẫu 50 tin mới. Hai cột này dùng các mẫu khác nhau.}
 \label{tab:extractor-acc}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}*{2}{>{\raggedright\arraybackslash}p{.26\linewidth}}*{2}{>{\raggedright\arraybackslash}p{.22\linewidth}}@{}}
-\hline
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.2\linewidth}>{\raggedright\arraybackslash}X*{2}{>{\raggedright\arraybackslash}p{.2\linewidth}}@{}}
+\toprule
 Đặc trưng & Mẫu và tham chiếu & \shortstack[l]{Precision (\%)\\{[KTC 95\%]}} & \shortstack[l]{Recall (\%)\\{[KTC 95\%]}} \\
-\hline
+\midrule
 Trống tên công ty (so với khía cạnh công ty) & 8.437 tin huấn luyện (nhãn ViReCAX) & 95,3 [93,9; 96,4] (1.066 / 1.119) & 98,2 [97,3; 98,9] (1.066 / 1.085) \\
 Trống hai cột lương (so với khía cạnh khác) & 8.437 tin huấn luyện (nhãn ViReCAX) & 32,4 [29,4; 35,4] (302 / 933) & 98,1 [95,8; 99,1] (302 / 308) \\
 Đòi giấy tờ tùy thân & 50 tin mới, khác cụm mẫu đầu (Claude 2 lượt) & 100,0 [61,0; 100,0] (6/6) & 100,0 [61,0; 100,0] (6/6) \\
@@ -55,9 +54,8 @@ Từ thúc ép gấp gáp & 50 tin mới, khác cụm mẫu đầu (Claude 2 lư
 Lời hứa thu nhập dễ dàng & 30 tin gắn cờ / 50 tin mới (Claude 2 lượt) & 93,3 [78,7; 98,2] (28/30) & 0,0 [0,0; 49,0] (0/4) \\
 Yêu cầu đóng phí hoặc đặt cọc & 30 tin gắn cờ / 50 tin mới (Claude 2 lượt) & 6,7 [1,8; 21,3] (2/30) & Không xác định: 0 ca dương, 1 ca gắn cờ nhầm \\
 Chữ bị che giấu (gộp 6 mẫu) & 20 tin bị gắn cờ (người đọc kiểm tra mù) & 100,0 (20/20) & -- (chưa đo trên toàn tập) \\
-\hline
-\end{tabular}%
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Bảng~\ref{tab:extractor-acc} cho thấy KTC còn rộng ngay cả với ba tín hiệu thường gặp (giấy tờ tùy thân, liên hệ ngoài nền tảng và gấp gáp): mỗi tín hiệu chỉ có từ 6 đến 11 ca dương trên mẫu 50 tin. Với chữ che giấu, cả 20 tin được người rà kiểm tra đều chứa mẫu ký tự đã định nghĩa: 17 tin dùng chữ kiểu toán học, 2 tin tách chữ số và 1 tin kết hợp chữ kiểu với ký tự đồng hình. Do chỉ lấy tin đã gắn cờ, mẫu này không cho biết quy tắc bỏ sót bao nhiêu tin.
@@ -70,16 +68,15 @@ Trên toàn bộ 8.437 tin huấn luyện, mức độ gắn kết giữa từng
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption[Tỉ lệ tin có từng tín hiệu rủi ro theo nhãn]{Tỉ lệ tin có từng tín hiệu (\%) và KTC Wilson 95\%. Dòng chỉ xét tin có lương dùng 3.499 tin CLEAN, 2.023 tin WARNING và 1.939 tin SEEDING (tổng 7.461 tin). Cột cuối ghi $V$ toàn tập, sau đó là $V$ khi giữ một tin mỗi cụm và $p$ của kiểm định trên toàn tập. Với tín hiệu không kiểm định, cột này ghi số tin có tín hiệu trên tổng số tin.}
 \label{tab:risk-signals}
-\resizebox{\linewidth}{!}{%
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}rrrrl@{}}
-\hline
-Tín hiệu trên tập huấn luyện & \shortstack[r]{CLEAN\\$n = 3.654$} & \shortstack[r]{WARNING\\$n = 2.767$} & \shortstack[r]{SEEDING\\$n = 2.016$} & \shortstack[r]{Toàn tập\\$n = 8.437$} & $V$ ($V$ theo cụm; $p$) \\
-\hline
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.2\linewidth}*{4}{>{\centering\arraybackslash}X}>{\centering\arraybackslash}p{.16\linewidth}@{}}
+\toprule
+Tín hiệu trên tập huấn luyện & \shortstack[c]{CLEAN\\$n = 3.654$} & \shortstack[c]{WARNING\\$n = 2.767$} & \shortstack[c]{SEEDING\\$n = 2.016$} & \shortstack[c]{Toàn tập\\$n = 8.437$} & $V$ ($V$ theo cụm; $p$) \\
+\midrule
 Yêu cầu đóng phí hoặc đặt cọc & 1,2 [0,9; 1,6] & 1,2 [0,9; 1,7] & 2,1 [1,6; 2,9] & 1,4 [1,2; 1,7] & 0,034 (0,032; $p = 0{,}008$) \\
 Đòi giấy tờ tùy thân & 8,8 [7,9; 9,8] & 19,7 [18,3; 21,2] & 11,2 [9,9; 12,6] & 12,9 [12,2; 13,7] & 0,143 (0,116; $p < 0{,}001$) \\
 Đòi mang bản gốc giấy tờ & 0,7 [0,5; 1,0] & 6,6 [5,7; 7,6] & 1,1 [0,8; 1,7] & 2,7 [2,4; 3,1] & 0,165 (0,145; $p < 0{,}001$) \\
@@ -87,14 +84,13 @@ Liên hệ ngoài nền tảng & 15,6 [14,5; 16,8] & 14,3 [13,1; 15,7] & 14,7 [1
 Từ thúc ép: nhóm gấp gáp & 16,0 [14,9; 17,2] & 32,8 [31,1; 34,6] & 35,8 [33,7; 37,9] & 26,2 [25,3; 27,2] & 0,205 (0,187; $p < 0{,}001$) \\
 Từ thúc ép: nhóm hứa hẹn & 0,8 [0,5; 1,1] & 1,2 [0,9; 1,7] & 2,1 [1,5; 2,8] & 1,2 [1,0; 1,5] & 0,047 (0,050; $p < 0{,}001$) \\
 Từ thúc ép (gộp) & 16,7 [15,5; 18,0] & 33,7 [31,9; 35,5] & 37,2 [35,1; 39,3] & 27,2 [26,2; 28,1] & 0,208 (0,192; $p < 0{,}001$) \\
-\hline
+\midrule
 Chữ che giấu, mọi mẫu & 2,3 [1,9; 2,8] & 4,1 [3,4; 4,9] & 3,8 [3,1; 4,7] & 3,3 [2,9; 3,7] & -- (275 / 8.437 tin) \\
 Chữ che giấu, trừ chữ kiểu & 0,4 [0,2; 0,7] & 1,4 [1,0; 1,9] & 0,5 [0,3; 1,0] & 0,8 [0,6; 1,0] & -- (64 / 8.437 tin) \\
 Lương $> 2$ lần trung vị ngành (tin có lương) & 2,4 [2,0; 3,0] & 9,6 [8,4; 11,0] & 6,1 [5,1; 7,2] & 5,3 [4,8; 5,9] & -- (397 / 7.461 tin) \\
 Lương $> 2$ lần trung vị ngành (mọi tin) & 2,3 [1,9; 2,9] & 7,0 [6,1; 8,0] & 5,9 [4,9; 7,0] & 4,7 [4,3; 5,2] & -- (397 / 8.437 tin) \\
-\hline
-\end{tabular}%
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Kết quả trong Bảng \ref{tab:risk-signals} cho thấy ba điểm chính về các tín hiệu nội dung:
