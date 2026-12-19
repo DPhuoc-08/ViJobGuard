@@ -213,3 +213,161 @@ def test_ocr_png_to_editable_text(client, monkeypatch):
     assert result["mean_conf"] == pytest.approx(0.85)
     assert result["needs_review"] is True
     assert client.post("/predict", json={"text": result["text"] + " văn phòng"}).status_code == 200
+
+
+# ---------------------------------------------------------------- giao diện: ảnh → sửa văn bản → phân loại (#217)
+@pytest.fixture
+def upload(client):
+    """Đặt một file vào thư mục tải lên như Gradio làm: <sha>/<tên file>."""
+    from app import main
+
+    def put(data=b"image", folder="sha"):
+        path = main.UPLOAD_DIR / folder / "tin.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return path
+    return put
+
+
+def _fake_ocr(monkeypatch, text="Tuyển kế toán", conf=0.99):
+    from app import ocr
+    monkeypatch.setattr(ocr, "ocr_image", lambda _: {"text": text, "mean_conf": conf})
+
+
+@pytest.mark.parametrize("conf, note", [(0.99, "OCR_DONE"), (0.5, "OCR_REVIEW"), (None, "OCR_REVIEW")])
+def test_ui_ocr_fills_text_without_classifying_and_deletes_image(client, upload, monkeypatch, conf, note):
+    from app import main
+
+    _fake_ocr(monkeypatch, conf=conf)
+    monkeypatch.setattr(app_model.Predictor, "_proba", lambda *_: pytest.fail("must not classify from an image"))
+    path = upload()
+    assert main._ui_ocr(str(path)) == ("Tuyển kế toán", getattr(main, note), None, "")
+    assert not path.exists() and not path.parent.exists()
+
+
+def test_ui_ocr_errors_are_vietnamese_keep_text_and_delete_image(client, upload, monkeypatch):
+    import gradio as gr
+
+    from app import main, ocr
+
+    def check(status):
+        path = upload()
+        text, note, label, review = main._ui_ocr(str(path))
+        assert note == main.OCR_ERRORS[status] and text == label == review == gr.skip()
+        assert not path.exists()
+
+    check(422)                                   # b"image" không phải ảnh, đi qua bước kiểm tra thật
+
+    def unavailable(_):
+        raise ocr.OCRRuntimeError("sensitive details")
+    monkeypatch.setattr(ocr, "ocr_image", unavailable)
+    check(503)
+    monkeypatch.setattr(ocr, "ocr_image", lambda _: pytest.fail("unexpected decode"))
+    monkeypatch.setattr(ocr, "MAX_BYTES", 4)
+    check(413)
+    assert main._ui_predict(FAKE_TEXTS[0])       # luồng văn bản vẫn dùng được
+
+
+def test_ui_ocr_reports_image_without_text(client, upload, monkeypatch):
+    from app import main
+
+    _fake_ocr(monkeypatch, text=" ", conf=None)
+    assert main._ui_ocr(str(upload()))[1] == main.OCR_EMPTY
+
+
+def test_ui_ocr_never_touches_files_outside_upload_folder(client, tmp_path, monkeypatch):
+    from app import main
+
+    _fake_ocr(monkeypatch)
+    secret = tmp_path / "secret.png"
+    secret.write_bytes(b"x")
+    assert main._ui_ocr(str(secret))[1] == main.OCR_ERRORS[422]
+    assert secret.exists()
+
+
+def test_abandoned_uploads_are_swept_by_age(client, upload):
+    import os
+
+    from app import main
+
+    old, new = upload(folder="old"), upload(folder="new")
+    os.utime(old, (0, 0))
+    main._sweep_uploads()
+    assert not old.exists() and new.exists()
+    main._sweep_uploads(max_age=-1)
+    assert not new.exists()
+
+
+def test_gradio_upload_goes_through_ocr_and_leaves_no_file(client, monkeypatch):
+    """Đi đúng đường HTTP của trình duyệt: upload → hàng đợi → kết quả."""
+    from app import main
+
+    _fake_ocr(monkeypatch)
+    with client:
+        path = client.post("/ui/gradio_api/upload", files={"files": ("tin.png", b"image", "image/png")}).json()[0]
+        assert list(main.UPLOAD_DIR.rglob("tin.png"))
+        fn = next(d["id"] for d in main.demo.config["dependencies"] if d["api_name"] == "_ui_ocr")
+        data = {"data": [{"path": path, "orig_name": "tin.png", "meta": {"_type": "gradio.FileData"}}],
+                "fn_index": fn, "session_hash": "s"}
+        assert client.post("/ui/gradio_api/queue/join", json=data).status_code == 200
+        events = client.get("/ui/gradio_api/queue/data", params={"session_hash": "s"}).text
+        assert "process_completed" in events and "Tuyển kế toán" in json.loads(
+            next(line[6:] for line in events.splitlines() if "process_completed" in line))["output"]["data"]
+        assert not [p for p in main.UPLOAD_DIR.rglob("*") if p.is_file()]
+    assert not main.UPLOAD_DIR.exists()          # app dừng thì xóa cả thư mục
+
+
+@pytest.mark.parametrize("text", ["", "🔥🔥", "a" * (app_model.MAX_CHARS + 1)])
+def test_ui_predict_errors_are_vietnamese(client, text):
+    import gradio as gr
+
+    from app import main
+
+    with pytest.raises(gr.Error) as e:
+        main._ui_predict(text)
+    assert e.value.message in main.PREDICT_ERRORS.values()
+
+
+def test_review_rule_matches_registered_p1_calibration():
+    from src.eval import calibration
+
+    rng = np.random.default_rng(0)
+    for model_id, row in calibration.registered().items():
+        rule = app_model.load_review_rule(model_id)
+        assert (rule.temperature, rule.tau) == (row["temperature"], row["tau"])
+        p = rng.dirichlet(np.ones(3), 500)
+        expected = calibration.apply_temperature(p, row["temperature"]).max(axis=1) < row["tau"]
+        assert [rule.needs_review(x) for x in p] == expected.tolist() and 0 < expected.sum() < len(p)
+
+
+def test_review_rule_is_never_borrowed_or_invented(tmp_path):
+    assert app_model.load_review_rule("unregistered") is None
+    assert app_model.load_review_rule("b8_lr", tmp_path / "missing.yaml") is None
+    for i, row in enumerate(("{temperature: 0, tau: 0.5}", "{temperature: 1, tau: .nan}", "{tau: 0.5}", "[")):
+        bad = tmp_path / f"{i}.yaml"
+        bad.write_text(f"models:\n  b8_lr: {row}\n", encoding="utf-8")
+        assert app_model.load_review_rule("b8_lr", bad) is None
+
+
+def test_ui_shows_review_note_only_for_registered_model(client, monkeypatch):
+    from app import main
+
+    predictor = app_model.get_predictor()
+    for proba, note in (([0.34, 0.33, 0.33], main.REVIEW_YES), ([0.98, 0.01, 0.01], main.REVIEW_NO)):
+        monkeypatch.setattr(app_model.Predictor, "_proba", lambda *_, p=proba: np.array(p))
+        predictor.meta["model_id"] = "b8_lr"
+        assert main._ui_predict("tin")[1] == note
+        predictor.meta["model_id"] = "unregistered"
+        assert main._ui_predict("tin")[1] == ""
+
+
+@pytest.mark.parametrize("name", ["Dockerfile", "Dockerfile.ocr"])
+def test_docker_images_ship_review_thresholds(name):
+    from app.model import P1_THRESHOLDS, ROOT
+    from app.ocr import MANIFEST
+
+    dockerfile = (ROOT / name).read_text(encoding="utf-8")
+    ignored = (ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    for path in (P1_THRESHOLDS, MANIFEST):
+        rel = path.relative_to(ROOT).as_posix()
+        assert rel in dockerfile and f"!{rel}" in ignored

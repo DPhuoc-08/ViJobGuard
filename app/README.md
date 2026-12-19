@@ -16,6 +16,12 @@ FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Re
 
 Lỗi đầu vào: thiếu trường `text`, có trường lạ, chuỗi rỗng, hoặc chỉ có emoji/khoảng trắng → **422**; dài hơn 50.000 ký tự → **413**. Thông báo lỗi ở trường `detail`.
 
+## Giao diện `/ui` (A2, #217)
+
+- **Luồng ảnh:** tải hoặc dán ảnh → OCR bằng cùng hàm `transcribe()` với `POST /ocr` → văn bản vào ô sửa được → người dùng sửa rồi bấm **Phân loại**. App không tự phân loại từ ảnh. Khi OCR lỗi (413, 422, 503), giao diện báo bằng tiếng Việt và giữ nguyên văn bản đang có; luồng văn bản vẫn dùng được.
+- **Khuyến nghị rà soát P1:** chỉ hiện khi `model_id` đang phục vụ có T và τ trong [p1_thresholds.yaml](../reports/progress2/p1_thresholds.yaml); độ chắc sau hiệu chuẩn nhỏ hơn τ thì nhắc xem lại. Mô hình chưa có ngưỡng thì không hiện gì và không mượn ngưỡng của mô hình khác. Ngưỡng chọn trên OOF dạng có cấu trúc, nên tỉ lệ bị nhắc trên văn bản tự do có thể khác ngân sách 20%. `POST /predict` không đổi.
+- **`b8_lr_mix`:** chưa có ngưỡng P1 và O4. Khi phục vụ mô hình này, giao diện không hiện khuyến nghị P1 và đọc ảnh báo không dùng được, cho đến khi có ngưỡng đăng ký.
+
 ## Chạy local
 
 ```bash
@@ -43,7 +49,7 @@ curl --fail-with-body -H 'Content-Type: application/octet-stream' --data-binary 
 
 Có thể đặt `VIJOBGUARD_OCR_MODELS_DIR` tới thư mục đã chuẩn bị và `VIJOBGUARD_OCR_CACHE_DIR` tới thư mục cache ghi được. Engine chỉ nạp khi ảnh hợp lệ đầu tiên đến. Docker mặc định cho Render A1 chỉ cài phụ thuộc văn bản. Khi thiếu engine, trọng số hoặc ngưỡng cho mô hình đang phục vụ, OCR trả **503**, còn `/predict` vẫn dùng được. Ảnh vượt 20 MiB trả **413**. Ảnh rỗng, hỏng, nhiều khung, ngoài PNG/JPEG/WebP/BMP, quá 25 triệu pixel hoặc cạnh quá 32.768 pixel trả **422**.
 
-`mean_conf` là trung bình điểm các dòng có điểm. Dùng đúng ngưỡng O4 của `model_id` trong [manifest B21](../reports/progress2/b21_selection_manifest.json), chọn trên nửa chọn của ảnh thật. Điểm thiếu hoặc nhỏ hơn ngưỡng bật `needs_review`. Khi bằng ngưỡng thì không bật. Đây là lời nhắc kiểm tra bản chép, độc lập với độ chắc phân loại P1. A2 có thể hiển thị văn bản để người dùng sửa rồi gửi riêng đến `/predict`. Không tự gán nhãn cho ảnh.
+`mean_conf` là trung bình điểm các dòng có điểm. Dùng đúng ngưỡng O4 của `model_id` trong [manifest B21](../reports/progress2/b21_selection_manifest.json), chọn trên nửa chọn của ảnh thật. Điểm thiếu hoặc nhỏ hơn ngưỡng bật `needs_review`. Khi bằng ngưỡng thì không bật. Đây là lời nhắc kiểm tra bản chép, độc lập với độ chắc phân loại P1. Giao diện hiển thị văn bản để người dùng sửa rồi mới phân loại. Không tự gán nhãn cho ảnh.
 
 ### Đo thử để chọn máy chạy A2
 
@@ -67,6 +73,18 @@ Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hì
 Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
 `/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` của mô hình đã đóng băng (G4).
+
+## Deploy bản có OCR lên Azure Container Apps (chạy thử)
+
+Bản này dùng `Dockerfile.ocr`, cấu hình 2 vCPU và 4 GiB RAM, tự tắt khi không có người dùng. Lệnh build, push và deploy nằm ở đầu `scripts/deploy_azure.sh`:
+
+```bash
+bash scripts/deploy_azure.sh <tag>                       # đổi ảnh, giữ nguyên token
+MODEL_ID=b8_lr_mix bash scripts/deploy_azure.sh <tag>    # đổi mô hình, sau khi mô hình có trên repo model
+```
+
+- Script chỉ hỏi `HF_TOKEN` (chỉ đọc) ở lần tạo app đầu tiên và không hiện khi gõ. Token lưu thành secret trên Azure, không ghi ra file.
+- Build phải có `--provenance=false --sbom=false`. Thiếu hai cờ này, Azure Container Apps Express báo "Authentication failed" khi kéo ảnh dù quyền đúng.
 
 ## Văn bản tự do và dạng đầu vào
 
@@ -99,5 +117,7 @@ Script dừng nếu hash file nguồn sai. Nó tách bước TF-IDF + LR ra pipe
 ## Quyền riêng tư
 
 - Không ghi log nội dung người dùng nhập (log của uvicorn chỉ có đường dẫn và mã trạng thái), không ghi file.
+- Ảnh gửi tới `POST /ocr` chỉ nằm trong RAM. Ảnh tải ở `/ui` được Gradio ghi ra thư mục tạm riêng của tiến trình; app xóa ngay sau khi đọc vào RAM, trước khi chạy OCR. Ảnh bị bỏ lại (đóng trang, mất mạng giữa chừng) bị xóa sau khoảng 15 phút; cả thư mục bị xóa khi app dừng bình thường.
+- Tắt lịch sử chạy của Gradio (`run_history=False`), vốn mặc định lưu đầu vào và kết quả trong trình duyệt.
 - Không trả văn bản ViReCAX. Gradio tắt gửi thống kê (`GRADIO_ANALYTICS_ENABLED=False`).
 - Ảnh Docker không chứa dữ liệu hay trọng số (Dockerfile chỉ chép các file liệt kê, kèm `.dockerignore`).

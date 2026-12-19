@@ -13,12 +13,17 @@ App không lưu văn bản người dùng nhập: không ghi log nội dung, kh�
 """
 import hashlib
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass
+from functools import lru_cache
+from math import isfinite
 from pathlib import Path
 
 import joblib
+import numpy as np
+import yaml
 
 from src.data.clean import preprocess_free_text
 
@@ -27,6 +32,8 @@ MODEL_ID = os.environ.get("MODEL_ID", "b8_lr")
 LABELS = ("clean", "warning", "seeding")
 MAX_CHARS = 50_000          # dài hơn thì trả 413; tin dài nhất của train ngắn hơn nhiều
 WORD_RE = re.compile(r"\w")
+P1_THRESHOLDS = ROOT / "reports/progress2/p1_thresholds.yaml"
+log = logging.getLogger(__name__)
 
 
 class EmptyTextError(ValueError):
@@ -39,6 +46,36 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+@dataclass(frozen=True)
+class ReviewRule:
+    """Ngưỡng rà soát P1 (#126) của một mô hình: độ chắc sau hiệu chuẩn bằng T mà nhỏ hơn τ thì nên xem lại."""
+    temperature: float
+    tau: float
+
+    def needs_review(self, proba: np.ndarray) -> bool:
+        # Cùng công thức với src.eval.calibration.apply_temperature. Không import module đó vì ảnh Docker
+        # không có src/eval/; test_app.py kiểm hai bên cho cùng kết quả.
+        z = np.log(np.clip(proba, 1e-12, 1.0)) / self.temperature
+        e = np.exp(z - z.max())
+        return bool((e / e.sum()).max() < self.tau)
+
+
+@lru_cache
+def load_review_rule(model_id: str | None, path: Path = P1_THRESHOLDS) -> ReviewRule | None:
+    """T, τ đã đăng ký cho ĐÚNG model_id. Không có thì trả None: app không khuyến nghị, không mượn của mô hình khác."""
+    try:
+        models = yaml.safe_load(path.read_text(encoding="utf-8"))["models"]
+        if model_id not in models:
+            return None
+        t, tau = models[model_id]["temperature"], models[model_id]["tau"]
+        if not all(type(v) in (int, float) and isfinite(v) for v in (t, tau)) or t <= 0 or not 0 <= tau <= 1:
+            raise ValueError
+        return ReviewRule(t, tau)
+    except (OSError, yaml.YAMLError, ValueError, KeyError, TypeError):
+        log.warning("P1 thresholds missing or invalid; no review recommendation will be shown")
+        return None
 
 
 def _locate(model_id: str) -> tuple[Path, Path]:
@@ -73,14 +110,25 @@ class Predictor:
             raise ValueError(f"model classes {list(model.classes_)} != {list(LABELS)}")
         return cls(model=model, meta=meta)
 
-    def predict(self, text: str) -> dict:
+    def _proba(self, text: str) -> np.ndarray:
         clean = preprocess_free_text(text)
         if not WORD_RE.search(clean):
             raise EmptyTextError("no letters or digits left after cleaning (emoji, HTML and spaces are removed)")
-        proba = self.model.predict_proba([clean])[0]
+        return self.model.predict_proba([clean])[0]
+
+    def _output(self, proba: np.ndarray) -> dict:
         probs = {str(c): float(p) for c, p in zip(self.model.classes_, proba)}
         label = str(self.model.classes_[proba.argmax()])     # argmax trên xác suất chưa làm tròn
         return {"label": label, "probs": {k: round(probs[k], 4) for k in LABELS}}
+
+    def predict(self, text: str) -> dict:
+        return self._output(self._proba(text))
+
+    def predict_with_review(self, text: str) -> tuple[dict, bool | None]:
+        """Như predict(), kèm khuyến nghị rà soát P1; None nếu mô hình này chưa có ngưỡng đăng ký."""
+        proba = self._proba(text)
+        rule = load_review_rule(self.meta.get("model_id"))
+        return self._output(proba), None if rule is None else rule.needs_review(proba)
 
 
 _PREDICTOR: Predictor | None = None
