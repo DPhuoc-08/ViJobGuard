@@ -62,7 +62,6 @@ Báo cáo trả lời ba câu hỏi nghiên cứu (RQ) đã nêu trong đề cư
 \end{enumerate}
 
 Ba câu hỏi lần lượt được xét ở các mục \ref{sec:rq1}, \ref{sec:rq2} và \ref{sec:rq3-protocol}.
-% CẦN CẬP NHẬT: RQ2 chưa có kết quả. Khi có số (hoặc chốt là không chạy), sửa câu về RQ2 ở mục Đóng góp cho khớp với mục Kết luận.
 
 \subsection{Đóng góp so với ViReCAX}
 \label{sec:intro-contrib}
@@ -72,7 +71,7 @@ ViReCAX cung cấp dữ liệu có nhãn và các mô hình cơ sở cho ba nhi�
 \begin{itemize}
 \item \textbf{Đánh giá lại dữ liệu và giao thức.} Nhóm tìm thấy 17,0\% tin validation và 17,6\% tin test của bộ chia gốc có một tin gần trùng trong tập huấn luyện. Nhóm tạo phiên bản dữ liệu loại các tin này khỏi hai tập đánh giá và chia fold theo cụm tin gần trùng (mục \ref{sec:data-split}). Luật chọn của các thí nghiệm được ghi trước khi chạy, các ngoại lệ được nêu rõ, và so sánh trên validation, test có khoảng tin cậy (mục \ref{sec:setup}).
 \item \textbf{Đầu vào là ảnh chụp màn hình.} Nhóm thu thập 300 ảnh thật từ các trang tuyển dụng và Facebook, làm bản chép cho từng ảnh, rồi đo cả lỗi ký tự của OCR lẫn tỉ lệ nhãn dự đoán bị đổi (mục \ref{sec:rq3-protocol}).
-\item \textbf{Đặc trưng rủi ro.} Bốn nhóm đặc trưng được trích bằng luật, trong đó có nhóm phát hiện chữ bị che giấu, tức chữ được viết bằng ký tự lạ hoặc bị chèn dấu (mục \ref{sec:risk-features}). Giá trị bổ sung của chúng cho PhoBERT là nội dung của RQ2.
+\item \textbf{Đặc trưng rủi ro.} Bốn nhóm đặc trưng được trích bằng luật, trong đó có nhóm phát hiện chữ bị che giấu, tức chữ được viết bằng ký tự lạ hoặc bị chèn dấu (mục \ref{sec:risk-features}). Giá trị bổ sung của chúng cho PhoBERT là nội dung của RQ2; đồ án chưa trả lời được câu hỏi này (mục \ref{sec:conclusion}).
 \item \textbf{Độ chắc của mô hình và độ tin cậy của nhãn.} Nhóm hiệu chuẩn xác suất, chọn ngưỡng chuyển tin cho người rà soát (mục \ref{sec:calib-results}), và ước lượng phần nhãn đáng ngờ trong dữ liệu (mục \ref{sec:label-quality}).
 \item \textbf{Từ dữ liệu có cấu trúc đến văn bản tự do.} Nhóm đo mức giảm của Macro F1 khi dạng đầu vào thay đổi (mục \ref{sec:input-formats}), rồi dùng kết quả đó để huấn luyện và chọn mô hình cho ứng dụng web (mục \ref{sec:app-model-choice}).
 \end{itemize}
