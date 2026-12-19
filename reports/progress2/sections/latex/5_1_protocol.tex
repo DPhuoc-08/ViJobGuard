@@ -8,7 +8,7 @@ Mục này mô tả giao thức và cách làm chung của mọi thí nghiệm t
 Giao thức được chốt trước khi chạy và áp dụng cho mọi mô hình:
 
 \begin{enumerate}
-\item Mọi thống kê (từ vựng và idf của TF-IDF, hiệu chuẩn, trung vị, ngưỡng) chỉ học từ tập huấn luyện. Khi cross-validation, các thống kê được học lại trong phần huấn luyện của từng fold.
+\item Mọi thống kê (từ vựng và idf của TF-IDF, hiệu chuẩn, trung vị, ngưỡng) chỉ học từ tập huấn luyện. Khi cross-validation, các thống kê được học lại trong phần huấn luyện của từng fold, trừ danh sách từ khóa rủi ro (mục \ref{sec:risk-features}).
 \item Cấu hình được chọn bằng 5-fold cross-validation theo cột fold có sẵn, không chia lại. Điểm cross-validation báo bằng trung bình và độ lệch chuẩn qua năm fold, không kèm khoảng tin cậy.
 \item Tập validation chỉ chạy một lần cho mỗi cấu hình đã chọn. Macro F1 trên validation kèm khoảng tin cậy 95\% bằng bootstrap 1.000 lần theo tin (hạt giống 42). So sánh hai mô hình dùng paired bootstrap trên cùng các tin; khoảng tin cậy của hiệu số chứa 0 thì kết luận là chưa có bằng chứng khác biệt.
 \item Tập test được khóa trong suốt quá trình làm mô hình. Nhóm mở test đúng một lần ngày 11/12/2026 cho TF-IDF + LR, TF-IDF + SVM và PhoBERT seed 42 đã đóng băng. Kết quả chỉ dùng để báo cáo.

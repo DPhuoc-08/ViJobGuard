@@ -32,7 +32,7 @@ Epoch & Loss train & Loss fold giữ lại & Macro F1 train & Macro F1 fold gi�
 \label{fig:lc-loss}
 \end{figure}
 
-\textbf{Hội tụ.} Loss train giảm đều qua bốn epoch, từ 0,7817 xuống 0,4831, và Macro F1 train tăng đều, từ 0,6480 lên 0,8090. Loss trên fold giữ lại giảm từ epoch 1 sang epoch 2 (0,8249 xuống 0,7311), rồi tăng ở hai epoch sau (0,7435 và 0,7632). Macro F1 trên fold giữ lại tăng mạnh từ epoch 1 sang epoch 2 (+0,0513), tăng nhẹ ở epoch 3 (+0,0091) và đi ngang ở epoch 4 (+0,0001).
+\textbf{Hội tụ.} Bảng \ref{tab:lc-epochs} ghi số theo từng epoch, Hình \ref{fig:lc-loss} vẽ lại các số đó. Loss train giảm đều qua bốn epoch, từ 0,7817 xuống 0,4831, và Macro F1 train tăng đều, từ 0,6480 lên 0,8090. Loss trên fold giữ lại giảm từ epoch 1 sang epoch 2 (0,8249 xuống 0,7311), rồi tăng ở hai epoch sau (0,7435 và 0,7632). Macro F1 trên fold giữ lại tăng mạnh từ epoch 1 sang epoch 2 (+0,0513), tăng nhẹ ở epoch 3 (+0,0091) và đi ngang ở epoch 4 (+0,0001).
 
 \textbf{Khoảng cách giữa train và fold giữ lại.} Khoảng cách Macro F1 tăng qua từng epoch: 0,0192, 0,0561, 0,0871 và 0,1196. Từ epoch 3 sang epoch 4, Macro F1 train tăng 0,0327 trong khi fold giữ lại gần như không đổi, còn loss giữ lại tăng ở cả 5 fold (trung bình +0,0197). Như vậy phần học thêm ở epoch 4 khớp vào phần huấn luyện mà không cải thiện trên dữ liệu chưa thấy, một dấu hiệu quá khớp. Mục \ref{sec:fit-analysis} đối chiếu thêm điểm train và test.
 
