@@ -17,3 +17,12 @@ models:
     tau: 0.505
     budget: 0.2
     n_oof: 8437
+  b8_lr_mix:
+    temperature: 0.98754
+    tau: 0.481113
+    budget: 0.2
+    n_oof: 8437
+    registry_ma: P1-mix
+    formats:
+    - page
+    - post
