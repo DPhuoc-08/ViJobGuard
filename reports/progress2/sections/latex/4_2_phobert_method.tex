@@ -52,18 +52,18 @@ Mô hình là PhoBERT-base \cite{nguyen2020phobert} với một đầu phân lo�
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Số tham số của PhoBERT-base với đầu phân loại ba lớp (đơn vị: tham số). Đếm bằng thư viện Transformers từ cấu hình \texttt{vinai/phobert-base} với ba nhãn.}
 \label{tab:phobert-params}
 \begin{tabular}{lr}
-\hline
+\toprule
 Thành phần & Số tham số \\
-\hline
+\midrule
 Lớp nhúng (token, vị trí, chuẩn hóa lớp) & 49.353.216 \\
 12 khối mã hóa (mỗi khối 7.087.872) & 85.054.464 \\
 Đầu phân loại ($768 \to 768 \to 3$) & 592.899 \\
-\hline
+\midrule
 \textbf{Tổng} & \textbf{135.000.579} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}

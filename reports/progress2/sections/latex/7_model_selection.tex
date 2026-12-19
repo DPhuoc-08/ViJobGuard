@@ -11,21 +11,19 @@ Với PhoBERT, ứng viên là lần chạy seed 42 huấn luyện trên toàn b
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Ứng viên của từng họ mô hình trên validation (mỗi lần chạy chỉ đọc validation một lần; PhoBERT có ba seed, ứng viên là seed 42). KTC 95\% theo bootstrap 1.000 lần trên tin; hiệu số theo paired bootstrap.}
 \label{tab:model-selection}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Macro F1 validation [KTC 95\%] & Hiệu số với ứng viên rẻ hơn kế tiếp [KTC 95\%] & Chạy trên văn bản tự do \\
-\hline
+\midrule
 TF-IDF + LR & 0,6548 [0,6246; 0,6846] & không áp dụng & có \\
 TF-IDF + SVM & 0,6364 [0,6050; 0,6674] & SVM $-$ LR: $-$0,0184 [$-$0,0374; +0,0018] & có \\
 PhoBERT (seed 42) & 0,6892 [0,6586; 0,7193] & PhoBERT $-$ SVM: +0,0528 [+0,0218; +0,0834] & có \\
 PhoBERT + đặc trưng & chưa có kết quả & không áp dụng & biến thể bỏ cờ thiếu trường \\
-\hline
-\end{tabular}
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Bảng \ref{tab:model-selection} tóm tắt các ứng viên. Với ba họ mô hình có số, luật cho kết quả như sau. Thứ nhất, PhoBERT seed 42 có Macro F1 validation cao nhất, 0,6892. Thứ hai, ứng viên rẻ hơn kế tiếp là TF-IDF + SVM; hiệu số PhoBERT $-$ SVM là +0,0528 [+0,0218; +0,0834], khoảng này không chứa 0, nên theo đúng câu chữ của luật, PhoBERT được chọn mà không phải xét đến độ trễ và bộ nhớ. Thứ ba, PhoBERT chạy được trên văn bản tự do. Giữa hai mô hình cổ điển, hiệu số SVM $-$ LR chứa 0, nên chưa có bằng chứng khác biệt.
