@@ -57,7 +57,15 @@ def tables(flags: pd.DataFrame, labels) -> tuple[pd.DataFrame, pd.DataFrame]:
     return main, by
 
 
-NOTES = ""
+NOTES = (
+    "- 4,8% tin train có ít nhất một câu rủi ro mà PhoBERT không đọc được: WARNING 8,6%, SEEDING 5,0%, CLEAN 1,8%. "
+    "Phần bị cắt vì vậy lấy đi tín hiệu của WARNING nhiều hơn của CLEAN.\n"
+    "- Trong các tin có câu rủi ro, 5,3% mất hết mọi câu đó. Đa số câu rủi ro nằm ở phần đầu nên vẫn được đọc.\n"
+    "- Nhóm nhắc tới giấy tờ mất nhiều nhất: `doc_original` 17,7% và `doc_request` 14,8% số tin có nhóm này. Nhóm thúc giục "
+    "chỉ 3,5%. `fee_request` ở WARNING là 5/33 tin, quá ít để kết luận.\n"
+    "- Câu rủi ro tìm bằng luật từ khóa, có bắt nhầm (ví dụ \"ko thu phí\" vẫn tính là `fee_request`). KTC Wilson coi các tin là "
+    "độc lập trong khi train có cụm tin gần trùng, nên hơi hẹp. Bảng không cho biết PhoBERT đoán sai vì mất các câu này.\n"
+)
 
 
 def main() -> None:

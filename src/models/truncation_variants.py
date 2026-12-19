@@ -53,7 +53,16 @@ def delta_cell(a: dict, b: dict) -> str:
     return f"{d.mean():+.4f} ± {d.std(ddof=1):.4f} ({int((d > 0).sum())}/5)"
 
 
-NOTES = ""
+NOTES = (
+    "- Cắt như PhoBERT (`tail_cut`) làm baseline giảm 0,0096 Macro F1, thấp hơn P0 ở cả 5 fold: phần bị cắt có chứa tín hiệu, "
+    "nhưng ít.\n"
+    "- Giữ đầu và cuối (`head_tail`) kém hơn cả `tail_cut` ở 5/5 fold (−0,0145), chủ yếu ở SEEDING (F1 0,5157 → 0,4769), trái "
+    "với dự đoán. Với baseline này, 127 token ở giữa tin có ích hơn 127 token cuối.\n"
+    "- Đưa COMPANY và OTHER lên trước rồi cắt (`reorder_tail_cut`) không cho thấy khác biệt với `tail_cut` (cao hơn ở 2/5 fold), "
+    "cũng trái với dự đoán: WARNING tăng nhẹ nhưng SEEDING giảm vì mô tả bị cắt nhiều hơn.\n"
+    "- Chỉ đổi thứ tự, không cắt (`reorder`) gần như không đổi kết quả, đúng như mong đợi với TF-IDF.\n"
+    "- Đây là chỉ báo trên TF-IDF, không kết luận được về PhoBERT. Kết quả không cho lý do để đổi cách cắt hiện tại.\n"
+)
 
 
 def main() -> None:
