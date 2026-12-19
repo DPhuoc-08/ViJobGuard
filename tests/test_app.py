@@ -371,3 +371,15 @@ def test_docker_images_ship_review_thresholds(name):
     for path in (P1_THRESHOLDS, MANIFEST):
         rel = path.relative_to(ROOT).as_posix()
         assert rel in dockerfile and f"!{rel}" in ignored
+
+
+def test_ui_is_locked_while_an_image_is_being_read():
+    """Ảnh tải lên giữa chừng không được bị bỏ qua: khi đó màn hình hiện ảnh mới cạnh văn bản của ảnh cũ."""
+    from app import main
+    deps = main.demo.config["dependencies"]
+    ocr = next(d for d in deps if d["api_name"] == "_ui_ocr")
+    assert ocr["trigger_mode"] == "always_last" and "inert = true" in ocr["js"]
+    unlock = next(d for d in deps if d["trigger_after"] == ocr["id"])
+    assert "inert = false" in unlock["js"] and not unlock["trigger_only_on_success"]
+    ids = {c["props"].get("elem_id") for c in main.demo.config["components"]}
+    assert set(main.LOCKED) <= ids and all(i in ocr["js"] and i in unlock["js"] for i in main.LOCKED)
