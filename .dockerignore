@@ -19,6 +19,7 @@ reports/*
 !reports/progress2/
 reports/progress2/*
 !reports/progress2/b21_selection_manifest.json
+!reports/progress2/p1_thresholds.yaml
 vncorenlp/
 BUILD_LOG.md
 .env

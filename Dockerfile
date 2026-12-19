@@ -19,7 +19,7 @@ COPY --chown=user app/__init__.py app/main.py app/model.py app/ocr.py app/
 COPY --chown=user src/__init__.py src/
 COPY --chown=user src/data/__init__.py src/data/clean.py src/data/text.py src/data/
 COPY --chown=user src/ocr/__init__.py src/ocr/engine.py src/ocr/pipeline.py src/ocr/prepare_models.py src/ocr/
-COPY --chown=user reports/progress2/b21_selection_manifest.json reports/progress2/
+COPY --chown=user reports/progress2/b21_selection_manifest.json reports/progress2/p1_thresholds.yaml reports/progress2/
 
 EXPOSE 7860
 # Dạng shell để đọc được $PORT (Render đặt sẵn); chạy local thì mặc định 7860

@@ -1,0 +1,39 @@
+# ViJobGuard app kèm OCR (#217, #220): cần khoảng 2 GB RAM trở lên, dành cho Azure Container Apps hoặc máy có Docker.
+# Bản chỉ văn bản cho Render (512 MB) vẫn là Dockerfile. Paddle 3.3.1 không có bản Linux ARM trên PyPI nên build amd64:
+#   docker build --platform linux/amd64 -f Dockerfile.ocr -t vijobguard-ocr .
+# Đưa lên Azure: xem lệnh build và push ở đầu scripts/deploy_azure.sh.
+# Ảnh chứa mã nguồn và trọng số OCR công khai (PaddleOCR, VietOCR). KHÔNG chứa data/ hay trọng số của nhóm:
+# mô hình phân loại tải lúc khởi động từ repo private (HF_MODEL_REPO, secret HF_TOKEN), xem app/README.md.
+FROM python:3.12-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 1000 user
+USER user
+ENV HOME=/home/user \
+    PATH=/home/user/.local/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    GRADIO_ANALYTICS_ENABLED=False \
+    HF_HOME=/home/user/.cache/huggingface \
+    VIJOBGUARD_OCR_MODELS_DIR=/home/user/ocr-models \
+    VIJOBGUARD_OCR_CACHE_DIR=/home/user/.cache/ocr
+WORKDIR /home/user/app
+
+COPY --chown=user requirements-app.txt requirements-app-ocr.txt ./
+RUN pip install --no-cache-dir --user -r requirements-app.txt -r requirements-app-ocr.txt
+
+# Tải trọng số OCR lúc build, trước khi chép mã app, để sửa app không phải tải lại
+COPY --chown=user src/__init__.py src/
+COPY --chown=user src/ocr/__init__.py src/ocr/prepare_models.py src/ocr/
+RUN python -m src.ocr.prepare_models --app-only --output "$VIJOBGUARD_OCR_MODELS_DIR" \
+    && rm -rf "$VIJOBGUARD_OCR_MODELS_DIR/downloads"
+
+COPY --chown=user app/__init__.py app/main.py app/model.py app/ocr.py app/
+COPY --chown=user src/data/__init__.py src/data/clean.py src/data/text.py src/data/
+COPY --chown=user src/ocr/engine.py src/ocr/pipeline.py src/ocr/
+COPY --chown=user reports/progress2/b21_selection_manifest.json reports/progress2/p1_thresholds.yaml reports/progress2/
+
+EXPOSE 7860
+# Một worker: mỗi worker nạp riêng một bộ mô hình OCR
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --workers 1
