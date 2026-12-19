@@ -241,7 +241,7 @@ def test_ui_ocr_fills_text_without_classifying_and_deletes_image(client, upload,
     _fake_ocr(monkeypatch, conf=conf)
     monkeypatch.setattr(app_model.Predictor, "_proba", lambda *_: pytest.fail("must not classify from an image"))
     path = upload()
-    assert main._ui_ocr(str(path)) == ("Tuyển kế toán", getattr(main, note), None, "")
+    assert main._ui_ocr(str(path)) == ("Tuyển kế toán", getattr(main, note), None, "", "")
     assert not path.exists() and not path.parent.exists()
 
 
@@ -252,7 +252,7 @@ def test_ui_ocr_errors_are_vietnamese_keep_text_and_delete_image(client, upload,
 
     def check(status):
         path = upload()
-        text, note, label, review = main._ui_ocr(str(path))
+        text, note, label, review, signals = main._ui_ocr(str(path))
         assert note == main.OCR_ERRORS[status] and text == label == review == gr.skip()
         assert not path.exists()
 
@@ -383,3 +383,32 @@ def test_ui_is_locked_while_an_image_is_being_read():
     assert "inert = false" in unlock["js"] and not unlock["trigger_only_on_success"]
     ids = {c["props"].get("elem_id") for c in main.demo.config["components"]}
     assert set(main.LOCKED) <= ids and all(i in ocr["js"] and i in unlock["js"] for i in main.LOCKED)
+
+
+def test_explain_endpoint_and_ui_escape_user_text(client):
+    from app import main
+
+    body = client.post("/explain", json={"text": "Công ty A, lương 9 triệu. Đóng phí <img src=x onerror=alert(1)> trước."}).json()
+    assert [s["signal"] for s in body["signals"]] == ["fee_request"] and "<img" in body["signals"][0]["quotes"][0]
+    assert client.post("/explain", json={"text": " "}).status_code == 422
+    html = main._ui_predict("Công ty A, lương 9 triệu. Đóng phí <img src=x onerror=alert(1)> trước.")[2]
+    assert "<img" not in html and "&lt;img" in html and main.SIGNALS_INTRO in html
+    assert main.SIGNALS_NONE in main._ui_predict("Công ty A tuyển kế toán, lương 9 triệu.")[2]
+
+
+@pytest.mark.parametrize("name", ["Dockerfile", "Dockerfile.ocr"])
+def test_docker_images_have_every_module_the_app_imports(name, tmp_path):
+    """Chép đúng các file mà Dockerfile chép rồi import app ở thư mục đó, để thiếu file thì hỏng ở đây chứ không ở cloud."""
+    import shutil
+    import subprocess
+    import sys
+    from app.model import ROOT
+
+    for line in (ROOT / name).read_text(encoding="utf-8").splitlines():
+        parts = [p for p in line.split()[1:] if not p.startswith("--")] if line.startswith("COPY ") else []
+        for src in parts[:-1]:
+            dst = tmp_path / parts[-1]
+            dst.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / src, dst)
+    r = subprocess.run([sys.executable, "-c", "import app.main"], cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-800:]
