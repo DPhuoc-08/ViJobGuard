@@ -207,12 +207,20 @@ def registered(out: Path = THRESHOLDS) -> dict:
     return yaml.safe_load(out.read_text(encoding="utf-8"))["models"] if out.exists() else {}
 
 
+def reject_other_formats(models: list[str], path: Path) -> None:
+    """Mục có khóa `formats` được chọn trên dạng khác structured (src.eval.calibration_mix); module này không xử lý."""
+    other = [m for m in models if "formats" in registered(path).get(m, {})]
+    if other:
+        raise ValueError(f"{other} were selected on other input formats; use `python -m src.eval.calibration_mix`")
+
+
 def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DIR, fig_dir: Path = FIG_DIR,
            out: Path = THRESHOLDS, train: pd.DataFrame | None = None) -> dict:
     """Chọn T, τ trên OOF. Mô hình đã có trong yaml phải được truyền lại (để H14, H15, P1_select.md đủ mọi mô hình)
     và phải ra đúng T, τ đã ghi; mô hình mới được thêm vào, không mô hình nào bị xóa hay đổi."""
+    reject_other_formats(models, out)
     old = registered(out)
-    missing = [m for m in old if m not in models]
+    missing = [m for m in old if m not in models and "formats" not in old[m]]
     if missing:
         raise ValueError(f"{out.name} already registers {missing}; pass them too so figures cover every model "
                          "(their T and tau must not change)")
@@ -239,6 +247,8 @@ def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DI
     plot_reliability(rel, fig_dir / "H14_calibration.png")
     plot_risk_coverage(curves, budget, fig_dir / "H15_risk_coverage.png")
     for m, prev in old.items():
+        if "formats" in prev:
+            continue                                    # chọn ở src.eval.calibration_mix, giữ nguyên
         now = chosen[m]
         if (now["temperature"], now["tau"], now["budget"]) != (prev["temperature"], prev["tau"], prev["budget"]):
             raise ValueError(f"{m}: recomputed T/tau {now['temperature']}/{now['tau']} differ from registered "
@@ -264,6 +274,7 @@ def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_
     if require_commit and not file_is_committed(thresholds):
         raise RuntimeError(f"{thresholds.name} is not committed (or changed after commit); commit the selected T and tau "
                            "before evaluating on val")
+    reject_other_formats(models, thresholds)
     reg = yaml.safe_load(thresholds.read_text(encoding="utf-8"))["models"]
     done = [m for m in models if evaluate_file(m, fig_dir).exists()]
     if done:
