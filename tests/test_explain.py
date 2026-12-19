@@ -37,6 +37,16 @@ def test_each_signal_quotes_the_user_text(extra, key):
     assert s.advice and s.source and s.url.startswith("https://")
 
 
+@pytest.mark.parametrize("extra, fee", [
+    ("Ko thu phí, ko trung gian.", False), ("K THU PHÍ.", False), ("Phỏng vấn trực tiếp kg mất phí.", False),
+    ("Hoa hồng chia ngay khi khách hàng đặt cọc.", False), ("Không thu phí.", False),
+    ("Nộp 200k đóng phí hồ sơ.", True), ("Nộp 200 k đóng phí hồ sơ.", True), ("Đặt cọc 500k khi nhận việc.", True),
+    ("Ko cần kinh nghiệm nhưng phải đóng phí đào tạo.", True), ("Ko thu phí hồ sơ. Đóng phí đồng phục 300k.", True),
+])
+def test_denied_fees_and_customer_deposits_are_not_fee_requests(extra, fee):
+    assert ("fee_request" in keys(f"{CLEAN} {extra}")) is fee
+
+
 def test_original_papers_are_not_repeated_as_ordinary_papers():
     assert "doc_request" not in keys(f"{CLEAN} Nộp CCCD gốc.")
 

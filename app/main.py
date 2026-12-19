@@ -268,4 +268,8 @@ with gr.Blocks(title="ViJobGuard") as demo:
 
 # max_file_size gấp đôi giới hạn thật: ảnh vượt giới hạn vừa phải tới được _ui_ocr để báo lỗi tiếng Việt, ảnh lớn hơn
 # nữa bị Gradio chặn ngay (thông báo tiếng Anh). run_history=False: mặc định Gradio lưu các lần chạy trong trình duyệt.
-app = gr.mount_gradio_app(app, demo, path="/ui", max_file_size=2 * MAX_BYTES, run_history=False)
+# Gradio chưa dịch chữ trong khung tải ảnh sang tiếng Việt; ghi đè cho cả trình duyệt để tiếng Anh.
+UPLOAD_TEXT = {"upload_text.drop_image": "Kéo ảnh vào đây", "upload_text.click_to_upload": "Bấm để chọn ảnh",
+               "common.or": "hoặc"}
+app = gr.mount_gradio_app(app, demo, path="/ui", max_file_size=2 * MAX_BYTES, run_history=False,
+                          i18n=gr.I18n(vi=UPLOAD_TEXT, en=UPLOAD_TEXT))

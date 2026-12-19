@@ -49,6 +49,11 @@ AMOUNT_RE = re.compile(rf"""\b{_PAY}\b (?:(?!thuong|von|doanh|phat|phi\ )[^\d|\n
     (?!\w) (?=(?P<after>.{{0,12}}))""", re.VERBOSE)
 NOT_MONTHLY_RE = re.compile(r"^\s*(?:vnd|dong|d)?\s*(?:/|mot|moi|1)?\s*(?:nam|year|gio|h|ngay|ca|tuan|buoi|don|san\ pham)\b")
 
+# risk.py chỉ nhận phủ định viết đủ ("không thu phí"). Tin thật hay viết tắt ("ko thu phí", "K THU PHÍ"), và trong tin môi
+# giới thì người đặt cọc là khách hàng. Lọc thêm ở đây, không sửa risk.py vì số liệu trong báo cáo dùng bản đó.
+NOT_FEE_RE = re.compile(r"(?:(?<![\d.,])(?<!\d\ )\b(?:ko|k|kg|kh|khg|hok|hong)\b|\bkhach(?:\ hang)?\b)[^|.!?\n]{0,12}$")
+NOT_FEE_WINDOW = 40
+
 
 class Signal(NamedTuple):
     signal: str             # khóa trong app/advice.yaml
@@ -110,6 +115,8 @@ def explain(text: str) -> list[Signal]:
         return []
     spans: dict[str, list[tuple[int, int]]] = {}
     for m in find_matches(text):
+        if m.feature == "fee_request" and NOT_FEE_RE.search(fold(text[max(0, m.start - NOT_FEE_WINDOW):m.start])[0]):
+            continue
         spans.setdefault(m.feature, []).append((m.start, m.end))
     # Câu đã nói tới giữ giấy tờ gốc thì không nhắc lại ở mục giấy tờ thường
     originals = spans.get("doc_original", [])
