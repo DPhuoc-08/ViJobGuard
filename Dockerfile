@@ -15,9 +15,10 @@ WORKDIR /home/user/app
 COPY --chown=user requirements-app.txt .
 RUN pip install --no-cache-dir --user -r requirements-app.txt
 
-COPY --chown=user app/__init__.py app/main.py app/model.py app/ocr.py app/
+COPY --chown=user app/__init__.py app/main.py app/model.py app/ocr.py app/explain.py app/advice.yaml app/
 COPY --chown=user src/__init__.py src/
-COPY --chown=user src/data/__init__.py src/data/clean.py src/data/text.py src/data/
+COPY --chown=user src/data/__init__.py src/data/clean.py src/data/load.py src/data/text.py src/data/
+COPY --chown=user src/features/__init__.py src/features/risk.py src/features/obfuscation.py src/features/
 COPY --chown=user src/ocr/__init__.py src/ocr/engine.py src/ocr/pipeline.py src/ocr/prepare_models.py src/ocr/
 COPY --chown=user reports/progress2/b21_selection_manifest.json reports/progress2/p1_thresholds.yaml reports/progress2/
 

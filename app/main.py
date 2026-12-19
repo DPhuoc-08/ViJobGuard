@@ -4,6 +4,7 @@
     POST /ocr        raw image bytes → text, mean_conf, model_id, threshold, needs_review
     GET  /health     trạng thái + mô hình đang dùng (model_id, sha256)
     POST /predict    {"text": "..."} → {"label", "probs"}
+    POST /explain    {"text": "..."} → {"signals": [{signal, title, quotes, advice, source, url}]}
     GET  /docs       tài liệu API (OpenAPI)
     GET  /ui         giao diện: dán văn bản, hoặc tải ảnh → OCR → sửa văn bản → bấm phân loại
 
@@ -15,6 +16,7 @@ import os
 import tempfile
 import time
 from contextlib import asynccontextmanager, suppress
+from html import escape
 from pathlib import Path
 
 # Gradio luôn ghi file tải lên ra đĩa (GRADIO_TEMP_DIR/<sha256>/<tên file>) trước khi gọi hàm của app, và mặc định
@@ -35,6 +37,7 @@ from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.responses import RedirectResponse  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field  # noqa: E402
 
+from app.explain import Signal, explain  # noqa: E402
 from app.model import LABELS, MAX_CHARS, EmptyTextError, get_predictor  # noqa: E402
 from app.ocr import MAX_BYTES, check_size, transcribe  # noqa: E402
 from app.ocr import router as ocr_router  # noqa: E402
@@ -55,6 +58,19 @@ class PredictIn(BaseModel):
 class PredictOut(BaseModel):
     label: str = Field(description="clean | warning | seeding")
     probs: dict[str, float] = Field(description="Xác suất của 3 nhãn, tổng bằng 1")
+
+
+class SignalOut(BaseModel):
+    signal: str = Field(description="Khóa của dấu hiệu")
+    title: str
+    quotes: list[str] = Field(description="Đoạn nguyên văn trong văn bản gửi lên; rỗng nếu dấu hiệu là thiếu thông tin")
+    advice: str = Field(description="Gợi ý tự kiểm tra")
+    source: str = Field(description="Nguồn của gợi ý")
+    url: str
+
+
+class ExplainOut(BaseModel):
+    signals: list[SignalOut] = Field(description="Gợi ý để tự kiểm tra, không phải kết luận và không phải lý do của nhãn")
 
 
 def _sweep_uploads(max_age: float = UPLOAD_MAX_AGE) -> None:
@@ -113,6 +129,13 @@ def predict(body: PredictIn) -> dict:
     return _checked(body.text, get_predictor().predict)
 
 
+@app.post("/explain", response_model=ExplainOut,
+          responses={413: {"description": f"text longer than {MAX_CHARS} characters"},
+                     422: {"description": "missing field or empty text"}})
+def explain_text(body: PredictIn) -> dict:
+    return {"signals": [s._asdict() for s in _checked(body.text, explain)]}
+
+
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
     return RedirectResponse("/ui")
@@ -137,14 +160,40 @@ REVIEW_NO = ("Độ chắc của mô hình không thấp hơn ngưỡng rà soá
              "nên hãy tự xác minh nhà tuyển dụng.")
 
 
+SIGNALS_INTRO = ("Các gợi ý dưới đây do luật tìm từ khóa đưa ra, tách riêng với mô hình: <b>không phải kết luận</b> về nhà tuyển "
+                 "dụng và không phải lý do của nhãn ở trên. Nhiều tin bình thường cũng có các dấu hiệu này.")
+SIGNALS_NONE = ("Không tìm thấy dấu hiệu nào trong danh sách từ khóa. Điều này <b>không có nghĩa tin là an toàn</b>; "
+                "hãy tự xác minh nhà tuyển dụng.")
+
+
+IF_SCAMMED = ("Nếu nghi bị lừa: ngừng giao dịch, lưu tin nhắn và chứng từ chuyển tiền, rồi báo Công an nơi gần nhất hoặc gửi tố "
+              "giác qua ứng dụng VNeID.")
+
+
+def _signals_html(signals: list[Signal]) -> str:
+    """Mọi chữ lấy từ người dùng đều qua escape(): văn bản dán vào có thể chứa HTML."""
+    head = "<h3>Điểm nên tự kiểm tra</h3>"
+    if not signals:
+        return f"{head}<p>{SIGNALS_NONE}</p>"
+    items = []
+    for s in signals:
+        quotes = "".join(f"<blockquote style='margin:.4em 0;padding-left:.8em;border-left:3px solid #f97316'>{escape(q)}"
+                         "</blockquote>" for q in s.quotes)
+        items.append(f"<li style='margin-bottom:1em'><b>{escape(s.title)}</b>{quotes}<div>{escape(s.advice)}</div>"
+                     f"<small>Nguồn: <a href='{escape(s.url)}' target='_blank' rel='noopener noreferrer'>{escape(s.source)}"
+                     "</a></small></li>")
+    return f"{head}<p>{SIGNALS_INTRO}</p><ul>{''.join(items)}</ul><p>{IF_SCAMMED}</p>"
+
+
 def _ui_predict(text: str):
-    """Hàm của giao diện: dùng cùng bước kiểm tra và dự đoán với POST /predict, thêm khuyến nghị rà soát P1."""
+    """Hàm của giao diện: dùng cùng bước kiểm tra và dự đoán với POST /predict, thêm khuyến nghị rà soát P1 và các
+    dấu hiệu nên tự kiểm tra (giống POST /explain)."""
     try:
         out, review = _checked(text or "", get_predictor().predict_with_review)
     except HTTPException as e:
         raise gr.Error(PREDICT_ERRORS[e.status_code]) from None
     note = "" if review is None else REVIEW_YES if review else REVIEW_NO
-    return {LABEL_VI[k]: out["probs"][k] for k in LABELS}, note
+    return {LABEL_VI[k]: out["probs"][k] for k in LABELS}, note, _signals_html(explain(text))
 
 
 def _raw_path(payload) -> str | None:
@@ -176,15 +225,15 @@ def _ui_ocr(path: str | None):
     """Ảnh → văn bản để người dùng sửa. Không tự phân loại; khi lỗi thì giữ nguyên văn bản đang có."""
     keep = gr.skip()
     if not path:
-        return keep, "", keep, keep
+        return keep, "", keep, keep, keep
     try:
         result = transcribe(_take_upload(path))
     except HTTPException as e:
-        return keep, OCR_ERRORS[e.status_code], keep, keep
+        return keep, OCR_ERRORS[e.status_code], keep, keep, keep
     if not result.text.strip():
-        return keep, OCR_EMPTY, keep, keep
+        return keep, OCR_EMPTY, keep, keep, keep
     # Văn bản đã đổi nên xóa kết quả phân loại cũ
-    return result.text, OCR_REVIEW if result.needs_review else OCR_DONE, None, ""
+    return result.text, OCR_REVIEW if result.needs_review else OCR_DONE, None, "", ""
 
 
 # Khóa khung ảnh và nút Phân loại trong lúc đọc ảnh. Nếu không, Gradio bỏ qua ảnh tải lên giữa chừng nhưng vẫn hiện
@@ -210,10 +259,11 @@ with gr.Blocks(title="ViJobGuard") as demo:
     btn = gr.Button("Phân loại", variant="primary", elem_id=LOCKED[1])
     out = gr.Label(label="Xác suất", num_top_classes=3)
     review_note = gr.Markdown()
+    signals = gr.HTML()
     # always_last: nếu vẫn có ảnh lọt qua khóa, ảnh cuối được đọc sau. .then() chạy cả khi bước đọc ảnh lỗi.
-    img.upload(_ui_ocr, inputs=img, outputs=[inp, ocr_note, out, review_note], api_visibility="private",
+    img.upload(_ui_ocr, inputs=img, outputs=[inp, ocr_note, out, review_note, signals], api_visibility="private",
                js=JS_LOCK, trigger_mode="always_last").then(None, js=JS_UNLOCK)
-    btn.click(_ui_predict, inputs=inp, outputs=[out, review_note])
+    btn.click(_ui_predict, inputs=inp, outputs=[out, review_note, signals])
     gr.Markdown("Mô hình TF-IDF + hồi quy logistic. API: [/docs](/docs).")
 
 # max_file_size gấp đôi giới hạn thật: ảnh vượt giới hạn vừa phải tới được _ui_ocr để báo lỗi tiếng Việt, ảnh lớn hơn
