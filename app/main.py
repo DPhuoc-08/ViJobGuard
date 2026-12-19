@@ -187,20 +187,32 @@ def _ui_ocr(path: str | None):
     return result.text, OCR_REVIEW if result.needs_review else OCR_DONE, None, ""
 
 
+# Khóa khung ảnh và nút Phân loại trong lúc đọc ảnh. Nếu không, Gradio bỏ qua ảnh tải lên giữa chừng nhưng vẫn hiện
+# ảnh đó: người dùng thấy ảnh mới cạnh văn bản của ảnh cũ, và ảnh mới nằm lại trên đĩa. Dùng thuộc tính `inert` thay
+# cho interactive=False vì đổi interactive làm Gradio tải lại ảnh, mà file đã bị xóa.
+LOCKED = ("ocr-image", "classify")
+_SET_LOCK = ("for (const id of %s) { const e = document.getElementById(id); "
+             "if (e) { e.inert = %s; e.style.opacity = %s; } }")
+JS_LOCK = "(x) => { " + _SET_LOCK % (list(LOCKED), "true", "'0.5'") + " return x; }"
+JS_UNLOCK = "() => { " + _SET_LOCK % (list(LOCKED), "false", "''") + " }"
+
+
 with gr.Blocks(title="ViJobGuard") as demo:
     gr.Markdown("# ViJobGuard\nDán nội dung tin tuyển dụng, hoặc tải ảnh chụp màn hình, để xem mô hình phân loại. "
                 "Cần **đủ cả tin** (tiêu đề, mô tả, lương, công ty, liên hệ): chỉ có tiêu đề và mô tả thì kết quả "
                 "kém tin cậy hơn.\n\n" + DISCLAIMER)
     img = gr.Image(label=f"Ảnh chụp tin tuyển dụng (không bắt buộc; PNG, JPEG, WebP, BMP; tối đa {MAX_MB} MB)",
-                   sources=["upload", "clipboard"], height=320, buttons=[])
+                   sources=["upload", "clipboard"], height=320, buttons=[], elem_id=LOCKED[0])
     img.preprocess = _raw_path       # gán trên đối tượng, không tạo lớp con: Gradio sẽ ghi file .pyi vào app/
     ocr_note = gr.Markdown("Nếu tải ảnh, máy sẽ đọc chữ vào ô bên dưới để bạn sửa trước khi phân loại. "
                            "Có thể mất khoảng một phút.")
     inp = gr.Textbox(label="Nội dung tin tuyển dụng", lines=12, max_length=MAX_CHARS, interactive=True)
-    btn = gr.Button("Phân loại", variant="primary")
+    btn = gr.Button("Phân loại", variant="primary", elem_id=LOCKED[1])
     out = gr.Label(label="Xác suất", num_top_classes=3)
     review_note = gr.Markdown()
-    img.upload(_ui_ocr, inputs=img, outputs=[inp, ocr_note, out, review_note], api_visibility="private")
+    # always_last: nếu vẫn có ảnh lọt qua khóa, ảnh cuối được đọc sau. .then() chạy cả khi bước đọc ảnh lỗi.
+    img.upload(_ui_ocr, inputs=img, outputs=[inp, ocr_note, out, review_note], api_visibility="private",
+               js=JS_LOCK, trigger_mode="always_last").then(None, js=JS_UNLOCK)
     btn.click(_ui_predict, inputs=inp, outputs=[out, review_note])
     gr.Markdown("Mô hình TF-IDF + hồi quy logistic. API: [/docs](/docs).")
 
