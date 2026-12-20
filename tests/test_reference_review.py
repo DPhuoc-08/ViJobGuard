@@ -1,7 +1,6 @@
 """Review imports use synthetic files; no recruitment data is required."""
 import hashlib
 import json
-from pathlib import Path
 import traceback
 
 import pytest

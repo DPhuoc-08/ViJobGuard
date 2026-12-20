@@ -182,6 +182,5 @@ if __name__ == "__main__":
     (FIGURES_DIR / "H2_missing.md").write_text("".join(text), encoding="utf-8")
     added = append_result(res)
 
-    print("".join(text))
     print(f"Saved {png.name} and H2_missing.md to {FIGURES_DIR}")
     print("Appended a row to results.csv" if added else "results.csv already has today's row, not appended")

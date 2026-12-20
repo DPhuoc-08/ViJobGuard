@@ -25,7 +25,7 @@ import pandas as pd
 from src.data.load import LABELS
 from src.data.split import VERSION, load_data
 from src.eval.evaluate import N_BOOT, RESULTS_CSV, SEED, macro_f1, paired_bootstrap
-from src.models.run_baseline import TEXT_COL, describe, log_result, run_cv
+from src.models.run_baseline import TEXT_COL, log_result, run_cv
 from src.prep.currency import normalize_currency
 
 MA = "P0_currency"

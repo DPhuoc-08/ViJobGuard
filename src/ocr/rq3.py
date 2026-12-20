@@ -322,10 +322,6 @@ def metric_bin_labels(edges, metric: str = "CER") -> list[str]:
             for i in range(len(bounds) - 1)]
 
 
-def cer_bin_labels(edges) -> list[str]:
-    return metric_bin_labels(edges, metric="CER")
-
-
 def _flip_table_by_bins(points: pd.DataFrame, flips: dict, column: str, edges, metric: str) -> pd.DataFrame:
     sorted_edges = sorted(edges)
     bins = pd.cut(points[column], [-math.inf, *sorted_edges, math.inf], right=False,
@@ -726,7 +722,6 @@ def main(argv=None) -> int:
     text = build_report(points, flips, args.cer_bins, taus, frac, seed, order_free_edges=args.order_free_bins)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B21_ocr_flip.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved B21_ocr_flip.md to {args.figures_dir}")
     return 0
 

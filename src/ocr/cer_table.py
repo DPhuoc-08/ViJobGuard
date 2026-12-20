@@ -897,7 +897,6 @@ def main(argv=None) -> int:
                         source_types=source_types)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B7_cer.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved B7_cer.md to {args.figures_dir}")
     return 0
 

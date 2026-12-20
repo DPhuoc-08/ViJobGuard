@@ -36,7 +36,6 @@ import sys
 import unicodedata
 from typing import NamedTuple
 
-import numpy as np
 import pandas as pd
 
 from src.data.load import LABELS

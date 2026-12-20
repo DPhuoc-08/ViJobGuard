@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 import yaml
 
-from qa.scripts import common, facts, mech_check, mutate, review_stamp, verify_evidence
+from qa.scripts import facts, mech_check, mutate, review_stamp, verify_evidence
 from qa.scripts.common import parse_en_number, parse_vn_number
 
 

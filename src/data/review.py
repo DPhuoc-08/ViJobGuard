@@ -261,7 +261,6 @@ if __name__ == "__main__":
                 + md_table(rem)
                 + "\nMacro F1 before/after dedup: see B9_dedup_f1.md and B9_dedup_thresholds.md.\n")
         (FIGURES_DIR / "B9_thresholds.md").write_text(text, encoding="utf-8")
-        print(text)
 
         f1_md = (FIGURES_DIR / F1_SOURCE).read_text(encoding="utf-8")
         delta = re.search(r"Before - after = .*?\[[^\]]+\]", f1_md).group(0)
@@ -280,5 +279,4 @@ if __name__ == "__main__":
                 + f"\nRemoved val posts with the same label as their nearest train post: {same}/{n} ({same / n:.1%}).\n\n"
                 + kept_notes(path))
         path.write_text(text, encoding="utf-8")
-        print(text)
     print(f"Wrote B9 tables to {FIGURES_DIR}")

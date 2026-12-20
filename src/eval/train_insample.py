@@ -48,8 +48,9 @@ def main(preds_dir=PREDS_DIR, out_dir=OUT_DIR) -> None:
                      f"| {f1 - cv['macro_f1']:.4f} | {acc - cv['accuracy']:.4f} |")
         print("wrote", path)
     text = "\n".join(lines) + "\n"
-    (out_dir / OUT_NAME).write_text(text, encoding="utf-8", newline="\n")
-    print(text)
+    out = out_dir / OUT_NAME
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"Saved {out}")
 
 
 if __name__ == "__main__":

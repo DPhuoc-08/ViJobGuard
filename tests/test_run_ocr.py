@@ -7,7 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from src.ocr.run_ocr import clean_confidence, load_samples, order_regions, output_row, write_csv
+from src.ocr.engine import clean_confidence, order_regions
+from src.ocr.run_ocr import load_samples, output_row, write_csv
 
 
 def line(text, confidence):

@@ -128,5 +128,4 @@ if __name__ == "__main__":
             "and *cut* when its last field does not fit.\n\n",
             md_table(groups), "\n## Nhận xét\n\n", NOTES]
     (FIGURES_DIR / "B4_truncation.md").write_text("".join(text), encoding="utf-8")
-    print("".join(text))
     print(f"Saved {png.name} and B4_truncation.md to {FIGURES_DIR}")

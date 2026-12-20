@@ -6,7 +6,6 @@ import json
 import random
 import shutil
 import unicodedata
-from pathlib import Path
 
 import pytest
 from PIL import Image

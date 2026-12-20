@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from src.ocr.engine import (EngineConfig, load_engine, clean_confidence, order_regions, payload, rectify)
+from src.ocr.engine import EngineConfig, load_engine
 from src.ocr.cer import character_errors
 from src.ocr.prepare_models import DET_MODEL, MODEL_ROOT, REC_MODELS, missing_assets
 from src.ocr.reference_preflight import IMAGE_SUFFIXES

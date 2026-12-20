@@ -289,7 +289,7 @@ def main(argv=None) -> int:
     text = report(train, vocab, VERSION, review, existing_prec=None if review is not None else existing_precision(out))
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
-    print(text)
+    print(f"Saved {out}")
     return 0
 
 
