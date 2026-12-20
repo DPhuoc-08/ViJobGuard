@@ -83,11 +83,14 @@ def missing_assets(root=MODEL_ROOT, models=PADDLE_MODELS):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=MODEL_ROOT)
+    parser.add_argument("--app-only", action="store_true",
+                        help="prepare only what the app loads: the detector and VietOCR")
     args = parser.parse_args()
+    models = (DET_MODEL,) if args.app_only else PADDLE_MODELS
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
     provenance = dict(status="starting", sources={}, errors=[])
-    tasks = [(model, f"{BOS_BASE}/{model}_infer.tar") for model in PADDLE_MODELS]
+    tasks = [(model, f"{BOS_BASE}/{model}_infer.tar") for model in models]
     for name, url in tasks:
         try:
             archive = root / "downloads" / f"{name}.tar"
@@ -119,7 +122,7 @@ def main():
     except (requests.RequestException, OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
         provenance["errors"].append(dict(asset="vietocr", error=str(error)))
         print(f"Failed VietOCR: {type(error).__name__}", flush=True)
-    missing = missing_assets(root)
+    missing = missing_assets(root, models)
     provenance.update(status="ready" if not missing else "incomplete", missing=missing)
     provenance["sha256"] = {
         path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()

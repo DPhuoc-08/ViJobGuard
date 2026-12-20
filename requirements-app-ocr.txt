@@ -1,0 +1,12 @@
+# OCR cho ảnh Docker của app (#217, #220), cài thêm sau requirements-app.txt; dùng trong Dockerfile.ocr.
+# Cố định đúng các phiên bản đã đo ở docs/ocr_notes.md. torch lấy bản CPU để ảnh nhỏ hơn bản CUDA nhiều.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+paddlepaddle==3.3.1
+paddleocr==3.7.0
+vietocr==0.3.13
+# gdown (phụ thuộc của VietOCR) cần pkg_resources, đã bị bỏ từ setuptools 81
+setuptools<81
+PyYAML
+requests
