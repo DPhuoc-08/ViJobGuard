@@ -115,7 +115,7 @@ Sau G4, các bảng trên test đọc lại `preds/*/test*.csv` đã lưu (khôn
 | Bảng / hình sau G4 | Lệnh | Đầu ra |
 |---|---|---|
 | B18-test, H12-test, bảng 3 dạng đầu vào trên test | `python -m src.eval.test_report` | `B18_compare_test.md`, `H12_confusion_test.png` (và `G4_macro_precision_recall.md`) |
-| P1 ngưỡng rà soát trên test | `python -m src.eval.calibration evaluate --split test --models b8_lr phobert svm` | `P1_test.md` (chỉ chạy một lần sau G4; script từ chối ghi đè nếu đã đánh giá) |
+| P1 ngưỡng rà soát trên test | `python -m src.eval.calibration evaluate-test` | `P1_test.md` (chỉ chạy một lần sau G4; script từ chối ghi đè nếu đã đánh giá) |
 
 `lock` từ chối mọi lần chạy lại khi đã có `test_lock.yaml` hoặc dòng `che_do=test`. Hash của file `.joblib` phụ thuộc máy (cùng xác suất, khác byte), nên `lock --check` trên file `.joblib` fit lại ở máy khác sẽ từ chối đúng thiết kế. Trọng số gốc không nằm trong repo hay ZIP: xem mục "Mô hình đã lưu" bên dưới.
 
