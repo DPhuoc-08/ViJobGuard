@@ -35,7 +35,7 @@ Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 
 - Recall SEEDING trên test: SVM 0,4864, LR 0,6310, PhoBERT 0,7631 (cùng chiều với val).
 - **B21-synth** (ảnh dựng từ 100 tin test, phần của Đạt): cả sáu KTC 95% của ΔMacro F1 (ba mô hình × sạch/nhiễu) đều chứa 0, nên chưa có bằng chứng OCR làm giảm điểm.
 
-**App (A4, #219), đo trước A5, trên bản A1 dùng B8 LR.** 14/14 ca văn bản qua ở cả máy local và URL công khai; 4 ca ảnh còn `pending` vì app chưa có endpoint ảnh. Trên URL Render: p50 0,6–0,9 s, p95 4,9–7,9 s, lần thức dậy sau khi ngủ 53 s. Cùng mô hình chạy ở máy: p50 4–14 ms. Vậy độ trễ chủ yếu do mạng và nền tảng, không do mô hình. RAM tiến trình ở máy 225 MiB lúc rảnh, cao nhất 227 MiB (đo trên Windows, không phải container Render). Phải đo lại trên bản deploy cuối (A5).
+**App (A4, #219), đo trước A5, trên bản A1 dùng B8 LR.** 14/14 ca văn bản qua ở cả máy local và URL công khai; 4 ca ảnh còn `pending` ở lượt đo trên bản Render vì bản Render không cài OCR (endpoint `/ocr` đã có trong mã nguồn từ #221). Trên URL Render: p50 0,6–0,9 s, p95 4,9–7,9 s, lần thức dậy sau khi ngủ 53 s. Cùng mô hình chạy ở máy: p50 4–14 ms. Vậy độ trễ chủ yếu do mạng và nền tảng, không do mô hình. RAM tiến trình ở máy 225 MiB lúc rảnh, cao nhất 227 MiB (đo trên Windows, không phải container Render). Phải đo lại trên bản deploy cuối (A5).
 
 **SVM (M1, #123).**
 - TF-IDF n-gram âm tiết (`min_df=2`, tf sublinear) và `LinearSVC` bọc `CalibratedClassifierCV` (sigmoid, `cv=3`) để có xác suất.
