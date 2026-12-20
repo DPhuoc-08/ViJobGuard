@@ -249,6 +249,18 @@ def test_cv_folds_to_report_end_to_end(world):
     assert "val" not in world["reads"]
 
 
+def test_full_nomissing_saves_rq3_checkpoint_without_reading_val_or_test(world, monkeypatch):
+    monkeypatch.setattr(ht, "CHECKPOINTS_DIR", world["ck"])
+
+    ht.main(["full", "--variant", "nomissing", "--seed", "42"])
+
+    model_dir = world["ck"] / "hybrid_nomissing_s42" / "model"
+    _, feature_matrix = hybrid.load_model(model_dir)
+    assert feature_matrix.groups == ht.VARIANTS["nomissing"][1]
+    assert not (world["ck"] / "hybrid_s42").exists()
+    assert world["reads"] == ["train"]
+
+
 def test_full_train_then_val_once_then_report(world):
     _run_cv(world, "full")
     for s in (42, 43):

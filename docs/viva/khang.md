@@ -17,8 +17,17 @@
 | Cross-validation (trung bình năm fold) | 0,6336 | 0,6921 | +0,0585, cao hơn ở 5/5 fold |
 | Validation, hạt giống 42 | 0,6548 | 0,6892 | +0,0344, KTC 95% [+0,0047; +0,0646] |
 | Validation, mô hình gộp ba hạt giống | 0,6548 | 0,6828 | +0,0280, KTC 95% [-0,0015; +0,0581] |
+| Test có cấu trúc (1.988 tin), hạt giống 42 | 0,6316 [0,6084; 0,6532] | 0,6921 [0,6706; 0,7132] | +0,0606, KTC 95% [+0,0398; +0,0822] |
 
-Hạt giống 43 và 44 cũng có KTC của hiệu số chứa 0. **Kết luận:** trên validation, kết quả phụ thuộc hạt giống và cách gộp, nên chưa coi là có bằng chứng chắc chắn rằng PhoBERT khác mô hình cơ sở.
+Hạt giống 43 và 44 cũng có KTC của hiệu số chứa 0. TF-IDF + SVM trên test: 0,6121 [0,5896; 0,6328]. Test mở đúng một lần (11/12) cho ba mô hình đã đóng băng và chỉ để báo cáo, không dùng chọn lại mô hình hay cấu hình.
+
+**Kết luận:** trên validation, kết quả phụ thuộc hạt giống và cách gộp, nên chưa có bằng chứng chắc chắn. Trên test có cấu trúc, KTC hiệu số PhoBERT − LR không chứa 0: PhoBERT seed 42 cao hơn LR. Kết luận này chỉ cho test có cấu trúc và một hạt giống; mô hình gộp không chạy trên test.
+
+**Kết quả cuối.**
+
+- PhoBERT seed 42 là mô hình được chọn (luật chọn trên CV và validation, chốt trước khi mở test). Test không đổi lựa chọn này.
+- Giả thuyết đăng ký trước cho lượt test đúng ở cả ba mô hình: Macro F1 test nằm trong KTC validation của chính nó, thứ tự PhoBERT > LR > SVM giữ nguyên, dạng trang tuyển dụng và bài đăng đều thấp hơn dạng có cấu trúc. Nằm trong KTC không chứng minh val và test tương đương.
+- Ảnh dựng từ 100 tin test (phần của Đạt): sáu KTC của hiệu Macro F1 OCR trừ văn bản gốc (ba mô hình × ảnh sạch/nhiễu) đều chứa 0. Nghĩa là chưa có bằng chứng OCR làm giảm điểm ở cặp nào; không có nghĩa OCR không ảnh hưởng, vì mẫu nhỏ nên KTC rộng.
 
 **Chỗ lệch và giới hạn phải tự nói ra.**
 
@@ -28,9 +37,9 @@ Hạt giống 43 và 44 cũng có KTC của hiệu số chứa 0. **Kết luận
 - Lưới nhỏ, epoch được chọn nằm ở biên; điểm cross-validation có thể hơi lạc quan.
 - Validation chỉ có 1.000 tin.
 
-## Mười câu hỏi dự kiến
+## Câu hỏi dự kiến
 
-1. **Vậy PhoBERT có tốt hơn TF-IDF + LR không?** Trên cross-validation, điểm cao hơn ở cả năm fold nhưng không có kiểm định. Trên validation chưa chắc: hạt giống 42 có KTC hiệu số không chứa 0, còn hạt giống 43, 44 và mô hình gộp thì chứa 0. Chứa 0 nghĩa là chưa có bằng chứng khác biệt, không có nghĩa là hai mô hình bằng nhau.
+1. **Vậy PhoBERT có tốt hơn TF-IDF + LR không?** Trên cross-validation, điểm cao hơn ở cả năm fold nhưng không có kiểm định. Trên validation chưa chắc: hạt giống 42 có KTC hiệu số không chứa 0, còn hạt giống 43, 44 và mô hình gộp thì chứa 0. Chứa 0 nghĩa là chưa có bằng chứng khác biệt, không có nghĩa là hai mô hình bằng nhau. Trên test có cấu trúc, hiệu số +0,0606 [+0,0398; +0,0822] không chứa 0, nên với mô hình đã chọn thì PhoBERT cao hơn; test gấp đôi validation nên KTC hẹp hơn.
 
 2. **Hạt giống 42 cho điểm cao nhất, có phải chọn vì thế không?** Không. Đó là hạt giống đã chạy cross-validation theo cấu hình đăng ký trước nên có dự đoán ngoài fold, cần cho hiệu chuẩn và ngưỡng rà soát. Sổ đăng ký cũng ghi nó làm đại diện trước khi chạy validation. Điểm của nó tình cờ cao nhất, nên phải báo cả hai hạt giống còn lại.
 
@@ -50,4 +59,8 @@ Hạt giống 43 và 44 cũng có KTC của hiệu số chứa 0. **Kết luận
 
 10. **Hai lớp khó thì sao? Vì sao WARNING lại kém trên validation?** SEEDING: PhoBERT cao hơn cả trên cross-validation (0,6679 so với 0,5778) và validation (0,6556 so với 0,6166). WARNING: cao hơn một ít trên cross-validation (0,6321 so với 0,6081) nhưng thấp hơn trên validation (0,6106 so với 0,6239); mô hình gộp đoán đúng 50,8% tin WARNING so với 57,0%, nhiều tin bị chuyển sang SEEDING. Nguyên nhân chưa kiểm chứng. Cắt mất trường công ty và lương là một giả thuyết, chưa phải kết luận. F1 từng lớp không có KTC.
 
-Ghi chú: số lấy từ mục 4.2, 5.2 của báo cáo tiến độ 2. Phần đại diện hạt giống 42 còn chờ Hiệp xác nhận; cập nhật file này nếu có thay đổi.
+11. **PhoBERT có overfit không? Vì sao vẫn giữ 4 epoch?** Có dấu hiệu. Chạy lại cross-validation có đo trên phần huấn luyện: Macro F1 train tăng từ 0,6480 (epoch 1) lên 0,8090 (epoch 4), fold giữ lại chỉ từ 0,6288 lên 0,6894; khoảng cách tăng từ 0,0192 lên 0,1196. Epoch 4 hơn epoch 3 chỉ +0,0001 trên fold giữ lại, còn loss giữ lại tăng ở cả 5 fold. Lần cross-validation đầu cho epoch 4 (0,6921) hơn epoch 3 (0,6824), nên luật đã đăng ký chọn 4 epoch; lần chạy lại chỉ để vẽ đường học, không để chọn lại. Cấu hình đã đóng băng trước khi mở test, đổi sau đó là chọn theo kết quả.
+
+12. **Train in-sample 0,8064 mà test 0,6921, khoảng cách đó nói gì?** Đo bằng checkpoint seed 42 trên chính tập huấn luyện. Khoảng cách train − test của PhoBERT nhỏ nhất trong ba mô hình (LR 0,8542 → 0,6316, SVM 0,9572 → 0,6121), nhưng vẫn là dấu hiệu quá khớp. Một phần khoảng cách có thể do nhãn nhiễu; nhóm chưa tách được. Test bằng đúng điểm cross-validation (0,6921) là trùng hợp, chỉ cho thấy cross-validation không quá lạc quan so với test.
+
+Ghi chú: số lấy từ mục 4.2, 5.2, 6.1, 6.4, 7, 7.1 và phần ảnh dựng ở 5.4 của báo cáo tiến độ 2 (`reports/progress2/sections/`), đối chiếu với `facts.yaml`.

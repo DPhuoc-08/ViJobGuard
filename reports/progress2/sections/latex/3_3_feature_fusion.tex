@@ -1,0 +1,12 @@
+\subsection{Ghép đặc trưng thủ công với biểu diễn Transformer}
+\label{sec:fusion-theory}
+
+PhoBERT tạo một vectơ biểu diễn toàn tin từ token \texttt{\textless{}s\textgreater{}}. Các dấu hiệu rủi ro như lương bất thường, yêu cầu nộp phí và chữ bị che giấu có thể được mã hóa thành vectơ riêng. Phép ghép muộn nối hai vectơ trước đầu phân loại, để đầu phân loại học cách sử dụng ngữ cảnh cùng tín hiệu có cấu trúc. Đây là một cách kết hợp văn bản với dữ liệu bảng đã được mô tả trong \cite{gu2021multimodal}.
+
+Gọi $\mathbf{h}(x)\in\mathbb{R}^{768}$ là vectơ của token \texttt{\textless{}s\textgreater{}} ở lớp cuối và $\mathbf{s}(x)\in\mathbb{R}^{d}$ là vectơ đặc trưng rủi ro đã chuẩn hóa. Phép ghép muộn tạo vectơ $\mathbf{z}=[\mathbf{h}(x);\mathbf{s}(x)]\in\mathbb{R}^{768+d}$, rồi đầu phân loại tính
+\begin{equation}
+p(y\mid x)=\operatorname{softmax}\big(g(\mathbf{z})\big),
+\end{equation}
+trong đó $g$ là một mạng truyền thẳng nhỏ cho ra ba giá trị, ứng với ba lớp. Toàn bộ mô hình, gồm cả bộ mã hóa, được huấn luyện bằng cross-entropy như PhoBERT đơn. Thiết kế cụ thể ($d=35$, một lớp ẩn) ở mục \ref{sec:rq2}.
+
+Đặc trưng số được chuẩn hóa theo $s'_j=(s_j-\mu_j)/\sigma_j$, với $\mu_j$ và $\sigma_j$ học từ phần huấn luyện của từng fold. Nếu tính hai thống kê này trên toàn bộ tập huấn luyện, chúng đã chứa thông tin của fold giữ lại, nên điểm cross-validation sẽ lạc quan hơn điểm trên dữ liệu thật sự chưa thấy. Giá trị thiếu được xử lý theo quy tắc ở mục \ref{sec:risk-features}. Các tín hiệu thủ công có thể bổ sung thông tin nhưng cũng có thể lặp lại thông tin trong văn bản hoặc phản ánh cách thu thập dữ liệu. Vì vậy, giá trị bổ sung của chúng phải được đo bằng so sánh với PhoBERT đơn và bằng cách lần lượt bỏ từng nhóm đặc trưng, theo thiết kế ở mục \ref{sec:rq2}.

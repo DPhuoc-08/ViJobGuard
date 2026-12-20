@@ -3,6 +3,11 @@
     python -m src.models.train_phobert --config configs/phobert_fold0.json
     python -m src.models.train_phobert --config configs/phobert_fold0.json --fold 1 --model-id phobert_f1 --no-log
 
+`eval_train=true` (mặc định tắt, #204): sau mỗi epoch đo thêm loss và Macro F1 trên phần train của fold với dropout tắt,
+ghi vào log_history dưới khóa `fit_loss`, `fit_macro_f1`. Khi đó hình H6 vẽ đường train bằng hai khóa này (cùng cách đo
+với fold giữ lại), không vẽ loss mà Trainer ghi mỗi 50 bước (đo khi dropout bật). Trạng thái RNG được giữ nguyên quanh
+lần đo thêm nên quỹ đạo huấn luyện không đổi.
+
 Mọi tham số nằm trong file cấu hình JSON (xem `Config`); cờ dòng lệnh chỉ ghi đè vài khóa để chạy từng fold.
 Chạy trên GPU (Kaggle/Colab); trên máy không có torch vẫn import được module này để chạy test phần thuần.
 
@@ -21,9 +26,11 @@ không chọn "epoch tốt nhất" theo fold giữ lại (chọn theo kết qu�
 from __future__ import annotations
 
 import argparse
+import contextlib
 import inspect
 import json
 import math
+import random
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
@@ -74,6 +81,7 @@ class Config:
     debug_rows: int = 0                   # > 0: chỉ lấy ngần này tin mỗi phần để chạy thử nhanh; kết quả không dùng làm số liệu
     save_model: bool = True
     log_results: bool = True              # ghi một dòng vào results.csv
+    eval_train: bool = False              # đo thêm loss và Macro F1 trên phần train của fold sau mỗi epoch (#204)
     nguoi: str = ""                       # 4 khóa dưới đây bắt buộc khi log_results
     ma: str = ""
     mo_ta: str = ""
@@ -139,14 +147,17 @@ def labels_from_proba(proba) -> np.ndarray:
 
 
 def curves(log_history: list[dict]) -> dict:
-    """Tách log_history của Trainer: loss huấn luyện theo epoch lẻ, và loss + Macro F1 của fold giữ lại mỗi epoch."""
+    """Tách log_history của Trainer: loss huấn luyện theo epoch lẻ (`train`), loss + Macro F1 của fold giữ lại mỗi epoch
+    (`held`), và loss + Macro F1 đo thêm trên phần train mỗi epoch (`fit`, chỉ có khi chạy với eval_train; log cũ cho [])."""
     train = [(h["epoch"], h["loss"]) for h in log_history if "loss" in h and "epoch" in h]
     held = [(h["epoch"], h["eval_loss"], h.get("eval_macro_f1")) for h in log_history if "eval_loss" in h]
-    return {"train": train, "held": held}
+    fit = [(h["epoch"], h["fit_loss"], h.get("fit_macro_f1")) for h in log_history if "fit_loss" in h]
+    return {"train": train, "held": held, "fit": fit}
 
 
 def plot_loss(log_history: list[dict], fold: int):
-    """H6: trái là loss (train theo bước, fold giữ lại mỗi epoch), phải là Macro F1 của fold giữ lại mỗi epoch."""
+    """H6: trái là loss, phải là Macro F1. Đường train là số đo thêm cuối mỗi epoch (`fit`, dropout tắt) nếu log có;
+    log cũ không có thì đường train là loss Trainer ghi theo bước (dropout bật) và ô phải chỉ có fold giữ lại."""
     import matplotlib.pyplot as plt
 
     from src.viz.style import apply_style
@@ -155,16 +166,24 @@ def plot_loss(log_history: list[dict], fold: int):
     c = curves(log_history)
     blue, pink = "#2a78d6", "#d55181"        # cặp màu tách bạch cho người mù màu (CLAUDE.md)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
-    if c["train"]:
+    if c["fit"]:
+        ep, loss, f1 = zip(*c["fit"])
+        label = "Train (4 fold, dropout tắt)"
+        ax1.plot(ep, loss, color=blue, marker="s", lw=1.5, label=label)
+        ax2.plot(ep, [v if v is not None else math.nan for v in f1], color=blue, marker="s", lw=1.5, label=label)
+    elif c["train"]:
         ax1.plot(*zip(*c["train"]), color=blue, lw=1.5, label="Train (mỗi 50 bước)")
     if c["held"]:
         ep, loss, f1 = zip(*c["held"])
         ax1.plot(ep, loss, color=pink, marker="o", lw=1.5, label=f"Fold {fold} (giữ lại)")
-        ax2.plot(ep, [v if v is not None else math.nan for v in f1], color=pink, marker="o", lw=1.5)
+        ax2.plot(ep, [v if v is not None else math.nan for v in f1], color=pink, marker="o", lw=1.5,
+                 label=f"Fold {fold} (giữ lại)")
         ax2.set_xticks(list(ep))
     ax1.set(xlabel="Epoch", ylabel="Loss (cross-entropy)", title="Loss")
     ax1.legend()
-    ax2.set(xlabel="Epoch", ylabel="Macro F1", title=f"Macro F1 trên fold {fold}")
+    ax2.set(xlabel="Epoch", ylabel="Macro F1", title="Macro F1" if c["fit"] else f"Macro F1 trên fold {fold}")
+    if c["fit"]:
+        ax2.legend()
     fig.suptitle(f"PhoBERT fine-tune: huấn luyện trên 4 fold, đánh giá trên fold {fold}")
     fig.tight_layout()
     return fig
@@ -172,8 +191,15 @@ def plot_loss(log_history: list[dict], fold: int):
 
 def epoch_table_md(log_history: list[dict], fold: int) -> str:
     """Bảng markdown theo epoch cho file H6_*.md: số trong bảng lấy từ log, không gõ tay."""
-    rows = [f"| {e:.0f} | {loss:.4f} | {f1:.4f} |" for e, loss, f1 in curves(log_history)["held"]]
-    return "\n".join([f"| Epoch | Loss fold {fold} | Macro F1 fold {fold} |", "|---|---|---|", *rows])
+    c = curves(log_history)
+    if not c["fit"]:
+        rows = [f"| {e:.0f} | {loss:.4f} | {f1:.4f} |" for e, loss, f1 in c["held"]]
+        return "\n".join([f"| Epoch | Loss fold {fold} | Macro F1 fold {fold} |", "|---|---|---|", *rows])
+    fit = {round(e): (loss, f1) for e, loss, f1 in c["fit"]}
+    rows = [f"| {e:.0f} | {fit[round(e)][0]:.4f} | {loss:.4f} | {fit[round(e)][1]:.4f} | {f1:.4f} |"
+            for e, loss, f1 in c["held"]]
+    return "\n".join([f"| Epoch | Loss train (dropout tắt) | Loss fold {fold} | Macro F1 train | Macro F1 fold {fold} |",
+                      "|---|---|---|---|---|", *rows])
 
 
 def write_epoch_md(path: Path, table: str) -> None:
@@ -238,6 +264,38 @@ def training_kwargs(cfg: Config, output_dir: Path, use_fp16: bool, accepted) -> 
 
 # ---------------------------------------------------------------- phần cần torch + GPU
 
+@contextlib.contextmanager
+def preserve_rng():
+    """Khôi phục trạng thái RNG (random, numpy, torch CPU và CUDA) sau một đoạn đo thêm, để đoạn đó không làm đổi thứ tự lô
+    hay mặt nạ dropout của các bước huấn luyện sau."""
+    import torch
+
+    py, npy, cpu = random.getstate(), np.random.get_state(), torch.get_rng_state()
+    cuda = torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None
+    try:
+        yield
+    finally:
+        random.setstate(py)
+        np.random.set_state(npy)
+        torch.set_rng_state(cpu)
+        if cuda is not None:
+            torch.cuda.set_rng_state_all(cuda)
+
+
+def add_fit_eval(trainer, fit_ds) -> None:
+    """Gắn callback: sau mỗi lần Trainer đánh giá fold giữ lại (mỗi epoch), đo thêm trên fit_ds ở chế độ eval (dropout tắt,
+    không gradient) rồi ghi `fit_loss`, `fit_macro_f1` vào log_history. Dùng `predict` nên không gọi lại on_evaluate."""
+    from transformers import TrainerCallback
+
+    class FitEval(TrainerCallback):
+        def on_evaluate(self, args, state, control, **kwargs):
+            with preserve_rng():
+                metrics = trainer.predict(fit_ds, metric_key_prefix="fit").metrics
+            trainer.log({"fit_loss": metrics["fit_loss"], "fit_macro_f1": metrics["fit_macro_f1"]})
+
+    trainer.add_callback(FitEval())
+
+
 def run(cfg: Config) -> dict:
     """Huấn luyện trên các fold khác cfg.fold, dự đoán fold cfg.fold, ghi đầu ra. Trả về chỉ số cuối."""
     import os
@@ -286,6 +344,8 @@ def run(cfg: Config) -> dict:
         MODEL_NAME, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)), label2id=LABEL2ID)
     trainer = Trainer(model=model, args=args, train_dataset=fit_ds, eval_dataset=held_ds,
                       data_collator=DataCollatorWithPadding(get_tokenizer()), compute_metrics=compute_metrics)
+    if cfg.eval_train:
+        add_fit_eval(trainer, fit_ds)
     trainer.train()
 
     probas = {}

@@ -10,6 +10,7 @@ FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Re
 
 | Phương thức | Đường dẫn | Vào | Ra |
 |---|---|---|---|
+| POST | `/ocr` | Dữ liệu nhị phân của một ảnh | `text`, `mean_conf`, `model_id`, `threshold`, `needs_review` |
 | GET | `/health` | | `{"status": "ok", "model_id", "model_sha256"}` |
 | POST | `/predict` | `{"text": "<toàn bộ tin>"}` | `{"label": "clean"\|"warning"\|"seeding", "probs": {...}}` |
 
@@ -25,7 +26,30 @@ python -m qa.scripts.mech_check --only app --app-url http://127.0.0.1:7860
 pytest tests/test_app.py
 ```
 
-Không có `data/` thì đặt `HF_MODEL_REPO=<user>/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
+Không có `data/` thì đặt `HF_MODEL_REPO=vijobguard/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
+
+## OCR trên CPU (#221, tùy chọn)
+
+Endpoint nhận trực tiếp byte ảnh, không bọc JSON hoặc multipart. Chỉ dùng ảnh đã che thông tin cá nhân. Sau khi chạy lệnh xuất mô hình ở trên, dùng môi trường Python 3.12 riêng cho app kèm OCR, với đủ RAM và trọng số cục bộ.
+
+```bash
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install -r requirements-app.txt -r requirements-ocr.txt
+python -m src.ocr.prepare_models
+uvicorn app.main:app --port 7860 --workers 1
+# Từ terminal khác
+curl --fail-with-body -H 'Content-Type: application/octet-stream' --data-binary @masked.png http://127.0.0.1:7860/ocr
+```
+
+Có thể đặt `VIJOBGUARD_OCR_MODELS_DIR` tới thư mục đã chuẩn bị và `VIJOBGUARD_OCR_CACHE_DIR` tới thư mục cache ghi được. Engine chỉ nạp khi ảnh hợp lệ đầu tiên đến. Docker mặc định cho Render A1 chỉ cài phụ thuộc văn bản. Khi thiếu engine, trọng số hoặc ngưỡng cho mô hình đang phục vụ, OCR trả **503**, còn `/predict` vẫn dùng được. Ảnh vượt 20 MiB trả **413**. Ảnh rỗng, hỏng, nhiều khung, ngoài PNG/JPEG/WebP/BMP, quá 25 triệu pixel hoặc cạnh quá 32.768 pixel trả **422**.
+
+`mean_conf` là trung bình điểm các dòng có điểm. Dùng đúng ngưỡng O4 của `model_id` trong [manifest B21](../reports/progress2/b21_selection_manifest.json), chọn trên nửa chọn của ảnh thật. Điểm thiếu hoặc nhỏ hơn ngưỡng bật `needs_review`. Khi bằng ngưỡng thì không bật. Đây là lời nhắc kiểm tra bản chép, độc lập với độ chắc phân loại P1. A2 có thể hiển thị văn bản để người dùng sửa rồi gửi riêng đến `/predict`. Không tự gán nhãn cho ảnh.
+
+### Đo thử để chọn máy chạy A2
+
+CPU i5-11400H, một tiến trình FastAPI với B8 LR, PaddleOCR 3.7.0 và VietOCR 0.3.13, một luồng cho mỗi engine. Gọi tuần tự bằng FastAPI TestClient trên bốn PNG đã che `real_001` đến `real_004` trong thư mục `redacted`. Đo bằng `perf_counter` quanh mỗi POST, không tính đọc file và truyền qua mạng. Thời gian lần đầu gồm nạp OCR là **20,72 giây**. Ba lần sau lần lượt **15,66 / 39,14 / 7,12 giây**. Cả bốn trả 200 và có văn bản, ba ảnh đầu được đề nghị rà soát.
+
+Đỉnh RSS của cả tiến trình Linux (`ru_maxrss / 1024`) tăng từ **237,0 MiB** sau khi nạp LR lên **1.499,1 MiB** sau bốn ảnh. Gói 512 MB không đủ. Mẫu nhỏ này chưa đo tải đồng thời, ảnh lớn nhất hay mô hình PhoBERT. Cần đo lại khi chốt cấu hình triển khai.
 
 ## Deploy lên Render (gói free)
 
@@ -34,13 +58,13 @@ Hugging Face Spaces chạy Docker/Gradio trên CPU miễn phí nay cần gói PR
 Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hình đã huấn luyện và app công khai"); ảnh Docker chỉ chứa code (Dockerfile chép đúng các file liệt kê, kèm `.dockerignore`). App tải mô hình lúc khởi động.
 
 1. `hf auth login` bằng token có quyền write (chạy trong terminal của bạn; token không đưa vào chat hay repo).
-2. `python -m app.export_model --push DPhuoc-08/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
+2. `python -m app.export_model --push vijobguard/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
 3. Tạo token **fine-grained chỉ đọc** repo ở bước 2.
 4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3.
 5. Đợi build xong, mở `https://<tên service>.onrender.com/health`.
 6. Điền URL vào đầu file này và `base_url` trong `qa/app_cases.yaml`, rồi chạy `python -m qa.scripts.mech_check --only app`.
 
-Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=DPhuoc-08/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
+Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
 `/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` của mô hình đã đóng băng (G4).
 
@@ -62,6 +86,15 @@ Phân bố nhãn thật trên train: 0,433 / 0,328 / 0,239. Tái tạo bằng `p
 **Giới hạn của bản A1:** tin càng ít thông tin (chỉ tiêu đề + mô tả) thì mô hình càng kém; giao diện nhắc người dùng dán đủ tin. Bản huấn luyện trộn nhiều dạng được cân nhắc ở A2.
 
 **Hash mô hình:** mỗi lần chạy `export_model` cho file `model.joblib` có sha256 khác (xác suất giống hệt). Hash trong `meta.json` là của đúng file đã tải lên repo private; sau khi đóng băng (G4) thì không xuất lại.
+
+**Mô hình của app cuối kỳ: `b8_lr_mix` (A2, #217; #220).** Cùng cấu hình B8, học trên train trộn ba dạng; không fit lại mà xuất từ file đóng băng `b8_lr_mix.joblib` (SHA-256 `e27388a8…294d`, ghi trong `KNOWN_SHA256` của `app/export_model.py`):
+
+```bash
+python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix   # ghi models/b8_lr_mix/
+python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix --push vijobguard/vijobguard-models
+```
+
+Script dừng nếu hash file nguồn sai. Nó tách bước TF-IDF + LR ra pipeline nhận `list[str]` (ảnh Docker không có `src/models/`), kiểm xác suất trùng file nguồn trên văn bản train (lệch ≤ 1e-12), rồi ghi `meta.json` có `source_sha256` (file đóng băng) và `sha256` (file `model.joblib` app tải). App chọn mô hình bằng biến môi trường `MODEL_ID=b8_lr_mix` (mặc định vẫn `b8_lr` cho đến khi `b8_lr_mix/` có trên repo model).
 
 ## Quyền riêng tư
 
