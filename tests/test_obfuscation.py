@@ -107,3 +107,17 @@ def test_review_sample_is_reproducible_and_only_takes_flagged_posts():
     assert first.equals(review_sample(df, flags, VOCAB, size=5, seed=42))
     assert len(first) == 5 and first["matches"].str.contains("z.a.l.o").all()
     assert set(first.columns) >= {"recruitment_id", "categories", "matches", "context", "is_obfuscation"}
+
+
+def test_existing_precision_preserved_when_no_review(tmp_path):
+    from src.features.obfuscation import existing_precision, report
+
+    p = tmp_path / "B10a_obfuscation.md"
+    p.write_text("# B10a\n\n## Precision\n\nPrecision on 20 posts: 20/20 = 100%.\n\n## Nhận xét\n\n- note\n",
+                 encoding="utf-8")
+    prec = existing_precision(p)
+    assert prec == "Precision on 20 posts: 20/20 = 100%."
+    df = pd.DataFrame({"text_base": ["Liên hệ z.a.l.o", "Lương cao", "gấр"],
+                       "label": ["seeding", "clean", "warning"]})
+    md = report(df, VOCAB, "v2", review=None, existing_prec=prec)
+    assert "Precision on 20 posts: 20/20 = 100%." in md and "not measured yet" not in md

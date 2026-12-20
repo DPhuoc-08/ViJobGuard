@@ -205,8 +205,10 @@ def neighbor_agreement(out: pd.DataFrame, pairs: pd.DataFrame, split: str = "val
 
 def kept_notes(path: Path) -> str:
     """Giữ phần nhận xét viết tay khi tạo lại bảng."""
-    if path.exists() and NOTES_HEADING in path.read_text():
-        return NOTES_HEADING + path.read_text().split(NOTES_HEADING, 1)[1]
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        if NOTES_HEADING in text:
+            return NOTES_HEADING + text.split(NOTES_HEADING, 1)[1]
     return f"{NOTES_HEADING}\n\n_(to be written)_\n"
 
 
@@ -261,7 +263,7 @@ if __name__ == "__main__":
         (FIGURES_DIR / "B9_thresholds.md").write_text(text, encoding="utf-8")
         print(text)
 
-        f1_md = (FIGURES_DIR / F1_SOURCE).read_text()
+        f1_md = (FIGURES_DIR / F1_SOURCE).read_text(encoding="utf-8")
         delta = re.search(r"Before - after = .*?\[[^\]]+\]", f1_md).group(0)
         final = final_table(out, pairs, load_reviews(), parse_f1_table(f1_md))
         same, n = neighbor_agreement(out, pairs)
