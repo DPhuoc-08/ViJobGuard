@@ -1,7 +1,11 @@
-# Ca kiểm app trên URL công khai (kiểm M7). base_url để trống cho đến khi A1 deploy xong.
-# Đường dẫn khớp API thật của app/main.py (#115). Chạy local: mech_check --only app --app-url http://127.0.0.1:7860
-# Văn bản trong ca kiểm do nhóm tự viết, KHÔNG lấy tin của ViReCAX (User Agreement).
-base_url: "https://vijobguard.onrender.com"
+# Ca kiểm app trên URL công khai (kiểm M7).
+# Đường dẫn khớp API thật của app/main.py (#115) và app/ocr.py (#221).
+# Chạy local: mech_check --only app --app-url http://127.0.0.1:7860
+# Văn bản và ảnh trong ca kiểm do nhóm tự viết/sinh, KHÔNG lấy tin của ViReCAX (User Agreement).
+base_url: "https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io"
+warmup:
+  path: /health
+  timeout: 120
 cases:
   - name: health
     method: GET
@@ -52,3 +56,73 @@ cases:
     json: {content: "sai tên trường"}
     expect_status: [400, 422]
     max_seconds: 10
+  # ---- Ca biên bổ sung (#219, A4). Văn bản do Hiệp tự viết, không lấy từ ViReCAX.
+  - name: predict-too-long
+    method: POST
+    path: /predict
+    json: {text: "Tuyển gấp nhân viên văn phòng, đi làm ngay, thu nhập hấp dẫn. "}
+    repeat_text: 900          # khoảng 56.700 ký tự, vượt MAX_CHARS 50.000
+    expect_status: [413, 413]
+    max_seconds: 30
+  - name: predict-title-only
+    method: POST
+    path: /predict
+    json: {text: "Tuyển nhân viên kho"}
+    expect_status: [200, 200]
+    expect_keys: [label, probs]
+    max_seconds: 30
+  - name: predict-masked-phone
+    method: POST
+    path: /predict
+    json: {text: "Cần tuyển phụ bếp làm ca tối, lương 7 triệu/tháng. Liên hệ chị Lan 09xx xxx x12 hoặc nhắn Zalo cùng số."}
+    expect_status: [200, 200]
+    expect_keys: [label, probs]
+    max_seconds: 30
+  - name: predict-html-only
+    method: POST
+    path: /predict
+    json: {text: "<div><br/></div><p>&nbsp;</p>"}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-text-not-string
+    method: POST
+    path: /predict
+    json: {text: 12345}
+    expect_status: [400, 422]
+    max_seconds: 10
+  - name: predict-extra-field
+    method: POST
+    path: /predict
+    json: {text: "Tuyển nhân viên bán hàng, lương 8 triệu.", lang: "vi"}
+    expect_status: [400, 422]
+    max_seconds: 10
+  # Ca ảnh (#219, #221): POST /ocr nhận thẳng byte ảnh (Content-Type: application/octet-stream).
+  # Ảnh do qa/scripts/app_inputs.py sinh (nền trắng, không lấy từ ViReCAX).
+  - name: image-wrong-format
+    method: POST
+    path: /ocr
+    upload: {kind: not_image}
+    expect_status: [422, 422]
+    expect_detail_contains: "invalid or corrupt"
+    max_seconds: 15
+  - name: image-too-many-pixels
+    method: POST
+    path: /ocr
+    upload: {kind: huge_pixels_png}
+    expect_status: [422, 422]
+    expect_detail_contains: "too large"
+    max_seconds: 15
+  - name: image-too-large-file
+    method: POST
+    path: /ocr
+    upload: {kind: oversized_bytes}
+    expect_status: [413, 413]
+    max_seconds: 60
+  - name: image-no-text
+    method: POST
+    path: /ocr
+    upload: {kind: blank_png}
+    expect_status: [200, 200]
+    expect_keys: [text, needs_review]
+    expect_values: {text: "", needs_review: true}
+    max_seconds: 90
