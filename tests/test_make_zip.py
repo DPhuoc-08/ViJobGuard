@@ -40,9 +40,18 @@ def test_virecax_like_csv_blocks():
     assert len(probs) == 1 and "label" in probs[0] and "title" in probs[0]
 
 
+def test_virecax_like_json_and_jsonl_block():
+    p_json = blocking_problems("reports/posts.json", '[{"recruitment_id": 1, "body": "Tuyển gấp"}]'.encode())
+    assert len(p_json) == 1 and "body" in p_json[0]
+    p_jsonl = blocking_problems("reports/posts.jsonl",
+                                '{"id": 1}\n{"id": 2, "text": "hello", "label": "clean"}\n'.encode())
+    assert len(p_jsonl) == 1 and "text" in p_jsonl[0] and "label" in p_jsonl[0]
+    assert blocking_problems("configs/run.json", b'{"lr": 3e-5, "epochs": 4}') == []
+
+
 @pytest.mark.parametrize("secret", [b"token = hf_" + b"a" * 34, b"ghp_" + b"B" * 36,
                                     b'{"username": "x", "key": "' + b"0" * 32 + b'"}',
-                                    b"-----BEGIN OPENSSH PRIVATE KEY-----"])
+                                    b"-----BEGIN " + b"OPENSSH PRIVATE KEY-----"])
 def test_secrets_block(secret):
     assert blocking_problems("src/config.py", b"x = 1\n" + secret) != []
 

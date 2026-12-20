@@ -13,8 +13,8 @@ Nguồn file là `git archive <ref>`: chỉ file đã commit, nên data/, checkp
   là ảnh chụp tin tuyển dụng chưa che;
 - preds/ (id + xác suất, không có văn bản hay nhãn) được giữ để tái lập bảng không cần GPU; bỏ bằng --no-preds.
 
-Script DỪNG, không ghi ZIP, nếu gặp: file .csv có cột của ViReCAX (văn bản hoặc nhãn), hoặc chuỗi giống
-token (Hugging Face, GitHub, Kaggle, khóa riêng). Không tự bỏ qua những file đó: phải xóa khỏi git trước.
+Script DỪNG, không ghi ZIP, nếu gặp: file .csv/.tsv/.json/.jsonl có cột/khóa của ViReCAX (văn bản hoặc nhãn),
+hoặc chuỗi giống token (Hugging Face, GitHub, Kaggle, khóa riêng). Không tự bỏ qua những file đó: phải xóa khỏi git trước.
 In ra số file, dung lượng và SHA-256 của ZIP.
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import json
 import re
 import subprocess
 import sys
@@ -66,15 +67,54 @@ def exclusion_reason(path: str, keep_preds: bool = True) -> str | None:
     return None
 
 
+def _json_keys(obj) -> set[str]:
+    """Mọi khóa dict (chữ thường) trong cấu trúc JSON lồng nhau."""
+    keys: set[str] = set()
+    stack = [obj]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            for k, v in cur.items():
+                if isinstance(k, str):
+                    keys.add(k.strip().lower())
+                if isinstance(v, (dict, list)):
+                    stack.append(v)
+        elif isinstance(cur, list):
+            stack.extend(x for x in cur if isinstance(x, (dict, list)))
+    return keys
+
+
 def blocking_problems(path: str, data: bytes) -> list[str]:
     """Vấn đề khiến script dừng hẳn (không được lọc lặng lẽ)."""
     out = []
-    if path.lower().endswith((".csv", ".tsv")):
+    low = path.lower()
+    if low.endswith((".csv", ".tsv")):
         header = data.split(b"\n", 1)[0].decode("utf-8-sig", errors="replace").strip().lower()
         cols = {c.strip().strip('"') for c in re.split(r"[,\t]", header)}
         hit = sorted(cols & VIRECAX_COLUMNS)
         if hit:
             out.append(f"{path}: csv has ViReCAX text/label columns {hit}")
+    elif low.endswith(".json"):
+        try:
+            obj = json.loads(data.decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            obj = None
+        hit = sorted(_json_keys(obj) & VIRECAX_COLUMNS) if obj is not None else []
+        if hit:
+            out.append(f"{path}: json has ViReCAX text/label keys {hit}")
+    elif low.endswith(".jsonl"):
+        keys: set[str] = set()
+        for line in data.decode("utf-8-sig", errors="replace").splitlines():
+            s = line.strip()
+            if not s:
+                continue
+            try:
+                keys |= _json_keys(json.loads(s))
+            except json.JSONDecodeError:
+                continue
+        hit = sorted(keys & VIRECAX_COLUMNS)
+        if hit:
+            out.append(f"{path}: jsonl has ViReCAX text/label keys {hit}")
     for name, pat in SECRET_PATTERNS:
         if pat.search(data):
             out.append(f"{path}: looks like a {name}")
