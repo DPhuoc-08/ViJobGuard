@@ -6,7 +6,7 @@ Mục này gom các bước biến một tin thành đầu vào của mô hình.
 \begin{enumerate}
 \item \textbf{Làm sạch từng trường.} Bỏ thẻ HTML, giải mã thực thể HTML, chuẩn hóa Unicode NFC, gộp khoảng trắng thừa và sửa một lỗi hiếm do mã che bị chèn giữa các ký tự.
 \item \textbf{Ghép trường.} Một hàm ghép duy nhất (\texttt{build\_text()}) xếp 19 trường theo thứ tự cố định thành bốn nhóm: tiêu đề, mô tả, công ty và các trường khác. Mỗi trường có tên trường đứng trước. Các cột nhãn không bao giờ được đưa vào văn bản.
-\item \textbf{Xử lý trường thiếu.} Trường trống được ghi "(trống)". Các mô hình có dùng đặc trưng rủi ro còn nhận thêm cờ thiếu trường (mục \ref{sec:risk-features}).
+\item \textbf{Xử lý trường thiếu.} Trường trống được ghi “(trống)”. Các mô hình có dùng đặc trưng rủi ro còn nhận thêm cờ thiếu trường (mục \ref{sec:risk-features}).
 \item \textbf{Chuẩn hóa chuỗi đã ghép.} Bỏ biểu tượng cảm xúc, chuyển chữ thường, gộp lại khoảng trắng, theo cách làm của bài báo ViReCAX \cite{nguyen2026virecax}. Chữ số, ký tự đặc biệt và từ dừng được giữ.
 \item \textbf{Biểu diễn cho TF-IDF.} n-gram âm tiết, không tách từ; từ vựng và trọng số idf chỉ học từ phần huấn luyện, và học lại trong từng fold khi cross-validation (mục \ref{sec:classic-method}).
 \item \textbf{Biểu diễn cho PhoBERT.} Các trường cách nhau bằng \texttt{</s>}, văn bản được tách từ bằng VnCoreNLP \cite{vu2018vncorenlp}, mã hóa bằng bộ mã hóa của PhoBERT và cắt ở 256 token, giữ phần đầu (mục \ref{sec:phobert-method}).
@@ -15,4 +15,4 @@ Mục này gom các bước biến một tin thành đầu vào của mô hình.
 
 Nhóm \textbf{không tăng cường dữ liệu}: không sinh thêm tin, không lấy mẫu lại theo lớp. Mất cân bằng lớp chỉ được xử lý bằng trọng số lớp khi cross-validation chọn như vậy.
 
-Văn bản tự do (người dùng dán vào ứng dụng, đầu ra OCR, bản chép của ảnh thật) đi qua bước làm sạch và chuẩn hóa nhưng không được ghép theo trường và không được điền "(trống)" cho các trường không có (mục \ref{sec:input-formats}).
+Văn bản tự do (người dùng dán vào ứng dụng, đầu ra OCR, bản chép của ảnh thật) đi qua bước làm sạch và chuẩn hóa nhưng không được ghép theo trường và không được điền “(trống)” cho các trường không có (mục \ref{sec:input-formats}).

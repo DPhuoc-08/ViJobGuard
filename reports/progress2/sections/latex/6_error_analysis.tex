@@ -35,8 +35,7 @@ Bảng \ref{tab:err-examples} nêu bốn tin bị PhoBERT đoán CLEAN: hai tin 
 \small
 \caption{Bốn tin WARNING hoặc SEEDING bị PhoBERT đoán CLEAN (nội dung tóm lược).}
 \label{tab:err-examples}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lll}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{5.6cm}}
 \hline
 Nhãn gốc & Nội dung chính của tin & Điều đáng chú ý \\
 \hline
@@ -45,7 +44,7 @@ Nhãn gốc & Nội dung chính của tin & Điều đáng chú ý \\
 {SEEDING} & {Tuyển nhân viên kinh doanh đèn LED; mô tả nhiệm vụ dài và chi tiết; lương 10 đến 20 triệu đồng.} & {Lời giải thích đi kèm nhãn ghi mô tả có nêu quyền lợi hấp dẫn người đọc, nhưng đoạn đó không nổi bật trong văn bản.} \\
 {SEEDING} & {Tuyển nhân viên phục vụ tại một cơ sở dịch vụ; lương cơ bản 5 triệu đồng, kèm tiền boa và lời nêu thu nhập trung bình 9 đến 11 triệu đồng mỗi tháng.} & {Theo nhóm, lời nêu thu nhập cao hơn nhiều so với lương cơ bản; lời giải thích đi kèm nhãn không nêu lý do cụ thể.} \\
 \hline
-\end{tabular}}
+\end{tabular}
 \end{table}
 
 Ở cả bốn tin, văn bản đều đọc như một tin tuyển dụng bình thường; dấu hiệu khiến tin bị gán nhãn nằm ở mức lương không nhất quán, ở việc không xác thực được công ty, hoặc ở một lời hứa thu nhập. Nhóm chưa đếm các dấu hiệu này trên toàn bộ tập huấn luyện nên chưa kết luận chúng là nguyên nhân chung.
@@ -72,7 +71,7 @@ Số trường trống & Số tin WARNING & Bị đoán CLEAN & Tỉ lệ [KTC W
 \end{tabular}}
 \end{table}
 
-Tin WARNING có từ 6 trường trống trở lên hiếm khi bị đoán CLEAN (9,2\%), trong khi nhóm có từ 1 đến 5 trường trống bị đoán CLEAN ở mức 38,4\% đến 40,6\%. Số trường trống trung bình của tin WARNING bị đoán CLEAN là 3,21, gần với tin CLEAN (2,98) và thấp hơn nhiều so với tin WARNING được đoán đúng (5,97). Phép đếm này phù hợp với cách giải thích sau: tin WARNING mà thiếu nhiều trường thì mô hình nhận ra được, còn tin WARNING có đủ phần lớn các trường nhưng bị gán nhãn vì lý do khác (mâu thuẫn, không xác thực được) thì trông giống tin CLEAN. Đây là mối liên hệ trong dữ liệu, chưa phải thí nghiệm nhân quả. Ở tin SEEDING, tỉ lệ bị đoán CLEAN không đổi theo số trường trống một cách rõ ràng (từ 11,6\% đến 20,8\%), nên số trường trống không giải thích lỗi của lớp này.
+Bảng \ref{tab:err-missing} ghi kết quả. Tin WARNING có từ 6 trường trống trở lên hiếm khi bị đoán CLEAN (9,2\%), trong khi nhóm có từ 1 đến 5 trường trống bị đoán CLEAN ở mức 38,4\% đến 40,6\%. Số trường trống trung bình của tin WARNING bị đoán CLEAN là 3,21, gần với tin CLEAN (2,98) và thấp hơn nhiều so với tin WARNING được đoán đúng (5,97). Phép đếm này phù hợp với cách giải thích sau: tin WARNING mà thiếu nhiều trường thì mô hình nhận ra được, còn tin WARNING có đủ phần lớn các trường nhưng bị gán nhãn vì lý do khác (mâu thuẫn, không xác thực được) thì trông giống tin CLEAN. Cách giải thích này chỉ khớp một phần: nhóm không có trường trống nào lại có tỉ lệ bị đoán CLEAN thấp hơn (29,5\% [24,2\%; 35,4\%]), và KTC của nhóm này không giao với KTC của nhóm 3 đến 5 trường trống. Tỉ lệ cao nhất nằm ở mức thiếu vừa phải, không ở tin đủ trường. Đây là mối liên hệ trong dữ liệu, chưa phải thí nghiệm nhân quả. Ở tin SEEDING, tỉ lệ bị đoán CLEAN cao nhất ở nhóm 3 đến 5 trường trống (20,8\% [17,8\%; 24,2\%]); KTC này không giao với KTC của nhóm 0 trường trống (11,6\% [8,3\%; 16,0\%]) và nhóm 1 đến 2 trường trống (12,8\% [10,8\%; 15,2\%]). Tỉ lệ không tăng đều theo số trường trống (nhóm từ 6 trường trở lên là 13,4\%), nên số trường trống không giải thích được một xu hướng chung cho lớp SEEDING.
 
 \subsubsection{Nhóm tin thuộc cặp gần trùng khác nhãn}
 

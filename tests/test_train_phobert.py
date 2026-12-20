@@ -229,3 +229,101 @@ def test_other_fold_needs_new_model_id_and_no_log():
         tp.check_fold_override(0, "phobert_f0", 2, "phobert_f0", True)
     with pytest.raises(ValueError, match="--no-log"):
         tp.check_fold_override(0, "phobert_f0", 2, "phobert_f2", False)
+
+
+# ---------------------------------------------------------------- đo thêm trên phần train (#204)
+
+FIT_HISTORY = [
+    {"loss": 1.0, "epoch": 0.5},
+    {"eval_loss": 0.7, "eval_macro_f1": 0.55, "epoch": 1.0},
+    {"fit_loss": 0.65, "fit_macro_f1": 0.60, "epoch": 1.0},
+    {"loss": 0.4, "epoch": 1.5},
+    {"eval_loss": 0.65, "eval_macro_f1": 0.62, "epoch": 2.0},
+    {"fit_loss": 0.30, "fit_macro_f1": 0.88, "epoch": 2.0},
+    {"train_runtime": 99.0, "train_loss": 0.7, "epoch": 2.0},
+]
+
+
+def test_eval_train_is_off_by_default_and_curve_config_differs_only_in_outputs():
+    assert _cfg().eval_train is False
+    base = tp.load_config(tp.ROOT / "configs" / "phobert_cv_lr3e5.json")
+    curve = tp.load_config(tp.ROOT / "configs" / "phobert_cv_lr3e5_curve.json")
+    assert base.eval_train is False and curve.eval_train is True
+    same = ("lr", "epochs", "batch_size", "max_len", "seed", "fp16", "single_gpu", "weight_decay", "warmup_ratio")
+    assert [getattr(curve, k) for k in same] == [getattr(base, k) for k in same]
+    assert curve.model_id != base.model_id and curve.out_dir != base.out_dir and curve.figures_dir != base.figures_dir
+    assert curve.log_results is False and curve.save_model is False
+
+
+def test_curves_read_both_old_and_new_logs():
+    assert tp.curves(HISTORY)["fit"] == []
+    c = tp.curves(FIT_HISTORY)
+    assert c["fit"] == [(1.0, 0.65, 0.60), (2.0, 0.30, 0.88)]
+    assert c["train"] == [(0.5, 1.0), (1.5, 0.4)]               # fit_loss / train_loss không lẫn vào loss theo bước
+    assert c["held"] == [(1.0, 0.7, 0.55), (2.0, 0.65, 0.62)]
+
+
+def test_table_adds_train_columns_only_when_logged():
+    assert tp.epoch_table_md(HISTORY, 0).splitlines()[0] == "| Epoch | Loss fold 0 | Macro F1 fold 0 |"
+    assert "| 2 | 0.3000 | 0.6500 | 0.8800 | 0.6200 |" in tp.epoch_table_md(FIT_HISTORY, 0)
+
+
+def test_plot_draws_train_and_held_out_on_both_panels():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ax1, ax2 = tp.plot_loss(FIT_HISTORY, fold=0).axes
+    assert [list(l.get_ydata()) for l in ax1.lines] == [[0.65, 0.30], [0.7, 0.65]]     # đường train là fit_loss, không phải loss theo bước
+    assert [list(l.get_ydata()) for l in ax2.lines] == [[0.60, 0.88], [0.55, 0.62]]
+    old1, old2 = tp.plot_loss(HISTORY, fold=0).axes
+    assert len(old1.lines) == 2 and len(old2.lines) == 1        # log cũ: như trước
+    plt.close("all")
+
+
+def test_preserve_rng_restores_every_generator():
+    torch = pytest.importorskip("torch")
+    import random
+
+    random.seed(1), np.random.seed(1), torch.manual_seed(1)
+    expected = (random.random(), np.random.rand(), torch.rand(3))
+    random.seed(1), np.random.seed(1), torch.manual_seed(1)
+    with tp.preserve_rng():
+        random.random(), np.random.rand(10), torch.rand(10)
+    got = (random.random(), np.random.rand(), torch.rand(3))
+    assert got[:2] == expected[:2] and torch.equal(got[2], expected[2])
+
+
+def test_fit_eval_logs_each_epoch_without_changing_training(tmp_path):
+    """Trainer thật trên một BERT tí hon khởi tạo ngẫu nhiên (CPU, không tải gì): trọng số sau huấn luyện phải y hệt
+    khi bật và tắt phần đo thêm, và log có fit_loss, fit_macro_f1 cho mọi epoch."""
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    pytest.importorskip("accelerate")
+    import inspect
+
+    rng = np.random.default_rng(0)
+    data = [{"input_ids": rng.integers(5, 40, size=8).tolist(), "labels": int(i % 3)} for i in range(24)]
+
+    def train(eval_train):
+        transformers.set_seed(42)
+        model = transformers.BertForSequenceClassification(transformers.BertConfig(
+            vocab_size=40, hidden_size=16, num_hidden_layers=1, num_attention_heads=2, intermediate_size=32,
+            num_labels=3, hidden_dropout_prob=0.5))
+        accepted = inspect.signature(transformers.TrainingArguments.__init__).parameters
+        kw = tp.training_kwargs(_cfg(lr=1e-2, epochs=3, batch_size=4), tmp_path / str(eval_train), False, accepted)
+        args = transformers.TrainingArguments(**kw, use_cpu=True, disable_tqdm=True)
+        trainer = transformers.Trainer(model=model, args=args, train_dataset=data, eval_dataset=data[:6],
+                                       data_collator=transformers.default_data_collator,
+                                       compute_metrics=lambda p: {"macro_f1": float((p[0].argmax(1) == p[1]).mean())})
+        if eval_train:
+            tp.add_fit_eval(trainer, data)
+        trainer.train()
+        return model.state_dict(), trainer.state.log_history
+
+    off_weights, off_log = train(False)
+    on_weights, on_log = train(True)
+    assert all(torch.equal(off_weights[k], on_weights[k]) for k in off_weights)
+    c = tp.curves(on_log)
+    assert [e for e, *_ in c["fit"]] == [e for e, *_ in c["held"]] == [1.0, 2.0, 3.0]
+    assert tp.curves(off_log)["fit"] == [] and tp.curves(off_log)["held"] == c["held"]

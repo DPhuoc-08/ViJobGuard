@@ -1,6 +1,7 @@
 """ViJobGuard API (#115, A1): FastAPI + giao diện Gradio gắn vào cùng app.
 
     uvicorn app.main:app --port 7860          # chạy local; mở http://127.0.0.1:7860
+    POST /ocr        raw image bytes → text, mean_conf, model_id, threshold, needs_review
     GET  /health     trạng thái + mô hình đang dùng (model_id, sha256)
     POST /predict    {"text": "..."} → {"label", "probs"}
     GET  /docs       tài liệu API (OpenAPI)
@@ -20,6 +21,7 @@ from fastapi.responses import RedirectResponse  # noqa: E402
 from pydantic import BaseModel, ConfigDict, Field  # noqa: E402
 
 from app.model import LABELS, MAX_CHARS, EmptyTextError, get_predictor  # noqa: E402
+from app.ocr import router as ocr_router  # noqa: E402
 
 DISCLAIMER = ("Phục vụ học tập, phi thương mại (đồ án CSC14005, HCMUS). Kết quả chỉ mang tính tham khảo, "
               "không thay thế việc tự xác minh nhà tuyển dụng. App không lưu văn bản bạn nhập.")
@@ -46,6 +48,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="ViJobGuard API", version="0.1.0", lifespan=lifespan,
               description="Phân loại tin tuyển dụng tiếng Việt: CLEAN / WARNING / SEEDING. " + DISCLAIMER)
+app.include_router(ocr_router)
 
 
 @app.get("/health")

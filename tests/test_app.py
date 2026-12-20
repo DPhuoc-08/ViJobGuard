@@ -127,3 +127,89 @@ def test_startup_loads_model(tmp_path, monkeypatch):
     from app.main import app
     with TestClient(app):                       # chạy lifespan
         assert app_model._PREDICTOR is not None
+
+
+@pytest.mark.parametrize("model_id, tau", [
+    ("b8_lr", 0.8913862903251121),
+    ("svm", 0.8918506305747785),
+    ("phobert", 0.8873236694520986),
+    ("phobert_ens", 0.8843795723716983),
+])
+def test_ocr_frozen_review_rule(client, monkeypatch, model_id, tau):
+    from app import ocr
+
+    app_model.get_predictor().meta["model_id"] = model_id
+    for score, review in [(tau - 1e-8, True), (tau, False), (tau + 1e-8, False),
+                          (None, True), (float("nan"), True)]:
+        def fake(data):
+            assert data == b"image"
+            return {"text": "Thông tin", "mean_conf": score}
+
+        monkeypatch.setattr(ocr, "ocr_image", fake)
+        r = client.post("/ocr", content=b"image")
+        assert r.status_code == 200
+        assert r.json() == {"text": "Thông tin", "model_id": model_id, "threshold": tau,
+                            "mean_conf": score if score is not None and np.isfinite(score) else None,
+                            "needs_review": review}
+
+
+def test_ocr_rejects_bad_bytes_before_loading_engine(client, monkeypatch):
+    from src.ocr import pipeline
+
+    monkeypatch.setattr(pipeline, "_default_pipeline",
+                        pipeline.OCRPipeline(engine_factory=lambda _: pytest.fail("unexpected load")))
+    for data in (b"", b"not an image"):
+        assert client.post("/ocr", content=data).status_code == 422
+
+
+def test_ocr_upload_limit(client, monkeypatch):
+    from app import ocr
+
+    monkeypatch.setattr(ocr, "MAX_BYTES", 5)
+    monkeypatch.setattr(ocr, "ocr_image", lambda _: pytest.fail("unexpected decode"))
+    assert client.post("/ocr", content=iter([b"abc", b"def"])).status_code == 413
+
+
+def test_ocr_unavailable_keeps_text_service_usable(client, monkeypatch):
+    from app import ocr
+
+    def unavailable(_):
+        raise ocr.OCRRuntimeError("sensitive details")
+
+    monkeypatch.setattr(ocr, "ocr_image", unavailable)
+    r = client.post("/ocr", content=b"image")
+    assert r.status_code == 503 and "sensitive" not in r.text
+    assert client.post("/predict", json={"text": FAKE_TEXTS[0]}).status_code == 200
+
+
+def test_ocr_never_substitutes_lr_threshold(client, monkeypatch):
+    from app import ocr
+
+    app_model.get_predictor().meta["model_id"] = "unregistered"
+    monkeypatch.setattr(ocr, "ocr_image", lambda _: pytest.fail("unexpected decode"))
+    assert client.post("/ocr", content=b"image").status_code == 503
+
+
+def test_ocr_png_to_editable_text(client, monkeypatch):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from src.ocr import pipeline
+
+    class Engine:
+        viet_pipeline = "vietocr"
+
+        def infer(self, rgb):
+            assert rgb.shape == (4, 8, 3)
+            return {"lines": {"vietocr": [{"text": "Tuyển", "confidence": 0.8},
+                                          {"text": "kế toán", "confidence": 0.9}]}}
+
+    monkeypatch.setattr(pipeline, "_default_pipeline", pipeline.OCRPipeline(engine_factory=lambda _: Engine()))
+    data = BytesIO()
+    Image.new("RGB", (8, 4)).save(data, format="PNG")
+    result = client.post("/ocr", content=data.getvalue(), headers={"Content-Type": "image/png"}).json()
+    assert result["text"] == "Tuyển\nkế toán"
+    assert result["mean_conf"] == pytest.approx(0.85)
+    assert result["needs_review"] is True
+    assert client.post("/predict", json={"text": result["text"] + " văn phòng"}).status_code == 200
