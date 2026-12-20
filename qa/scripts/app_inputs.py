@@ -1,7 +1,7 @@
-"""Đầu vào sinh tự động cho ca kiểm app (#219, A4): ảnh và body multipart.
+"""Đầu vào sinh tự động cho ca kiểm app (#219, A4): ảnh PNG gửi dạng byte thô tới POST /ocr.
 
-Không dùng Pillow: PNG được ghi tay bằng zlib để script QA không cần thêm thư viện. Ảnh sinh ra chỉ
-có nền trắng, không có chữ, không lấy từ ViReCAX.
+Không dùng Pillow cho bốn ca kiểm chính: PNG được ghi tay bằng zlib để script QA không cần thêm thư viện.
+Ảnh sinh ra chỉ có nền trắng hoặc chữ mẫu tự viết, không lấy từ ViReCAX.
 
 Các loại `kind` dùng trong `qa/app_cases.yaml` (khóa `upload`):
   blank_png        ảnh 800x600 trắng, đúng định dạng nhưng không có chữ
@@ -11,11 +11,16 @@ Các loại `kind` dùng trong `qa/app_cases.yaml` (khóa `upload`):
 """
 from __future__ import annotations
 
+import io
 import struct
-import uuid
 import zlib
 
 OVERSIZED_BYTES = 21 * 1024 * 1024      # src.ocr từ chối ảnh mã hóa > 20 MiB
+SAMPLE_OCR_TEXT = (
+    "Tuyển nhân viên bán hàng tại cửa hàng ở Quận 3.\n"
+    "Lương 8-10 triệu/tháng, làm giờ hành chính, có BHXH.\n"
+    "Nộp hồ sơ trực tiếp tại cửa hàng, không thu phí."
+)
 
 
 def _chunk(kind: bytes, data: bytes) -> bytes:
@@ -40,21 +45,38 @@ def png(width: int, height: int, *, bit_depth: int = 8, pad_to: int = 0) -> byte
 
 
 def make_file(kind: str) -> tuple[str, bytes, str]:
-    """Trả về (tên file, nội dung, content-type) cho một loại ca kiểm ảnh."""
+    """Trả về (tên file, nội dung byte thô, content-type) cho một loại ca kiểm ảnh."""
     if kind == "blank_png":
-        return "blank.png", png(800, 600), "image/png"
+        return "blank.png", png(800, 600), "application/octet-stream"
     if kind == "huge_pixels_png":
-        return "huge.png", png(6000, 6000, bit_depth=1), "image/png"
+        return "huge.png", png(6000, 6000, bit_depth=1), "application/octet-stream"
     if kind == "oversized_bytes":
-        return "oversized.png", png(100, 100, pad_to=OVERSIZED_BYTES), "image/png"
+        return "oversized.png", png(100, 100, pad_to=OVERSIZED_BYTES), "application/octet-stream"
     if kind == "not_image":
-        return "not_image.png", b"this is plain text, not an image\n", "image/png"
+        return "not_image.png", b"this is plain text, not an image\n", "application/octet-stream"
     raise ValueError(f"unknown upload kind {kind!r}")
 
 
-def multipart(field: str, filename: str, data: bytes, content_type: str) -> tuple[bytes, str]:
-    """Body multipart/form-data một file; trả về (body, giá trị header Content-Type)."""
-    boundary = uuid.uuid4().hex
-    head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{filename}\"\r\n"
-            f"Content-Type: {content_type}\r\n\r\n").encode()
-    return head + data + f"\r\n--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
+def sample_text_png(text: str = SAMPLE_OCR_TEXT, width: int = 900, height: int = 260) -> bytes | None:
+    """Ảnh PNG có chữ mẫu tự viết (không lấy ViReCAX) để đo cả bước nhận dạng OCR; trả None nếu thiếu Pillow."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return None
+    font = None
+    for name in ("arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                 "C:/Windows/Fonts/arial.ttf"):
+        try:
+            font = ImageFont.truetype(name, 26)
+            break
+        except OSError:
+            continue
+    if font is None:
+        font = ImageFont.load_default()
+    img = Image.new("RGB", (width, height), "white")
+    draw = ImageDraw.Draw(img)
+    draw.multiline_text((32, 32), text, fill="black", font=font, spacing=16)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()

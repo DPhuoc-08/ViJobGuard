@@ -1,7 +1,11 @@
-# Ca kiểm app trên URL công khai (kiểm M7). base_url để trống cho đến khi A1 deploy xong.
-# Đường dẫn khớp API thật của app/main.py (#115). Chạy local: mech_check --only app --app-url http://127.0.0.1:7860
-# Văn bản trong ca kiểm do nhóm tự viết, KHÔNG lấy tin của ViReCAX (User Agreement).
-base_url: "https://vijobguard.onrender.com"
+# Ca kiểm app trên URL công khai (kiểm M7).
+# Đường dẫn khớp API thật của app/main.py (#115) và app/ocr.py (#221).
+# Chạy local: mech_check --only app --app-url http://127.0.0.1:7860
+# Văn bản và ảnh trong ca kiểm do nhóm tự viết/sinh, KHÔNG lấy tin của ViReCAX (User Agreement).
+base_url: "https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io"
+warmup:
+  path: /health
+  timeout: 120
 cases:
   - name: health
     method: GET
@@ -92,33 +96,33 @@ cases:
     json: {text: "Tuyển nhân viên bán hàng, lương 8 triệu.", lang: "vi"}
     expect_status: [400, 422]
     max_seconds: 10
-  # Ca ảnh: app chưa có luồng ảnh (A2 #217, endpoint OCR ở A6 #221). Khi có, sửa path và field theo
-  # endpoint thật rồi xóa dòng pending. Ảnh do qa/scripts/app_inputs.py sinh (nền trắng, không lấy dữ liệu).
+  # Ca ảnh (#219, #221): POST /ocr nhận thẳng byte ảnh (Content-Type: application/octet-stream).
+  # Ảnh do qa/scripts/app_inputs.py sinh (nền trắng, không lấy từ ViReCAX).
   - name: image-wrong-format
     method: POST
     path: /ocr
-    upload: {field: file, kind: not_image}
-    expect_status: [400, 422]
+    upload: {kind: not_image}
+    expect_status: [422, 422]
+    expect_detail_contains: "invalid or corrupt"
     max_seconds: 15
-    pending: "no image endpoint yet (A2 #217, A6 #221)"
   - name: image-too-many-pixels
     method: POST
     path: /ocr
-    upload: {field: file, kind: huge_pixels_png}
-    expect_status: [400, 422]
+    upload: {kind: huge_pixels_png}
+    expect_status: [422, 422]
+    expect_detail_contains: "too large"
     max_seconds: 15
-    pending: "no image endpoint yet (A2 #217, A6 #221)"
   - name: image-too-large-file
     method: POST
     path: /ocr
-    upload: {field: file, kind: oversized_bytes}
+    upload: {kind: oversized_bytes}
     expect_status: [413, 413]
     max_seconds: 60
-    pending: "no image endpoint yet (A2 #217, A6 #221)"
   - name: image-no-text
     method: POST
     path: /ocr
-    upload: {field: file, kind: blank_png}
-    expect_status: [200, 422]
-    max_seconds: 60
-    pending: "no image endpoint yet (A2 #217, A6 #221)"
+    upload: {kind: blank_png}
+    expect_status: [200, 200]
+    expect_keys: [text, needs_review]
+    expect_values: {text: "", needs_review: true}
+    max_seconds: 90
