@@ -1,0 +1,74 @@
+\subsection{Làm sạch, khử trùng lặp và tiền xử lý}
+\label{sec:preprocessing}
+
+Mục này trình bày các bước biến tin gốc của ViReCAX thành đầu vào của mô hình: làm sạch từng trường, tìm và xử lý các tin gần trùng, rồi ghép và chuẩn hóa văn bản. Tập dữ liệu thu được được cố định trước khi huấn luyện, và mọi thí nghiệm dùng chung tập đó.
+
+\subsubsection{Làm sạch từng trường}
+
+Mỗi tin có 19 trường nội dung như tiêu đề, mô tả, lương và tên công ty. Từng trường được làm sạch theo thứ tự sau:
+
+\begin{enumerate}
+\item \textbf{Sửa lỗi mã che.} Tác giả ViReCAX đã che số điện thoại và tên người. Ở vài tin, ký hiệu che bị chèn xen giữa từng ký tự của đoạn văn; phần chèn thừa được bỏ.
+\item \textbf{Bỏ thẻ HTML và giải mã thực thể HTML.} Thẻ ngắt dòng hoặc ngắt đoạn được đổi thành dấu xuống dòng để các ý không bị dính vào nhau. Chỉ các thẻ HTML có thật bị bỏ, vì dữ liệu còn có các chuỗi nằm trong dấu ngoặc nhọn nhưng không phải thẻ, ví dụ ký hiệu che tên.
+\item \textbf{Chuẩn hóa Unicode về dạng NFC.} Một chữ tiếng Việt có dấu có thể được mã hóa theo nhiều cách. Dạng NFC đưa chúng về một cách viết, nên hai từ giống nhau không bị đếm thành hai từ khác nhau.
+\item \textbf{Gộp khoảng trắng thừa} và viết lại tuổi ở dạng số nguyên.
+\end{enumerate}
+
+Trên tập huấn luyện, 94,0\% số tin có thẻ HTML, nên bước thứ hai ảnh hưởng đến gần như toàn bộ dữ liệu; chỉ 0,3\% số tin chưa ở dạng NFC.
+
+Các bước này chỉ làm sạch định dạng; giá trị bất thường và nhãn được giữ nguyên. Một mức lương vô lý hay một trường bỏ trống có thể chính là dấu hiệu của tin WARNING, nên sửa chúng sẽ làm mất thông tin mà mô hình cần học.
+
+\subsubsection{Tìm tin gần trùng}
+
+Một tin tuyển dụng thường được đăng lại nhiều lần với thay đổi nhỏ về địa điểm, ngày hoặc liên hệ. Nếu một bản nằm trong tập huấn luyện còn bản khác nằm trong tập đánh giá, mô hình có thể được chấm trên nội dung đã thấy lúc học. Hiện tượng này gọi là rò rỉ dữ liệu.
+
+\textbf{Độ đo.} Hai tin được so bằng cosine giữa hai vectơ TF-IDF của các cụm 3 đến 5 ký tự; từ đây gọi tắt là \emph{cosine}. Trọng số idf chỉ học từ tập huấn luyện. Đơn vị ký tự được chọn vì chịu được khác biệt nhỏ về chính tả và cách viết. Phần so sánh chỉ gồm nội dung của các trường, không có tên trường và chữ “(trống)”, vì phần khung chung này làm hai tin ngắn khác nhau trông giống nhau.
+
+\textbf{Ngưỡng.} Hai tin có cosine từ 0,7 trở lên được coi là gần trùng. Ngưỡng này được chọn bằng đọc tay chứ không theo điểm của mô hình: trong 35 cặp đọc tay, cả 28 cặp có cosine từ 0,7 trở lên đều là cùng một tin, còn dưới 0,7 chỉ có 2 trong 7 cặp (Bảng \ref{tab:b9-manual}). Bằng chứng này có giới hạn, vì chỉ có một người đọc và số cặp nhỏ: khoảng tin cậy (KTC) Wilson 95\% của tỉ lệ 28/28 là [0,88; 1,00]. Mẫu đọc cũng không có cặp nào có cosine từ 0,95 trở lên.
+
+\textbf{Kết quả.} Không có hai tin nào trùng hoàn toàn về nội dung. Trên 12.054 tin gốc có 7.960 cặp có cosine từ 0,7 trở lên, trong đó 35,1\% khác nhãn. Riêng tập huấn luyện có 3.814 cặp, 35,0\% khác nhãn. Vì các cặp này nhiều khả năng là cùng một tin, tỉ lệ khác nhãn cho thấy nhãn của bộ dữ liệu có nhiễu; mục \ref{sec:label-quality} xét kỹ hơn vấn đề này.
+
+\subsubsection{Xử lý tin gần trùng}
+
+Tin gần trùng được xử lý khác nhau tùy theo vị trí:
+
+\begin{itemize}
+\item \textbf{Ở validation và test:} loại mọi tin có cosine từ 0,7 trở lên với ít nhất một tin huấn luyện. Bảng \ref{tab:dedup-funnel} cho thấy 17,0\% tin validation và 17,6\% tin test của bộ chia gốc thuộc trường hợp này.
+\item \textbf{Ở tập huấn luyện:} giữ nguyên mọi tin, nhưng gom các tin nối với nhau qua các cặp gần trùng thành một \emph{cụm}. Khi cross-validation, cả cụm nằm trong cùng một fold (mục \ref{sec:data-split}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Số tin trước và sau khi loại tin gần trùng với tập huấn luyện.}
+\label{tab:dedup-funnel}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Bước & Huấn luyện & Validation & Test & Tổng \\
+\midrule
+Bộ chia gốc của ViReCAX & 8.437 & 1.205 & 2.412 & 12.054 \\
+Loại vì gần trùng với tin huấn luyện & 0 & 205 & 424 & 629 \\
+Còn lại & 8.437 & 1.000 & 1.988 & 11.425 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên cả ba tập gốc có 10.349 cụm, trong đó 794 cụm có hơn một tin. Riêng tập huấn luyện có 7.410 cụm, tính cả các cụm chỉ có một tin.
+
+\textbf{Ảnh hưởng đến điểm đánh giá.} Nhóm dự đoán điểm trước khi khử trùng sẽ cao hơn do rò rỉ, rồi kiểm tra với TF-IDF kết hợp hồi quy logistic. Macro F1 là 0,6574 trên validation gốc và 0,6548 trên validation đã loại tin gần trùng. Hiệu số +0,0026 có KTC 95\% [$-$0,0104; +0,0153], chứa 0, nên chưa có bằng chứng khác biệt. Một cách giải thích có thể là nhiễu nhãn: chỉ 63,4\% số tin validation bị loại cùng nhãn với tin huấn luyện giống nó nhất, nên nhớ lại tin cũ không giúp nhiều. Phép thử này chưa làm với PhoBERT, mô hình có thể ghi nhớ tin trùng theo cách khác. Việc khử trùng vẫn được giữ, vì tập đánh giá cần gồm những tin mà mô hình chưa thấy.
+
+\subsubsection{Ghép trường và chuẩn hóa văn bản}
+
+Sau khi làm sạch, mỗi tin được ghép thành một chuỗi văn bản và đưa về dạng mà mô hình nhận:
+
+\begin{enumerate}
+\item \textbf{Ghép trường.} Một hàm ghép duy nhất, \texttt{build\_text()}, xếp các trường theo thứ tự cố định thành bốn nhóm: tiêu đề, mô tả, công ty và các trường khác. Ở dạng đầu vào chính, mỗi trường có tên trường đứng trước. Dùng một hàm chung bảo đảm các mô hình được so sánh trên cùng nội dung. Các cột nhãn không bao giờ được đưa vào văn bản.
+\item \textbf{Trường thiếu.} Trường trống được ghi “(trống)”, để việc thiếu thông tin cũng là một tín hiệu mà mô hình đọc được. Các mô hình có dùng đặc trưng rủi ro còn nhận thêm cờ thiếu trường (mục \ref{sec:risk-features}).
+\item \textbf{Chuẩn hóa chuỗi đã ghép.} Bỏ biểu tượng cảm xúc, chuyển chữ thường và gộp lại khoảng trắng, theo cách làm của ViReCAX \cite{nguyen2026virecax}. Chữ số, ký tự đặc biệt và từ dừng được giữ, vì mức lương, giờ làm hay các từ phủ định đều có thể liên quan đến nhãn.
+\item \textbf{Biểu diễn cho TF-IDF.} Văn bản được tách theo âm tiết, không tách từ. Từ vựng và trọng số idf chỉ học từ phần huấn luyện, và học lại trong từng fold khi cross-validation (mục \ref{sec:classic-method}).
+\item \textbf{Biểu diễn cho PhoBERT.} Các trường cách nhau bằng \texttt{</s>}. Văn bản được tách từ bằng VnCoreNLP \cite{vu2018vncorenlp}, vì PhoBERT được tiền huấn luyện trên văn bản đã tách từ, rồi được cắt ở 256 token và giữ phần đầu (mục \ref{sec:phobert-method}).
+\end{enumerate}
+
+Nhóm không tăng cường dữ liệu bằng cách sinh tin mới và không lấy mẫu lại theo lớp. Mất cân bằng giữa các lớp chỉ được xử lý bằng trọng số lớp, khi cross-validation chọn như vậy.
+
+Bước chuẩn hóa làm mất một phần tín hiệu trình bày. Trên tập huấn luyện, 33,5\% số tin có biểu tượng cảm xúc, và tỉ lệ này tăng từ 29,5\% ở CLEAN lên 40,5\% ở SEEDING; các mô hình chỉ đọc văn bản không thấy được khác biệt đó. Ngoài ra, 2,6\% số tin dùng chữ kiểu, tức chữ cái viết bằng ký hiệu toán học trông giống chữ thường. NFC không đổi các ký hiệu này về chữ cái thông thường, nên mô hình có thể không nhận ra từ được viết theo cách đó. Bộ đặc trưng rủi ro đọc văn bản trước bước chuẩn hóa để phát hiện chúng (mục \ref{sec:risk-features}).

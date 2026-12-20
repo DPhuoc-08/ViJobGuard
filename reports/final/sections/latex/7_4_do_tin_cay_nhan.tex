@@ -1,0 +1,109 @@
+\subsection{Độ tin cậy của nhãn}
+\label{sec:label-quality}
+
+Macro F1 đo mức khớp giữa dự đoán và nhãn do người gán, nên nếu nhãn có sai sót thì điểm của mọi mô hình cũng bị ảnh hưởng. Có hai dấu hiệu cho thấy nhãn của ViReCAX không hoàn toàn nhất quán. Hệ số đồng thuận $\kappa$ trung bình giữa những người gán nhãn là 0,60 trên 250 mẫu \cite{nguyen2026virecax}. Ngoài ra, hơn một phần ba số cặp tin gần trùng mang hai nhãn khác nhau (mục \ref{sec:preprocessing}).
+
+Mục này ước lượng có bao nhiêu tin huấn luyện mang nhãn đáng ngờ, bằng phương pháp confident learning \cite{northcutt2021confident} (mục \ref{sec:calib-theory}). Phân tích dùng xác suất ngoài fold chưa hiệu chuẩn của TF-IDF + LR (hồi quy logistic) và PhoBERT, chỉ trên tập huấn luyện. Các dự đoán và mức để đánh giá chúng được ghi trước khi chạy. Nhãn không bị sửa, tin không bị xóa và mô hình không được huấn luyện lại; kết quả chỉ dùng để hiểu giới hạn của các điểm số.
+
+\subsubsection{Số tin bị gắn cờ}
+
+Với mỗi nhãn, phương pháp lấy ngưỡng là xác suất trung bình mà mô hình cho nhãn đó trên các tin đang mang nhãn đó. Nhãn gợi ý của một tin là nhãn có xác suất cao nhất trong số các nhãn đạt ngưỡng. Tin bị \emph{gắn cờ} khi nhãn gợi ý khác nhãn gốc. Tin không đạt ngưỡng nào thì không có nhãn gợi ý và không thể bị gắn cờ; nhóm này gồm 2.539 tin với TF-IDF + LR và 1.412 tin với PhoBERT.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kết quả confident learning trên 8.437 tin huấn luyện. Nhóm A gồm 719 tin thuộc ít nhất một cặp gần trùng (cosine từ 0,7) mà hai tin khác nhãn; nhóm B là 7.718 tin còn lại. Khoảng tin cậy (KTC) tính bằng bootstrap theo cụm tin gần trùng, 1.000 lần.}
+\label{tab:label-quality}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+ & TF-IDF + LR & PhoBERT \\
+\midrule
+Tin bị gắn cờ & 1.672 (19,8\%) & 1.732 (20,5\%) \\
+Cờ giữa WARNING và SEEDING, trên tổng số cờ & 515 (30,8\%) & 544 (31,4\%) \\
+Tỉ lệ nhãn sai ước lượng & 28,1\% & 24,7\% \\
+\midrule
+Tỉ lệ bị gắn cờ ở nhóm A & 32,7\% & 32,8\% \\
+Tỉ lệ bị gắn cờ ở nhóm B & 18,6\% & 19,4\% \\
+Hiệu số A $-$ B & 0,1407 & 0,1344 \\
+\quad KTC 95\% & [0,1057; 0,1799] & [0,0979; 0,1755] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi mô hình gắn cờ khoảng một phần năm số tin (Bảng \ref{tab:label-quality}). Tỉ lệ nhãn sai ước lượng cao hơn tỉ lệ gắn cờ vì phương pháp suy kết quả từ những tin có nhãn gợi ý ra cho cả những tin không có. Cả hai con số đều phụ thuộc vào mô hình và không phải là tỉ lệ nhãn sai đã được kiểm chứng.
+
+Hai mô hình cùng gắn cờ 942 tin, hơn một nửa số cờ của mỗi mô hình. Chỉ số Jaccard, tức số tin chung chia cho số tin bị ít nhất một mô hình gắn cờ, là 0,383, so với 0,112 nếu hai tập cùng cỡ được chọn ngẫu nhiên. Như vậy hai mô hình khác nhau về kiến trúc vẫn nghi ngờ nhiều tin giống nhau, dù điều này cũng có thể do chúng mắc cùng loại lỗi.
+
+\subsubsection{Cờ nằm ở cặp nhãn nào}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Số tin bị gắn cờ theo nhãn gốc và nhãn gợi ý.}
+\label{tab:flag-pairs}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Nhãn gốc $\to$ nhãn gợi ý & TF-IDF + LR & PhoBERT \\
+\midrule
+CLEAN $\to$ WARNING & 213 & 214 \\
+CLEAN $\to$ SEEDING & 315 & 249 \\
+WARNING $\to$ CLEAN & 423 & 544 \\
+WARNING $\to$ SEEDING & 362 & 361 \\
+SEEDING $\to$ CLEAN & 206 & 181 \\
+SEEDING $\to$ WARNING & 153 & 183 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nhóm dự đoán ít nhất một nửa số cờ nằm giữa WARNING và SEEDING. Dự đoán này sai với cả hai mô hình: cặp nhãn này chỉ chiếm khoảng 31\% số cờ. Hướng phổ biến nhất là tin WARNING được gợi ý CLEAN (Bảng \ref{tab:flag-pairs}). Nhãn đáng ngờ vì vậy không tập trung ở một ranh giới duy nhất.
+
+Hướng WARNING $\to$ CLEAN có ít nhất hai cách giải thích. Một số tin WARNING có thể thật ra đủ thông tin. Mặt khác, mô hình có thể nghiêng về CLEAN vì đây là lớp đông nhất, khi đó cờ phản ánh lỗi của mô hình chứ không phải lỗi của nhãn. Số liệu ở đây chưa phân biệt được hai khả năng.
+
+\subsubsection{Đối chiếu với tin gần trùng khác nhãn}
+
+Khi một tin được đăng lại gần như nguyên văn nhưng mang nhãn khác, ít nhất một trong hai nhãn khó có thể đúng. Nếu cờ phản ánh nhãn sai, các tin thuộc những cặp như vậy (nhóm A) phải bị gắn cờ nhiều hơn phần còn lại (nhóm B). Kết quả đúng như dự đoán ở cả hai mô hình: khoảng 33\% so với khoảng 19\%, và KTC của hiệu số không chứa 0.
+
+Đây là phép kiểm tra yếu. Hai tin gần trùng nằm cùng fold và nhận xác suất gần như nhau. Khi chúng mang hai nhãn khác nhau, tin có nhãn lệch với dự đoán dễ bị gắn cờ dù nhãn đó đúng hay sai. Kết quả cho thấy cờ nhạy với mâu thuẫn nhãn, nhưng không chứng minh cờ chọn đúng tin có nhãn sai, và không nói gì về các cờ ngoài nhóm A.
+
+\subsubsection{Đọc tay mù}
+
+Một thành viên đọc 50 tin lấy ngẫu nhiên từ các tin bị TF-IDF + LR gắn cờ và tự gán lại nhãn. Thứ tự tin được xáo trộn, nhãn gốc và nhãn gợi ý được ẩn. Nhãn của người đọc khác nhãn gốc ở 31 tin, tức 62,0\% (KTC Wilson 95\% [48,2\%; 74,1\%]), cao hơn mức 30\% đặt ra trước khi đọc. Trong 31 tin này, 24 tin có nhãn của người đọc trùng với nhãn mô hình gợi ý.
+
+Để có một mốc tham khảo, $\kappa$ giữa từng cặp người gán của ViReCAX nằm trong khoảng 0,41 đến 0,77. Mức này tương ứng với 14,9\% đến 38,3\% số tin bị hai người gán khác nhau, nếu giả định hai người có cùng phân bố nhãn. Tỉ lệ trên mẫu đọc tay cao hơn khoảng này, nhưng hai bên không so trực tiếp được: mẫu đọc tay chỉ gồm tin bị gắn cờ và do một người khác đọc.
+
+Bảng \ref{tab:flag-examples} tóm lược năm trong số 24 tin nói trên. Các tin được chọn để mỗi tin minh họa một hướng khác nhau, nên không đại diện cho toàn bộ tin bị gắn cờ.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Năm tin bị gắn cờ mà nhãn của người đọc trùng nhãn gợi ý. Nội dung được diễn đạt lại và không chứa thông tin cá nhân.}
+\label{tab:flag-examples}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Nhãn gốc $\to$ nhãn gợi ý & Nội dung chính của tin & Lý do nhãn gốc đáng ngờ \\
+\midrule
+WARNING $\to$ CLEAN & Quán ăn tuyển phục vụ theo ca. Mô tả chỉ một câu, nêu giờ làm và lương theo giờ; có địa điểm, hình thức làm việc và loại lương. & Tin ngắn nhưng có đủ thông tin cốt lõi và không mâu thuẫn. \\
+\addlinespace
+WARNING $\to$ SEEDING & Tuyển kinh doanh bất động sản, lương cơ bản thấp, hứa hoa hồng rất cao và thu nhập không có giới hạn. & Thông tin khá đủ, nhưng quyền lợi được phóng đại để thu hút. \\
+\addlinespace
+CLEAN $\to$ SEEDING & Tuyển kinh doanh bất động sản, không cần kinh nghiệm, nhấn mạnh hoa hồng lớn cho mỗi giao dịch; khoảng lương rất rộng. & Lời hứa thu nhập không tương xứng với yêu cầu đầu vào. \\
+\addlinespace
+SEEDING $\to$ WARNING & Tuyển cộng tác viên bán hàng trực tuyến, nói không cần vốn và dễ bán; lương tính theo ngày. & Có lời mời chào, nhưng vấn đề chính là không rõ công việc cụ thể và cách trả lương. \\
+\addlinespace
+SEEDING $\to$ CLEAN & Xưởng may tuyển thợ có kinh nghiệm, giờ làm và ngày nghỉ rõ, mức lương thông thường; tiêu đề nhấn mạnh lương cao. & Ngoài cách viết ở tiêu đề, tin rõ ràng và không có lời hứa bất thường. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các ví dụ gợi ra hai giả thuyết về nguồn gốc của nhãn đáng ngờ. Thứ nhất, ranh giới giữa tin thiếu thông tin và tin ngắn nhưng đủ chưa rõ. Thứ hai, tiêu chí phóng đại có thể được áp dụng không đều giữa các tin có lời hứa thu nhập tương tự. Nhóm chưa kiểm tra hai giả thuyết này bằng số liệu.
+
+\subsubsection{Hạn chế và hệ quả}
+
+\begin{itemize}
+\item \textbf{Chỉ có một người đọc.} Đây cũng là người phụ trách phân tích và biết mọi tin trong mẫu đều bị gắn cờ, nên có thể đã nghiêng về việc cho rằng nhãn gốc sai.
+\item \textbf{Không có mẫu đối chứng.} Nhóm không đọc các tin không bị gắn cờ, nên chưa biết người đọc khác nhãn gốc bao nhiêu trên tin bình thường.
+\item \textbf{Cách hiểu nhãn có thể khác.} Người đọc gán SEEDING cho 46,0\% số tin, trong khi SEEDING chiếm 23,9\% tập huấn luyện. Nguyên nhân có thể là cách lấy mẫu, hoặc người đọc hiểu SEEDING rộng hơn người gán gốc.
+\item \textbf{Cờ có thể do mô hình sai.} Vì vậy số tin bị gắn cờ không phải là số nhãn sai.
+\end{itemize}
+
+Hệ quả cho phần còn lại của báo cáo là điểm số cần được đọc cùng mức nhiễu của nhãn. Nếu validation và test có nhiễu tương tự tập huấn luyện, điều nhóm chưa đo, thì Macro F1 đạt được bị giới hạn bởi cả chất lượng nhãn lẫn mô hình. Những chênh lệch nhỏ giữa các mô hình vì vậy không nên được diễn giải quá mức.

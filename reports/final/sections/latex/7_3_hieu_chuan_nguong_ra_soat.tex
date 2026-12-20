@@ -1,0 +1,162 @@
+\subsection{Hiệu chuẩn xác suất và ngưỡng rà soát}
+\label{sec:calib-results}
+
+Mục này trả lời hai câu hỏi. Xác suất mà mô hình đưa ra có gần với tỉ lệ đoán đúng không? Và có thể dùng độ chắc của mô hình để chọn ra những tin nên được người xem lại không? \emph{Độ chắc} là xác suất lớn nhất trong ba nhãn. Các độ đo và phương pháp được trình bày ở mục \ref{sec:calib-theory}.
+
+\subsubsection{Cách chọn và cách đánh giá}
+
+Với mỗi mô hình, hai tham số được chọn trên dự đoán ngoài fold của tập huấn luyện:
+
+\begin{itemize}
+\item \textbf{Nhiệt độ $T$} của temperature scaling, chọn sao cho log-loss (NLL) nhỏ nhất. Phép hiệu chuẩn này không đổi nhãn dự đoán.
+\item \textbf{Ngưỡng rà soát $\tau$}, là phân vị 20\% của độ chắc sau hiệu chuẩn. Tin có độ chắc thấp hơn $\tau$ được chuyển cho người xem lại; phần còn lại gọi là \emph{phần giữ lại}. Mức 20\% là ngân sách do nhóm đặt trước, không phải giá trị tối ưu tìm được từ dữ liệu.
+\end{itemize}
+
+Cách chọn và các dự đoán được ghi trước khi chạy phân tích của từng mô hình. Với PhoBERT và TF-IDF + SVM, Macro F1 trên toàn bộ validation đã biết ở thời điểm đó, nhưng $T$ và $\tau$ không phụ thuộc vào số này. $T$ và $\tau$ sau đó được giữ nguyên khi áp lên validation và test. PhoBERT trong mục này là mô hình seed 42, không phải ensemble ba seed.
+
+Ngưỡng được đánh giá bằng hiệu số giữa Macro F1 trên phần giữ lại và Macro F1 trên toàn bộ. Bỏ bớt tin tự nó không chứng minh được gì, nên kết quả còn được so với việc bỏ ngẫu nhiên cùng số tin. Nếu độ chắc có ích, phần giữ lại theo độ chắc phải có Macro F1 cao hơn phần giữ lại ngẫu nhiên.
+
+\subsubsection{Hiệu chuẩn trên dự đoán ngoài fold}
+
+Bảng \ref{tab:p1-select} cho thấy các mô hình lệch theo hai hướng. TF-IDF + LR (hồi quy logistic) và TF-IDF + SVM có $T<1$: độ chắc của chúng thấp hơn tỉ lệ đoán đúng, tức mô hình thiếu tự tin. PhoBERT có $T$ = 1,429: mô hình tự tin quá mức, phù hợp với nhận xét của \cite{guo2017calibration} về mạng nơ-ron sâu. Sau hiệu chuẩn, sai số hiệu chuẩn kỳ vọng (ECE) và NLL của cả ba mô hình đều giảm. TF-IDF + SVM có ECE ban đầu thấp nhất, có thể vì xác suất của mô hình này đã được hiệu chuẩn bằng hàm sigmoid trong lúc huấn luyện.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hiệu chuẩn và ngưỡng rà soát, chọn trên 8.437 dự đoán ngoài fold. ECE và NLL sau hiệu chuẩn được tính chéo: $T$ học trên bốn fold rồi áp lên fold còn lại. AURC là diện tích dưới đường rủi ro–độ phủ, càng nhỏ càng tốt.}
+\label{tab:p1-select}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{ECE} & \multicolumn{2}{c}{NLL} & & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Mô hình & $T$ & Trước & Sau & Trước & Sau & $\tau$ & AURC \\
+\midrule
+TF-IDF + LR & 0,761 & 0,0633 & 0,0174 & 0,8200 & 0,8086 & 0,4928 & 0,2199 \\
+TF-IDF + SVM & 0,861 & 0,0417 & 0,0135 & 0,8047 & 0,8013 & 0,5050 & 0,2116 \\
+PhoBERT & 1,429 & 0,1050 & 0,0312 & 0,7555 & 0,7160 & 0,5869 & 0,1578 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hình \ref{fig:calibration} thể hiện cùng kết quả. Trước hiệu chuẩn, đường của PhoBERT nằm dưới đường chéo ở gần như mọi khoảng; sau hiệu chuẩn, đường này gần đường chéo hơn nhưng chưa trùng.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/H14_calibration.png}
+\caption{Tỉ lệ đoán đúng theo độ chắc trên dự đoán ngoài fold, trước và sau hiệu chuẩn. Từ trái sang phải: TF-IDF + LR, PhoBERT, TF-IDF + SVM. Đường chéo là hiệu chuẩn hoàn hảo.}
+\label{fig:calibration}
+\end{figure}
+
+Hình \ref{fig:risk-coverage} cho thấy tỉ lệ lỗi tăng dần khi giữ lại cả những tin có độ chắc thấp hơn, tức độ chắc xếp hạng được phần nào khả năng đoán đúng. AURC của PhoBERT thấp nhất trong ba mô hình. Một phần chênh lệch đến từ việc PhoBERT đoán đúng nhiều hơn, không chỉ từ việc xếp hạng độ chắc. Nhóm chưa so sánh AURC bằng khoảng tin cậy ghép cặp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=115mm]{figures/H15_risk_coverage.png}
+\caption{Đường rủi ro–độ phủ trên dự đoán ngoài fold sau hiệu chuẩn: tỉ lệ lỗi (trục dọc) khi chỉ giữ một phần tin chắc nhất (trục ngang). Xanh lá: TF-IDF + LR; cam: PhoBERT; đỏ: TF-IDF + SVM. Đường đứng là mức giữ lại 80\%.}
+\label{fig:risk-coverage}
+\end{figure}
+
+\subsubsection{Ngưỡng rà soát trên validation}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ngưỡng rà soát trên 1.000 tin validation. Cột cuối là Macro F1 khi bỏ ngẫu nhiên cùng số tin, kèm khoảng chứa 95\% số lần bỏ. Khoảng tin cậy (KTC) của hiệu số tính bằng bootstrap theo tin.}
+\label{tab:p1-val}
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Macro F1} & & \\
+\cmidrule(lr){3-4}
+Mô hình & \shortstack[r]{Chuyển\\rà (\%)} & Toàn bộ & Giữ lại & \shortstack[r]{Hiệu số\\{[KTC 95\%]}} & \shortstack[r]{Bỏ\\ngẫu nhiên} \\
+\midrule
+TF-IDF + LR & 17,9 & 0,6548 & 0,6965 & \shortstack[r]{+0,0417\\{[+0,0271; +0,0578]}} & \shortstack[r]{0,6546\\{[0,6407; 0,6687]}} \\
+\addlinespace
+TF-IDF + SVM & 20,6 & 0,6364 & 0,6927 & \shortstack[r]{+0,0564\\{[+0,0364; +0,0758]}} & \shortstack[r]{0,6362\\{[0,6201; 0,6528]}} \\
+\addlinespace
+PhoBERT & 22,9 & 0,6892 & 0,7536 & \shortstack[r]{+0,0644\\{[+0,0445; +0,0846]}} & \shortstack[r]{0,6892\\{[0,6735; 0,7045]}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở cả ba mô hình, Macro F1 trên phần giữ lại cao hơn trên toàn bộ và KTC của hiệu số không chứa 0 (Bảng \ref{tab:p1-val}). Bỏ ngẫu nhiên cùng số tin gần như không đổi Macro F1. Phần tăng vì vậy đến từ việc chọn tin theo độ chắc, không phải từ việc giữ ít tin hơn. ECE trên validation cũng giảm sau hiệu chuẩn: từ 0,0762 xuống 0,0479 với TF-IDF + LR, từ 0,0533 xuống 0,0363 với TF-IDF + SVM và từ 0,1010 xuống 0,0364 với PhoBERT.
+
+Tỉ lệ chuyển rà lệch khỏi 20\% vài điểm phần trăm. Nguyên nhân có thể là phân bố độ chắc trên validation khác, hoặc mô hình học trên toàn bộ tập huấn luyện có mức tự tin khác các mô hình của từng fold. Nhóm chưa tách hai nguyên nhân này.
+
+\subsubsection{Kiểm tra lại trên test}
+\label{sec:calib-test}
+
+Phép đo được lặp lại trên 1.988 tin test với đúng $T$ và $\tau$ đã chọn. Phân tích dùng các xác suất đã lưu từ lần mở test duy nhất và không chạy lại mô hình. Dự đoán cho phân tích này được ghi sau khi điểm test chung đã biết, nhưng trước khi tính các số trong Bảng \ref{tab:p1-test}. Kết quả test không được dùng để chỉnh tham số nào.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ngưỡng rà soát và ECE trên 1.988 tin test, theo dạng đầu vào. KTC của hiệu số tính bằng bootstrap theo tin.}
+\label{tab:p1-test}
+\begin{tabularx}{\linewidth}{@{}Xrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Macro F1} & & \multicolumn{2}{c}{ECE} \\
+\cmidrule(lr){3-4}\cmidrule(l){6-7}
+Dạng đầu vào & \shortstack[r]{Chuyển\\rà (\%)} & Toàn bộ & Giữ lại & Hiệu số [KTC 95\%] & Trước & Sau \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{TF-IDF + LR}} \\
+Có cấu trúc & 19,4 & 0,6316 & 0,6780 & +0,0464 [+0,0349; +0,0577] & 0,0702 & 0,0285 \\
+Trang tuyển dụng & 20,2 & 0,6111 & 0,6463 & +0,0352 [+0,0234; +0,0474] & 0,0707 & 0,0315 \\
+Bài đăng & 34,8 & 0,5488 & 0,6121 & +0,0633 [+0,0467; +0,0808] & 0,0302 & 0,0371 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{TF-IDF + SVM}} \\
+Có cấu trúc & 19,3 & 0,6121 & 0,6647 & +0,0526 [+0,0392; +0,0651] & 0,0446 & 0,0190 \\
+Trang tuyển dụng & 20,6 & 0,5859 & 0,6291 & +0,0433 [+0,0296; +0,0571] & 0,0342 & 0,0141 \\
+Bài đăng & 31,5 & 0,5691 & 0,6252 & +0,0561 [+0,0400; +0,0727] & 0,0399 & 0,0165 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{PhoBERT}} \\
+Có cấu trúc & 21,2 & 0,6921 & 0,7561 & +0,0640 [+0,0512; +0,0775] & 0,1078 & 0,0347 \\
+Trang tuyển dụng & 21,2 & 0,6361 & 0,6834 & +0,0473 [+0,0342; +0,0606] & 0,1425 & 0,0635 \\
+Bài đăng & 34,2 & 0,5946 & 0,6663 & +0,0716 [+0,0543; +0,0885] & 0,1311 & 0,0484 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở dạng có cấu trúc, kết quả trên validation được lặp lại. Tỉ lệ chuyển rà từ 19,3\% đến 21,2\%, gần với ngân sách. Macro F1 trên phần giữ lại cao hơn trên toàn bộ ở cả ba mô hình, và ECE đều giảm sau hiệu chuẩn. Ở cả chín trường hợp của Bảng \ref{tab:p1-test}, KTC của hiệu số không chứa 0 và Macro F1 trên phần giữ lại nằm trên khoảng 95\% của cách bỏ ngẫu nhiên cùng số tin.
+
+\subsubsection{Khi dạng đầu vào thay đổi}
+
+Ngưỡng $\tau$ được chọn trên dạng có cấu trúc nên có thể không còn đúng ngân sách ở dạng khác. Trên test, dạng trang tuyển dụng vẫn cho tỉ lệ chuyển rà gần 20\%, nhưng dạng bài đăng tăng lên 31,5\% đến 34,8\%. Dự đoán ngoài fold cho cùng xu hướng: 21,1\% đến 21,4\% ở dạng trang tuyển dụng và 29,6\% đến 34,7\% ở dạng bài đăng. Khi tin chỉ còn tiêu đề và mô tả, mô hình kém chắc hơn và chuyển nhiều tin hơn cho người xem. Đây là phản ứng hợp lý khi thiếu thông tin, nhưng chi phí rà soát tăng từ khoảng một phần năm lên khoảng một phần ba số tin.
+
+Nhóm cũng dự đoán ECE trước hiệu chuẩn sẽ tăng khi đổi dạng. Dự đoán này chỉ đúng một phần. Trên dự đoán ngoài fold, ECE của PhoBERT tăng ở cả hai dạng phụ (0,1279 và 0,1154, so với 0,1050), còn hai mô hình TF-IDF có dạng tăng, có dạng giảm. Phép hiệu chuẩn cũng không luôn có lợi: trên test, ECE của TF-IDF + LR ở dạng bài đăng tăng từ 0,0302 lên 0,0371 sau hiệu chuẩn, trong khi tám trường hợp còn lại đều giảm. ECE sau hiệu chuẩn của PhoBERT ở dạng trang tuyển dụng vẫn là 0,0635, cao hơn ở dạng có cấu trúc. Nhiệt độ học trên một dạng vì vậy không bảo đảm xác suất đúng ở dạng khác.
+
+\subsubsection{Ngưỡng của mô hình trong ứng dụng}
+\label{sec:calib-app}
+
+Ứng dụng dùng một bản TF-IDF + LR khác, học trên cả ba dạng đầu vào (mục \ref{sec:app-model-choice}). Bản này cần $T$ và $\tau$ riêng, vì xác suất của hai mô hình không cùng thang. Hai tham số được chọn theo cùng phương pháp và cùng ngân sách 20\%, nhưng trên dự đoán ngoài fold gộp hai dạng trang tuyển dụng và bài đăng, là hai dạng gần với văn bản người dùng nhập hơn. Kết quả là $T$ = 0,988 và $\tau$ = 0,4811.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ngưỡng rà soát của mô hình trong ứng dụng. Ở hai dòng đầu, $T$ và $\tau$ được chọn trên bốn fold rồi áp lên fold còn lại, nên các số đo quy trình chọn. Hai dòng sau dùng đúng $T$ và $\tau$ của ứng dụng.}
+\label{tab:p1-app}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Macro F1} & \\
+\cmidrule(lr){3-4}
+Dữ liệu & \shortstack[r]{Chuyển\\rà (\%)} & Toàn bộ & Giữ lại & Hiệu số [KTC 95\%] \\
+\midrule
+Ngoài fold, trang tuyển dụng & 18,4 & 0,6288 & 0,6755 & +0,0466 [+0,0413; +0,0523] \\
+Ngoài fold, bài đăng & 21,6 & 0,5938 & 0,6442 & +0,0505 [+0,0449; +0,0566] \\
+Ngoài fold, có cấu trúc & 18,7 & 0,6285 & 0,6775 & +0,0491 [+0,0435; +0,0546] \\
+Validation, có cấu trúc & 16,9 & 0,6503 & 0,6786 & +0,0284 [+0,0139; +0,0417] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Macro F1 trên phần giữ lại cao hơn trên toàn bộ ở cả bốn dòng của Bảng \ref{tab:p1-app}, và tỉ lệ chuyển rà ở hai dạng phụ đều gần 20\%. Riêng ở dạng bài đăng, tỉ lệ này là 21,6\%, so với 33,8\% của bản TF-IDF + LR có ngưỡng chọn trên dạng có cấu trúc. Nhiệt độ gần 1 nên phép hiệu chuẩn hầu như không đổi xác suất; tác dụng đến từ ngưỡng. KTC của các dòng ngoài fold có thể hẹp hơn thực tế, vì tập huấn luyện có các cụm tin gần trùng. Mô hình này không có kết quả test, vì test đã được mở trước khi mô hình được huấn luyện.
+
+\subsubsection{Ý nghĩa và hạn chế}
+
+Độ chắc của mô hình giúp tách ra nhóm tin dễ bị đoán sai, và kết quả này lặp lại trên validation, test và cả ba dạng đầu vào. Khi đọc các con số cần lưu ý:
+
+\begin{itemize}
+\item \textbf{Macro F1 trên phần giữ lại không phải chất lượng trên mọi tin.} Phần bị chuyển đi cần người xử lý, và nhóm chưa đo người xem lại đúng đến mức nào.
+\item \textbf{Tin được giữ lại vẫn có thể sai.} Ngưỡng làm giảm tỉ lệ lỗi chứ không loại hết lỗi, nên độ chắc cao không có nghĩa là tin tuyển dụng an toàn.
+\item \textbf{$T$ và $\tau$ gắn với từng mô hình.} Chúng được học từ các mô hình của từng fold rồi áp lên mô hình học trên toàn bộ tập huấn luyện. Ensemble ba seed chưa có dự đoán ngoài fold, nên chưa có $T$ và $\tau$ riêng.
+\item \textbf{Chưa đo trên văn bản thật.} Dạng trang tuyển dụng và bài đăng được dựng từ các trường của ViReCAX. Tỉ lệ chuyển rà trên văn bản người dùng dán vào và văn bản OCR cần được đo riêng.
+\end{itemize}

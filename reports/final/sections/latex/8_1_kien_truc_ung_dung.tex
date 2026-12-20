@@ -18,6 +18,7 @@ Phương thức & Đường dẫn & Đầu vào & Đầu ra \\
 \midrule
 GET & \texttt{/health} & Không có & Trạng thái, mã mô hình và mã băm SHA-256 của mô hình đang phục vụ \\
 POST & \texttt{/predict} & JSON có một trường \texttt{text} chứa toàn bộ tin & Nhãn dự đoán và xác suất của ba nhãn \\
+POST & \texttt{/explain} & Giống \texttt{/predict} & Các dấu hiệu nên tự kiểm tra, câu trích, khuyến nghị và nguồn (mục \ref{sec:app-explanations}) \\
 POST & \texttt{/ocr} & Dữ liệu nhị phân của một ảnh & Văn bản OCR, độ tin cậy trung bình, mã mô hình, ngưỡng và cờ đề nghị rà soát bản chép \\
 GET & \texttt{/ui} & Không có & Giao diện người dùng \\
 GET & \texttt{/docs} & Không có & Tài liệu API, sinh tự động từ mã nguồn \\
@@ -25,10 +26,10 @@ GET & \texttt{/docs} & Không có & Tài liệu API, sinh tự động từ mã 
 \end{tabularx}
 \end{table}
 
-Đầu vào không hợp lệ bị từ chối kèm thông báo lỗi, không được đoán nhãn. Với văn bản, các trường hợp này là thiếu trường \texttt{text}, có trường lạ, chuỗi rỗng, văn bản quá dài, và văn bản không còn chữ hay số nào sau khi làm sạch, ví dụ chỉ gồm biểu tượng cảm xúc.
+Đầu vào không hợp lệ bị từ chối kèm thông báo lỗi, không được đoán nhãn. Với văn bản, các trường hợp này là thiếu trường \texttt{text}, có trường lạ, chuỗi rỗng và văn bản quá dài. Văn bản không còn chữ hay số nào sau khi làm sạch, ví dụ chỉ gồm biểu tượng cảm xúc, cũng bị \texttt{/predict} và nút phân loại từ chối; riêng \texttt{/explain} trả về danh sách dấu hiệu rỗng.
 
-% CẦN CẬP NHẬT: ba đoạn dưới và các câu về giao diện ở những phần sau mô tả mã giao diện đang sửa trên máy ngày 19/12, chưa commit, chưa qua review. Đối chiếu lại với mã trên nhánh chính trước khi ghép.
-Giao diện có một ô tải ảnh, một ô văn bản, một nút phân loại và phần hiển thị xác suất của ba nhãn. Người dùng có thể dán văn bản trực tiếp hoặc tải ảnh lên. Với ảnh, ứng dụng chạy OCR và đưa kết quả vào ô văn bản; người dùng đối chiếu với ảnh, sửa chỗ sai rồi mới bấm phân loại. Ứng dụng không tự gán nhãn từ ảnh. Khi văn bản mới được đưa vào, kết quả phân loại cũ bị xóa để không bị hiểu nhầm là kết quả của ảnh vừa đọc. Nếu OCR lỗi hoặc không tìm thấy chữ, giao diện báo lý do và giữ nguyên văn bản đang có.
+% CẦN CẬP NHẬT: ba đoạn dưới mô tả giao diện ở PR #256 (đã merge 20/12), #259 và #262 (chưa merge). Đối chiếu lại với nhánh chính trước khi ghép.
+Giao diện có một ô tải ảnh, một ô văn bản, một nút phân loại, phần hiển thị xác suất của ba nhãn và danh sách điểm nên tự kiểm tra (mục \ref{sec:app-explanations}). Người dùng có thể dán văn bản trực tiếp hoặc tải ảnh lên. Với ảnh, ứng dụng chạy OCR và đưa kết quả vào ô văn bản; người dùng đối chiếu với ảnh, sửa chỗ sai rồi mới bấm phân loại. Ứng dụng không tự gán nhãn từ ảnh. Khi văn bản thay đổi, do OCR hoặc do người dùng sửa, kết quả phân loại cũ bị xóa để không bị hiểu nhầm là kết quả của văn bản mới. Nếu OCR lỗi hoặc không tìm thấy chữ, giao diện báo lý do và giữ nguyên văn bản đang có.
 
 Giao diện nhắc người dùng nhập đủ tiêu đề, mô tả, lương, công ty và liên hệ, vì Macro F1 giảm khi tin chỉ có tiêu đề và mô tả (mục \ref{sec:input-formats}). Giao diện cũng ghi rõ ứng dụng phục vụ học tập và kết quả chỉ để tham khảo.
 
@@ -51,7 +52,7 @@ Văn bản người dùng nhập không có cấu trúc trường. Ứng dụng 
 
 \subsubsection{Thành phần OCR}
 
-Đường dẫn \texttt{/ocr} và ô tải ảnh của giao diện gọi cùng một hàm OCR, dùng cùng hai mô hình với phần thực nghiệm: PaddleOCR phát hiện dòng chữ và VietOCR nhận dạng (mục \ref{sec:ocr-cer}). Ứng dụng nhận ảnh tĩnh PNG, JPEG, WebP hoặc BMP, dung lượng tối đa 20 MiB và tối đa 25 triệu điểm ảnh. Ảnh được giải mã và kiểm tra trước khi chạy OCR, nên ảnh hỏng hoặc quá lớn bị từ chối sớm. Hai mô hình OCR chỉ được nạp khi có ảnh hợp lệ đầu tiên, và các ảnh được xử lý lần lượt để giới hạn bộ nhớ. Khi thành phần OCR không sẵn sàng, chỉ chức năng đọc ảnh báo lỗi; phân loại văn bản vẫn hoạt động.
+Đường dẫn \texttt{/ocr} và ô tải ảnh của giao diện gọi cùng một hàm OCR, dùng cùng hai mô hình với phần thực nghiệm: PaddleOCR phát hiện dòng chữ và VietOCR nhận dạng (mục \ref{sec:ocr-cer}). Ứng dụng nhận ảnh tĩnh PNG, JPEG, WebP hoặc BMP, dung lượng tối đa 20 MiB và tối đa 25 triệu điểm ảnh. Ảnh được giải mã và kiểm tra trước khi chạy OCR, nên ảnh hỏng hoặc quá lớn bị từ chối sớm. Hai mô hình OCR chỉ được nạp khi có ảnh hợp lệ đầu tiên, và các ảnh được xử lý lần lượt để giới hạn bộ nhớ. Đường dẫn \texttt{/ocr} nhận tối đa hai yêu cầu cùng lúc; yêu cầu thêm nhận thông báo bận để thử lại sau. Khi thành phần OCR không sẵn sàng, chỉ chức năng đọc ảnh báo lỗi; phân loại văn bản vẫn hoạt động.
 
 OCR và phân loại là hai bước tách rời: \texttt{/ocr} chỉ trả văn bản, không tự gán nhãn, để người dùng có thể sửa lỗi nhận dạng trước khi phân loại. Cờ đề nghị rà soát bật khi độ tin cậy OCR trung bình thấp hơn ngưỡng hoặc không có điểm. Cờ này chỉ nhắc người dùng xem lại bản chép. Trên ảnh thật, với cả bốn mô hình đã đánh giá, chưa có bằng chứng khác biệt giữa việc rà theo ngưỡng loại này và rà ngẫu nhiên cùng số ảnh (mục \ref{sec:rq3-protocol}), nên cờ không được dùng để chặn dự đoán.
 
@@ -61,17 +62,18 @@ Ngưỡng OCR phụ thuộc vào mô hình phân loại, vì được chọn the
 \subsubsection{Quyền riêng tư và điều kiện sử dụng dữ liệu}
 
 Văn bản và ảnh được gửi từ trình duyệt đến máy chủ để xử lý. Ứng dụng không ghi nội dung này vào nhật ký; nhật ký truy cập mặc định của máy chủ ghi địa chỉ kết nối, phương thức, đường dẫn và mã trạng thái của từng yêu cầu. Văn bản và ảnh gửi qua API chỉ được giữ trong bộ nhớ. Ảnh tải lên qua giao diện được Gradio ghi vào một thư mục tạm; ứng dụng xóa ảnh ngay sau khi đọc vào bộ nhớ, trước khi chạy OCR, và định kỳ xóa các ảnh bị bỏ lại quá 15 phút, ví dụ khi người dùng rời trang giữa chừng. Tính năng gửi thống kê sử dụng và lưu lịch sử chạy của Gradio được tắt.
-% CẦN CẬP NHẬT: cách xóa ảnh tạm nằm trong mã chưa commit; đối chiếu lại khi mã vào nhánh chính. Kiểm lại cấu hình nhật ký trên nền tảng triển khai mới.
+% CẦN CẬP NHẬT: cách xóa ảnh tạm nằm ở PR #256 (đã merge 20/12), giới hạn hai yêu cầu ở #262 (chưa merge). Kiểm lại cấu hình nhật ký trên nền tảng triển khai mới.
 
 Trọng số của mô hình được giữ riêng tư, vì thỏa thuận sử dụng ViReCAX không cho phát tán dữ liệu. Từ vựng của mô hình TF-IDF chứa các cụm một và hai âm tiết lấy từ tin huấn luyện, nên nhóm coi trọng số là sản phẩm dẫn xuất của dữ liệu. Ứng dụng được đóng gói thành ảnh Docker, tức gói phần mềm dùng để triển khai, theo hai bản. Bản chỉ xử lý văn bản không cài các thư viện OCR, nên chức năng đọc ảnh ở bản này báo lỗi. Bản có OCR cài thêm hai mô hình của mục trên và chứa sẵn trọng số công khai của chúng. Cả hai bản chỉ chép các file mã nguồn và file ngưỡng được liệt kê, không chứa dữ liệu ViReCAX hay trọng số do nhóm huấn luyện; mô hình phân loại được tải từ kho riêng tư khi dịch vụ khởi động. Ứng dụng không có đường dẫn nào trả về tin của ViReCAX hay từ vựng của mô hình.
 
 % CẦN CẬP NHẬT: nơi chạy chính thức chưa được công bố; đoạn dưới mô tả bản chạy thử. Chốt nền tảng, địa chỉ và cấu hình rồi viết lại. Số đo bộ nhớ và độ trễ thuộc mục 9.2, chỉ điền khi đã đo trên bản triển khai.
-Bản có OCR đang được chạy thử trên Azure Container Apps với 2 vCPU và 4 GiB bộ nhớ. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker. Nơi chạy chính thức chưa được chốt.
+% CẦN CẬP NHẬT khi triển khai lại: bản trên Azure ngày 20/12 cũ hơn mã mô tả ở mục này.
+Bản có OCR đang được chạy thử trên Azure Container Apps với 2 vCPU và 4 GiB bộ nhớ. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản đang chạy thử (kiểm ngày 20/12/2026) cũ hơn mã mô tả ở mục này: chưa có \texttt{/explain} và chưa giới hạn hai yêu cầu cùng lúc ở \texttt{/ocr}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker. Nơi chạy chính thức chưa được chốt.
 
 \subsubsection{Chọn mô hình cho ứng dụng}
 \label{sec:app-model-choice}
 
-\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Nhóm đã so sánh hai bản của TF-IDF kết hợp hồi quy logistic, mô hình rẻ nhất về bộ nhớ và độ trễ:
+\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Nhóm đã so sánh hai bản của TF-IDF kết hợp hồi quy logistic, mô hình cần ít tài nguyên hơn nhiều so với PhoBERT khi đo trên CPU (độ trễ trung bình 2,1 ms so với 156 ms mỗi văn bản, bộ nhớ cao nhất 165 MB so với 2.538 MB):
 
 \begin{itemize}
 \item \textbf{Bản đóng băng}: huấn luyện trên dạng có cấu trúc, là mô hình đã được đánh giá ở mục \ref{sec:test-results}.
