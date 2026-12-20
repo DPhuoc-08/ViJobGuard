@@ -15,6 +15,7 @@ Câu trích luôn là một đoạn nguyên văn của văn bản người dùng
 app/advice.yaml; bảng cho người đọc ở docs/explanation_advice.md, tạo bằng `python -m app.explain`.
 """
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
@@ -37,6 +38,11 @@ ORG_RE = re.compile(r"""\b(?:cong\ t[yi]|cty|tnhh|co\ phan|doanh\ nghiep|tap\ do
     |benh\ vien|phong\ kham|truong|trung\ tam|nha\ hang|khach\ san|quan|cafe|ca\ phe|coffee|tiem|cua\ hang|shop|showroom
     |sieu\ thi|xuong|nha\ may|co\ so|chi\ nhanh|van\ phong|spa|salon|studio|kho|resort|homestay|hop\ tac\ xa|agency)\b""",
                     re.VERBOSE)
+# Từ một tiếng của ORG_RE dễ trùng từ khác khi bỏ dấu ("quận", "quản lý", "môi trường", "khó"): phải đúng dấu mới tính.
+# Viết không dấu ("quan") chỉ tính khi cả văn bản không có dấu, hoặc khi đi liền tên món ("quan com").
+AMBIGUOUS_ORG = {"quan": "quán", "truong": "trường", "tiem": "tiệm", "xuong": "xưởng", "kho": "kho"}
+NOT_SCHOOL_RE = re.compile(r"\b(?:thi|moi|hien|cong)\s+$")       # thị trường, môi trường, hiện trường, công trường
+EATERY_RE = re.compile(r"\s+(?:an|com|nuoc|nhau|cafe|ca\ phe|bun|pho|lau|tra)\b")
 _PAY = r"(?:luong|thu\ nhap|salary|income|lcb)"
 _NUM = r"\d+(?:[.,]\d+)*"
 _UNIT = r"(?:trieu|tr|cu|k|nghin|ngan|vnd|dong|d|usd)"
@@ -81,6 +87,33 @@ def _monthly_millions(num: str, unit: str | None) -> float | None:
     else:
         return None
     return value if value <= MAX_SALARY else None
+
+
+def _names_employer(text: str, folded: str, pos: list[int]) -> bool:
+    """Văn bản có nhắc tới công ty, cửa hàng, trường học... không (không cần là tên riêng)."""
+    plain = None
+    for m in ORG_RE.finditer(folded):
+        right = AMBIGUOUS_ORG.get(m.group())
+        if right is None:
+            return True
+        if m.group() == "truong" and NOT_SCHOOL_RE.search(folded[max(0, m.start() - 8):m.start()]):
+            continue
+        word = unicodedata.normalize("NFKC", text[pos[m.start()]:_end(text, pos[m.end() - 1] + 1)]).lower()
+        if word == right:
+            return True
+        if word == m.group():
+            if plain is None:
+                plain = not re.search(r"[đĐ\u0300-\u036f]", unicodedata.normalize("NFD", text))
+            if plain or (word == "quan" and EATERY_RE.match(folded, m.end())):
+                return True
+    return False
+
+
+def _end(text: str, end: int) -> int:
+    """Nới `end` qua các dấu ghép đứng ngay sau (văn bản NFD)."""
+    while end < len(text) and unicodedata.combining(text[end]):
+        end += 1
+    return end
 
 
 def _high_salary(folded: str) -> list[tuple[int, int]]:
@@ -130,7 +163,7 @@ def explain(text: str) -> list[Signal]:
     spans["high_salary"] = [(pos[a], pos[b - 1] + 1) for a, b in _high_salary(folded)]
 
     sentences, out = sentence_spans(text), []
-    absent = {"no_company": not ORG_RE.search(folded), "no_salary": not PAY_RE.search(folded)}
+    absent = {"no_company": not _names_employer(text, folded, pos), "no_salary": not PAY_RE.search(folded)}
     for key, a in load_advice().items():
         quotes = []
         for start, end in sorted(spans.get(key, [])):

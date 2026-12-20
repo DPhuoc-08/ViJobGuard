@@ -21,7 +21,7 @@ signals:
     url: "https://hethongphapluat.com/luat-bao-ve-du-lieu-ca-nhan-2025/dieu-25"
     basis: "Hồ sơ xin việc thường có giấy tờ tùy thân, và bằng lái xe là yêu cầu bình thường với nghề lái xe."
   no_company:
-    title: "Văn bản không nhắc tới công ty hay cửa hàng nào"
+    title: "Văn bản không nêu rõ công ty hay cửa hàng nào"
     advice: "Hỏi tên, địa chỉ nơi tuyển rồi tra miễn phí tại dangkykinhdoanh.gov.vn. Không thấy kết quả chưa hẳn là gian dối, vì cá nhân hoặc hộ kinh doanh nhỏ có thể không có ở đó."
     source: "Cổng thông tin quốc gia về đăng ký doanh nghiệp"
     url: "https://dangkykinhdoanh.gov.vn"

@@ -1,4 +1,6 @@
 """Test lớp giải thích (#218). Mọi văn bản do nhóm tự viết, không lấy từ ViReCAX."""
+import unicodedata
+
 import pytest
 
 from app import explain as ex
@@ -45,6 +47,21 @@ def test_each_signal_quotes_the_user_text(extra, key):
 ])
 def test_denied_fees_and_customer_deposits_are_not_fee_requests(extra, fee):
     assert ("fee_request" in keys(f"{CLEAN} {extra}")) is fee
+
+
+@pytest.mark.parametrize("text, missing", [
+    ("Tuyển nhân viên bán hàng Quận 1, lương 8 triệu.", True), ("Cần người quản lý, việc không khó, lương 8 triệu.", True),
+    ("Môi trường trẻ, am hiểu thị trường, lương 8 triệu.", True), ("Trưởng nhóm có tiềm năng, lương 8 triệu.", True),
+    ("Có kinh nghiệm liên quan, lương 8 triệu.", True),
+    ("Quán cần người phụ bếp, lương 8 triệu.", False), ("Trường mầm non tuyển cô nuôi, lương 8 triệu.", False),
+    ("Tiệm bánh tuyển thợ, lương 8 triệu.", False), ("Xưởng may tuyển thợ, lương 8 triệu.", False),
+    ("Tuyển người làm kho, lương 8 triệu.", False), ("CTY tuyển tài xế, lương 8 triệu.", False),
+    ("quan com can nguoi phu bep, luong 8 trieu", False), ("Cần người phụ quan com, lương 8 triệu.", False),
+    ("𝐐𝐮𝐚́𝐧 cần người phụ bếp, lương 8 triệu.", False),
+])
+def test_company_words_must_have_the_right_accents(text, missing):
+    assert ("no_company" in keys(text)) is missing
+    assert ("no_company" in keys(unicodedata.normalize("NFD", text))) is missing
 
 
 def test_original_papers_are_not_repeated_as_ordinary_papers():
