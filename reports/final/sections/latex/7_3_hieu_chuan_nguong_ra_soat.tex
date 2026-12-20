@@ -12,7 +12,7 @@ Với mỗi mô hình, hai tham số được chọn trên dự đoán ngoài fo
 \item \textbf{Ngưỡng rà soát $\tau$}, là phân vị 20\% của độ chắc sau hiệu chuẩn. Tin có độ chắc thấp hơn $\tau$ được chuyển cho người xem lại; phần còn lại gọi là \emph{phần giữ lại}. Mức 20\% là ngân sách do nhóm đặt trước, không phải giá trị tối ưu tìm được từ dữ liệu.
 \end{itemize}
 
-Cách chọn và các dự đoán được ghi trước khi chạy phân tích của từng mô hình. Với PhoBERT và TF-IDF + SVM, Macro F1 trên toàn bộ validation đã biết ở thời điểm đó, nhưng $T$ và $\tau$ không phụ thuộc vào số này. $T$ và $\tau$ sau đó được giữ nguyên khi áp lên validation và test. PhoBERT trong mục này là mô hình seed 42, không phải ensemble ba seed.
+Cách chọn và các dự đoán được ghi trước khi chạy phân tích của từng mô hình. Ở thời điểm đó, Macro F1 trên toàn bộ validation của cả ba mô hình đã biết, nhưng $T$ và $\tau$ chỉ được tính từ dự đoán ngoài fold của tập huấn luyện nên không dùng đến số này. $T$ và $\tau$ sau đó được giữ nguyên khi áp lên validation và test. PhoBERT trong mục này là mô hình seed 42, không phải ensemble ba seed.
 
 Ngưỡng được đánh giá bằng hiệu số giữa Macro F1 trên phần giữ lại và Macro F1 trên toàn bộ. Bỏ bớt tin tự nó không chứng minh được gì, nên kết quả còn được so với việc bỏ ngẫu nhiên cùng số tin. Nếu độ chắc có ích, phần giữ lại theo độ chắc phải có Macro F1 cao hơn phần giữ lại ngẫu nhiên.
 
