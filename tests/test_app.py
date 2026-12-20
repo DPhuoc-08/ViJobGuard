@@ -412,3 +412,28 @@ def test_docker_images_have_every_module_the_app_imports(name, tmp_path):
             shutil.copy(ROOT / src, dst)
     r = subprocess.run([sys.executable, "-c", "import app.main"], cwd=tmp_path, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
+
+
+def test_ui_never_leaves_an_old_result_next_to_new_text():
+    from app import main
+    config = main.demo.config
+    ids = {c["props"].get("elem_id"): c["id"] for c in config["components"]}
+    on = {tuple(t): d for d in config["dependencies"] for t in d["targets"]}
+    cleared = on[(ids["post-text"], "input")]
+    classify = on[(ids["classify"], "click")]
+    assert cleared["js"] == main.JS_CLEAR and not cleared["backend_fn"] and cleared["outputs"] == classify["outputs"]
+    assert main.OCR_HINT in json.loads(on[(ids["ocr-image"], "clear")]["js"].removeprefix("() => "))
+
+
+def test_ui_does_not_cut_long_text_silently():
+    """max_length của ô văn bản làm trình duyệt lặng lẽ cắt bớt, và thông báo 413 không bao giờ hiện."""
+    from app import main
+    box = next(c for c in main.demo.config["components"] if c["props"].get("elem_id") == "post-text")
+    assert box["props"].get("max_length") is None
+
+
+def test_second_person_with_the_same_image_is_asked_to_upload_again():
+    """Gradio đặt hai ảnh giống nhau ở cùng một đường dẫn: lượt đầu xóa file thì lượt sau không còn gì để đọc."""
+    from app import main
+    missing = main.UPLOAD_DIR / "abc" / "a.png"
+    assert main._ui_ocr(str(missing))[1] == main.OCR_ERRORS[410]

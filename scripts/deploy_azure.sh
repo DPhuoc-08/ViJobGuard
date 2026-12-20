@@ -24,7 +24,8 @@ MODEL_ID=${MODEL_ID:-b8_lr}
 HF_MODEL_REPO=${HF_MODEL_REPO:-vijobguard/vijobguard-models}
 IMAGE="$REGISTRY/vijobguard-ocr:$TAG"
 
-if [ -n "$(az containerapp list -g "$RG" --query "[?name=='$APP'].name" -o tsv 2>/dev/null)" ]; then
+az account show -o none || { echo "Not signed in to Azure. Run: az login"; exit 1; }
+if [ -n "$(az containerapp list -g "$RG" --query "[?name=='$APP'].name" -o tsv)" ]; then
   echo "Updating $APP to $IMAGE (model $MODEL_ID)"
   az containerapp update -g "$RG" -n "$APP" --image "$IMAGE" \
     --set-env-vars MODEL_ID="$MODEL_ID" HF_MODEL_REPO="$HF_MODEL_REPO" -o none
@@ -48,7 +49,10 @@ URL="https://$(az containerapp show -g "$RG" -n "$APP" --query properties.config
 echo "URL: $URL"
 echo "Waiting for $URL/health"
 for _ in $(seq 1 36); do
-  if curl -sf -m 10 "$URL/health"; then echo; echo "App is up"; exit 0; fi
+  # Bản cũ vẫn trả lời trong lúc bản mới khởi động, nên phải thấy đúng mô hình vừa yêu cầu. Chỉ đổi ảnh mà giữ mô hình
+  # thì /health không phân biệt được hai bản: kiểm thêm một chức năng mới của ảnh đó.
+  HEALTH=$(curl -sf -m 10 "$URL/health" || true)
+  if [[ "$HEALTH" == *"\"model_id\":\"$MODEL_ID\""* ]]; then echo "$HEALTH"; echo "App is up with model $MODEL_ID"; exit 0; fi
   sleep 5
 done
 echo "Health check did not pass in 3 minutes. See: az containerapp logs show -g $RG -n $APP --tail 50"

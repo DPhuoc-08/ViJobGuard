@@ -44,7 +44,8 @@ AMBIGUOUS_ORG = {"quan": "quán", "truong": "trường", "tiem": "tiệm", "xuon
 NOT_SCHOOL_RE = re.compile(r"\b(?:thi|moi|hien|cong)\s+$")       # thị trường, môi trường, hiện trường, công trường
 EATERY_RE = re.compile(r"\s+(?:an|com|nuoc|nhau|cafe|ca\ phe|bun|pho|lau|tra)\b")
 _PAY = r"(?:luong|thu\ nhap|salary|income|lcb)"
-_NUM = r"\d+(?:[.,]\d+)*"
+# Giới hạn độ dài và chỉ bắt đầu ở đầu dãy số: "1,1,1,..." dài 50.000 ký tự từng làm regex chạy 15 giây
+_NUM = r"(?<!\d)(?<!\d[.,])\d{1,12}(?:[.,]\d{1,12}){0,4}"
 _UNIT = r"(?:trieu|tr|cu|k|nghin|ngan|vnd|dong|d|usd)"
 PAY_RE = re.compile(rf"\b{_PAY}\b|\b{_NUM}\ ?{_UNIT}\b", re.VERBOSE)
 # "lương 8-10 triệu", "thu nhập lên đến 50tr", "lương: 35.000.000đ": số đầu tiên đứng sau từ chỉ lương không quá 25 ký
@@ -57,8 +58,20 @@ NOT_MONTHLY_RE = re.compile(r"^\s*(?:vnd|dong|d)?\s*(?:/|mot|moi|1)?\s*(?:nam|ye
 
 # risk.py chỉ nhận phủ định viết đủ ("không thu phí"). Tin thật hay viết tắt ("ko thu phí", "K THU PHÍ"), và trong tin môi
 # giới thì người đặt cọc là khách hàng. Lọc thêm ở đây, không sửa risk.py vì số liệu trong báo cáo dùng bản đó.
-NOT_FEE_RE = re.compile(r"(?:(?<![\d.,])(?<!\d\ )\b(?:ko|k|kg|kh|khg|hok|hong)\b|\bkhach(?:\ hang)?\b)[^|.!?\n]{0,12}$")
-NOT_FEE_WINDOW = 40
+_NO = r"(?<![\d.,])(?<!\d\ )\b(?:khong|ko|k|kg|kh|khg|hok|(?<!hoa\ )hong)\b"
+NOT_FEE_RE = re.compile(rf"""{_NO}[^|.!?\n]{{0,12}}$
+    |\bkhach(?:\ hang)?\b[^|.!?\n,]{{0,12}}$                                 # khách (hàng) đặt cọc
+    |\b(?:dan\ khach|hoa\ hong[^|.!?\n,]{{0,12}}\ khi)\b[^|.!?\n]{{0,12}}$       # dẫn khách xem nhà, đặt cọc; hoa hồng ngay khi đặt cọc
+    |{_NO}\s+(?:thu|yeu\ cau|phai|bat)\s+(?:(?:bat\ k[yi]|bat\ cu|them|cac|khoan|loai|chi|ung\ vien|nguoi\ lao\ dong
+        |nhan\ vien)\s+)*$                                                   # không thu bất kỳ khoản phí...
+    |\b(?:cong\ ty\ (?:se\ )?chi\ tra|ho\ tro|tai\ tro)\s+(?:(?:toan\ bo|100%|cac|moi|tat\ ca|mot\ phan)\s+)*(?:chi\s+)?$
+    """, re.VERBOSE)
+PAID_BY_TRANSFER_RE = re.compile(r"\bluong\b[^|.!?\n,]{0,20}$")     # "trả lương bằng chuyển khoản trước ngày 10"
+NOT_KEPT_RE = re.compile(rf"{_NO}[^|.!?\n,]{{0,12}}$", re.VERBOSE)    # "không giữ CCCD"
+COMMENT_RE = re.compile(r"\s+(?:so\ dien\ thoai|sdt|so\ dt|ben\ duoi|duoi|de\ (?:duoc|nhan|biet))\b")    # "cmt sđt": bình luận
+WINDOW = 60                 # số ký tự đứng trước chỗ khớp được đem kiểm tra
+# "lượng" và "lương" trùng nhau khi bỏ dấu; viết không dấu thì dựa vào từ đứng trước
+QUANTITY_RE = re.compile(r"\b(?:so|chat|khoi|nang|san|dung|trong|luu)\s+$")
 
 
 class Signal(NamedTuple):
@@ -78,6 +91,8 @@ def load_advice() -> dict[str, dict]:
 def _monthly_millions(num: str, unit: str | None) -> float | None:
     """Số tiền đổi ra triệu đồng; None nếu không đọc được chắc chắn."""
     digits = re.sub(r"\D", "", num)
+    if digits.startswith("0") and len(digits) >= 7:         # số điện thoại
+        return None
     if len(digits) >= 7:                        # viết đủ số đồng; đơn vị đi kèm nếu có thường là gõ nhầm ("7.500.000tr")
         value = int(digits) / 1e6
     elif unit in ("k", "nghin", "ngan"):
@@ -98,7 +113,7 @@ def _names_employer(text: str, folded: str, pos: list[int]) -> bool:
             return True
         if m.group() == "truong" and NOT_SCHOOL_RE.search(folded[max(0, m.start() - 8):m.start()]):
             continue
-        word = unicodedata.normalize("NFKC", text[pos[m.start()]:_end(text, pos[m.end() - 1] + 1)]).lower()
+        word = _word(text, pos[m.start()], pos[m.end() - 1] + 1)
         if word == right:
             return True
         if word == m.group():
@@ -107,6 +122,34 @@ def _names_employer(text: str, folded: str, pos: list[int]) -> bool:
             if plain or (word == "quan" and EATERY_RE.match(folded, m.end())):
                 return True
     return False
+
+
+def _word(text: str, start: int, end: int) -> str:
+    """Đoạn gốc ở dạng chữ thường, còn dấu, đã đổi chữ kiểu về chữ thường."""
+    return unicodedata.normalize("NFKC", text[start:_end(text, end)]).lower()
+
+
+def _is_false_alarm(text: str, m) -> bool:
+    """Chỗ khớp của risk.py không nên hiện cho người dùng: câu phủ định, nghĩa khác, hoặc do nơi tuyển trả."""
+    before = fold(text[max(0, m.start - WINDOW):m.start])[0]
+    found = fold(text[m.start:m.end])[0]
+    if m.feature == "fee_request":
+        return bool(NOT_FEE_RE.search(before)
+                    or (found.startswith("chuyen khoan") and PAID_BY_TRANSFER_RE.search(before)))
+    if m.feature == "doc_original":
+        if found == "the chap" and _word(text, m.start, m.end) not in ("thế chấp", "the chap"):     # "có thể chấp nhận"
+            return True
+        return bool(NOT_KEPT_RE.search(before))
+    return m.feature == "doc_request" and found == "cmt" and bool(COMMENT_RE.match(fold(text[m.end:m.end + 30])[0]))
+
+
+def _hide_quantity(text: str, folded: str, pos: list[int]) -> str:
+    """Bản gấp trong đó "lượng" (số lượng, chất lượng) bị che để không đọc nhầm thành "lương". Giữ nguyên độ dài."""
+    def sub(m):
+        marks = unicodedata.normalize("NFD", _word(text, pos[m.start()], pos[m.end() - 1] + 1))
+        quantity = "\u0323" in marks or (marks == "luong" and QUANTITY_RE.search(folded[max(0, m.start() - 8):m.start()]))
+        return "#####" if quantity else m.group()
+    return re.sub(r"\bluong\b", sub, folded)
 
 
 def _end(text: str, end: int) -> int:
@@ -147,12 +190,13 @@ def explain(text: str) -> list[Signal]:
     if not re.search(r"\w", folded):
         return []
     spans: dict[str, list[tuple[int, int]]] = {}
+    originals = []
     for m in find_matches(text):
-        if m.feature == "fee_request" and NOT_FEE_RE.search(fold(text[max(0, m.start - NOT_FEE_WINDOW):m.start])[0]):
-            continue
-        spans.setdefault(m.feature, []).append((m.start, m.end))
-    # Câu đã nói tới giữ giấy tờ gốc thì không nhắc lại ở mục giấy tờ thường
-    originals = spans.get("doc_original", [])
+        if m.feature == "doc_original":
+            originals.append((m.start, m.end))
+        if not _is_false_alarm(text, m):
+            spans.setdefault(m.feature, []).append((m.start, m.end))
+    # Câu đã nói tới giữ giấy tờ gốc (kể cả "không giữ CCCD") thì không nhắc lại ở mục giấy tờ thường
     if "doc_request" in spans:
         rest = [a for a in spans["doc_request"] if not any(a[0] < b[1] and b[0] < a[1] for b in originals)]
         spans["doc_request"] = rest
@@ -160,10 +204,11 @@ def explain(text: str) -> list[Signal]:
         at = text.find(piece)               # detect() chuẩn hóa NFC nên có thể không tìm thấy; khi đó bỏ qua câu trích
         if kind in OBFUSCATION_TYPES and at >= 0:
             spans.setdefault("obfuscation", []).append((at, at + len(piece)))
-    spans["high_salary"] = [(pos[a], pos[b - 1] + 1) for a, b in _high_salary(folded)]
+    pay = _hide_quantity(text, folded, pos)
+    spans["high_salary"] = [(pos[a], pos[b - 1] + 1) for a, b in _high_salary(pay)]
 
     sentences, out = sentence_spans(text), []
-    absent = {"no_company": not _names_employer(text, folded, pos), "no_salary": not PAY_RE.search(folded)}
+    absent = {"no_company": not _names_employer(text, folded, pos), "no_salary": not PAY_RE.search(pay)}
     for key, a in load_advice().items():
         quotes = []
         for start, end in sorted(spans.get(key, [])):

@@ -12,6 +12,7 @@ Lỗi đầu vào trả 4xx kèm thông báo: thiếu trường hoặc rỗng �
 Không ghi log nội dung người dùng nhập và không trả văn bản ViReCAX.
 """
 import asyncio
+import json
 import os
 import tempfile
 import time
@@ -145,6 +146,7 @@ PREDICT_ERRORS = {413: f"Văn bản dài quá {MAX_CHARS:,} ký tự. Hãy rút 
                   422: "Chưa có nội dung để phân loại. Hãy nhập tin tuyển dụng bằng chữ (không chỉ có emoji)."}
 MAX_MB = MAX_BYTES // 2**20
 OCR_ERRORS = {
+    410: "**Ảnh không còn trên máy chủ.** Hãy tải ảnh lên lại.",
     413: f"**Ảnh quá lớn.** Hãy dùng ảnh không quá {MAX_MB} MB, hoặc dán văn bản vào ô bên dưới.",
     422: "**Không đọc được ảnh này.** Hãy dùng một ảnh tĩnh PNG, JPEG, WebP hoặc BMP còn nguyên vẹn, không quá "
          "25 triệu điểm ảnh, hoặc dán văn bản vào ô bên dưới.",
@@ -152,6 +154,8 @@ OCR_ERRORS = {
 }
 OCR_REVIEW = ("**Cần đọc lại kỹ: máy không chắc đã đọc đúng ảnh này.** Hãy so văn bản bên dưới với ảnh, sửa chỗ sai "
               "(nhất là lương, số điện thoại, tên công ty), rồi bấm Phân loại.")
+OCR_HINT = ("Nếu tải ảnh, máy sẽ đọc chữ vào ô bên dưới để bạn sửa trước khi phân loại. "
+            "Có thể mất khoảng một phút.")
 OCR_DONE = "Đã đọc xong chữ trong ảnh. Hãy kiểm tra và sửa văn bản bên dưới nếu cần, rồi bấm Phân loại."
 OCR_EMPTY = "**Không tìm thấy chữ trong ảnh.** Hãy thử ảnh rõ hơn, hoặc dán văn bản vào ô bên dưới."
 REVIEW_YES = ("**Nên xem lại thủ công:** độ chắc của mô hình với tin này thấp hơn ngưỡng rà soát. "
@@ -213,8 +217,8 @@ def _take_upload(path: str) -> bytes:
     try:
         check_size(file.stat().st_size)
         return file.read_bytes()
-    except OSError:                                       # đã bị dọn vì quá hạn
-        raise HTTPException(422, "upload is no longer available") from None
+    except OSError:        # đã bị dọn vì quá hạn, hoặc người khác vừa gửi cùng ảnh (Gradio đặt chung một đường dẫn)
+        raise HTTPException(410, "upload is no longer available") from None
     finally:
         with suppress(OSError):
             file.unlink()
@@ -236,14 +240,22 @@ def _ui_ocr(path: str | None):
     return result.text, OCR_REVIEW if result.needs_review else OCR_DONE, None, "", ""
 
 
-# Khóa khung ảnh và nút Phân loại trong lúc đọc ảnh. Nếu không, Gradio bỏ qua ảnh tải lên giữa chừng nhưng vẫn hiện
+# Khóa khung ảnh, nút Phân loại và ô văn bản trong lúc đọc ảnh (chữ gõ vào lúc đó sẽ bị văn bản OCR ghi đè). Nếu không, Gradio bỏ qua ảnh tải lên giữa chừng nhưng vẫn hiện
 # ảnh đó: người dùng thấy ảnh mới cạnh văn bản của ảnh cũ, và ảnh mới nằm lại trên đĩa. Dùng thuộc tính `inert` thay
 # cho interactive=False vì đổi interactive làm Gradio tải lại ảnh, mà file đã bị xóa.
-LOCKED = ("ocr-image", "classify")
+LOCKED = ("ocr-image", "classify", "post-text")
 _SET_LOCK = ("for (const id of %s) { const e = document.getElementById(id); "
              "if (e) { e.inert = %s; e.style.opacity = %s; } }")
 JS_LOCK = "(x) => { " + _SET_LOCK % (list(LOCKED), "true", "'0.5'") + " return x; }"
 JS_UNLOCK = "() => { " + _SET_LOCK % (list(LOCKED), "false", "''") + " }"
+
+# Không dùng null cho gr.Label: Gradio 6 báo lỗi JavaScript và giữ nguyên kết quả cũ
+JS_CLEAR = "() => [{label: null, confidences: null}, '', '']"
+JS_HINT = f"() => {json.dumps(OCR_HINT)}"
+# Màu cam mặc định của nút chính chỉ đạt tương phản 2,8:1 với chữ trắng; WCAG AA cần 4,5:1
+THEME = gr.themes.Default().set(
+    button_primary_background_fill="*primary_700", button_primary_background_fill_hover="*primary_800",
+    button_primary_background_fill_dark="*primary_700", button_primary_background_fill_hover_dark="*primary_800")
 
 
 with gr.Blocks(title="ViJobGuard") as demo:
@@ -253,9 +265,9 @@ with gr.Blocks(title="ViJobGuard") as demo:
     img = gr.Image(label=f"Ảnh chụp tin tuyển dụng (không bắt buộc; PNG, JPEG, WebP, BMP; tối đa {MAX_MB} MB)",
                    sources=["upload", "clipboard"], height=320, buttons=[], elem_id=LOCKED[0])
     img.preprocess = _raw_path       # gán trên đối tượng, không tạo lớp con: Gradio sẽ ghi file .pyi vào app/
-    ocr_note = gr.Markdown("Nếu tải ảnh, máy sẽ đọc chữ vào ô bên dưới để bạn sửa trước khi phân loại. "
-                           "Có thể mất khoảng một phút.")
-    inp = gr.Textbox(label="Nội dung tin tuyển dụng", lines=12, max_length=MAX_CHARS, interactive=True)
+    ocr_note = gr.Markdown(OCR_HINT)
+    # Không đặt max_length: trình duyệt sẽ lặng lẽ cắt bớt thay vì để _checked() báo văn bản quá dài
+    inp = gr.Textbox(label="Nội dung tin tuyển dụng", lines=12, interactive=True, elem_id=LOCKED[2])
     btn = gr.Button("Phân loại", variant="primary", elem_id=LOCKED[1])
     out = gr.Label(label="Xác suất", num_top_classes=3)
     review_note = gr.Markdown()
@@ -263,7 +275,10 @@ with gr.Blocks(title="ViJobGuard") as demo:
     # always_last: nếu vẫn có ảnh lọt qua khóa, ảnh cuối được đọc sau. .then() chạy cả khi bước đọc ảnh lỗi.
     img.upload(_ui_ocr, inputs=img, outputs=[inp, ocr_note, out, review_note, signals], api_visibility="private",
                js=JS_LOCK, trigger_mode="always_last").then(None, js=JS_UNLOCK)
+    img.clear(None, js=JS_HINT, outputs=ocr_note)
     btn.click(_ui_predict, inputs=inp, outputs=[out, review_note, signals])
+    # Sửa văn bản thì xóa kết quả cũ, để không hiểu nhầm là kết quả của văn bản mới. Chạy trong trình duyệt, không gọi máy chủ.
+    inp.input(None, js=JS_CLEAR, outputs=[out, review_note, signals])
     gr.Markdown("Mô hình TF-IDF + hồi quy logistic. API: [/docs](/docs).")
 
 # max_file_size gấp đôi giới hạn thật: ảnh vượt giới hạn vừa phải tới được _ui_ocr để báo lỗi tiếng Việt, ảnh lớn hơn
@@ -271,5 +286,5 @@ with gr.Blocks(title="ViJobGuard") as demo:
 # Gradio chưa dịch chữ trong khung tải ảnh sang tiếng Việt; ghi đè cho cả trình duyệt để tiếng Anh.
 UPLOAD_TEXT = {"upload_text.drop_image": "Kéo ảnh vào đây", "upload_text.click_to_upload": "Bấm để chọn ảnh",
                "common.or": "hoặc"}
-app = gr.mount_gradio_app(app, demo, path="/ui", max_file_size=2 * MAX_BYTES, run_history=False,
+app = gr.mount_gradio_app(app, demo, path="/ui", max_file_size=2 * MAX_BYTES, run_history=False, theme=THEME,
                           i18n=gr.I18n(vi=UPLOAD_TEXT, en=UPLOAD_TEXT))

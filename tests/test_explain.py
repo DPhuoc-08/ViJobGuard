@@ -105,3 +105,50 @@ def test_advice_is_complete_and_doc_is_in_sync():
         assert all(a[k].strip() for k in ("title", "advice", "source", "url", "basis")) and len(a["advice"].split()) <= 45
         assert not any(w in a["advice"].lower() for w in ("chắc chắn là lừa đảo", "đây là lừa đảo"))
     assert ex.DOC_FILE.read_text(encoding="utf-8") == ex.advice_table()
+
+
+@pytest.mark.parametrize("extra, key, expected", [
+    # hoa hồng và khách hàng ở vế trước không làm mất dấu hiệu thu phí ở vế sau
+    ("Lương 8 triệu + hoa hồng, đóng phí hồ sơ 300k.", "fee_request", True),
+    ("Lương 8 triệu và hoa hồng, đặt cọc 500k giữ chỗ.", "fee_request", True),
+    ("Tuyển chăm sóc khách hàng, đóng phí hồ sơ 300k.", "fee_request", True),
+    ("Ứng viên chi trả chi phí đào tạo 2 triệu.", "fee_request", True),
+    ("Không yêu cầu kinh nghiệm chỉ cần đóng phí hồ sơ.", "fee_request", True),
+    ("Chuyển khoản trước ngày 10 để giữ chỗ.", "fee_request", True),
+    ("Dẫn khách xem nhà, đặt cọc.", "fee_request", False), ("Nhận hoa hồng ngay khi đặt cọc.", "fee_request", False),
+    ("Công ty chi trả toàn bộ chi phí đào tạo.", "fee_request", False),
+    ("Không thu bất kỳ khoản phí đào tạo nào.", "fee_request", False),
+    ("Không yêu cầu ứng viên đặt cọc.", "fee_request", False),
+    ("Trả lương bằng chuyển khoản trước ngày 10.", "fee_request", False),
+    ("Không giữ CCCD.", "doc_original", False), ("Không giữ CCCD.", "doc_request", False),
+    ("Không giữ giấy tờ gốc, không thế chấp.", "doc_original", False),
+    ("Không cần bằng cấp, giữ CCCD gốc.", "doc_original", True), ("Thế chấp bằng tốt nghiệp.", "doc_original", True),
+    ("Có thể chấp nhận sinh viên chưa có kinh nghiệm.", "doc_original", False),
+    ("Cmt số điện thoại để được tư vấn.", "doc_request", False), ("Mang theo CMT photo.", "doc_request", True),
+    ("Lương cao LH 0378123456", "high_salary", False), ("Lương: thỏa thuận ĐT 0398.123.456", "high_salary", False),
+    ("Chất lượng 40 triệu sản phẩm.", "high_salary", False),
+])
+def test_review_findings(extra, key, expected):
+    for text in (f"{CLEAN}\n{extra}", unicodedata.normalize("NFD", f"{CLEAN}\n{extra}")):
+        assert (key in keys(text)) is expected
+
+
+@pytest.mark.parametrize("text, missing", [
+    ("Công ty ABC tuyển nhân viên. Số lượng: 5 người.", True), ("Cong ty ABC tuyen nhan vien. So luong: 5 nguoi.", True),
+    ("Công ty ABC chú trọng chất lượng.", True), ("Công ty ABC, lương thỏa thuận.", False),
+    ("Cong ty ABC, luong thoa thuan.", False), ("Công ty ABC, luơng 8 triệu.", False), ("CÔNG TY ABC, LƯƠNG CAO.", False),
+])
+def test_quantity_is_not_pay(text, missing):
+    assert ("no_salary" in keys(text)) is missing
+    assert ("no_salary" in keys(unicodedata.normalize("NFD", text))) is missing
+
+
+@pytest.mark.parametrize("piece", ["1,", "1", "lương ", "k ", "không thu ", "quan ", "hỗ trợ các ", "a.", "đóng phí ", "z.", "0 "])
+def test_longest_allowed_text_is_explained_quickly(piece):
+    import time
+
+    from app.model import MAX_CHARS
+    text = ("Công ty ABC. Lương " + piece * MAX_CHARS)[:MAX_CHARS]
+    start = time.perf_counter()
+    explain(text)
+    assert time.perf_counter() - start < 5
