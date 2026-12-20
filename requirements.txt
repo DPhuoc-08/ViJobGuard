@@ -1,19 +1,26 @@
-pandas
-numpy
-scikit-learn
-matplotlib
-seaborn
-jupyter
-pytest
-py_vncorenlp
-torch
-transformers
-accelerate
+# Core data, classic models and visualization (pinned to final-run environment)
+pandas==3.1.0
+numpy==2.5.4
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+cycler
+py_vncorenlp==0.1.4
+
+# PhoBERT and hybrid models
+torch==2.15.0
+transformers==5.22.2
+accelerate==1.15.0
+huggingface_hub
+safetensors
 
 # OCR screenshot renderer (#42)
-Pillow
+Pillow==13.0.0
 fonttools
 
-# QA scripts (qa/) và CI
-pyyaml
-psutil      # qa/scripts/app_bench.py --local đo RAM của app (#219)
+# Notebooks, tests and QA scripts (qa/)
+jupyter
+pytest
+PyYAML==6.0.3
+psutil      # qa/scripts/app_bench.py --local measures app RAM (#219)

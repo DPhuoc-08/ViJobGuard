@@ -270,10 +270,45 @@ def test_real_manifest_lists_the_models_frozen_for_g4():
 
 
 def test_only_lock_py_reads_test_labels():
-    """Không module nào khác trong src/ được đọc tập test. Ngoại lệ: render_test_set.py (#45) chỉ lấy recruitment_id
-    và text_base của 100 tin để vẽ ảnh OCR, không đọc nhãn."""
-    pat = re.compile(r"""(load_data|load_split|load_v1)\(\s*['"]test['"]""")
-    bad = [str(p) for p in Path("src").rglob("*.py") if p.name not in ("lock.py", "render_test_set.py") and pat.search(p.read_text(encoding="utf-8"))]
+    """Không module nào khác trong src/ hay scripts/ được đọc tập test (kể cả qua vòng lặp tên tập).
+
+    Ngoại lệ đã ghi nhận (không dùng để chọn hay đánh giá mô hình):
+    - `src/eval/lock.py`: khóa test chính thức.
+    - `src/data/load.py`, `src/data/split.py`: hàm đọc/tạo bộ chia.
+    - `src/eda/label_dist.py`: đếm phân bố nhãn H8 trên cả 3 tập.
+    - `scripts/review/build_review_page.py`: dựng trang rà cặp tin gần trùng.
+    - `src/ocr/render_test_set.py`, `src/prep/segment.py`: chỉ đọc văn bản test (không dùng nhãn).
+    """
+    allowed = {
+        "src/eval/lock.py",
+        "src/data/load.py",
+        "src/data/split.py",
+        "src/eda/label_dist.py",
+        "src/ocr/render_test_set.py",
+        "src/prep/segment.py",
+        "scripts/review/build_review_page.py",
+    }
+    direct_pat = re.compile(r"""\b(?:load_data|load_split|load_v1)\(\s*['"]test['"]""")
+    # Bắt cả các vòng lặp hoặc hàm gọi load_data(var) khi file có nhắc tới "test" hoặc SPLITS (bỏ qua chú thích)
+    dynamic_pat = re.compile(r"""\b(?:load_data|load_split|load_v1)\(\s*(?!['"](?:train|val|removed)['"])[A-Za-z_]""")
+    mentions_test = re.compile(r"""['"]test['"]|\bSPLITS\b""")
+    bad = []
+    for root in ("src", "scripts"):
+        for p in sorted(Path(root).rglob("*.py")):
+            rel = p.as_posix()
+            if rel in allowed:
+                continue
+            code = "\n".join(line.split("#", 1)[0] for line in p.read_text(encoding="utf-8").splitlines())
+            if direct_pat.search(code):
+                bad.append(rel)
+            elif dynamic_pat.search(code) and mentions_test.search(code):
+                # Cho phép nếu load_data chỉ gọi trên tập cố định không chứa "test" (ví dụ SPLIT_OF của preds.py)
+                if rel == "src/eval/preds.py" and "test" not in set(lock.INPUT_FORMATS):
+                    from src.eval.preds import SPLIT_OF
+                    if "test" in SPLIT_OF.values():
+                        bad.append(rel)
+                else:
+                    bad.append(rel)
     assert bad == []
 
 

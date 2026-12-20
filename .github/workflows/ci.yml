@@ -45,8 +45,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          # torch bản CPU (nhỏ hơn nhiều bản CUDA mặc định); requirements.txt sau đó coi torch là đã đủ
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          # torch bản CPU (nhỏ hơn nhiều bản CUDA mặc định); requirements.txt sau đó coi torch==2.15.0 là đã đủ
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
           # App (#115): cài sau để các phiên bản cố định của app (scikit-learn trùng bản xuất mô hình) được giữ;
           # thiếu thì tests/test_app.py tự bỏ qua và CI không kiểm được app
