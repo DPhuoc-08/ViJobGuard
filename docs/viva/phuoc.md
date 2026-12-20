@@ -18,7 +18,7 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 
 **Dữ liệu.** Bộ v2 có 11.425 tin: 8.437 train, 1.000 val, 1.988 test. Bộ chia gốc bị rò rỉ: 17,0% tin val và 17,6% tin test có tin gần trùng trong train (cosine ≥ 0,7). Nhóm bỏ các tin này khỏi val và test, gom tin gần trùng thành cụm rồi chia 5 fold theo cụm. 35,1% cặp gần trùng mang nhãn khác nhau; đây là lý do làm phần độ tin cậy nhãn. Nguồn: [Chia dữ liệu](../../reports/progress2/sections/2_1_data_split.md), [findings](../../reports/progress1/findings.md).
 
-**Lý thuyết TF-IDF, LR, SVM** (Phước viết, [nguồn](../../reports/progress2/sections/2_1_tfidf_linear.md)). TF-IDF cho trọng số cao với cụm âm tiết hay gặp trong một tin nhưng hiếm trong cả tập. LR và SVM cùng dùng đặc trưng này và điều chuẩn L2, khác ở hàm mất mát: LR dùng mất mát logarit và ra thẳng xác suất; SVM dùng hinge bình phương, cần thêm bước Platt để có xác suất. Từ vựng học lại trong từng fold. Trên CV nhóm chỉ báo trung bình và số fold cùng dấu, không báo KTC theo tin, vì train có tin gần trùng.
+**Lý thuyết TF-IDF, LR, SVM** (Phước viết, [nguồn](../../reports/progress2/sections/2_1_tfidf_linear.md)). TF-IDF cho trọng số cao với cụm âm tiết hay gặp trong một tin nhưng hiếm trong cả tập. LR và SVM cùng dùng đặc trưng này và điều chuẩn L2, nhưng khác ở bốn điểm: hàm mất mát (logarit so với hinge bình phương), cách xử lý ba lớp (một softmax chung so với ba bộ một-chống-phần-còn-lại), cách có xác suất (trực tiếp so với thêm bước Platt) và trọng số lớp (LR cân bằng, SVM không đặt). Vì vậy chênh lệch giữa hai mô hình không chỉ do hàm mất mát. Từ vựng học lại trong từng fold. Khi so Macro F1 giữa các mô hình trên CV, nhóm chỉ báo trung bình, độ lệch chuẩn và số fold cùng dấu. Phần ngưỡng rà soát có báo KTC theo tin trên OOF; khoảng này có thể hẹp hơn thực tế vì train có tin gần trùng.
 
 **Chọn mô hình cho bài toán.** Luật có trước khi chạy val cho SVM và PhoBERT: lấy ứng viên có Macro F1 val cao nhất; nếu KTC của hiệu số với ứng viên rẻ hơn kế tiếp chứa 0 thì chọn theo độ trễ và bộ nhớ. PhoBERT seed 42 đạt 0,6892, hiệu số với SVM là +0,0528 [+0,0218; +0,0834], nên được chọn. So với LR thì kết luận phụ thuộc seed: seed 42 có KTC không chứa 0, còn mô hình gộp ba seed là +0,0280 [−0,0015; +0,0581], chứa 0. Nguồn: [Chọn mô hình](../../reports/progress2/sections/7_model_selection.md).
 
@@ -30,12 +30,12 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 | TF-IDF + SVM | 0,6121 [0,5896; 0,6328] | −0,0194 [−0,0338; −0,0040] | 0,5859 / 0,5691 |
 | PhoBERT seed 42 | 0,6921 [0,6706; 0,7132] | +0,0606 [+0,0398; +0,0822] | 0,6361 / 0,5946 |
 
-- Các dự đoán đăng ký trước đều đúng: mỗi điểm test nằm trong KTC val của chính mô hình đó, thứ tự giữ nguyên, `page` và `post` thấp hơn dạng có cấu trúc.
+- Các dự đoán đăng ký trước đều đúng: mỗi điểm test nằm trong KTC val của chính mô hình đó, thứ tự ba mô hình ở dạng có cấu trúc giữ nguyên, `page` và `post` thấp hơn dạng có cấu trúc.
 - Điểm yếu: PhoBERT chỉ nhận ra 52,0% tin WARNING; 176 tin WARNING bị đoán thành CLEAN.
 
 **P1: hiệu chuẩn và ngưỡng rà soát** (cam kết trong đề cương).
 - *Hiệu chuẩn* là chỉnh để xác suất khớp với tỉ lệ đoán đúng. Nhóm dùng temperature scaling, $p=\mathrm{softmax}(z/T)$, với một tham số $T$ học trên OOF. LR có $T$ = 0,761 (thiếu tự tin), SVM 0,861, PhoBERT 1,429 (quá tự tin).
-- *ECE* là độ lệch trung bình giữa độ chắc và tỉ lệ đúng, chia 15 khoảng. Trên OOF, tính chéo theo fold, ECE của LR từ 0,0633 xuống 0,0174, của PhoBERT từ 0,1050 xuống 0,0312.
+- *ECE*: chia độ chắc thành 15 khoảng đều, ở mỗi khoảng lấy trị tuyệt đối của hiệu giữa độ chắc trung bình và tỉ lệ đúng, rồi lấy trung bình có trọng số theo số tin. Trên OOF, tính chéo theo fold, ECE của LR từ 0,0633 xuống 0,0174, của PhoBERT từ 0,1050 xuống 0,0312.
 - *Ngưỡng $\tau$:* độ chắc là xác suất lớn nhất sau hiệu chuẩn. $\tau$ là phân vị 20% của độ chắc trên OOF, vì ngân sách rà soát đặt trước là 20%. Tin có độ chắc dưới $\tau$ thì khuyến nghị người dùng xem lại.
 - *Trên test*, dùng nguyên $T$ và $\tau$ cũ ([bảng ngưỡng trên test](../../reports/progress2/figures/P1_test.md)):
 
@@ -48,7 +48,7 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 - Cả ba cao hơn mốc bỏ ngẫu nhiên cùng số tin. Val cho cùng chiều: PhoBERT +0,0644 [+0,0445; +0,0846].
 - Điểm yếu: ở dạng `post`, tỉ lệ rà lên 31,5–34,8%. Riêng LR ở `post`, ECE tăng sau hiệu chuẩn (0,0302 → 0,0371).
 
-**P2: độ tin cậy nhãn** (confident learning, Northcutt 2021). Với mỗi lớp, ngưỡng là xác suất trung bình của lớp đó trên các tin mang nhãn đó. Tin bị gắn cờ khi mô hình đủ chắc vào một lớp khác nhãn gốc. Nguồn: [bảng chất lượng nhãn](../../reports/progress2/figures/B23_label_quality.md).
+**P2: độ tin cậy nhãn** (confident learning, Northcutt 2021). Với mỗi lớp, ngưỡng là xác suất trung bình của lớp đó trên các tin mang nhãn đó. Trong các lớp có xác suất đạt ngưỡng của chính lớp đó, lớp có xác suất cao nhất là nhãn gợi ý. Tin bị gắn cờ khi nhãn gợi ý khác nhãn gốc; không lớp nào đạt ngưỡng thì không gắn cờ. Nguồn: [bảng chất lượng nhãn](../../reports/progress2/figures/B23_label_quality.md).
 - LR gắn cờ 1.672 tin (19,8%), PhoBERT 1.732 tin (20,5%), trùng nhau 942 tin.
 - Cặp WARNING↔SEEDING chỉ chiếm khoảng 31% số cờ, nên dự đoán "ít nhất một nửa" **sai**. Hướng đông nhất là WARNING → CLEAN.
 - Phước đọc mù 50 tin bị LR gắn cờ: 31 tin (62,0% [48,2%; 74,1%]) khác nhãn gốc.
@@ -73,7 +73,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 **App.** FastAPI và giao diện Gradio, đóng gói Docker. Người dùng dán văn bản, hoặc tải ảnh để OCR, sửa bản chép rồi mới bấm phân loại.
 - *Nơi chạy:* bản có OCR ở Azure Container Apps, 2 vCPU, 4 GiB, từ 0 đến 1 bản chạy, tức là tự tắt khi không có ai dùng. Bản chỉ có văn bản ở Render.
 - *Trạng thái ngày 20/12:* `/health` của cả hai bản trả `b8_lr`. Bản Azure chưa có lớp giải thích. `b8_lr_mix` chưa có ngưỡng OCR, nên nếu bật lên lúc này thì chức năng đọc ảnh báo lỗi.
-- *Số đo ngày 19/12, từ máy Phước, với `b8_lr`:* đánh thức từ trạng thái tắt 13,2 giây (một lần; ngày 20/12 đo lại 13,4 giây). Phân loại văn bản: trung vị 0,139 giây, phân vị 95 là 0,202 giây (40 lượt tuần tự). Đọc ảnh: 7,9–35,6 giây (4 ảnh, 7 lượt). Bộ nhớ cao nhất khoảng 1,55 GB.
+- *Số đo ngày 19/12, từ máy Phước, với `b8_lr`:* đánh thức từ trạng thái tắt 13,2 giây; ngày 20/12 đo lại được 13,1 giây và 11,7 giây (mỗi lần đo một lượt, số cuối do Hiệp đo). Phân loại văn bản: trung vị 0,139 giây, phân vị 95 là 0,202 giây (40 lượt tuần tự). Đọc ảnh: 7,9–35,6 giây (4 ảnh, 7 lượt). Bộ nhớ cao nhất khoảng 1,55 GB.
 - *Riêng tư:* app không ghi nội dung vào log. Ảnh tải qua giao diện nằm tạm trên đĩa, bị xóa ngay sau khi đọc vào bộ nhớ; ảnh bị bỏ dở được xóa sau khoảng 15 phút.
 - *Trọng số:* để ở kho riêng tư trên Hugging Face, vì từ vựng TF-IDF lấy từ tin ViReCAX. App so mã SHA-256 trước khi nạp.
 
@@ -86,7 +86,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 - *Cắt cách khác thì sao* ([bảng so cách cắt](../../reports/progress2/figures/P0_truncation.md)): thử trên TF-IDF + LR, 5-fold CV. Cắt như PhoBERT làm giảm 0,0096 so với không cắt, thấp hơn ở 5/5 fold. Giữ đầu và cuối còn thấp thêm 0,0145, cũng 5/5 fold. Đưa công ty, lương lên trước rồi cắt: −0,0048 ± 0,0091, cao hơn ở 2/5 fold.
 - Hai trong bốn dự đoán đăng ký trước **sai**: nhóm đoán hai cách sau sẽ cho điểm cao hơn. Cách cắt giữ nguyên.
 
-**QA.** Script kiểm mỗi số trong báo cáo có nguồn, mỗi cấu hình chạy val tối đa một lần, và dòng đăng ký được commit trước kết quả. Nó không bắt được số bị thay bằng một số hợp lệ khác; phần này do người chấm đối chiếu.
+**QA.** Script kiểm các số trong báo cáo có nguồn (bỏ qua số nguyên từ 10 trở xuống và số dạng năm), mỗi cấu hình chạy val tối đa một lần, và dòng đăng ký được commit trước kết quả. Nó không bắt được số bị thay bằng một số hợp lệ khác; phần này do người chấm đối chiếu.
 
 ## Câu hỏi dự kiến
 
@@ -126,7 +126,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 ### App
 
-15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy. App phải chạy OCR và mô hình trên CPU, không tốn tiền. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, bản trộn đạt 0,5936 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, LR 10,0%. Điểm yếu: nhóm chưa thử PhoBERT học trộn ba dạng.
+15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy. App phải chạy OCR và mô hình trên CPU, không tốn tiền. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, bản trộn đạt 0,5936 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, `b8_lr` 10,0% (so sánh mô tả; bản trộn `b8_lr_mix` chưa được đo). Về chi phí trên CPU: PhoBERT cần khoảng 2,5 GB bộ nhớ và 156 ms mỗi văn bản, LR cần 165 MB và 2,1 ms. Điểm yếu: nhóm chưa thử PhoBERT học trộn ba dạng.
 
 16. **Mô hình của app không có điểm test, sao tin được?** Bằng chứng là CV và một lần val. Lợi thế ở `page` và `post` chỉ dựa trên CV, không có KTC. Mở lại test cho nó thì phá nguyên tắc mở một lần. Muốn có số thật cần một tập mới, gồm văn bản người dùng dán và được gán nhãn độc lập.
 
@@ -134,11 +134,11 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 18. **App đang chạy mô hình nào?** `b8_lr`, kiểm ngày 20/12. File này được huấn luyện lại cùng cấu hình, mã băm khác với file đã chấm test. Bản `b8_lr_mix` đã chọn xong, còn chờ ngưỡng OCR và chờ đưa lên kho riêng tư. [Phước mở `/health` và sửa câu này trước buổi thi.]
 
-19. **Vì sao lần đầu mở app chậm?** App tự tắt khi không ai dùng để tiết kiệm. Lần gọi đầu phải khởi động và nạp mô hình, đo được khoảng 13 giây. Trước khi demo, mở `/health` trước. Số đo ít và tuần tự, nhóm chưa đo nhiều người dùng cùng lúc.
+19. **Vì sao lần đầu mở app chậm?** App tự tắt khi không ai dùng để tiết kiệm. Lần gọi đầu phải khởi động và nạp mô hình, đo được khoảng 12–13 giây. Trước khi demo, mở `/health` trước. Số đo ít và tuần tự, nhóm chưa đo nhiều người dùng cùng lúc.
 
 20. **Ảnh người dùng có bị lưu không?** Không lưu lâu dài. Ảnh có đi qua máy chủ và nằm tạm trên đĩa trước khi được xóa, nên mình không nói "ảnh không rời máy người dùng". Log chỉ có địa chỉ kết nối, đường dẫn và mã trạng thái.
 
-21. **Lớp giải thích có cho biết vì sao mô hình đoán WARNING không?** Không. Nó là luật riêng, mô hình không dùng. Có thể mô hình đoán CLEAN mà lớp này vẫn nêu dấu hiệu: 34,6% tin CLEAN trong train có ít nhất một câu chứa từ khóa rủi ro. Vì vậy app gọi đó là "Điểm nên tự kiểm tra". Điểm yếu: luật vẫn có thể bắt nhầm, và chưa thử với người dùng thật.
+21. **Lớp giải thích có cho biết vì sao mô hình đoán WARNING không?** Không. Nó là luật riêng, mô hình không dùng. Có thể mô hình đoán CLEAN mà lớp này vẫn nêu dấu hiệu: trên train, 36,3% tin có nhãn CLEAN ở dạng trang và 70,9% ở dạng bài đăng có ít nhất một dấu hiệu (tính theo nhãn gốc, không phải nhãn mô hình đoán). Vì vậy app gọi đó là "Điểm nên tự kiểm tra". Điểm yếu: luật vẫn có thể bắt nhầm, và chưa thử với người dùng thật.
 
 22. **Lời khuyên lấy từ đâu?** Mỗi mục dẫn một nguồn, như Bộ luật Lao động 2019 hoặc cảnh báo của công an tỉnh. Giới hạn được ghi ngay trong bảng: ngưỡng lương 30 triệu đồng là phân vị 95 trên train do nhóm chọn, không phải của cơ quan nào. Một số điều luật nhóm mới đọc trên trang đăng lại, chưa đối chiếu bản chính thức.
 

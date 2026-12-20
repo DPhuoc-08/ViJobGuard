@@ -41,6 +41,7 @@ ORG_RE = re.compile(r"""\b(?:cong\ t[yi]|cty|tnhh|co\ phan|doanh\ nghiep|tap\ do
 # Từ một tiếng của ORG_RE dễ trùng từ khác khi bỏ dấu ("quận", "quản lý", "môi trường", "khó"): phải đúng dấu mới tính.
 # Viết không dấu ("quan") chỉ tính khi cả văn bản không có dấu, hoặc khi đi liền tên món ("quan com").
 AMBIGUOUS_ORG = {"quan": "quán", "truong": "trường", "tiem": "tiệm", "xuong": "xưởng", "kho": "kho"}
+NOT_SCHOOL_AFTER_RE = re.compile(r"\s+hop\b")                    # trường hợp
 NOT_SCHOOL_RE = re.compile(r"\b(?:thi|moi|hien|cong)\s+$")       # thị trường, môi trường, hiện trường, công trường
 EATERY_RE = re.compile(r"\s+(?:an|com|nuoc|nhau|cafe|ca\ phe|bun|pho|lau|tra)\b")
 _PAY = r"(?:luong|thu\ nhap|salary|income|lcb)"
@@ -59,7 +60,10 @@ NOT_MONTHLY_RE = re.compile(r"^\s*(?:vnd|dong|d)?\s*(?:/|mot|moi|1)?\s*(?:nam|ye
 # risk.py chỉ nhận phủ định viết đủ ("không thu phí"). Tin thật hay viết tắt ("ko thu phí", "K THU PHÍ"), và trong tin môi
 # giới thì người đặt cọc là khách hàng. Lọc thêm ở đây, không sửa risk.py vì số liệu trong báo cáo dùng bản đó.
 _NO = r"(?<![\d.,])(?<!\d\ )\b(?:khong|ko|k|kg|kh|khg|hok|(?<!hoa\ )hong)\b"
-NOT_FEE_RE = re.compile(rf"""{_NO}[^|.!?\n]{{0,12}}$
+# Phủ định chỉ nối qua dấu phẩy khi trước dấu phẩy có phí, cọc, tiền: "không thu phí, đặt cọc" là phủ định cả hai,
+# còn "Ko cần, đóng phí 200k" thì không. Viết đủ "không" thì risk.py đã loại từ trước, kể cả qua dấu phẩy (giới hạn đã biết).
+NOT_FEE_RE = re.compile(rf"""{_NO}[^|.!?\n,]{{0,12}}$
+    |{_NO}(?=[^|.!?\n,]{{0,12}}\b(?:phi|coc|tien)\b)[^|.!?\n]{{0,12}}$
     |\bkhach(?:\ hang)?\b[^|.!?\n,]{{0,12}}$                                 # khách (hàng) đặt cọc
     |\b(?:dan\ khach|hoa\ hong[^|.!?\n,]{{0,12}}\ khi)\b[^|.!?\n]{{0,12}}$       # dẫn khách xem nhà, đặt cọc; hoa hồng ngay khi đặt cọc
     |{_NO}\s+(?:thu|yeu\ cau|phai|bat)\s+(?:(?:bat\ k[yi]|bat\ cu|them|cac|khoan|loai|chi|ung\ vien|nguoi\ lao\ dong
@@ -111,7 +115,8 @@ def _names_employer(text: str, folded: str, pos: list[int]) -> bool:
         right = AMBIGUOUS_ORG.get(m.group())
         if right is None:
             return True
-        if m.group() == "truong" and NOT_SCHOOL_RE.search(folded[max(0, m.start() - 8):m.start()]):
+        if m.group() == "truong" and (NOT_SCHOOL_RE.search(folded[max(0, m.start() - 8):m.start()])
+                                      or NOT_SCHOOL_AFTER_RE.match(folded, m.end())):
             continue
         word = _word(text, pos[m.start()], pos[m.end() - 1] + 1)
         if word == right:
