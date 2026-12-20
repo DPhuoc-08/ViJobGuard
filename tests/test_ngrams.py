@@ -7,6 +7,7 @@ from src.data.load import LABELS
 from src.data.text import build_text
 from src.eda.ngrams import (
     count_ngrams,
+    existing_notes,
     field_edge_words,
     label_log_odds,
     log_odds_dirichlet,
@@ -129,3 +130,12 @@ def test_markdown_has_one_table_per_label_and_marker_summary():
         assert f"\n## {label}\n" in md
     assert md.count("| 15 |") == 3
     assert "Field-name / (trống) n-grams in the top lists" in md and "## Nhận xét" in md
+
+
+def test_existing_notes_preserved_in_markdown(tmp_path):
+    p = tmp_path / "B5_ngrams.md"
+    p.write_text("# B5\n\n## Nhận xét\n\nNhận xét viết tay có dấu.\n", encoding="utf-8")
+    train = fake_train()
+    top = top_ngrams(label_log_odds(train), k=5)
+    md = to_markdown(top, train["label"].value_counts(), "alpha0 = total", notes=existing_notes(p))
+    assert "Nhận xét viết tay có dấu." in md and "_(2–3 câu" not in md

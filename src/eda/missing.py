@@ -179,7 +179,7 @@ if __name__ == "__main__":
                 f"Macro F1 = {res['macro_f1']:.3f} (fold sd {res['fold_sd']:.3f}); "
                 f"F1 clean {pc['clean']:.3f}, warning {pc['warning']:.3f}, seeding {pc['seeding']:.3f}. "
                 f"Majority-class baseline: {res['majority_macro_f1']:.3f}.\n")
-    (FIGURES_DIR / "H2_missing.md").write_text("".join(text))
+    (FIGURES_DIR / "H2_missing.md").write_text("".join(text), encoding="utf-8")
     added = append_result(res)
 
     print("".join(text))

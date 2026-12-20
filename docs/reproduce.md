@@ -1,0 +1,186 @@
+# Tái lập kết quả ViJobGuard
+
+Hướng dẫn chạy lại, từ dữ liệu đã đóng băng tới từng bảng số trong báo cáo. Mỗi bước ghi: lệnh, đầu ra, cần gì (CPU, GPU, Java, ảnh OCR) và kết quả chạy thử.
+
+**Chạy thử bản sạch ngày 08/12/2026** (Hiệp, #224): `git archive` của `main` tại `8e695cf` giải nén vào thư mục mới, chỉ thêm `data/splits/v2/`; venv mới Python 3.12.16 cài bằng `uv pip install -r requirements.txt` (torch 2.15.0+cpu, transformers 5.27.0, scikit-learn 1.9.1, pandas 3.1.2, numpy 2.5.5); Windows 11, CPU, không GPU. Cột "Chạy thử" bên dưới ghi kết quả lượt đó (**khớp** = trùng từng byte sau khi bỏ ký tự CR của Windows) và phần cập nhật sau khi ghép `main` (`948dae8`, ngày 20/12/2026: sau G4, A2, `rq3_predict` và sửa M6).
+
+Tóm tắt lượt chạy thử 08/12 (32 lệnh): **15 bảng `.md` khớp từng byte** (H8, B10, B10c, B11, B12, B13, B18, B22b, B24, B27, CV accuracy, H2, H4, H5, P1 chọn ngưỡng) và `preds/b8_lr/{oof,val}.csv`; 7 lệnh không chạy được vì thiếu `data/raw/`, VnCoreNLP hoặc đầu ra từng fold từ Kaggle; 2 lệnh từ chối đúng thiết kế (`calibration evaluate`, `lock --check` với trọng số fit lại). Các lỗi tìm thấy đã sửa trên nhánh `chore/reproduce-zip`: thứ tự dòng bằng nhau ở B12 giữa pandas 2.3 và 3.1, đọc/ghi UTF-8 ở `missing.py`/`review.py`/`split.py` trên Windows, và giữ phần viết tay khi chạy lại `ngrams.py` (B5) và `obfuscation.py` (B10a). File `.png` khác byte giữa các máy (font, phiên bản matplotlib) nên không so.
+
+## 0. Cài đặt
+
+```bash
+uv venv --python 3.12
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+uv pip install -r requirements.txt     # mã nguồn, EDA, mô hình, QA
+uv pip install -r requirements-app.txt # chỉ khi chạy app (phiên bản cố định, khớp mô hình của app)
+```
+
+Đặt `MPLBACKEND=Agg` khi chạy không có màn hình. Trên Windows đặt thêm `PYTHONUTF8=1` (hoặc `PYTHONIOENCODING=utf-8`).
+
+## 1. Dữ liệu
+
+Dữ liệu ViReCAX **không** có trong repo hay ZIP (User Agreement, [docs/data_card.md](data_card.md)). Bộ chia đã đóng băng (v2) ở Kaggle dataset private `dphuoc08/vijobguard-data`, chỉ cấp quyền cho thành viên nhóm và người chấm:
+
+```bash
+kaggle datasets download dphuoc08/vijobguard-data -p data/splits/v2 --unzip
+```
+
+`load_data("train" | "val" | "test")` tự kiểm MD5 với `data/splits/v2/MD5SUMS`; sai một byte là dừng.
+
+| Bước | Lệnh | Đầu ra | Cần | Chạy thử |
+|---|---|---|---|---|
+| Dựng lại bộ chia từ dữ liệu gốc và so checksum | `python -m src.data.split --check` | không ghi gì | `data/raw/` (train/dev/test gốc của ViReCAX, Drive nhóm) | không chạy (máy chạy thử không có `data/raw/`) |
+
+## 2. Thống kê mô tả và EDA (Báo cáo tiến độ 1)
+
+Chỉ đọc train (trừ H8 đếm nhãn cả ba tập). CPU, mỗi lệnh dưới 2 phút. Các bảng tái lập được trực tiếp từ `data/splits/v2/` nằm trong `qa/reproduce.yaml` và được kiểm từng byte tự động bằng `python -m qa.scripts.mech_check --reproduce` (không đưa lệnh cần VnCoreNLP hay `data/raw/` vào `reproduce.yaml`).
+
+| Bảng / hình | Lệnh | Chạy thử |
+|---|---|---|
+| B11, H7 | `python -m src.eda.descriptive` | **khớp** |
+| H8 | `python -m src.eda.label_dist` | **khớp** |
+| B4, H3 | `python -m src.eda.length` | cần VnCoreNLP (đếm token PhoBERT trên văn bản đã tách từ) |
+| B5 | `python -m src.eda.ngrams` | **khớp** (sau bản sửa giữ `## Nhận xét` viết tay) |
+| B15, H9 | `python -m src.eda.text_noise` | cần `data/raw/` (so dữ liệu gốc với bản đã làm sạch) |
+| B13 | `python -m src.eda.quality` | **khớp** |
+| B12, H10 | `python -m src.eda.correlation` | **khớp** sau bản sửa thứ tự (trên cả pandas 2.3.3 và 3.1.2) |
+| H4 | `python -m src.eda.salary_jobtype` | **khớp** |
+| H5 | `python -m src.eda.risk_by_label` | **khớp** |
+| B10 | `python -m src.eda.b10_signals` | **khớp** |
+| B10c | `python -m src.features.salary_deviation` | **khớp** |
+| B10a | `python -m src.features.obfuscation` | **khớp** (sau bản sửa giữ `## Precision` đã đọc tay khi không truyền `--review`) |
+| H2 | `python -m src.eda.missing` (ghi thêm một dòng `results.csv`) | **khớp** sau bản sửa UTF-8 |
+| B14 | `python -m src.eda.keywords` | cần VnCoreNLP, khoảng 13 phút |
+| B9 | `python -m src.data.dedup` rồi `python -m src.data.review` | cần `data/raw/` |
+
+## 3. Mô hình trên CPU: TF-IDF + LR (B8) và SVM (M1)
+
+**Giao thức:** cấu hình chọn bằng CV 5 fold trên train (cột `fold`); val chạy **một lần** cho cấu hình đã chọn; test chỉ mở một lần ở bước 6. Script tự từ chối chạy val lần hai: nếu `results.csv` đã có dòng val của mã đó thì dừng trước khi đọc val. Vì vậy để tái lập, dùng các lệnh **không ghi kết quả mới** dưới đây.
+
+| Việc | Lệnh | Đầu ra | Chạy thử |
+|---|---|---|---|
+| Xem lại lưới CV của B8 (không đọc val, không ghi) | `python -m src.models.b8_baseline --cv-only` | màn hình | chạy được, 5 phút |
+| Xem lại lưới CV của SVM | `python -m src.models.svm --cv-only` | màn hình | chạy được, 6 phút |
+| Dự đoán OOF và val của B8 (fit lại cấu hình đã chốt) | `python -m src.models.b8_preds` | `preds/b8_lr/{oof,val}.csv` | **khớp** |
+| Fit lại LR, SVM đã đóng băng; kiểm xác suất val trùng `preds/` | `python -m src.models.frozen` | `checkpoints/*.joblib` | chạy được, sai lệch ≤ 1e-6 |
+| Dự đoán in-sample (xét overfit) | `python -m src.eval.train_insample` | B27, `preds/*/train_insample.csv` | B27 **khớp**; vài xác suất khác ở chữ số thứ 8 |
+
+Lệnh gốc đã ghi các dòng trong `reports/progress1/results.csv` (chỉ chạy lần đầu, không chạy lại): `python -m src.models.b8_baseline`, `python -m src.models.svm --nguoi … --gia-thuyet …`.
+
+## 4. PhoBERT (cần GPU)
+
+Huấn luyện chạy trên Kaggle (1 GPU, fp16). Dự đoán đã gộp được commit ở `preds/phobert*/`, nên các bảng so sánh ở bước 5 và 6 chạy lại được trên CPU mà không cần huấn luyện lại.
+
+1. Tách từ bằng VnCoreNLP (Java 17, mô hình trong `vncorenlp/`, xem README), cache ở `data/segmented/`:
+   `python -m src.prep.segment` (khoảng 6,5 phút trên CPU).
+2. CV 5 fold cho hai cấu hình (lr 2e-5 và 3e-5), trên Kaggle:
+   `python scripts/run_phobert_cv_kaggle.py --splits-dir <bộ chia v2> --segmented-dir <cache tách từ>`.
+   Chép `preds/<id>_f<k>/` và `checkpoints/<id>_f<k>/` về, rồi gộp và chọn cấu hình:
+   `python -m src.models.phobert_cv --models phobert_lr2e5 phobert_lr3e5` → `B19_phobert_cv.md`.
+   Đường học train/validation theo epoch: `python -m src.eval.phobert_curve` → `H6_phobert_curve_cv.md`, `H6_phobert_curve_cv.png`.
+3. Huấn luyện lại trên toàn train, ba seed, mỗi seed dự đoán val một lần:
+   `python scripts/run_phobert_final_kaggle.py --splits-dir … --segmented-dir …` → `preds/phobert_s{42,43,44}/val.csv`, trọng số `checkpoints/phobert_s<seed>/model/` (khoảng 0,5 GB, không commit), và dự đoán in-sample `preds/phobert/train_insample.csv` (`B27_phobert_train_insample.md`).
+4. So PhoBERT với B8 (RQ1): `python -m src.eval.phobert_rq1 --logs-dir <thư mục log 5 fold>` → `B19_phobert_rq1.md`, `B19_phobert_confusion.png`.
+
+Chạy thử: không chạy (cần GPU). Bước gộp `phobert_cv` cũng cần thư mục dự đoán từng fold `preds/<id>_f<k>/` từ Kaggle, không commit.
+
+## 5. So sánh, hiệu chỉnh, phân tích lỗi (Báo cáo tiến độ 2)
+
+Chỉ đọc `preds/` và nhãn train/val; không huấn luyện, không đọc test.
+
+| Bảng | Lệnh | Chạy thử |
+|---|---|---|
+| CV accuracy | `python -m src.eval.cv_accuracy` | **khớp** |
+| B18, H12 (val) | `python -m src.eval.compare --models svm b8_lr phobert phobert_ens --base svm` | **khớp** (thứ tự `--models` quyết định thứ tự dòng) |
+| B24 | `python -m src.eval.compare --formats --models b8_lr phobert svm` | **khớp** |
+| P1 chọn ngưỡng (trên OOF) | `python -m src.eval.calibration select --models b8_lr phobert svm` | **khớp**, kể cả `p1_thresholds.yaml`; phải truyền đủ các mô hình đã đăng ký |
+| P1 đánh giá trên val | `python -m src.eval.calibration evaluate --models …` | từ chối chạy lại đúng thiết kế (mỗi mô hình chỉ đánh giá val một lần) |
+| B22b | `python -m src.eval.error_missing` | **khớp** |
+| B23 | `python -m src.eval.label_quality run --models b8_lr` | cần `data/interim/near_pairs.csv` (từ `src.data.dedup`, cần `data/raw/`) |
+| B22 | `python -m src.eval.error_analysis counts` (sau B23) | cần file cờ của B23 trong `data/interim/`; phần đọc tay (`sample`, `score`) không tái lập bằng máy |
+
+## 6. Đóng băng và mở test (G4, đã chạy một lần ngày 11/12/2026)
+
+Ba mô hình đóng băng trong `reports/progress2/freeze_manifest.yaml` (`b8_lr`, `svm`, `phobert` seed 42), mỗi mô hình kèm SHA-256 trọng số. **G4 đã mở test đúng một lần ngày 11/12/2026** (`reports/progress2/test_lock.yaml`: 1.988 tin, ba dạng `structured`, `page`, `post`, ba mô hình trên; `preds/{b8_lr,svm,phobert}/test*.csv` đã commit).
+
+```bash
+python -m src.models.frozen                     # fit lại LR, SVM; kiểm xác suất val trùng preds/ đã commit
+python -m src.eval.lock --check                 # kiểm manifest, hash, registry; không đọc test
+# Lệnh gốc đã chạy một lần ở G4 (mọi lần chạy sau đều bị từ chối vì đã có test_lock.yaml):
+python -m src.eval.lock --nguoi … --ma G4 --gia-thuyet …
+```
+
+Sau G4, các bảng trên test đọc lại `preds/*/test*.csv` đã lưu (không chạy dự đoán lại và không mở lại khóa):
+
+| Bảng / hình sau G4 | Lệnh | Đầu ra |
+|---|---|---|
+| B18-test, H12-test, bảng 3 dạng đầu vào trên test | `python -m src.eval.test_report` | `B18_compare_test.md`, `H12_confusion_test.png` (và `G4_macro_precision_recall.md`) |
+| P1 ngưỡng rà soát trên test | `python -m src.eval.calibration evaluate-test` | `P1_test.md` (chỉ chạy một lần sau G4; script từ chối ghi đè nếu đã đánh giá) |
+
+`lock` từ chối mọi lần chạy lại khi đã có `test_lock.yaml` hoặc dòng `che_do=test`. Hash của file `.joblib` phụ thuộc máy (cùng xác suất, khác byte), nên `lock --check` trên file `.joblib` fit lại ở máy khác sẽ từ chối đúng thiết kế. Trọng số gốc không nằm trong repo hay ZIP: xem mục "Mô hình đã lưu" bên dưới.
+
+## 7. OCR (RQ3)
+
+Ảnh tin tuyển dụng không có trong repo hay ZIP (ảnh thật có thông tin cá nhân; ảnh dựng lấy chữ từ tập test). Các bảng B7, B16, H13, B21 chỉ tái lập được khi có thư mục ảnh của nhóm; lệnh đọc ảnh và cấu hình máy đo ở [docs/ocr_notes.md](ocr_notes.md) và [docs/ocr_real_300_evaluation.md](ocr_real_300_evaluation.md).
+
+- Dự đoán trên văn bản tự do (ảnh thật hoặc ảnh dựng tập test, qua `prepare_free_texts()`, không dùng `build_text()`):
+  ```bash
+  python -m src.ocr.rq3_predict --help          # hỗ trợ b8_lr, svm, phobert, phobert_ens, hybrid; cờ --synthetic-dataset cho ảnh dựng
+  ```
+- Tính ΔMacro F1 ghép cặp trên ảnh dựng sau G4 (đọc `reference.csv`, `clean.csv`, `noisy.csv` từ `rq3_predict --synthetic-dataset`, ghép trang theo tin nguồn):
+  ```bash
+  python -m src.ocr.rq3_synthetic               # → reports/progress2/figures/B21_synthetic_delta.md
+  ```
+
+## 8. Chọn mô hình cho app (A2), xuất trọng số và kiểm thử app
+
+Mô hình của app là **`b8_lr_mix`** (cùng cấu hình B8, huấn luyện trên train trộn 3 dạng `structured`, `page`, `post`, chọn bằng 5-fold CV ở #217):
+
+```bash
+# A2 bước 1: chọn mô hình bằng 5-fold CV trên dạng page/post (không đọc val/test)
+python -m src.models.app_select cv              # → reports/progress2/figures/A2_app_model_cv.md, preds/b8_lr_mix/oof*.csv
+
+# A2 bước 2: đánh giá val một lần và lưu trọng số nguồn (đã chạy; script từ chối chạy lần hai)
+python -m src.models.app_select val             # → reports/progress2/figures/A2_val.md, preds/b8_lr_mix/val.csv, checkpoints/b8_lr_mix.joblib
+
+# Xuất trọng số đã đóng băng sang định dạng app (kiểm SHA-256 nguồn khớp KNOWN_SHA256, xác suất trùng trên train)
+python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix
+# Thêm --push <user>/<repo> để đẩy lên kho Hugging Face private (chỉ kho private)
+```
+
+Dự đoán hàng loạt ở dòng lệnh và đo tốc độ suy luận: `python -m src.models.predict`, `python -m src.models.predict_bench`. Chạy local, deploy, ca kiểm `qa/app_cases.yaml` và đo độ trễ/RAM (`python -m qa.scripts.app_bench`): xem [app/README.md](../app/README.md).
+
+## 9. Kiểm toàn bộ
+
+```bash
+python -m pytest -q                             # test đơn vị (test cần data/ tự bỏ qua khi không có dữ liệu)
+python -m qa.scripts.facts --check              # facts.yaml khớp các bảng .md hiện có
+python -m qa.scripts.mech_check --reproduce     # pytest + giao thức + registry + riêng tư + tái lập từng byte
+```
+
+Chạy thử sau khi cập nhật theo `main` (`948dae8`, ngày 20/12/2026):
+- `pytest` (Windows, Python 3.11, `PYTHONUTF8=1`, không cài `accelerate`): **944 passed, 18 skipped, 19 failed** (16 test OCR cần quyền tạo symlink trên Windows, 2 test Trainer thiếu `accelerate`, 1 test `tarfile` trên Python 3.11 so với 3.12). Trên Linux Python 3.12 (CI, cài đủ `requirements.txt`), các lỗi phụ thuộc Windows/Python 3.11 này không xảy ra.
+- `facts --check`: **khớp** (`facts.yaml is up to date`).
+- `mech_check --only reproduce`: **7/7 bảng trong `qa/reproduce.yaml` khớp từng byte** (B11, H8, B5, B13, B12, B10c, B10a).
+
+## Mô hình đã lưu
+
+Trọng số **không** nằm trong repo hay ZIP nộp bài: theo [docs/data_card.md](data_card.md) (mục "Mô hình đã huấn luyện và app công khai"), trọng số được coi là dẫn xuất của ViReCAX (áp điều 3 không phân phối lại và điều 5 không dựng lại dữ liệu).
+
+**Cách nộp (đã chốt ở #224):** thư mục Google Drive của nhóm chỉ chia sẻ quyền xem riêng cho email của giảng viên (không bật "ai có link cũng xem được"), gồm:
+
+1. `b8_lr.joblib`, `svm.joblib`: đúng hai file trọng số đóng băng có SHA-256 ghi trong `reports/progress2/freeze_manifest.yaml` (fit lại trên máy khác sẽ khác byte/hash).
+2. `phobert_s42/model.safetensors` kèm `config.json`: checkpoint PhoBERT seed 42 khớp `freeze_manifest.yaml`.
+3. Mô hình của app — **`b8_lr_mix`**: file nguồn `checkpoints/b8_lr_mix.joblib` (SHA-256 `e27388a865db7110b5498a744d2a7c5afffcd7defaebffa348e3e5d7688e294d`, xem `reports/progress2/figures/A2_val.md`) và bản xuất cho app `models/b8_lr_mix/model.joblib` kèm `meta.json` (có cả `source_sha256` lẫn `sha256` riêng của file app).
+4. `SHA256SUMS` và README ngắn hướng dẫn nạp: LR/SVM qua `joblib.load`, PhoBERT qua `src.models.frozen`, app qua biến môi trường `MODEL_DIR`.
+
+Trong báo cáo cuối kỳ và trong tài liệu này chỉ ghi SHA-256 và cách xin quyền truy cập, không ghi liên kết công khai tới trọng số.
+
+## Đóng ZIP mã nguồn
+
+```bash
+python scripts/make_zip.py --list   # xem trước danh sách file
+python scripts/make_zip.py          # dist/ViJobGuard_src_<sha>.zip, in SHA-256
+```
+
+ZIP lấy từ `git archive` (chỉ file đã commit), **giữ `preds/`** (chỉ có `recruitment_id` và xác suất, không có văn bản hay nhãn, giúp tái lập các bảng so sánh không cần GPU; thêm `--no-preds` nếu muốn bỏ). Script bỏ `data/`, trọng số, ảnh ngoài `reports/` và `docs/`, notebook; và **dừng hẳn** nếu gặp file `.csv`/`.tsv`/`.json`/`.jsonl` có cột/khóa văn bản hoặc nhãn của ViReCAX, hay chuỗi giống token. Cùng commit cho cùng một file ZIP (cùng SHA-256).

@@ -1,24 +1,18 @@
-# Các bảng phải tái lập được từng byte từ dữ liệu đã đóng băng (kiểm M6, chạy khi có --reproduce).
+# Các bảng phải tái lập được từng byte từ dữ liệu đã đóng băng (data/splits/v2/; kiểm M6, chạy khi có --reproduce).
 # Chỉ so file .md: file .png khác byte theo font của máy nên không so.
-# Không đưa vào đây lệnh có tác dụng phụ (ví dụ src.eda.missing tự thêm dòng vào results.csv)
-# hoặc lệnh rất chậm (src.eda.keywords cần VnCoreNLP, ~13 phút).
+# Không đưa vào đây lệnh có tác dụng phụ (ví dụ src.eda.missing tự thêm dòng vào results.csv),
+# lệnh cần VnCoreNLP (length, keywords) hoặc cần data/raw/ (split --check, text_noise).
 # Thêm bảng mới của BC2 (B18+) vào đây khi script của bảng đó đã merge.
-- cmd: python -m src.data.split --check
-  outputs: []
 - cmd: python -m src.eda.descriptive
   outputs: [reports/progress1/figures/B11_descriptive.md]
 - cmd: python -m src.eda.label_dist
   outputs: [reports/progress1/figures/H8_label_dist.md]
 - cmd: python -m src.eda.ngrams
   outputs: [reports/progress1/figures/B5_ngrams.md]
-- cmd: python -m src.eda.text_noise
-  outputs: [reports/progress1/figures/B15_text_noise.md]
 - cmd: python -m src.eda.quality
   outputs: [reports/progress1/figures/B13_outliers_invalid.md]
 - cmd: python -m src.eda.correlation
   outputs: [reports/progress1/figures/B12_correlation.md]
-- cmd: python -m src.eda.length
-  outputs: [reports/progress1/figures/B4_truncation.md]
 - cmd: python -m src.features.salary_deviation
   outputs: [reports/progress1/figures/B10c_salary_deviation.md]
 - cmd: python -m src.features.obfuscation

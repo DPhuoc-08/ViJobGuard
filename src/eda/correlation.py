@@ -267,7 +267,8 @@ def render(df: pd.DataFrame, num: pd.DataFrame, rho: pd.DataFrame, npairs: pd.Da
         "| Variable | Levels | n | chi2 | dof | p | V | V adj | V cluster | % cells E<5 |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for r in cat.sort_values("V_adj", ascending=False, na_position="last").itertuples():
+    # V adj bị chặn ở 0 nên nhiều dòng bằng nhau: xếp thêm theo tên, để thứ tự không đổi giữa các bản pandas (#224)
+    for r in cat.sort_values(["V_adj", "variable"], ascending=[False, True], na_position="last").itertuples():
         lines.append(f"| {r.variable} | {r.levels} | {r.n} | {_f(r.chi2, 1)} | {r.dof} | {_p(r.p)} | {_f(r.V)} | "
                      f"{_f(r.V_adj)} | {_f(r.V_adj_cluster)} | {_f(100 * r.low_expected, 1)} |")
     lines += [
@@ -279,7 +280,7 @@ def render(df: pd.DataFrame, num: pd.DataFrame, rho: pd.DataFrame, npairs: pd.Da
         "| Variable | n | H | p | eta² | eta² cluster |",
         "|---|---|---|---|---|---|",
     ]
-    for r in numeric.sort_values("eta2", ascending=False, na_position="last").itertuples():
+    for r in numeric.sort_values(["eta2", "variable"], ascending=[False, True], na_position="last").itertuples():
         lines.append(f"| {r.variable} | {r.n} | {_f(r.H, 1)} | {_p(r.p)} | {_f(r.eta2)} | {_f(r.eta2_cluster)} |")
     bonf = rank["bonferroni"].iloc[0]
     lines += [

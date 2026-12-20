@@ -211,7 +211,26 @@ def precision_line(review: pd.DataFrame) -> str:
             "it does not judge whether the poster meant to evade a filter.")
 
 
-def report(train: pd.DataFrame, vocab, version: str, review: pd.DataFrame | None = None) -> str:
+PRECISION_HEADING = "## Precision"
+NOTES_HEADING = "## Nhận xét"
+
+
+def existing_precision(path: Path) -> str | None:
+    """Giữ dòng Precision đã đọc tay trong B10a_obfuscation.md khi chạy lại script không có --review."""
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    if PRECISION_HEADING not in text:
+        return None
+    body = text.split(PRECISION_HEADING, 1)[1]
+    if NOTES_HEADING in body:
+        body = body.split(NOTES_HEADING, 1)[0]
+    body = body.strip()
+    return body or None
+
+
+def report(train: pd.DataFrame, vocab, version: str, review: pd.DataFrame | None = None,
+           existing_prec: str | None = None) -> str:
     from src.eda.missing import md_table
     from src.features.salary_deviation import wilson_ci
 
@@ -233,14 +252,15 @@ def report(train: pd.DataFrame, vocab, version: str, review: pd.DataFrame | None
     cell.index.name = "(a) obfuscated text"
     counts = flags.sum().astype(int).to_frame("train posts flagged")
     counts.index.name = "category"
+    prec_text = (precision_line(review) if review is not None
+                 else (existing_prec or "Precision: not measured yet."))
     parts = [f"# B10 (a): obfuscated text by label ({version}, train)\n\n",
              f"Rules in `src/features/obfuscation.py`. Vocabulary for inserted characters: {len(vocab)} words seen "
              f"at least {MIN_COUNT} times in train. Author masks (`09XXXXXX08`, `N.T.T`) and the interleaved mask "
              "removed by `clean.py` are not counted.\n\n",
              "## Cell for the B10 table\n\n", md_table(cell), "\n## By category\n\n", md_table(table), "\n",
-             md_table(counts), "\n## Precision\n\n",
-             (precision_line(review) if review is not None else "Precision: not measured yet.") + "\n",
-             "\n## Nhận xét\n\n", NOTES]
+             md_table(counts), f"\n{PRECISION_HEADING}\n\n", prec_text + "\n",
+             f"\n{NOTES_HEADING}\n\n", NOTES]
     return "".join(parts)
 
 
@@ -264,10 +284,11 @@ def main(argv=None) -> int:
         review_sample(train, flags, vocab, args.size).to_csv(args.write_review, index=False, encoding="utf-8")
         print(f"Saved {args.size} flagged train posts to {args.write_review}")
         return 0
+    out = args.figures_dir / "B10a_obfuscation.md"
     review = pd.read_csv(args.review, dtype=str, keep_default_na=False) if args.review else None
-    text = report(train, vocab, VERSION, review)
+    text = report(train, vocab, VERSION, review, existing_prec=None if review is not None else existing_precision(out))
     args.figures_dir.mkdir(parents=True, exist_ok=True)
-    (args.figures_dir / "B10a_obfuscation.md").write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8")
     print(text)
     return 0
 

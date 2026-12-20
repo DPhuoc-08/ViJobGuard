@@ -295,12 +295,29 @@ def check_numbers(report: Path, min_int: int = 10):
 
 
 # ---------------------------------------------------------------- M6 reproduce
+def _link_dir(link: Path, target: Path) -> None:
+    """Nối thư mục data/ vào worktree tạm: dùng symlink, rơi sang junction (/J) trên Windows không có quyền symlink."""
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            raise
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+
+
+def _unlink_dir(link: Path) -> None:
+    if link.is_symlink():
+        link.unlink()
+    elif sys.platform == "win32" and link.exists():
+        subprocess.run(["cmd", "/c", "rmdir", str(link)], capture_output=True)
+
+
 def check_reproduce():
     if not REPRODUCE.exists():
         return res("M6-reproduce", "UNVERIFIED", f"{REPRODUCE.relative_to(REPO)} missing")
     if not (REPO / "data/splits").exists():
         return res("M6-reproduce", "UNVERIFIED", "data/splits not present on this machine")
-    # Chạy trong worktree tạm của HEAD (data/ nối bằng symlink): chỉ kiểm phần đã commit và không làm bẩn cây làm việc.
+    # Chạy trong worktree tạm của HEAD (data/ nối bằng symlink/junction): chỉ kiểm phần đã commit và không làm bẩn cây làm việc.
     wt = PRIVATE / "worktrees" / f"repro-{dt.datetime.now():%Y%m%dT%H%M%S}"
     wt.parent.mkdir(parents=True, exist_ok=True)
     if subprocess.run(["git", "-C", str(REPO), "worktree", "add", "--detach", str(wt), "HEAD"],
@@ -308,7 +325,7 @@ def check_reproduce():
         return res("M6-reproduce", "UNVERIFIED", "could not create a temporary git worktree")
     items, ok = [], 0
     try:
-        (wt / "data").symlink_to(REPO / "data")
+        _link_dir(wt / "data", REPO / "data")
         for job in yaml.safe_load(REPRODUCE.read_text(encoding="utf-8")) or []:
             p = subprocess.run(job["cmd"], shell=True, cwd=wt, capture_output=True, text=True,
                                env={**__import__("os").environ, "PYTHONPATH": str(wt)})
@@ -322,6 +339,7 @@ def check_reproduce():
             else:
                 ok += 1
     finally:
+        _unlink_dir(wt / "data")
         subprocess.run(["git", "-C", str(REPO), "worktree", "remove", "--force", str(wt)], capture_output=True)
     return res("M6-reproduce", "FAIL" if items else "PASS", f"{ok} jobs reproduced byte-identical at HEAD", items)
 

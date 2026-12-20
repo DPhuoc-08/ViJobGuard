@@ -3441,130 +3441,130 @@
 - key: B12_correlation#t4/r43:job:Y dược/p
   value: '0.120'
   source: reports/progress1/figures/B12_correlation.md table 4 row 43
-- key: B12_correlation#t4/r44:job:Công nhân/% cells E<5
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/% cells E<5
   value: '0.0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/Levels
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/Levels
   value: '2'
   source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V
-  value: '0.011'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V adj
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V cluster
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/chi2
-  value: '1.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/dof
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/n
-  value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/p
-  value: '0.604'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r45:missingcontactname/% cells E<5
-  value: '50.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/Levels
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V
-  value: '0.012'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V adj
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V cluster
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/chi2
-  value: '1.3'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/dof
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/n
-  value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/p
-  value: '0.520'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/% cells E<5
-  value: '0.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/Levels
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V
   value: '0.010'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V adj
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V adj
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V cluster
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V cluster
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/chi2
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/chi2
   value: '0.9'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/dof
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/dof
   value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/n
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/n
   value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/p
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/p
   value: '0.634'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/% cells E<5
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r45:job:Công nhân/% cells E<5
   value: '0.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/Levels
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/Levels
   value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V
+  value: '0.011'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V adj
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V cluster
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/chi2
+  value: '1.0'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/n
+  value: '8437'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/p
+  value: '0.604'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/% cells E<5
+  value: '0.0'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/Levels
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V
   value: '0.004'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V adj
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V adj
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V cluster
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V cluster
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/chi2
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/chi2
   value: '0.2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/n
+  value: '8437'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/p
+  value: '0.923'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r47:missingcontactname/% cells E<5
+  value: '50.0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/dof
+- key: B12_correlation#t4/r47:missingcontactname/Levels
   value: '2'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/n
+- key: B12_correlation#t4/r47:missingcontactname/V
+  value: '0.012'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/V adj
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/V cluster
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/chi2
+  value: '1.3'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/p
-  value: '0.923'
+- key: B12_correlation#t4/r47:missingcontactname/p
+  value: '0.520'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r48:missingtitle/Levels
+- key: B12_correlation#t4/r48:missingbody/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r48:missingtitle/dof
+- key: B12_correlation#t4/r48:missingbody/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r48:missingtitle/n
+- key: B12_correlation#t4/r48:missingbody/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r49:missingbody/Levels
+- key: B12_correlation#t4/r49:missinglocation/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
-- key: B12_correlation#t4/r49:missingbody/dof
+- key: B12_correlation#t4/r49:missinglocation/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
-- key: B12_correlation#t4/r49:missingbody/n
+- key: B12_correlation#t4/r49:missinglocation/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
 - key: B12_correlation#t4/r4:missingminsalary/% cells E<5
@@ -3594,22 +3594,22 @@
 - key: B12_correlation#t4/r4:missingminsalary/p
   value: '0.001'
   source: reports/progress1/figures/B12_correlation.md table 4 row 4
-- key: B12_correlation#t4/r50:missinglocation/Levels
+- key: B12_correlation#t4/r50:missingphone/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r50:missinglocation/dof
+- key: B12_correlation#t4/r50:missingphone/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r50:missinglocation/n
+- key: B12_correlation#t4/r50:missingphone/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r51:missingphone/Levels
+- key: B12_correlation#t4/r51:missingtitle/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
-- key: B12_correlation#t4/r51:missingphone/dof
+- key: B12_correlation#t4/r51:missingtitle/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
-- key: B12_correlation#t4/r51:missingphone/n
+- key: B12_correlation#t4/r51:missingtitle/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
 - key: B12_correlation#t4/r5:missingmaxage/% cells E<5
