@@ -35,6 +35,12 @@ def _threshold(path: Path, model_id: str) -> float:
         raise HTTPException(503, "OCR threshold unavailable for this model") from None
 
 
+def check_size(size: int) -> None:
+    """Upload limit shared by POST /ocr and the Gradio page."""
+    if size > MAX_BYTES:
+        raise HTTPException(413, "Image exceeds the upload limit")
+
+
 def transcribe(data: bytes) -> OCRResult:
     model_id = get_predictor().meta.get("model_id")
     tau = _threshold(MANIFEST, model_id)
@@ -63,7 +69,6 @@ async def read_image(request: Request) -> OCRResult:
     # Stream the raw body so oversized uploads can be stopped without spooling to disk.
     data = bytearray()
     async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_BYTES:
-            raise HTTPException(413, "Image exceeds the upload limit")
+        check_size(len(data) + len(chunk))
         data.extend(chunk)
     return await run_in_threadpool(transcribe, bytes(data))

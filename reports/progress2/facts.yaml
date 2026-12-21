@@ -3438,130 +3438,130 @@
 - key: B12_correlation#t4/r43:job:Y dược/p
   value: '0.120'
   source: reports/progress1/figures/B12_correlation.md table 4 row 43
-- key: B12_correlation#t4/r44:job:Công nhân/% cells E<5
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/% cells E<5
   value: '0.0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/Levels
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/Levels
   value: '2'
   source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V
-  value: '0.011'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V adj
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/V cluster
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/chi2
-  value: '1.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/dof
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/n
-  value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r44:job:Công nhân/p
-  value: '0.604'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 44
-- key: B12_correlation#t4/r45:missingcontactname/% cells E<5
-  value: '50.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/Levels
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V
-  value: '0.012'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V adj
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/V cluster
-  value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/chi2
-  value: '1.3'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/dof
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/n
-  value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r45:missingcontactname/p
-  value: '0.520'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 45
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/% cells E<5
-  value: '0.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/Levels
-  value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V
   value: '0.010'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V adj
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V adj
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/V cluster
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/V cluster
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/chi2
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/chi2
   value: '0.9'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/dof
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/dof
   value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/n
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/n
   value: '8437'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r46:job:An ninh, bảo vệ/p
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r44:job:An ninh, bảo vệ/p
   value: '0.634'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 46
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/% cells E<5
+  source: reports/progress1/figures/B12_correlation.md table 4 row 44
+- key: B12_correlation#t4/r45:job:Công nhân/% cells E<5
   value: '0.0'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/Levels
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/Levels
   value: '2'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V
+  value: '0.011'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V adj
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/V cluster
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/chi2
+  value: '1.0'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/n
+  value: '8437'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r45:job:Công nhân/p
+  value: '0.604'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 45
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/% cells E<5
+  value: '0.0'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/Levels
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V
   value: '0.004'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V adj
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V adj
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/V cluster
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/V cluster
   value: '0.000'
-  source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/chi2
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/chi2
   value: '0.2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/n
+  value: '8437'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r46:job:NV Văn phòng, hành chính, nhân sự/p
+  value: '0.923'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 46
+- key: B12_correlation#t4/r47:missingcontactname/% cells E<5
+  value: '50.0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/dof
+- key: B12_correlation#t4/r47:missingcontactname/Levels
   value: '2'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/n
+- key: B12_correlation#t4/r47:missingcontactname/V
+  value: '0.012'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/V adj
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/V cluster
+  value: '0.000'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/chi2
+  value: '1.3'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/dof
+  value: '2'
+  source: reports/progress1/figures/B12_correlation.md table 4 row 47
+- key: B12_correlation#t4/r47:missingcontactname/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r47:job:NV Văn phòng, hành chính, nhân sự/p
-  value: '0.923'
+- key: B12_correlation#t4/r47:missingcontactname/p
+  value: '0.520'
   source: reports/progress1/figures/B12_correlation.md table 4 row 47
-- key: B12_correlation#t4/r48:missingtitle/Levels
+- key: B12_correlation#t4/r48:missingbody/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r48:missingtitle/dof
+- key: B12_correlation#t4/r48:missingbody/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r48:missingtitle/n
+- key: B12_correlation#t4/r48:missingbody/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 48
-- key: B12_correlation#t4/r49:missingbody/Levels
+- key: B12_correlation#t4/r49:missinglocation/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
-- key: B12_correlation#t4/r49:missingbody/dof
+- key: B12_correlation#t4/r49:missinglocation/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
-- key: B12_correlation#t4/r49:missingbody/n
+- key: B12_correlation#t4/r49:missinglocation/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 49
 - key: B12_correlation#t4/r4:missingminsalary/% cells E<5
@@ -3591,22 +3591,22 @@
 - key: B12_correlation#t4/r4:missingminsalary/p
   value: '0.001'
   source: reports/progress1/figures/B12_correlation.md table 4 row 4
-- key: B12_correlation#t4/r50:missinglocation/Levels
+- key: B12_correlation#t4/r50:missingphone/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r50:missinglocation/dof
+- key: B12_correlation#t4/r50:missingphone/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r50:missinglocation/n
+- key: B12_correlation#t4/r50:missingphone/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 50
-- key: B12_correlation#t4/r51:missingphone/Levels
+- key: B12_correlation#t4/r51:missingtitle/Levels
   value: '1'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
-- key: B12_correlation#t4/r51:missingphone/dof
+- key: B12_correlation#t4/r51:missingtitle/dof
   value: '0'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
-- key: B12_correlation#t4/r51:missingphone/n
+- key: B12_correlation#t4/r51:missingtitle/n
   value: '8437'
   source: reports/progress1/figures/B12_correlation.md table 4 row 51
 - key: B12_correlation#t4/r5:missingmaxage/% cells E<5
@@ -16143,6 +16143,210 @@
 - key: P1_evaluate_svm#t1/r3:svm/Tỉ lệ rà
   value: '29.6'
   source: reports/progress2/figures/P1_evaluate_svm.md table 1 row 3
+- key: P1_mix_evaluate#t1/r1:oof (page)/ECE sau
+  value: '0.0183'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/ECE trước
+  value: '0.0224'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Hiệu số [KTC 95%]
+  value: '0.0466'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Hiệu số [KTC 95%]/1
+  value: '0.0413'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Hiệu số [KTC 95%]/2
+  value: '0.0523'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Macro F1 giữ lại
+  value: '0.6755'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Macro F1 toàn bộ
+  value: '0.6288'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Mốc ngẫu nhiên [95%]
+  value: '0.6288'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Mốc ngẫu nhiên [95%]/1
+  value: '0.6238'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Mốc ngẫu nhiên [95%]/2
+  value: '0.6338'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Số fold tăng
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Số fold tăng/1
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r1:oof (page)/Tỉ lệ rà
+  value: '18.4'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 1
+- key: P1_mix_evaluate#t1/r2:oof (post)/ECE sau
+  value: '0.0147'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/ECE trước
+  value: '0.0148'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Hiệu số [KTC 95%]
+  value: '0.0505'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Hiệu số [KTC 95%]/1
+  value: '0.0449'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Hiệu số [KTC 95%]/2
+  value: '0.0566'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Macro F1 giữ lại
+  value: '0.6442'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Macro F1 toàn bộ
+  value: '0.5938'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Mốc ngẫu nhiên [95%]
+  value: '0.5939'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Mốc ngẫu nhiên [95%]/1
+  value: '0.5883'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Mốc ngẫu nhiên [95%]/2
+  value: '0.6002'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Số fold tăng
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Số fold tăng/1
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r2:oof (post)/Tỉ lệ rà
+  value: '21.6'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 2
+- key: P1_mix_evaluate#t1/r3:oof (structured)/ECE sau
+  value: '0.0211'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/ECE trước
+  value: '0.0200'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Hiệu số [KTC 95%]
+  value: '0.0491'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Hiệu số [KTC 95%]/1
+  value: '0.0435'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Hiệu số [KTC 95%]/2
+  value: '0.0546'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Macro F1 giữ lại
+  value: '0.6775'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Macro F1 toàn bộ
+  value: '0.6285'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Mốc ngẫu nhiên [95%]
+  value: '0.6284'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Mốc ngẫu nhiên [95%]/1
+  value: '0.6235'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Mốc ngẫu nhiên [95%]/2
+  value: '0.6335'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Số fold tăng
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Số fold tăng/1
+  value: '5'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r3:oof (structured)/Tỉ lệ rà
+  value: '18.7'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 3
+- key: P1_mix_evaluate#t1/r4:val (structured)/ECE sau
+  value: '0.0275'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/ECE trước
+  value: '0.0379'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Hiệu số [KTC 95%]
+  value: '0.0284'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Hiệu số [KTC 95%]/1
+  value: '0.0139'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Hiệu số [KTC 95%]/2
+  value: '0.0417'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Macro F1 giữ lại
+  value: '0.6786'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Macro F1 toàn bộ
+  value: '0.6503'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Mốc ngẫu nhiên [95%]
+  value: '0.6498'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Mốc ngẫu nhiên [95%]/1
+  value: '0.6361'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Mốc ngẫu nhiên [95%]/2
+  value: '0.6636'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_evaluate#t1/r4:val (structured)/Tỉ lệ rà
+  value: '16.9'
+  source: reports/progress2/figures/P1_mix_evaluate.md table 1 row 4
+- key: P1_mix_select#t1/r1:page/AURC
+  value: '0.2226'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r1:page/ECE sau
+  value: '0.0183'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r1:page/ECE trước
+  value: '0.0224'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r1:page/NLL sau
+  value: '0.8128'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r1:page/NLL trước
+  value: '0.8126'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r1:page/Tỉ lệ rà
+  value: '18.4'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 1
+- key: P1_mix_select#t1/r2:post/AURC
+  value: '0.2642'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r2:post/ECE sau
+  value: '0.0147'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r2:post/ECE trước
+  value: '0.0148'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r2:post/NLL sau
+  value: '0.8694'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r2:post/NLL trước
+  value: '0.8690'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r2:post/Tỉ lệ rà
+  value: '21.6'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 2
+- key: P1_mix_select#t1/r3:page + post/AURC
+  value: '0.2423'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
+- key: P1_mix_select#t1/r3:page + post/ECE sau
+  value: '0.0145'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
+- key: P1_mix_select#t1/r3:page + post/ECE trước
+  value: '0.0167'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
+- key: P1_mix_select#t1/r3:page + post/NLL sau
+  value: '0.8411'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
+- key: P1_mix_select#t1/r3:page + post/NLL trước
+  value: '0.8408'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
+- key: P1_mix_select#t1/r3:page + post/Tỉ lệ rà
+  value: '20.0'
+  source: reports/progress2/figures/P1_mix_select.md table 1 row 3
 - key: P1_select#t1/r1:b8lr/AURC
   value: '0.2199'
   source: reports/progress2/figures/P1_select.md table 1 row 1
@@ -16233,6 +16437,303 @@
 - key: P1_select#t1/r3:svm/τ
   value: '0.5050'
   source: reports/progress2/figures/P1_select.md table 1 row 3
+- key: P1_test#t1/r1:b8lr/ECE sau
+  value: '0.0285'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/ECE trước
+  value: '0.0702'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Hiệu số [KTC 95%]
+  value: '0.0464'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Hiệu số [KTC 95%]/1
+  value: '0.0349'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Hiệu số [KTC 95%]/2
+  value: '0.0577'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Macro F1 giữ lại
+  value: '0.6780'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Macro F1 toàn bộ
+  value: '0.6316'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Mốc ngẫu nhiên [95%]
+  value: '0.6316'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Mốc ngẫu nhiên [95%]/1
+  value: '0.6216'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Mốc ngẫu nhiên [95%]/2
+  value: '0.6419'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r1:b8lr/Tỉ lệ rà
+  value: '19.4'
+  source: reports/progress2/figures/P1_test.md table 1 row 1
+- key: P1_test#t1/r2:b8lr/ECE sau
+  value: '0.0315'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/ECE trước
+  value: '0.0707'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Hiệu số [KTC 95%]
+  value: '0.0352'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Hiệu số [KTC 95%]/1
+  value: '0.0234'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Hiệu số [KTC 95%]/2
+  value: '0.0474'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Macro F1 giữ lại
+  value: '0.6463'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Macro F1 toàn bộ
+  value: '0.6111'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Mốc ngẫu nhiên [95%]
+  value: '0.6112'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Mốc ngẫu nhiên [95%]/1
+  value: '0.6000'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Mốc ngẫu nhiên [95%]/2
+  value: '0.6218'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r2:b8lr/Tỉ lệ rà
+  value: '20.2'
+  source: reports/progress2/figures/P1_test.md table 1 row 2
+- key: P1_test#t1/r3:b8lr/ECE sau
+  value: '0.0371'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/ECE trước
+  value: '0.0302'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Hiệu số [KTC 95%]
+  value: '0.0633'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Hiệu số [KTC 95%]/1
+  value: '0.0467'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Hiệu số [KTC 95%]/2
+  value: '0.0808'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Macro F1 giữ lại
+  value: '0.6121'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Macro F1 toàn bộ
+  value: '0.5488'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Mốc ngẫu nhiên [95%]
+  value: '0.5484'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Mốc ngẫu nhiên [95%]/1
+  value: '0.5325'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Mốc ngẫu nhiên [95%]/2
+  value: '0.5643'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r3:b8lr/Tỉ lệ rà
+  value: '34.8'
+  source: reports/progress2/figures/P1_test.md table 1 row 3
+- key: P1_test#t1/r4:svm/ECE sau
+  value: '0.0190'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/ECE trước
+  value: '0.0446'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Hiệu số [KTC 95%]
+  value: '0.0526'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Hiệu số [KTC 95%]/1
+  value: '0.0392'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Hiệu số [KTC 95%]/2
+  value: '0.0651'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Macro F1 giữ lại
+  value: '0.6647'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Macro F1 toàn bộ
+  value: '0.6121'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Mốc ngẫu nhiên [95%]
+  value: '0.6121'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.6006'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.6233'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r4:svm/Tỉ lệ rà
+  value: '19.3'
+  source: reports/progress2/figures/P1_test.md table 1 row 4
+- key: P1_test#t1/r5:svm/ECE sau
+  value: '0.0141'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/ECE trước
+  value: '0.0342'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Hiệu số [KTC 95%]
+  value: '0.0433'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Hiệu số [KTC 95%]/1
+  value: '0.0296'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Hiệu số [KTC 95%]/2
+  value: '0.0571'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Macro F1 giữ lại
+  value: '0.6291'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Macro F1 toàn bộ
+  value: '0.5859'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Mốc ngẫu nhiên [95%]
+  value: '0.5855'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.5741'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.5974'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r5:svm/Tỉ lệ rà
+  value: '20.6'
+  source: reports/progress2/figures/P1_test.md table 1 row 5
+- key: P1_test#t1/r6:svm/ECE sau
+  value: '0.0165'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/ECE trước
+  value: '0.0399'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Hiệu số [KTC 95%]
+  value: '0.0561'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Hiệu số [KTC 95%]/1
+  value: '0.0400'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Hiệu số [KTC 95%]/2
+  value: '0.0727'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Macro F1 giữ lại
+  value: '0.6252'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Macro F1 toàn bộ
+  value: '0.5691'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Mốc ngẫu nhiên [95%]
+  value: '0.5688'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Mốc ngẫu nhiên [95%]/1
+  value: '0.5532'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Mốc ngẫu nhiên [95%]/2
+  value: '0.5836'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r6:svm/Tỉ lệ rà
+  value: '31.5'
+  source: reports/progress2/figures/P1_test.md table 1 row 6
+- key: P1_test#t1/r7:phobert/ECE sau
+  value: '0.0347'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/ECE trước
+  value: '0.1078'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Hiệu số [KTC 95%]
+  value: '0.0640'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Hiệu số [KTC 95%]/1
+  value: '0.0512'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Hiệu số [KTC 95%]/2
+  value: '0.0775'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Macro F1 giữ lại
+  value: '0.7561'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Macro F1 toàn bộ
+  value: '0.6921'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Mốc ngẫu nhiên [95%]
+  value: '0.6921'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Mốc ngẫu nhiên [95%]/1
+  value: '0.6811'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Mốc ngẫu nhiên [95%]/2
+  value: '0.7022'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r7:phobert/Tỉ lệ rà
+  value: '21.2'
+  source: reports/progress2/figures/P1_test.md table 1 row 7
+- key: P1_test#t1/r8:phobert/ECE sau
+  value: '0.0635'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/ECE trước
+  value: '0.1425'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Hiệu số [KTC 95%]
+  value: '0.0473'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Hiệu số [KTC 95%]/1
+  value: '0.0342'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Hiệu số [KTC 95%]/2
+  value: '0.0606'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Macro F1 giữ lại
+  value: '0.6834'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Macro F1 toàn bộ
+  value: '0.6361'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Mốc ngẫu nhiên [95%]
+  value: '0.6361'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Mốc ngẫu nhiên [95%]/1
+  value: '0.6247'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Mốc ngẫu nhiên [95%]/2
+  value: '0.6470'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r8:phobert/Tỉ lệ rà
+  value: '21.2'
+  source: reports/progress2/figures/P1_test.md table 1 row 8
+- key: P1_test#t1/r9:phobert/ECE sau
+  value: '0.0484'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/ECE trước
+  value: '0.1311'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Hiệu số [KTC 95%]
+  value: '0.0716'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Hiệu số [KTC 95%]/1
+  value: '0.0543'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Hiệu số [KTC 95%]/2
+  value: '0.0885'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Macro F1 giữ lại
+  value: '0.6663'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Macro F1 toàn bộ
+  value: '0.5946'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Mốc ngẫu nhiên [95%]
+  value: '0.5944'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Mốc ngẫu nhiên [95%]/1
+  value: '0.5788'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Mốc ngẫu nhiên [95%]/2
+  value: '0.6109'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: P1_test#t1/r9:phobert/Tỉ lệ rà
+  value: '34.2'
+  source: reports/progress2/figures/P1_test.md table 1 row 9
 - key: manual:b10_any_all
   value: '3.3'
   source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]'

@@ -37,3 +37,6 @@ __pycache__/
 # File dự đoán của MỘT fold (preds/<id>_f<k>/, do train_phobert.py ghi): trung gian, không commit;
 # chỉ preds/<id>/ đã gộp đủ 5 fold (phobert_cv) mới đúng định dạng #112 và được commit
 preds/*_f[0-4]/
+
+# ZIP nộp bài do scripts/make_zip.py ghi (#224)
+dist/

@@ -1,0 +1,121 @@
+\subsection{Kiến trúc ứng dụng và chọn mô hình}
+\label{sec:app-architecture}
+
+Ứng dụng web cho phép người dùng nhập một tin tuyển dụng, bằng văn bản hoặc ảnh chụp màn hình, và nhận xác suất của ba nhãn CLEAN, WARNING và SEEDING. Mục này mô tả các thành phần của ứng dụng, cách bảo vệ trọng số và dữ liệu người dùng, và cách chọn mô hình phục vụ.
+
+\subsubsection{Thành phần và giao diện lập trình}
+
+Ứng dụng là một dịch vụ viết bằng FastAPI, một thư viện Python để xây dựng giao diện lập trình ứng dụng (API) qua HTTP. Giao diện người dùng viết bằng Gradio, được gắn vào cùng dịch vụ. Khi người dùng bấm nút phân loại, giao diện dùng cùng bước kiểm tra và cùng mô hình với API, nên hai đường vào có cùng giới hạn đầu vào và cùng nhãn dự đoán. Bảng \ref{tab:app-endpoints} liệt kê các đường dẫn.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Các đường dẫn của ứng dụng.}
+\label{tab:app-endpoints}
+\begin{tabularx}{\linewidth}{@{}llXX@{}}
+\toprule
+Phương thức & Đường dẫn & Đầu vào & Đầu ra \\
+\midrule
+GET & \texttt{/health} & Không có & Trạng thái, mã mô hình và mã băm SHA-256 của mô hình đang phục vụ \\
+POST & \texttt{/predict} & JSON có một trường \texttt{text} chứa toàn bộ tin & Nhãn dự đoán và xác suất của ba nhãn \\
+POST & \texttt{/explain} & Giống \texttt{/predict} & Các dấu hiệu nên tự kiểm tra, câu trích, khuyến nghị và nguồn (mục \ref{sec:app-explanations}) \\
+POST & \texttt{/ocr} & Dữ liệu nhị phân của một ảnh & Văn bản OCR, độ tin cậy trung bình, mã mô hình, ngưỡng và cờ đề nghị rà soát bản chép \\
+GET & \texttt{/ui} & Không có & Giao diện người dùng \\
+GET & \texttt{/docs} & Không có & Tài liệu API, sinh tự động từ mã nguồn \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đầu vào không hợp lệ bị từ chối kèm thông báo lỗi, không được đoán nhãn. Với văn bản, các trường hợp này là thiếu trường \texttt{text}, có trường lạ, chuỗi rỗng và văn bản quá dài. Văn bản không còn chữ hay số nào sau khi làm sạch, ví dụ chỉ gồm biểu tượng cảm xúc, cũng bị \texttt{/predict} và nút phân loại từ chối; riêng \texttt{/explain} trả về danh sách dấu hiệu rỗng.
+
+% CẦN CẬP NHẬT: ba đoạn dưới mô tả giao diện ở PR #256 (đã merge 20/12), #259 và #262 (chưa merge). Đối chiếu lại với nhánh chính trước khi ghép.
+Giao diện có một ô tải ảnh, một ô văn bản, một nút phân loại, phần hiển thị xác suất của ba nhãn và danh sách điểm nên tự kiểm tra (mục \ref{sec:app-explanations}). Người dùng có thể dán văn bản trực tiếp hoặc tải ảnh lên. Với ảnh, ứng dụng chạy OCR và đưa kết quả vào ô văn bản; người dùng đối chiếu với ảnh, sửa chỗ sai rồi mới bấm phân loại. Ứng dụng không tự gán nhãn từ ảnh. Khi văn bản thay đổi, do OCR hoặc do người dùng sửa, kết quả phân loại cũ bị xóa để không bị hiểu nhầm là kết quả của văn bản mới. Nếu OCR lỗi hoặc không tìm thấy chữ, giao diện báo lý do và giữ nguyên văn bản đang có.
+
+Giao diện nhắc người dùng nhập đủ tiêu đề, mô tả, lương, công ty và liên hệ, vì Macro F1 giảm khi tin chỉ có tiêu đề và mô tả (mục \ref{sec:input-formats}). Giao diện cũng ghi rõ ứng dụng phục vụ học tập và kết quả chỉ để tham khảo.
+
+Khi mô hình đang phục vụ có tham số nhiệt độ và ngưỡng rà soát đã chọn (mục \ref{sec:calib-results}), giao diện khuyến nghị người dùng xem lại thủ công nếu độ chắc sau hiệu chuẩn thấp hơn ngưỡng. Nếu mô hình chưa có hai tham số này, giao diện không hiển thị khuyến nghị và không mượn tham số của mô hình khác. Khuyến nghị chỉ có trên giao diện; \texttt{/predict} trả nhãn và xác suất.
+
+\subsubsection{Nạp mô hình và kiểm tra toàn vẹn}
+
+Mô hình được nạp một lần khi dịch vụ khởi động. Nếu nạp lỗi, dịch vụ dừng ngay thay vì nhận yêu cầu rồi mới báo lỗi. Ứng dụng tìm mô hình trong thư mục cục bộ trước; nếu không có, ứng dụng tải từ một kho riêng tư trên Hugging Face Hub bằng mã truy cập lấy từ biến môi trường.
+
+Trước khi nạp, ứng dụng tính mã băm SHA-256 của file mô hình và so với giá trị ghi trong file mô tả đi kèm. Hai giá trị khác nhau thì ứng dụng từ chối chạy. Sau khi nạp, ứng dụng kiểm tra thêm rằng mô hình có đúng ba nhãn. Người kiểm tra có thể đọc mã băm ở \texttt{/health} để biết mô hình nào đang phục vụ.
+
+% CẦN CẬP NHẬT: file b8_lr hiện có trên kho riêng tư (cf053aa1) được tạo trước khi có bước xuất này: huấn luyện lại cùng cấu hình trên cùng tập huấn luyện, file mô tả không có mã băm nguồn. Đoạn dưới chỉ đúng cho file xuất bằng --from-joblib; xác nhận file của bản triển khai cuối rồi xóa chú thích này.
+File dùng cho bản triển khai cuối không phải là file đã đóng băng khi huấn luyện, mà được xuất từ file đó và không huấn luyện lại. Bước xuất kiểm tra mã băm của file nguồn, chỉ giữ phần TF-IDF và bộ phân loại, rồi so xác suất của hai bản trên văn bản của tập huấn luyện; nếu có khác biệt vượt mức sai số số học, bước xuất dừng lại. File mô tả ghi cả mã băm của file nguồn và của file xuất, nên có thể truy ngược từ ứng dụng về lần huấn luyện.
+
+Phép kiểm này phát hiện file bị hỏng hoặc bị thay nhầm. Phép kiểm không chống được người có quyền ghi vào kho, vì file mô hình và file mô tả nằm cùng một chỗ.
+
+\subsubsection{Xử lý văn bản tự do}
+
+Văn bản người dùng nhập không có cấu trúc trường. Ứng dụng xử lý văn bản này bằng một hàm riêng, gồm bước làm sạch (bỏ thẻ HTML, chuẩn hóa Unicode, gộp khoảng trắng) và bước chuẩn hóa (bỏ biểu tượng cảm xúc, chuyển chữ thường) giống lúc huấn luyện (mục \ref{sec:preprocessing}). Hàm này không gọi hàm ghép trường \texttt{build\_text()}. Nếu đặt cả tin vào trường mô tả rồi để các trường khác là “(trống)”, mô hình đọc các ô trống đó là dấu hiệu thiếu thông tin và đoán WARNING cho phần lớn số tin (mục \ref{sec:input-def}). Văn bản OCR cũng đi qua hàm này khi người dùng bấm phân loại hoặc gửi đến \texttt{/predict}.
+
+\subsubsection{Thành phần OCR}
+
+Đường dẫn \texttt{/ocr} và ô tải ảnh của giao diện gọi cùng một hàm OCR, dùng cùng hai mô hình với phần thực nghiệm: PaddleOCR phát hiện dòng chữ và VietOCR nhận dạng (mục \ref{sec:ocr-cer}). Ứng dụng nhận ảnh tĩnh PNG, JPEG, WebP hoặc BMP, dung lượng tối đa 20 MiB và tối đa 25 triệu điểm ảnh. Ảnh được giải mã và kiểm tra trước khi chạy OCR, nên ảnh hỏng hoặc quá lớn bị từ chối sớm. Hai mô hình OCR chỉ được nạp khi có ảnh hợp lệ đầu tiên, và các ảnh được xử lý lần lượt để giới hạn bộ nhớ. Đường dẫn \texttt{/ocr} nhận tối đa hai yêu cầu cùng lúc; yêu cầu thêm nhận thông báo bận để thử lại sau. Khi thành phần OCR không sẵn sàng, chỉ chức năng đọc ảnh báo lỗi; phân loại văn bản vẫn hoạt động.
+
+OCR và phân loại là hai bước tách rời: \texttt{/ocr} chỉ trả văn bản, không tự gán nhãn, để người dùng có thể sửa lỗi nhận dạng trước khi phân loại. Cờ đề nghị rà soát bật khi độ tin cậy OCR trung bình thấp hơn ngưỡng hoặc không có điểm. Cờ này chỉ nhắc người dùng xem lại bản chép. Trên ảnh thật, với cả bốn mô hình đã đánh giá, chưa có bằng chứng khác biệt giữa việc rà theo ngưỡng loại này và rà ngẫu nhiên cùng số ảnh (mục \ref{sec:rq3-protocol}), nên cờ không được dùng để chặn dự đoán.
+
+Ngưỡng OCR phụ thuộc vào mô hình phân loại, vì được chọn theo các ảnh làm chính mô hình đó đổi nhãn. Ứng dụng tra ngưỡng theo mã mô hình và báo lỗi nếu không có, thay vì mượn ngưỡng của mô hình khác. Mô hình được chọn cho ứng dụng ở phần dưới chưa có ngưỡng riêng: cách chọn đã được ghi vào sổ đăng ký thí nghiệm nhưng chưa có kết quả. Vì vậy, khi phục vụ mô hình này, chức năng đọc ảnh chưa dùng được.
+% CẦN CẬP NHẬT: khi có ngưỡng OCR của mô hình huấn luyện trộn (đã đăng ký, chưa chạy), thay câu trên bằng kết quả và dẫn mục 8.2. Trước đó /ocr báo lỗi khi phục vụ mô hình này. Nếu nhóm chọn phương án tạm (luôn đề nghị rà soát), mô tả đúng phương án đó.
+
+\subsubsection{Quyền riêng tư và điều kiện sử dụng dữ liệu}
+
+Văn bản và ảnh được gửi từ trình duyệt đến máy chủ để xử lý. Ứng dụng không ghi nội dung này vào nhật ký; nhật ký truy cập mặc định của máy chủ ghi địa chỉ kết nối, phương thức, đường dẫn và mã trạng thái của từng yêu cầu. Văn bản và ảnh gửi qua API chỉ được giữ trong bộ nhớ. Ảnh tải lên qua giao diện được Gradio ghi vào một thư mục tạm; ứng dụng xóa ảnh ngay sau khi đọc vào bộ nhớ, trước khi chạy OCR, và định kỳ xóa các ảnh bị bỏ lại quá 15 phút, ví dụ khi người dùng rời trang giữa chừng. Tính năng gửi thống kê sử dụng và lưu lịch sử chạy của Gradio được tắt.
+% CẦN CẬP NHẬT: cách xóa ảnh tạm nằm ở PR #256 (đã merge 20/12), giới hạn hai yêu cầu ở #262 (chưa merge). Kiểm lại cấu hình nhật ký trên nền tảng triển khai mới.
+
+Trọng số của mô hình được giữ riêng tư, vì thỏa thuận sử dụng ViReCAX không cho phát tán dữ liệu. Từ vựng của mô hình TF-IDF chứa các cụm một và hai âm tiết lấy từ tin huấn luyện, nên nhóm coi trọng số là sản phẩm dẫn xuất của dữ liệu. Ứng dụng được đóng gói thành ảnh Docker, tức gói phần mềm dùng để triển khai, theo hai bản. Bản chỉ xử lý văn bản không cài các thư viện OCR, nên chức năng đọc ảnh ở bản này báo lỗi. Bản có OCR cài thêm hai mô hình của mục trên và chứa sẵn trọng số công khai của chúng. Cả hai bản chỉ chép các file mã nguồn và file ngưỡng được liệt kê, không chứa dữ liệu ViReCAX hay trọng số do nhóm huấn luyện; mô hình phân loại được tải từ kho riêng tư khi dịch vụ khởi động. Ứng dụng không có đường dẫn nào trả về tin của ViReCAX hay từ vựng của mô hình.
+
+% CẦN CẬP NHẬT: nơi chạy chính thức chưa được công bố; đoạn dưới mô tả bản chạy thử. Chốt nền tảng, địa chỉ và cấu hình rồi viết lại. Số đo bộ nhớ và độ trễ thuộc mục 9.2, chỉ điền khi đã đo trên bản triển khai.
+% CẦN CẬP NHẬT khi triển khai lại: bản trên Azure ngày 20/12 cũ hơn mã mô tả ở mục này.
+Bản có OCR đang được chạy thử trên Azure Container Apps với 2 vCPU và 4 GiB bộ nhớ. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản đang chạy thử (kiểm ngày 20/12/2026) cũ hơn mã mô tả ở mục này: chưa có \texttt{/explain} và chưa giới hạn hai yêu cầu cùng lúc ở \texttt{/ocr}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker. Nơi chạy chính thức chưa được chốt.
+
+\subsubsection{Chọn mô hình cho ứng dụng}
+\label{sec:app-model-choice}
+
+\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Nhóm đã so sánh hai bản của TF-IDF kết hợp hồi quy logistic, mô hình cần ít tài nguyên hơn nhiều so với PhoBERT khi đo trên CPU (độ trễ trung bình 2,1 ms so với 156 ms mỗi văn bản, bộ nhớ cao nhất 165 MB so với 2.538 MB):
+
+\begin{itemize}
+\item \textbf{Bản đóng băng}: huấn luyện trên dạng có cấu trúc, là mô hình đã được đánh giá ở mục \ref{sec:test-results}.
+\item \textbf{Bản trộn}: cùng cấu hình, nhưng mỗi tin huấn luyện xuất hiện ba lần, ở dạng có cấu trúc, dạng trang tuyển dụng và dạng bài đăng (mục \ref{sec:input-def}).
+\end{itemize}
+
+Phép thử tương tự cho PhoBERT cần GPU và chưa được thực hiện.
+% CẦN CẬP NHẬT: ghi quyết định cuối cùng về PhoBERT trong ứng dụng sau khi chốt nơi chạy, kèm số đo bộ nhớ và độ trễ ở mục 9.2.
+
+\textbf{Luật chọn.} Luật được ghi vào sổ đăng ký trước khi chạy. Bản trộn được chọn nếu thỏa cả ba điều kiện trên 5-fold cross-validation: hiệu số Macro F1 trung bình so với bản đóng băng dương ở cả dạng trang tuyển dụng và dạng bài đăng; ở mỗi dạng này, bản trộn kém hơn trong tối đa 1 trên 5 fold; và ở dạng có cấu trúc, Macro F1 giảm không quá 0,01. Nếu không thỏa, ứng dụng giữ bản đóng băng. Ba bản của một tin luôn nằm cùng một fold, nên mô hình không được huấn luyện trên tin mà nó dự đoán. Bước này diễn ra sau khi tập test đã được mở cho các mô hình khác, nhưng không đọc validation hay test.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Macro F1 trên 5-fold cross-validation của hai bản TF-IDF + hồi quy logistic (trung bình ± độ lệch chuẩn qua fold). Hiệu số là bản trộn trừ bản đóng băng, tính trong từng fold.}
+\label{tab:app-model-cv}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Dạng đầu vào & Bản đóng băng & Bản trộn & Hiệu số & \shortstack[r]{Số fold bản\\trộn kém hơn} \\
+\midrule
+Có cấu trúc & 0,6336 ± 0,0157 & 0,6283 ± 0,0172 & $-$0,0053 ± 0,0078 & 3/5 \\
+Trang tuyển dụng & 0,6152 ± 0,0160 & 0,6287 ± 0,0160 & +0,0135 ± 0,0082 & 0/5 \\
+Bài đăng & 0,5665 ± 0,0137 & 0,5936 ± 0,0169 & +0,0271 ± 0,0103 & 0/5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Kết quả cross-validation.} Bảng \ref{tab:app-model-cv} cho thấy cả ba điều kiện đều thỏa, nên bản trộn được chọn. Macro F1 trung bình tăng nhiều nhất ở dạng bài đăng, dạng có ít thông tin nhất, và giảm 0,0053 ở dạng có cấu trúc. Các số này chỉ kèm độ lệch chuẩn qua fold, không có khoảng tin cậy.
+
+\textbf{Kiểm tra trên validation.} Bản trộn được huấn luyện lại trên toàn bộ tập huấn luyện và chạy validation đúng một lần, ở dạng có cấu trúc. Macro F1 là 0,6503, khoảng tin cậy 95\% [0,6186; 0,6814]. Hiệu số ghép cặp so với bản đóng băng là $-$0,0045 [$-$0,0191; +0,0100]. Khoảng này chứa 0, nên chưa có bằng chứng khác biệt giữa hai bản ở dạng có cấu trúc; kết quả cũng không chứng minh hai bản tương đương. Theo giao thức, hai dạng còn lại không được đo trên validation, nên lợi thế của bản trộn ở hai dạng đó chỉ dựa trên cross-validation.
+
+\textbf{Mô hình của ứng dụng không có điểm test.} Tập test chỉ được mở một lần, trước khi bản trộn được huấn luyện. Các điểm test ở mục \ref{sec:test-results} thuộc về những mô hình khác và không được dùng để mô tả chất lượng của ứng dụng.
+
+% CẦN CẬP NHẬT: app/model.py và scripts/deploy_azure.sh hiện mặc định phục vụ b8_lr; bản trộn được bật bằng biến môi trường MODEL_ID sau khi đã tải lên kho riêng tư. Xác nhận mã mô hình và mã băm qua /health của bản triển khai cuối, rồi xóa hoặc sửa câu dưới đây.
+Tại thời điểm viết, bản trộn đã được chọn nhưng mã nguồn vẫn mặc định phục vụ mô hình cùng cấu hình chỉ học trên dạng có cấu trúc, cho đến khi bản triển khai cuối hoàn tất.
+
+\subsubsection{Hạn chế}
+
+\begin{itemize}
+\item \textbf{Macro F1 không phải cao nhất.} Trên cross-validation, PhoBERT học trên dạng có cấu trúc có Macro F1 trung bình 0,6533 ở dạng trang tuyển dụng và 0,6130 ở dạng bài đăng (mục \ref{sec:input-formats}), cao hơn số tương ứng của bản trộn trong Bảng \ref{tab:app-model-cv}. Đây là so sánh mô tả, nhóm chưa kiểm định có cặp. Chọn TF-IDF cho ứng dụng là đánh đổi một phần chất lượng để lấy chi phí chạy thấp.
+\item \textbf{Chưa đo trên văn bản của người dùng.} Hai dạng trang tuyển dụng và bài đăng được dựng lại từ các trường của ViReCAX. Văn bản người dùng dán vào có thể chứa phần thừa của trang web hoặc thiếu nội dung theo cách khác.
+\item \textbf{Chưa tách được nguyên nhân của mức tăng.} Khi mỗi tin xuất hiện ba lần, bộ lọc chỉ giữ cụm từ có trong ít nhất hai văn bản gần như mất tác dụng, và mức điều chuẩn của hồi quy logistic yếu đi tương đối dù tham số $C$ không đổi. Mức tăng vì vậy có thể đến từ cả dạng đầu vào mới lẫn hai thay đổi này.
+\item \textbf{Xác suất và ngưỡng rà soát.} Xác suất hiển thị là đầu ra trực tiếp của mô hình, không nên đọc như tỉ lệ đoán đúng. Bản trộn có nhiệt độ và ngưỡng độ chắc riêng, chọn trên dự đoán ngoài fold gộp hai dạng trang và bài đăng với mức rà 20\%. Nhiệt độ gần 1 nên việc hiệu chuẩn hầu như không đổi xác suất. Khi chọn chéo theo fold, mức rà là 18,4\% ở dạng trang và 21,6\% ở dạng bài đăng, và Macro F1 của phần giữ lại cao hơn toàn bộ 0,0466 [+0,0413; +0,0523] và 0,0505 [+0,0449; +0,0566]. Các khoảng này có thể hẹp hơn thực tế vì tập huấn luyện có cụm tin gần trùng. Ngưỡng chưa được kiểm tra trên văn bản người dùng thật hay văn bản OCR.
+\item \textbf{Phạm vi thử nghiệm.} Ứng dụng chưa có xác thực người dùng và giới hạn tần suất gọi, nên chỉ phù hợp để trình diễn và học tập.
+\end{itemize}

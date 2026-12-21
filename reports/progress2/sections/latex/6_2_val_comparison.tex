@@ -9,37 +9,35 @@ Macro F1 và F1 từng lớp được định nghĩa ở mục \ref{sec:metrics-
 
 \subsubsection{Bảng so sánh chính}
 
-Cross-validation báo trung bình $\pm$ độ lệch chuẩn qua năm fold theo cột fold. Validation báo Macro F1 kèm khoảng tin cậy 95\% bootstrap 1.000 lần theo tin. Mỗi cấu hình chạy trên validation đúng một lần.
+Bảng \ref{tab:main-compare} ghi Macro F1 và accuracy của ba họ mô hình. Cross-validation báo trung bình $\pm$ độ lệch chuẩn qua năm fold theo cột fold. Validation báo Macro F1 kèm khoảng tin cậy 95\% bootstrap 1.000 lần theo tin. Mỗi cấu hình chạy trên validation đúng một lần.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Macro F1 và accuracy của ba họ mô hình (tỉ lệ trong khoảng 0–1; cross-validation ghi trung bình $\pm$ độ lệch chuẩn).}
 \label{tab:main-compare}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lllll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Macro F1 CV & Accuracy CV & Macro F1 validation [KTC 95\%] & Accuracy validation \\
-\hline
+\midrule
 {TF-IDF + LR} & {0,6336 $\pm$ 0,0157} & {0,6480 $\pm$ 0,0166} & {0,6548 [0,6246; 0,6846]} & {0,6680} \\
 {TF-IDF + SVM} & {0,6303 $\pm$ 0,0160} & {0,6562 $\pm$ 0,0156} & {0,6364 [0,6050; 0,6674]} & {0,6600} \\
 {PhoBERT (hạt giống 42)} & {0,6921 $\pm$ 0,0159} & {0,7075 $\pm$ 0,0185} & {0,6892 [0,6586; 0,7193]} & {0,7070} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Bảng \ref{tab:main-perclass} cho precision, recall và F1 từng lớp trên validation.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Precision, recall và F1 từng lớp trên validation.}
 \label{tab:main-perclass}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lllll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Lớp & Precision & Recall & F1 \\
-\hline
+\midrule
 {TF-IDF + LR} & {CLEAN} & {0,7040} & {0,7450} & {0,7239} \\
 {TF-IDF + LR} & {WARNING} & {0,6890} & {0,5700} & {0,6239} \\
 {TF-IDF + LR} & {SEEDING} & {0,5861} & {0,6504} & {0,6166} \\
@@ -49,28 +47,27 @@ Mô hình & Lớp & Precision & Recall & F1 \\
 {PhoBERT (hạt giống 42)} & {CLEAN} & {0,7495} & {0,8098} & {0,7785} \\
 {PhoBERT (hạt giống 42)} & {WARNING} & {0,7534} & {0,5375} & {0,6274} \\
 {PhoBERT (hạt giống 42)} & {SEEDING} & {0,6040} & {0,7317} & {0,6618} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 \subsubsection{Hiệu số giữa các mô hình}
 
-Hiệu số Macro F1 trên validation được tính bằng paired bootstrap 1.000 lần theo tin, cùng mẫu cho cả hai mô hình, lấy TF-IDF + SVM làm mô hình gốc vì đây là ứng viên rẻ hơn kế tiếp của PhoBERT (luật chọn ở mục \ref{sec:model-selection}).
+Hiệu số Macro F1 trên validation được tính bằng paired bootstrap 1.000 lần theo tin, cùng mẫu cho cả hai mô hình, lấy TF-IDF + SVM làm mô hình gốc vì đây là ứng viên rẻ hơn kế tiếp của PhoBERT (luật chọn ở mục \ref{sec:model-selection}). Bảng \ref{tab:main-delta} ghi các hiệu số này.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Hiệu số Macro F1 trên validation so với TF-IDF + SVM.}
 \label{tab:main-delta}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Hiệu số so với SVM & KTC 95\% & Kết luận \\
-\hline
+\midrule
 {PhoBERT (hạt giống 42)} & {+0,0528} & {[+0,0218; +0,0834]} & {KTC không chứa 0} \\
 {TF-IDF + LR} & {+0,0184} & {[$-$0,0018; +0,0374]} & {KTC chứa 0: chưa có bằng chứng khác biệt} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 PhoBERT cao hơn SVM 0,0528 với khoảng tin cậy không chứa 0, nên trên validation có bằng chứng PhoBERT hơn SVM. LR và SVM thì chưa có bằng chứng khác biệt. Trên cross-validation, hai mô hình TF-IDF chênh nhau 0,0033, nhỏ hơn một độ lệch chuẩn (0,0157 đến 0,0160); đây là so sánh mô tả, không kiểm định. PhoBERT ở cross-validation cao hơn LR 0,0585 (hiệu số theo fold ở mục \ref{sec:rq1}). Số của ba hạt giống và mô hình gộp nằm ở mục \ref{sec:rq1}; mô hình gộp có Macro F1 validation 0,6828 [0,6536; 0,7122], hiệu số so với SVM +0,0464 [+0,0149; +0,0770].

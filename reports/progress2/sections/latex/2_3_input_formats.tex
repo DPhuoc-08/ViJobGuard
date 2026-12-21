@@ -5,17 +5,17 @@ Dữ liệu ViReCAX có cấu trúc theo trường: mỗi tin có đủ 19 trư�
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Ba dạng đầu vào của cùng một tin.}
 \label{tab:input-def}
 \begin{tabular}{@{}p{0.15\linewidth}p{0.29\linewidth}p{0.23\linewidth}p{0.25\linewidth}@{}}
-\hline
+\toprule
 \textbf{Dạng} & \textbf{Cách ghép} & \textbf{Mô phỏng} & \textbf{Dùng ở đâu} \\
-\hline
+\midrule
 Có cấu trúc & Đủ 19 trường, có tên trường, trường trống ghi “(trống)” & Tin có đủ trường như trên trang rao vặt gốc & Huấn luyện, cross-validation, validation, test; mọi so sánh chính \\
 Trang tuyển dụng & Chỉ các trường có giá trị, có tên trường & Ảnh chụp một trang tuyển dụng & Dự đoán ngoài fold và test \\
 Bài đăng & Chỉ tiêu đề và mô tả, không có tên trường & Bài đăng trên mạng xã hội & Dự đoán ngoài fold và test \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 

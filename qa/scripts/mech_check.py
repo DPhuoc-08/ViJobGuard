@@ -295,12 +295,29 @@ def check_numbers(report: Path, min_int: int = 10):
 
 
 # ---------------------------------------------------------------- M6 reproduce
+def _link_dir(link: Path, target: Path) -> None:
+    """Nối thư mục data/ vào worktree tạm: dùng symlink, rơi sang junction (/J) trên Windows không có quyền symlink."""
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            raise
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+
+
+def _unlink_dir(link: Path) -> None:
+    if link.is_symlink():
+        link.unlink()
+    elif sys.platform == "win32" and link.exists():
+        subprocess.run(["cmd", "/c", "rmdir", str(link)], capture_output=True)
+
+
 def check_reproduce():
     if not REPRODUCE.exists():
         return res("M6-reproduce", "UNVERIFIED", f"{REPRODUCE.relative_to(REPO)} missing")
     if not (REPO / "data/splits").exists():
         return res("M6-reproduce", "UNVERIFIED", "data/splits not present on this machine")
-    # Chạy trong worktree tạm của HEAD (data/ nối bằng symlink): chỉ kiểm phần đã commit và không làm bẩn cây làm việc.
+    # Chạy trong worktree tạm của HEAD (data/ nối bằng symlink/junction): chỉ kiểm phần đã commit và không làm bẩn cây làm việc.
     wt = PRIVATE / "worktrees" / f"repro-{dt.datetime.now():%Y%m%dT%H%M%S}"
     wt.parent.mkdir(parents=True, exist_ok=True)
     if subprocess.run(["git", "-C", str(REPO), "worktree", "add", "--detach", str(wt), "HEAD"],
@@ -308,7 +325,7 @@ def check_reproduce():
         return res("M6-reproduce", "UNVERIFIED", "could not create a temporary git worktree")
     items, ok = [], 0
     try:
-        (wt / "data").symlink_to(REPO / "data")
+        _link_dir(wt / "data", REPO / "data")
         for job in yaml.safe_load(REPRODUCE.read_text(encoding="utf-8")) or []:
             p = subprocess.run(job["cmd"], shell=True, cwd=wt, capture_output=True, text=True,
                                env={**__import__("os").environ, "PYTHONPATH": str(wt)})
@@ -322,6 +339,7 @@ def check_reproduce():
             else:
                 ok += 1
     finally:
+        _unlink_dir(wt / "data")
         subprocess.run(["git", "-C", str(REPO), "worktree", "remove", "--force", str(wt)], capture_output=True)
     return res("M6-reproduce", "FAIL" if items else "PASS", f"{ok} jobs reproduced byte-identical at HEAD", items)
 
@@ -342,16 +360,36 @@ def check_app(url: str | None):
     url = url or (cfg or {}).get("base_url")
     if not url:
         return res("M7-app", "UNVERIFIED", "no public app URL yet (qa/app_cases.yaml base_url is empty)")
-    items, ok = [], 0
+    warmup_note, warmup_secs = "", None
+    if cfg.get("warmup"):
+        w = cfg["warmup"] if isinstance(cfg["warmup"], dict) else {"path": "/health"}
+        w_path = w.get("path", "/health")
+        w_timeout = w.get("timeout", 120)
+        try:
+            w_st, _w_raw, warmup_secs = _http("GET", url.rstrip("/") + w_path, timeout=w_timeout)
+            warmup_note = f"; wake-up {w_path} {warmup_secs:.2f}s (status {w_st})"
+        except Exception as e:
+            warmup_note = f"; wake-up {w_path} failed: {e}"
+    items, ok, pending = [], 0, []
     for c in cfg.get("cases", []):
+        if c.get("pending"):                # ca chưa chạy được (ví dụ app chưa có luồng ảnh): không tính là PASS
+            pending.append(f"{c['name']}: pending: {c['pending']}")
+            continue
         body, headers = None, {}
-        if "json" in c:
+        if "upload" in c:                   # ca ảnh: file sinh tự động, gửi byte thô tới /ocr
+            from qa.scripts.app_inputs import make_file
+            up = c["upload"]
+            _name, body, ctype = make_file(up["kind"])
+            headers = {"Content-Type": up.get("content_type", ctype)}
+        elif "json" in c:
             payload = dict(c["json"])
             if c.get("repeat_text"):            # tin rất dài: lặp lại câu mẫu n lần
                 payload["text"] = payload["text"] * int(c["repeat_text"])
             body, headers = json.dumps(payload).encode(), {"Content-Type": "application/json"}
+        req_timeout = max(60, c.get("max_seconds", 30) + 10)
         try:
-            status, raw, secs = _http(c.get("method", "GET"), url.rstrip("/") + c["path"], body, headers)
+            status, raw, secs = _http(c.get("method", "GET"), url.rstrip("/") + c["path"], body, headers,
+                                      timeout=req_timeout)
         except Exception as e:      # mạng lỗi, timeout
             items.append(f"{c['name']}: request failed: {e}")
             continue
@@ -361,20 +399,43 @@ def check_app(url: str | None):
             problems.append(f"status {status} not in [{lo}, {hi}]")
         if secs > c.get("max_seconds", 30):
             problems.append(f"took {secs:.1f}s > {c.get('max_seconds', 30)}s")
-        for key in c.get("expect_keys", []):
+        need_json = bool(c.get("expect_keys") or c.get("expect_values") or c.get("expect_detail_contains"))
+        parsed = None
+        if need_json:
             try:
-                if key not in json.loads(raw):
-                    problems.append(f"missing key {key!r}")
+                parsed = json.loads(raw)
+                if not isinstance(parsed, dict):
+                    problems.append("response JSON is not an object")
+                    parsed = None
             except ValueError:
                 problems.append("response is not JSON")
-                break
+        if parsed is not None:
+            for key in c.get("expect_keys", []):
+                if key not in parsed:
+                    problems.append(f"missing key {key!r}")
+            for key, expected in (c.get("expect_values") or {}).items():
+                actual = parsed.get(key)
+                if key not in parsed or type(actual) is not type(expected) or actual != expected:
+                    problems.append(f"key {key!r} is {actual!r}, expected {expected!r}")
+            needle = c.get("expect_detail_contains")
+            if needle:
+                detail_val = parsed.get("detail")
+                if not isinstance(detail_val, str) or needle.lower() not in detail_val.lower():
+                    problems.append(f"detail {detail_val!r} does not contain {needle!r}")
         if problems:
             items.append(f"{c['name']}: " + "; ".join(problems))
         else:
             ok += 1
     if not cfg.get("cases"):
         return res("M7-app", "UNVERIFIED", "no cases in qa/app_cases.yaml")
-    return res("M7-app", "FAIL" if items else "PASS", f"{ok}/{len(cfg['cases'])} cases passed on {url}", items)
+    detail = f"{ok}/{len(cfg['cases'])} cases passed on {url}{warmup_note}"
+    if pending:
+        detail += f", {len(pending)} pending (not run)"
+    status = "FAIL" if items else ("UNVERIFIED" if pending else "PASS")
+    out = res("M7-app", status, detail, items + pending)
+    if warmup_secs is not None:
+        out["warmup_seconds"] = round(warmup_secs, 2)
+    return out
 
 
 # ---------------------------------------------------------------- main

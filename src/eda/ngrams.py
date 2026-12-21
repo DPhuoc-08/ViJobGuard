@@ -16,6 +16,7 @@
 import argparse
 import re
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -31,6 +32,9 @@ NGRAM_RANGE = (1, 2)
 MIN_DF = 20
 TOP_K = 15
 TOKEN_PATTERN = r"(?u)\b\w+\b"      # giống baseline (#16): giữ token 1 ký tự ("ở", "y")
+NOTES_HEADING = "## Nhận xét"
+DEFAULT_NOTES = ("_(2–3 câu, viết sau khi đọc bảng: n-gram nào nổi bật ở mỗi nhãn, có tên trường "
+                 "hay (trống) đứng đầu không, và điều đó ảnh hưởng gì đến mô hình.)_")
 
 
 def marker_ngrams(ngram_range=NGRAM_RANGE) -> dict[str, str]:
@@ -147,7 +151,16 @@ def top_ngrams(table: pd.DataFrame, k: int = TOP_K) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-def to_markdown(top: pd.DataFrame, n_posts: pd.Series, alpha0_note: str, min_df: int = MIN_DF) -> str:
+def existing_notes(path: Path) -> str:
+    """Giữ phần nhận xét viết tay đã có trong B5_ngrams.md khi chạy lại script."""
+    if not path.exists():
+        return ""
+    text = path.read_text(encoding="utf-8")
+    return text.split(NOTES_HEADING, 1)[1].strip() if NOTES_HEADING in text else ""
+
+
+def to_markdown(top: pd.DataFrame, n_posts: pd.Series, alpha0_note: str, min_df: int = MIN_DF,
+                notes: str = "") -> str:
     """B5_ngrams.md: phương pháp, một bảng cho mỗi nhãn, tóm tắt n-gram đánh dấu, chỗ viết nhận xét."""
     lines = ["# B5: most distinctive n-grams per label (train, v2)\n",
              f"Column `text` (P0). Syllable unigrams + bigrams, kept if in >= {min_df} posts. "
@@ -170,10 +183,10 @@ def to_markdown(top: pd.DataFrame, n_posts: pd.Series, alpha0_note: str, min_df:
         lines += [f"| {r.rank} | {r.ngram} | {r.z:.1f} | {r.delta:.2f} | {r.docs:,} ({r.docs_share:.0%}) "
                   f"| {r.docs_all:,} | {r.marker} |" for r in sub.itertuples()]
     flagged = top[top["marker"] != ""].groupby("label", observed=True).size().reindex(list(LABELS), fill_value=0)
+    note_body = notes.strip() or DEFAULT_NOTES
     lines += ["\n## Field-name / (trống) n-grams in the top lists\n",
               ", ".join(f"{lab}: {flagged[lab]}/{(top['label'] == lab).sum()}" for lab in LABELS) + ".\n",
-              "\n## Nhận xét\n", "_(2–3 câu, viết sau khi đọc bảng: n-gram nào nổi bật ở mỗi nhãn, có tên trường "
-              "hay (trống) đứng đầu không, và điều đó ảnh hưởng gì đến mô hình.)_\n"]
+              f"\n{NOTES_HEADING}\n", note_body + "\n"]
     return "\n".join(lines)
 
 
@@ -194,11 +207,11 @@ if __name__ == "__main__":
     top = top_ngrams(table, args.k)
     note = "alpha0 = total n-gram count, i.e. alpha_w = train count of w" if args.alpha0 is None \
         else f"alpha0 = {args.alpha0:g}"
-    text = to_markdown(top, train["label"].value_counts(), note, args.min_df)
+    out = FIGURES_DIR / "B5_ngrams.md"
+    text = to_markdown(top, train["label"].value_counts(), note, args.min_df, notes=existing_notes(out))
     print(f"{table['ngram'].nunique():,} n-grams kept (>= {args.min_df} posts)\n")
     with pd.option_context("display.max_rows", None, "display.width", 120):
         print(top[["label", "rank", "ngram", "z", "delta", "docs", "docs_all", "marker"]].round(2).to_string(index=False))
     if not args.no_write:
-        out = FIGURES_DIR / "B5_ngrams.md"
         out.write_text(text, encoding="utf-8")
         print(f"\nSaved {out}")

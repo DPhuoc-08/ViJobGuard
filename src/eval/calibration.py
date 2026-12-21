@@ -18,6 +18,12 @@
      hiệu số kèm KTC bootstrap theo tin, và mốc bỏ ngẫu nhiên cùng số tin.
    - Kế hoạch v4: cùng T, τ áp lên oof_page, oof_post (nếu có): tỉ lệ chuyển rà, Macro F1 phần giữ lại, ECE.
 
+3. Sau G4 (#136), báo cáo trên test bằng đúng T, τ đã commit, không chọn lại gì:
+       python -m src.eval.calibration evaluate-test
+   - Cần dòng ma=P1-test trong registry.csv đã commit trước khi chạy, và marker test_lock.yaml (test đã mở đúng một lần).
+   - Đọc nhãn và xác suất test qua src.eval.lock (không mở khóa lại); ba dạng structured/page/post, mọi mô hình trong manifest.
+   - Ghi P1_test.md một lần; file đã có thì từ chối chạy lại.
+
 Ngưỡng này khác ngưỡng độ tin cậy OCR của RQ3 (#129): ở đây là độ chắc của mô hình phân loại.
 """
 import argparse
@@ -201,12 +207,20 @@ def registered(out: Path = THRESHOLDS) -> dict:
     return yaml.safe_load(out.read_text(encoding="utf-8"))["models"] if out.exists() else {}
 
 
+def reject_other_formats(models: list[str], path: Path) -> None:
+    """Mục có khóa `formats` được chọn trên dạng khác structured (src.eval.calibration_mix); module này không xử lý."""
+    other = [m for m in models if "formats" in registered(path).get(m, {})]
+    if other:
+        raise ValueError(f"{other} were selected on other input formats; use `python -m src.eval.calibration_mix`")
+
+
 def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DIR, fig_dir: Path = FIG_DIR,
            out: Path = THRESHOLDS, train: pd.DataFrame | None = None) -> dict:
     """Chọn T, τ trên OOF. Mô hình đã có trong yaml phải được truyền lại (để H14, H15, P1_select.md đủ mọi mô hình)
     và phải ra đúng T, τ đã ghi; mô hình mới được thêm vào, không mô hình nào bị xóa hay đổi."""
+    reject_other_formats(models, out)
     old = registered(out)
-    missing = [m for m in old if m not in models]
+    missing = [m for m in old if m not in models and "formats" not in old[m]]
     if missing:
         raise ValueError(f"{out.name} already registers {missing}; pass them too so figures cover every model "
                          "(their T and tau must not change)")
@@ -233,6 +247,8 @@ def select(models: list[str], budget: float = BUDGET, preds_dir: Path = PREDS_DI
     plot_reliability(rel, fig_dir / "H14_calibration.png")
     plot_risk_coverage(curves, budget, fig_dir / "H15_risk_coverage.png")
     for m, prev in old.items():
+        if "formats" in prev:
+            continue                                    # chọn ở src.eval.calibration_mix, giữ nguyên
         now = chosen[m]
         if (now["temperature"], now["tau"], now["budget"]) != (prev["temperature"], prev["tau"], prev["budget"]):
             raise ValueError(f"{m}: recomputed T/tau {now['temperature']}/{now['tau']} differ from registered "
@@ -258,6 +274,7 @@ def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_
     if require_commit and not file_is_committed(thresholds):
         raise RuntimeError(f"{thresholds.name} is not committed (or changed after commit); commit the selected T and tau "
                            "before evaluating on val")
+    reject_other_formats(models, thresholds)
     reg = yaml.safe_load(thresholds.read_text(encoding="utf-8"))["models"]
     done = [m for m in models if evaluate_file(m, fig_dir).exists()]
     if done:
@@ -289,6 +306,62 @@ def evaluate_registered(models: list[str], thresholds: Path = THRESHOLDS, preds_
     for m in models:                                    # mỗi mô hình một file, để không phải chạy lại mô hình đã đánh giá
         evaluate_file(m, fig_dir).write_text(evaluate_markdown(table[table["model"] == m]), encoding="utf-8")
     return {"table": table}
+
+
+TEST_FILE = "P1_test.md"
+TEST_FORMATS = ("structured", "page", "post")
+REGISTRY = ROOT / "reports" / "progress2" / "registry.csv"
+TEST_REGISTRY_MA = "P1-test"
+
+
+def registry_has(ma: str, registry: Path = REGISTRY, require_commit: bool = True) -> bool:
+    """True nếu registry.csv có dòng `ma` và (khi require_commit) file đã commit, không sửa sau commit."""
+    if not registry.exists() or (require_commit and not file_is_committed(registry)):
+        return False
+    return bool((pd.read_csv(registry, dtype=str)["ma"] == ma).any())
+
+
+def aligned_proba(truth: pd.DataFrame, preds: pd.DataFrame, name: str) -> np.ndarray:
+    """Xác suất (n, 3) theo thứ tự dòng của `truth`; thiếu hay thừa tin là lỗi."""
+    p = preds.set_index(preds["recruitment_id"].astype(str))
+    ids = truth["recruitment_id"].astype(str)
+    if set(p.index) != set(ids) or len(p) != len(ids):
+        raise ValueError(f"{name}: test predictions do not cover exactly the {len(ids)} test ids")
+    return p.loc[ids, list(PROB_COLS)].to_numpy(dtype=float)
+
+
+def evaluate_test(models: list[str], read_labels, read_preds_fn, thresholds: Path = THRESHOLDS,
+                  fig_dir: Path = FIG_DIR, registry: Path = REGISTRY, n: int = N_BOOT, seed: int = SEED,
+                  require_commit: bool = True) -> dict:
+    """Bước 3: T, τ đã commit áp lên dự đoán test của G4. `read_labels()` và `read_preds_fn(model, fmt)` là hàm của
+    src.eval.lock (tự kiểm marker); truyền vào để test được mà không cần dữ liệu thật."""
+    out = fig_dir / TEST_FILE
+    if out.exists():
+        raise RuntimeError(f"{TEST_FILE} already exists; the test report is written once, do not rerun")
+    if require_commit and not file_is_committed(thresholds):
+        raise RuntimeError(f"{thresholds.name} is not committed (or changed after commit)")
+    if not registry_has(TEST_REGISTRY_MA, registry, require_commit):
+        raise RuntimeError(f"registry has no committed row ma={TEST_REGISTRY_MA}; register the hypothesis before reading test")
+    reg = yaml.safe_load(thresholds.read_text(encoding="utf-8"))["models"]
+    missing = [m for m in models if m not in reg]
+    if missing:
+        raise ValueError(f"{missing} have no registered temperature/tau in {thresholds.name}")
+    truth = read_labels()
+    y = label_index(truth["label"])
+    rows = []
+    for m in models:
+        t, tau = reg[m]["temperature"], reg[m]["tau"]
+        for fmt in TEST_FORMATS:
+            p = aligned_proba(truth, read_preds_fn(m, fmt), f"{m} ({fmt})")
+            pc = apply_temperature(p, t)
+            r = review_report(y, pc.argmax(axis=1), pc.max(axis=1), tau, n=n, seed=seed)
+            r.update(model=m, data=f"test ({fmt})", T=t, tau=tau,
+                     ece_before=reliability(p, y)[0], ece_after=reliability(pc, y)[0])
+            rows.append(r)
+    table = pd.DataFrame(rows)
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    out.write_text(test_markdown(table), encoding="utf-8")
+    return {"table": table, "path": out}
 
 
 # ---------------------------------------------------------------- bảng
@@ -326,6 +399,17 @@ def evaluate_markdown(t: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def test_markdown(t: pd.DataFrame) -> str:
+    """Cùng cột với bảng bước 2, phần mở đầu ghi rõ đây là test sau G4."""
+    body = evaluate_markdown(t).split("\n")
+    head = ["# P1 bước 3: ngưỡng đã đăng ký trên test (sau G4)", "",
+            "T và τ lấy từ `p1_thresholds.yaml` đã commit (chọn trên OOF), đăng ký trước ở `registry.csv` dòng "
+            f"`{TEST_REGISTRY_MA}`. Xác suất test là file G4 ghi một lần (`src.eval.lock`), không chạy mô hình thêm. "
+            "Test chỉ để báo cáo, không dùng để chọn hay chỉnh T, τ. Hiệu số = Macro F1 phần giữ lại − toàn bộ, KTC 95% "
+            "bootstrap theo tin. Mốc ngẫu nhiên: bỏ ngẫu nhiên cùng số tin, khoảng 95%.", ""]
+    return "\n".join(head + body[body.index("") + 3:])
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="P1: calibration and model-confidence review threshold (two steps).")
     sub = ap.add_subparsers(dest="step", required=True)
@@ -337,7 +421,18 @@ def main(argv: list[str] | None = None) -> None:
     for p in (s, e):
         p.add_argument("--preds-dir", type=Path, default=PREDS_DIR)
         p.add_argument("--fig-dir", type=Path, default=FIG_DIR)
+    x = sub.add_parser("evaluate-test", help="step 3 (after G4): report the committed T and tau on the frozen test predictions")
+    x.add_argument("--models", nargs="+", default=None, help="model ids (default: all models in the freeze manifest)")
+    x.add_argument("--fig-dir", type=Path, default=FIG_DIR)
     a = ap.parse_args(argv)
+    if a.step == "evaluate-test":
+        from src.eval.lock import MANIFEST_PATH, read_test_labels, read_test_preds
+        models = a.models or [m["model_id"] for m in yaml.safe_load(Path(MANIFEST_PATH).read_text(encoding="utf-8"))["models"]]
+        res = evaluate_test(models, read_test_labels, read_test_preds, fig_dir=a.fig_dir)
+        print(res["table"][["model", "data", "review_rate", "macro_f1_all", "macro_f1_kept", "delta", "delta_ci_low",
+                            "delta_ci_high", "beats_random", "ece_before", "ece_after"]].round(4).to_string(index=False))
+        print(f"\nWrote {res['path']}")
+        return
     if a.step == "select":
         res = select(a.models, a.budget, a.preds_dir, a.fig_dir)
         print(res["table"].round(4).to_string(index=False))

@@ -20,36 +20,34 @@ Bảng \ref{tab:rq1-cv} tóm tắt điểm của mô hình cơ sở và hai tố
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Macro F1 và F1 từng lớp trên cross-validation năm fold (trung bình qua fold).}
 \label{tab:rq1-cv}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llllll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Cấu hình & Macro F1 (trung bình $\pm$ độ lệch chuẩn) & F1 CLEAN & F1 WARNING & F1 SEEDING \\
-\hline
+\midrule
 {TF-IDF + hồi quy logistic} & {n-gram 1 và 2, $C=1$, cân bằng} & {0,6336 $\pm$ 0,0157} & {0,7148} & {0,6081} & {0,5778} \\
 {PhoBERT} & {tốc độ học $2\cdot10^{-5}$, 4 epoch} & {0,6838 $\pm$ 0,0170} & {0,7717} & {0,6177} & {0,6619} \\
 {PhoBERT} & {tốc độ học $3\cdot10^{-5}$, 4 epoch} & {0,6921 $\pm$ 0,0159} & {0,7762} & {0,6321} & {0,6679} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Cấu hình PhoBERT được chọn (tốc độ học $3\cdot10^{-5}$) có điểm cao hơn mô hình cơ sở ở cả năm fold; hiệu số từng fold ở Bảng \ref{tab:rq1-fold-delta}.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Hiệu số Macro F1 từng fold, PhoBERT được chọn trừ mô hình cơ sở.}
 \label{tab:rq1-fold-delta}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lllllll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Fold & 0 & 1 & 2 & 3 & 4 & Trung bình $\pm$ độ lệch chuẩn \\
-\hline
+\midrule
 {$\Delta_k$} & {+0,0612} & {+0,0552} & {+0,0606} & {+0,0465} & {+0,0691} & {+0,0585 $\pm$ 0,0084} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Hiệu số trung bình theo lớp là +0,0614 ở CLEAN, +0,0241 ở WARNING và +0,0901 ở SEEDING: trên cross-validation, phần chênh lớn nhất nằm ở SEEDING và nhỏ nhất ở WARNING. Đây là so sánh mô tả, không kèm kiểm định.
@@ -62,39 +60,37 @@ Kết quả của mô hình cơ sở, trung bình ba hạt giống và mô hình
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Kết quả trên tập validation; khoảng tin cậy 95\% bootstrap theo tin.}
 \label{tab:rq1-val}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lllllll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Macro F1 & Khoảng tin cậy 95\% & Độ lệch chuẩn giữa hạt giống & F1 CLEAN & F1 WARNING & F1 SEEDING \\
-\hline
+\midrule
 {TF-IDF + hồi quy logistic} & {0,6548} & {[0,6246; 0,6846]} & {không áp dụng} & {0,7239} & {0,6239} & {0,6166} \\
 {PhoBERT, trung bình ba hạt giống} & {0,6779} & {không tính} & {0,0132} & {0,7719} & {0,6108} & {0,6511} \\
 {PhoBERT, mô hình gộp ba hạt giống} & {0,6828} & {[0,6536; 0,7122]} & {không áp dụng} & {0,7822} & {0,6106} & {0,6556} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Bảng \ref{tab:rq1-seeds} so từng hạt giống và mô hình gộp với mô hình cơ sở.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Từng hạt giống và mô hình gộp so với mô hình cơ sở trên validation; khoảng tin cậy của hiệu số theo paired bootstrap.}
 \label{tab:rq1-seeds}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình PhoBERT & Macro F1 [khoảng tin cậy 95\%] & Hiệu số so với mô hình cơ sở & Khoảng tin cậy 95\% của hiệu số \\
-\hline
+\midrule
 {Hạt giống 42 (đại diện đã đăng ký)} & {0,6892 [0,6586; 0,7193]} & {+0,0344} & {[+0,0047; +0,0646]} \\
 {Hạt giống 43} & {0,6634 [0,6331; 0,6924]} & {+0,0086} & {[-0,0210; +0,0412]} \\
 {Hạt giống 44} & {0,6812 [0,6524; 0,7093]} & {+0,0264} & {[-0,0061; +0,0555]} \\
 {Mô hình gộp (quyết định sau)} & {0,6828 [0,6536; 0,7122]} & {+0,0280} & {[-0,0015; +0,0581]} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Khoảng tin cậy của hiệu số không chứa 0 với hạt giống 42, và chứa 0 với hạt giống 43, hạt giống 44 và mô hình gộp. Độ dao động giữa các hạt giống (0,0132) lớn hơn chênh lệch giữa hai tốc độ học ở bước cross-validation. Dự đoán đã đăng ký là khoảng tin cậy của hạt giống 42 chứa điểm của mô hình cơ sở hoặc điểm đó nằm sát cận dưới; thực tế 0,6548 nằm ngay dưới cận dưới 0,6586.
@@ -112,20 +108,20 @@ Hạt giống 42 cũng là mô hình dùng cho phần hiệu chuẩn (mục \ref
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Các loại nhầm trên validation: số tin và tỉ lệ trong nhãn thật.}
 \label{tab:rq1-errors}
-\begin{tabular}{lll}
-\hline
+\begin{tabular}{lcc}
+\toprule
 Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & PhoBERT gộp \\
-\hline
+\midrule
 {WARNING thành CLEAN} & {83 (27,0\%)} & {85 (27,7\%)} \\
 {WARNING thành SEEDING} & {49 (16,0\%)} & {66 (21,5\%)} \\
 {SEEDING thành CLEAN} & {57 (23,2\%)} & {44 (17,9\%)} \\
 {SEEDING thành WARNING} & {29 (11,8\%)} & {24 (9,8\%)} \\
 {CLEAN thành WARNING} & {50 (11,2\%)} & {24 (5,4\%)} \\
 {CLEAN thành SEEDING} & {64 (14,3\%)} & {53 (11,9\%)} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -135,7 +131,9 @@ Nhầm (nhãn thật thành nhãn dự đoán) & TF-IDF + hồi quy logistic & P
 
 \textbf{Trên validation, kết quả phụ thuộc hạt giống và cách gộp.} Theo phân tích đã đăng ký (hạt giống 42 làm đại diện), hiệu số +0,0344 có khoảng tin cậy [+0,0047; +0,0646] không chứa 0, tức riêng mô hình này đạt Macro F1 cao hơn mô hình cơ sở. Với mô hình gộp (+0,0280) cũng như hạt giống 43 và 44, khoảng tin cậy chứa 0 nên \textbf{chưa có bằng chứng khác biệt}. Vì vậy đồ án chưa coi là đã có bằng chứng chắc chắn rằng PhoBERT tinh chỉnh khác mô hình cơ sở trên validation. Trên cross-validation, PhoBERT có điểm cao hơn ở cả năm fold, nhưng phần này không có kiểm định và điểm của cấu hình được chọn có thể hơi lạc quan.
 
-Riêng hai lớp khó, kết quả không cùng chiều. Ở SEEDING, F1 của PhoBERT cao hơn trên cả cross-validation (0,6679 so với 0,5778) và validation (0,6556 so với 0,6166). Ở WARNING, F1 cao hơn một ít trên cross-validation (0,6321 so với 0,6081) nhưng thấp hơn trên validation (0,6106 so với 0,6239). Đồ án không tính khoảng tin cậy cho F1 từng lớp, nên không rút kết luận thống kê cho riêng lớp nào.
+\textbf{Trên test, mô hình đã đóng băng (hạt giống 42) cao hơn mô hình cơ sở.} Hiệu số Macro F1 so với mô hình cơ sở là +0,0606 [+0,0398; +0,0822], không chứa 0 (mục \ref{sec:test-results}). Hiệu số này chỉ tính ở dạng có cấu trúc và cho một hạt giống; mô hình gộp và hạt giống 43, 44 không chạy trên test. Vì vậy, với mô hình đã đóng băng và đầu vào có cấu trúc, PhoBERT tinh chỉnh cho Macro F1 cao hơn TF-IDF kết hợp hồi quy logistic; mức phụ thuộc hạt giống thấy trên validation vẫn là giới hạn của kết luận này.
+
+Riêng hai lớp khó, kết quả không hoàn toàn cùng chiều. Ở SEEDING, F1 của PhoBERT cao hơn trên cả cross-validation (0,6679 so với 0,5778) và validation (mô hình gộp 0,6556, hạt giống 42 là 0,6618, so với 0,6166). Ở WARNING, F1 cao hơn một ít trên cross-validation (0,6321 so với 0,6081). Trên validation, chiều của WARNING phụ thuộc đại diện: mô hình gộp thấp hơn (0,6106 so với 0,6239), còn hạt giống 42 cao hơn một ít (0,6274). Trên test, hạt giống 42 cao hơn mô hình cơ sở ở cả WARNING (0,6185 so với 0,5841) và SEEDING (0,6778 so với 0,5914). Đồ án không tính khoảng tin cậy cho F1 từng lớp, nên không rút kết luận thống kê cho riêng lớp nào.
 
 \subsubsection{Giới hạn của phép so sánh}
 

@@ -16,19 +16,18 @@ Tinh chỉnh bằng grid search: mỗi mô hình thử đủ 12 cấu hình, 2 g
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Lưới tham số của LR và SVM (12 cấu hình mỗi mô hình).}
 \label{tab:classic-grid}
-\resizebox{\linewidth}{!}{%
 \begin{tabular}{ll}
-\hline
+\toprule
 Tham số & Giá trị đã thử \\
-\hline
+\midrule
 {n-gram âm tiết} & {(1,1) và (1,2)} \\
 {$C$} & {0,1; 1; 10} \\
 {\texttt{class\_weight}} & {không đặt và \texttt{balanced}} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabular}
 \end{table}
 
 \subsubsection{Chọn cấu hình bằng cross-validation}
@@ -37,14 +36,13 @@ Mỗi cấu hình được chấm bằng 5-fold cross-validation trên 8.437 tin
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Cấu hình được chọn và một số cấu hình đối chiếu trong lưới 12 cấu hình.}
 \label{tab:classic-selected}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{4.3cm}}
+\toprule
 Mô hình & Cấu hình & Macro F1 CV (trung bình $\pm$ độ lệch chuẩn) \\
-\hline
+\midrule
 {LR} & {n-gram (1,2), $C=1$, \texttt{balanced} (chọn)} & {0,6336 $\pm$ 0,0157} \\
 {LR} & {n-gram (1,2), $C=1$, không đặt trọng số lớp} & {0,6212 $\pm$ 0,0188} \\
 {LR} & {n-gram (1,1), $C=1$, \texttt{balanced}} & {0,6164 $\pm$ 0,0148} \\
@@ -53,8 +51,8 @@ Mô hình & Cấu hình & Macro F1 CV (trung bình $\pm$ độ lệch chuẩn) \
 {SVM} & {n-gram (1,2), $C=1$, \texttt{balanced}} & {0,6298 $\pm$ 0,0161} \\
 {SVM} & {n-gram (1,1), $C=1$, không đặt trọng số lớp} & {0,6036 $\pm$ 0,0150} \\
 {SVM} & {n-gram (1,1), $C=10$, không đặt trọng số lớp (thấp nhất)} & {0,5538 $\pm$ 0,0168} \\
-\hline
-\end{tabular}}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Một số nhận xét mô tả, không kiểm định. Ở cả hai mô hình, n-gram (1,2) cho điểm cao hơn (1,1) với cùng $C$ và cùng trọng số lớp trong mọi cặp của $C=1$ (LR 0,6336 so với 0,6164 khi \texttt{balanced}; SVM 0,6303 so với 0,6036). Ở LR, trọng số lớp \texttt{balanced} hơn cấu hình không đặt 0,0124 khi $C=1$, nhỏ hơn độ lệch chuẩn giữa các fold (0,0157), nên chưa đủ để kết luận \texttt{balanced} tốt hơn; phần chênh nằm chủ yếu ở F1 của SEEDING (0,5778 so với 0,5262). Ở SVM, \texttt{class\_weight} gần như không đổi kết quả (chênh không quá 0,0021 ở mọi cặp). Số cấu hình nằm trong một độ lệch chuẩn của cấu hình tốt nhất là 4 trên 12 ở LR và 5 trên 12 ở SVM, nên thứ hạng giữa các cấu hình đó chưa quyết định. Cấu hình được chọn của SVM nằm ở giữa lưới $C$; của LR cũng vậy. Điểm CV của cấu hình được chọn có thể hơi lạc quan vì cùng năm fold vừa dùng để chọn vừa dùng để báo.
