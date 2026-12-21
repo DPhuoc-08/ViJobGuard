@@ -55,6 +55,9 @@ python -m qa.scripts.mutate score --run <id> --verdicts <bản-sao.verified.json
        --grader-output <mọi file người chấm ghi ra>
 ```
 
+- **Bộ tiêu chí:** `make --criteria bc2|final` (mặc định bc2), ghi vào file đáp án; file đáp án cũ không có trường này được coi là bc2 và chấm y như trước. Mỗi loại lỗi ánh xạ tới tiêu chí mà `pass_if` bị vi phạm đúng câu chữ (`FINAL_CRITS` trong `mutate.py`). Với danh sách nhiều id, lỗi được tính là bắt khi bất kỳ id nào FAIL kèm bằng chứng nhắc đúng chỗ lỗi; nếu một id đã FAIL trên baseline thì lỗi đó không đo được.
+- Ba loại mức nội dung chỉ dùng cho `final`: `number_swap` (thay số bằng số khác có trong facts, M3 không bắt, mâu thuẫn chỗ khác → CON-04), `reverse_conclusion` (đảo chiều so sánh trái KTC của chính câu RQ1/RQ3 → PRO-09/PRO-12), `drop_ocr_conf` (xóa cả văn lẫn bảng độ tin cậy OCR → PRO-03). Không áp dụng được thì loại đó bị bỏ qua.
+- **Gộp nhiều lượt:** `python -m qa.scripts.mutate pool --run R1 --verdicts V1 [--baseline B1] --run R2 --verdicts V2 ...` in recall gộp kèm khoảng Wilson 95% và lỗi sót theo từng lượt (chỉ tên loại). Mỗi lượt đo ít lỗi nên nên gộp trước khi kết luận về độ tin cậy.
 - Lỗi được cài ngẫu nhiên từ danh mục 12 loại trong `mutate.py`. Vị trí và giá trị đổi theo từng lượt, nên biết danh mục cũng không biết lỗi cụ thể.
 - Đáp án nằm trong **thư mục đáp án** (hằng `KEYS` trong `mutate.py`), ngoài mọi workspace. Hook chặn mọi công cụ nhắc tới đường dẫn này, kể cả khi viết tài liệu. Đáp án chứa một chuỗi canary; output nào của người chấm chứa chuỗi đó thì lượt chấm bị hủy.
 - **Recall của người chấm dưới 80% thì không tin các verdict PASS của nó**, phải sửa prompt hoặc tiêu chí rồi đo lại.

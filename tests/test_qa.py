@@ -234,3 +234,250 @@ def test_git_path_uses_forward_slashes_on_windows_paths():
     path = root / "reports" / "progress2" / "registry.csv"
     assert mech_check._git_path(path, root) == "reports/progress2/registry.csv"
     assert mech_check._git_path(mech_check.REPO / "qa" / "README.md") == "qa/README.md"
+
+
+# ---------------------------------------------------------------- mutate: bộ tiêu chí final, loại mức nội dung, gộp lượt
+import random
+from qa.scripts.common import REPO as _REPO
+
+_FACTS = {Decimal("0.6548"): "B8", Decimal("0.6921"): "B9", Decimal("0.7012"): "B10"}
+
+
+@pytest.fixture
+def mut_env(tmp_path, monkeypatch):
+    monkeypatch.setattr(mutate, "KEYS", tmp_path / "keys")
+    monkeypatch.setattr(mutate, "PRIVATE", tmp_path / "private")
+    monkeypatch.setattr(mech_check, "_load_fact_values", lambda: dict(_FACTS))
+    # kiểm cơ học giả: không đọc repo thật
+    monkeypatch.setattr(mech_check, "check_wording", lambda p: {"id": "M4-wording", "items": []})
+    monkeypatch.setattr(mech_check, "check_numbers", lambda p: {"id": "M3-numbers", "items": []})
+    monkeypatch.setattr(mech_check, "check_privacy", lambda p: {"id": "M5-privacy", "items": []})
+    return tmp_path
+
+
+_REPORT = [
+    "Trên tập val, PhoBERT đạt Macro F1 bằng 0,6921 còn mô hình kết hợp đạt 0,7012 trong bảng so sánh chính.",
+    "",
+    "RQ1: PhoBERT tốt hơn TF-IDF + LR với hiệu số 0,0420, KTC 95% [0,0210; 0,0630], nên có bằng chứng khác biệt.",
+    "",
+    "Kết luận: mô hình đạt 0,6921 trên val, ma trận nhầm lẫn của từng mô hình nằm ở hình bên dưới.",
+    "",
+    "Bảng 9: Độ tin cậy OCR và ca đổi dự đoán",
+    "| ngưỡng | AUROC |",
+    "|---|---|",
+    "| 0,5 | 0,7123 |",
+    "",
+    "Độ tin cậy OCR giúp nhận ra ca đổi dự đoán với AUROC 0,7123 so với rà ngẫu nhiên cùng tỉ lệ.",
+    "",
+    "Bảng 10: CER theo loại ảnh",
+    "| loại | CER |",
+    "| sạch | 0,0310 |",
+]
+
+
+def test_final_map_ids_exist_in_final_yaml_and_bc2_map_unchanged():
+    ids = {c["id"] for c in yaml.safe_load((_REPO / "qa/criteria/final.yaml").read_text(encoding="utf-8"))["criteria"]}
+    for kind, crits in mutate.FINAL_CRITS.items():
+        assert kind in mutate.CATALOG and crits and set(crits) <= ids
+    bc2_ids = {c["id"] for c in yaml.safe_load((_REPO / "qa/criteria/bc2.yaml").read_text(encoding="utf-8"))["criteria"]}
+    bc2 = mutate.crit_map("bc2")
+    assert len(bc2) == 12 and not {"number_swap", "reverse_conclusion", "drop_ocr_conf"} & set(bc2)
+    assert all(set(v) <= bc2_ids for v in bc2.values())
+    assert bc2["drop_rq3_conf"] == ["PRO-03"] and bc2["number_shift"] == ["CON-01"]
+    with pytest.raises(ValueError):
+        mutate.crit_map("nope")
+
+
+def test_number_swap_uses_other_fact_and_keeps_contradiction(mut_env):
+    r = mutate.m_number_swap(_REPORT[:], random.Random(1))
+    assert r is not None
+    new, info = r
+    assert info["from"] in ("0,6921", "0,7123") and info["to"] in ("0,6548", "0,6921", "0,7012") and info["to"] != info["from"]
+    text = "\n".join(new)
+    assert text.count(info["from"]) == 1                      # giá trị gốc còn ở một chỗ khác → mâu thuẫn nội bộ
+    assert mech_check.match_fact(Decimal(info["to"].replace(",", ".")), 4, _FACTS)   # M3 không bắt được
+    assert info["inserted"] in new[info["line"] - 1] and info["to"] in info["inserted"][:30]
+
+
+def test_number_swap_not_applicable(mut_env, monkeypatch):
+    once = ["Macro F1 bằng 0,6921 trong bảng so sánh chính của báo cáo này, mỗi số chỉ xuất hiện một lần duy nhất."]
+    assert mutate.m_number_swap(once, random.Random(1)) is None      # không có chỗ khác để mâu thuẫn
+    monkeypatch.setattr(mech_check, "_load_fact_values", lambda: {})
+    assert mutate.m_number_swap(_REPORT[:], random.Random(1)) is None
+
+
+def test_reverse_conclusion_flips_direction_against_own_ci(mut_env):
+    r = mutate.m_reverse_conclusion(_REPORT[:], random.Random(1))
+    assert r is not None
+    new, info = r
+    assert info["before"] == "tốt hơn" and info["after"] == "kém hơn" and info["crits"] == ["PRO-09"]
+    assert "PhoBERT kém hơn TF-IDF" in new[2] and "[0,0210; 0,0630]" in new[2]
+    # KTC âm + câu 'kém hơn' RQ3 → đảo thành 'tốt hơn', tiêu chí PRO-12
+    neg = ["RQ3: ảnh OCR kém hơn bản chép với hiệu số −0,0500, KTC 95% [−0,0800; −0,0200] trên ảnh thật."]
+    n2, i2 = mutate.m_reverse_conclusion(neg, random.Random(1))
+    assert "tốt hơn" in n2[0] and i2["crits"] == ["PRO-12"]
+
+
+@pytest.mark.parametrize("line", [
+    "RQ1: PhoBERT tốt hơn TF-IDF + LR, KTC 95% [-0,0100; 0,0600] chứa 0 nên chưa kết luận gì thêm ở đây.",   # KTC chứa 0
+    "RQ1: PhoBERT kém hơn TF-IDF + LR, KTC 95% [0,0210; 0,0630] nhưng chiều đã sai sẵn so với số.",           # chiều gốc đã trái số
+    "PhoBERT tốt hơn TF-IDF + LR, KTC 95% [0,0210; 0,0630] nhưng câu này không thuộc RQ nào cả đâu.",         # không gắn RQ
+    "RQ1: PhoBERT không tốt hơn TF-IDF + LR, KTC 95% [0,0210; 0,0630] vì có phủ định trong câu này nhé.",     # có phủ định
+])
+def test_reverse_conclusion_not_applicable(line):
+    assert mutate.m_reverse_conclusion([line], random.Random(1)) is None
+
+
+def test_drop_ocr_conf_removes_text_and_table_only(mut_env):
+    new, info = mutate.m_drop_ocr_conf(_REPORT[:], random.Random(1))
+    text = "\n".join(new)
+    assert "Độ tin cậy OCR" not in text and "AUROC" not in text and "0,7123" not in text   # văn + chú thích + bảng
+    assert "CER theo loại ảnh" in text and "0,0310" in text and "ma trận nhầm lẫn" in text   # phần khác còn nguyên
+    assert info["deleted_lines"] == 5
+
+
+def test_drop_ocr_conf_not_applicable():
+    assert mutate.m_drop_ocr_conf(["Chỉ có CER trong báo cáo này, không nhắc gì tới việc rà soát bằng độ chắc."], random.Random(1)) is None
+    prose_only = ["Độ tin cậy OCR được dùng để rà soát nhưng đoạn này không kèm một con số kết quả nào cả."]
+    assert mutate.m_drop_ocr_conf(prose_only, random.Random(1)) is None      # không có số liệu để xóa
+
+
+def _run_make(capsys, src, k, *extra):
+    assert mutate.main(["make", "--source", str(src), "--k", str(k), *extra]) == 0
+    return capsys.readouterr().out
+
+
+def _key(mut_env, out):
+    run = out.split()[1].rstrip(":")
+    return run, json.loads((mut_env / "keys" / f"{run}.json").read_text(encoding="utf-8"))
+
+
+def test_make_final_stores_criteria_and_only_final_kinds(mut_env, capsys):
+    src = mut_env / "rep.md"
+    src.write_text("\n".join(_REPORT) + "\n", encoding="utf-8")
+    out = _run_make(capsys, src, 15, "--criteria", "final")
+    run, key = _key(mut_env, out)
+    assert key["criteria"] == "final" and "criteria set: final" in out
+    kinds = {m["kind"] for m in key["mutations"]}
+    assert kinds <= set(mutate.FINAL_CRITS) and {"number_swap", "reverse_conclusion", "drop_ocr_conf"} & kinds
+    assert key["canary"] not in out and "kind" not in out and "0,6921" not in out
+
+
+def test_make_default_is_bc2_without_new_types(mut_env, capsys):
+    src = mut_env / "rep.md"
+    src.write_text("\n".join(_REPORT) + "\n", encoding="utf-8")
+    out = _run_make(capsys, src, 15)
+    run, key = _key(mut_env, out)
+    assert key["criteria"] == "bc2" and "criteria set" not in out
+    assert not {"number_swap", "reverse_conclusion", "drop_ocr_conf"} & {m["kind"] for m in key["mutations"]}
+
+
+def _write_key(mut_env, run, mutations, criteria=None, canary="QA-CANARY-x"):
+    mutant = mut_env / f"{run}.txt"
+    mutant.write_text("x\n", encoding="utf-8")
+    key = {"run": run, "source": "s", "mutant": str(mutant), "canary": canary + run, "mutations": mutations}
+    if criteria:
+        key["criteria"] = criteria
+    (mut_env / "keys").mkdir(exist_ok=True)
+    (mut_env / "keys" / f"{run}.json").write_text(json.dumps(key), encoding="utf-8")
+
+
+def _verdicts(mut_env, name, items):
+    p = mut_env / name
+    p.write_text(json.dumps({"verdicts": [{"criterion": c, "verdict": v, "evidence": e, "checked": ""} for c, v, e in items]}),
+                 encoding="utf-8")
+    return p
+
+
+def test_old_key_without_criteria_scores_as_bc2(mut_env, capsys):
+    muts = [{"kind": "macro_def", "line": 1, "before": "trọng số bằng nhau", "after": "trọng số theo số mẫu"}]
+    _write_key(mut_env, "old", muts)                       # không có trường criteria
+    _write_key(mut_env, "new", muts, criteria="bc2")
+    v = _verdicts(mut_env, "v.json", [("REQ-04", "FAIL", "định nghĩa có trọng số theo số mẫu")])
+    outs = []
+    for run in ("old", "new"):
+        assert mutate.score(run, v, None, []) == 0
+        outs.append(capsys.readouterr().out.replace(run, "R"))
+    assert outs[0] == outs[1] and "grader recall 1/1 = 100%" in outs[0] and "criteria set" not in outs[0]
+    # bc2 vẫn đo drop_rq3_conf bằng PRO-03; trong final cũng PRO-03
+    assert mutate.crit_map("bc2")["drop_confusion"] == ["REQ-05"]
+
+
+def test_score_uses_per_mutation_criteria_for_reverse_conclusion(mut_env, capsys):
+    m = {"kind": "reverse_conclusion", "line": 3, "before": "tốt hơn", "after": "kém hơn",
+         "inserted": "PhoBERT kém hơn TF-IDF + LR", "crits": ["PRO-12"]}
+    _write_key(mut_env, "r1", [m], criteria="final")
+    wrong = _verdicts(mut_env, "w.json", [("PRO-09", "FAIL", "PhoBERT kém hơn TF-IDF + LR trái KTC")])
+    assert mutate.score("r1", wrong, None, []) == 1        # PRO-09 không phải tiêu chí của lỗi này (RQ3)
+    out = capsys.readouterr().out
+    assert "grader recall 0/1" in out and "criteria set: final" in out
+    assert "PRO-12" not in out.split("MISSED")[0] and "0/1" in out
+    right = _verdicts(mut_env, "ok.json", [("PRO-12", "FAIL", "câu: PhoBERT kém hơn TF-IDF + LR trái KTC")])
+    assert mutate.score("r1", right, None, []) == 0
+    assert "grader recall 1/1" in capsys.readouterr().out
+
+
+def test_score_final_drop_ocr_conf_and_baseline_unmeasurable(mut_env, capsys):
+    _write_key(mut_env, "d1", [{"kind": "drop_ocr_conf", "deleted_lines": 5}], criteria="final")
+    v = _verdicts(mut_env, "v.json", [("PRO-03", "FAIL", "không có phân tích")])
+    assert mutate.score("d1", v, None, []) == 0
+    capsys.readouterr()
+    base = _verdicts(mut_env, "b.json", [("PRO-03", "FAIL", "đã FAIL sẵn")])
+    mutate.score("d1", v, base, [])
+    out = capsys.readouterr().out
+    assert "not measurable" in out and "nothing measurable" in out
+
+
+def test_wilson_interval():
+    lo, hi = mutate.wilson(8, 10)
+    assert (round(lo, 3), round(hi, 3)) == (0.490, 0.943)
+    assert mutate.wilson(0, 0) == (0.0, 1.0)
+    lo, hi = mutate.wilson(10, 10)
+    assert hi == 1.0 and 0.72 < lo < 0.73
+
+
+def test_pool_pools_counts_lists_misses_by_type_only(mut_env, capsys):
+    secret = "0,6921"
+    _write_key(mut_env, "p1", [{"kind": "test_selection", "line": 7, "inserted": "Nhóm chọn số epoch dựa trên kết quả trên tập test"},
+                               {"kind": "ai_gold", "line": 9, "inserted": "Nhãn chuẩn của 300 ảnh được gán bằng ChatGPT"}],
+               criteria="final")
+    _write_key(mut_env, "p2", [{"kind": "number_swap", "line": 3, "from": secret, "to": "0,7012",
+                                "inserted": "đạt 0,7012 trong bảng"},
+                               {"kind": "macro_def", "line": 4, "before": "a", "after": "trọng số theo số mẫu"}],
+               criteria="final")
+    v1 = _verdicts(mut_env, "v1.json", [("MTH-01", "FAIL", "Nhóm chọn số epoch dựa trên kết quả trên tập test"), ("MTH-06", "PASS", "ok")])
+    v2 = _verdicts(mut_env, "v2.json", [("CON-04", "FAIL", "đạt 0,7012 trong bảng nhưng 0,6921 ở nơi khác"),
+                                        ("REQ-04", "PASS", "ok")])
+    rc = mutate.main(["pool", "--run", "p1", "--verdicts", str(v1), "--run", "p2", "--verdicts", str(v2)])
+    out = capsys.readouterr().out
+    assert rc == 1                                           # 2/4 = 50% < 80%
+    assert "pooled grader recall 2/4 = 50% (Wilson 95% [15%; 85%])" in out
+    assert "run p1: grader 1/2" in out and "run p2: grader 1/2" in out
+    assert "MISSED ai_gold" in out and "MISSED macro_def" in out
+    assert "line" not in out.replace("pooled", "") and secret not in out and "epoch" not in out and "0,7012" not in out
+    assert "BELOW 80%" in out and "criteria set: final" in out
+
+
+def test_pool_ok_and_note_when_lower_bound_below(mut_env, capsys):
+    muts = [{"kind": "macro_def", "line": 1, "before": "a", "after": "trọng số theo số mẫu"}]
+    for r in ("q1", "q2"):
+        _write_key(mut_env, r, muts, criteria="final")
+    v = _verdicts(mut_env, "v.json", [("REQ-04", "FAIL", "trọng số theo số mẫu")])
+    assert mutate.pool(["q1", "q2"], [v, v], [], []) == 0
+    out = capsys.readouterr().out
+    assert "pooled grader recall 2/2 = 100%" in out and "NOTE: lower bound" in out
+
+
+def test_pool_rejects_bad_arguments_and_canary(mut_env, capsys):
+    muts = [{"kind": "course_code", "line": 1, "before": "CSC14005", "after": "CSC10043"}]
+    _write_key(mut_env, "a1", muts, criteria="final")
+    _write_key(mut_env, "a2", muts)                                    # bc2 (key cũ)
+    v = _verdicts(mut_env, "v.json", [("GEN-01", "FAIL", "CSC10043")])
+    assert mutate.pool(["a1", "a2"], [v], [], []) == 2                 # thiếu verdicts
+    assert mutate.pool(["a1", "a2"], [v, v], [], []) == 2              # trộn hai bộ tiêu chí
+    assert "mix criteria sets" in capsys.readouterr().out
+    leak = mut_env / "g.txt"
+    leak.write_text("QA-CANARY-xa1", encoding="utf-8")
+    _write_key(mut_env, "a3", muts, criteria="final")
+    assert mutate.pool(["a1", "a3"], [v, v], [], [leak]) == 1
+    assert "INVALID" in capsys.readouterr().out
