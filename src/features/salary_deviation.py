@@ -219,5 +219,4 @@ if __name__ == "__main__":
     text = report(load_data("train"), VERSION)
     out = FIGURES_DIR / "B10c_salary_deviation.md"
     out.write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved {out}")

@@ -164,5 +164,4 @@ if __name__ == "__main__":
     png = save_fig(plot_salary_jobtype(train), "H4_salary_jobtype.png", close=True)
     text = report(train, VERSION)
     (FIGURES_DIR / "H4_salary_jobtype.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved {png.name} and H4_salary_jobtype.md to {FIGURES_DIR}")

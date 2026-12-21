@@ -29,15 +29,21 @@ python -c "import py_vncorenlp; py_vncorenlp.download_model(save_dir='vncorenlp'
 python -m src.prep.segment   # lần đầu khoảng 6,5 phút trên CPU, cache ở data/segmented/
 ```
 
+**Tái lập từng số trong báo cáo** (thứ tự lệnh, lệnh nào cần GPU hay dữ liệu gốc, kết quả chạy thử trên bản checkout sạch) và **đóng ZIP nộp bài**: [docs/reproduce.md](docs/reproduce.md).
+
 ## Cấu trúc
 
 - `src/data`: đọc, làm sạch, khử trùng lặp, chia tập (Phước)
-- `src/eval`, `src/models`: đánh giá, baseline (Hiệp), PhoBERT (Khang)
+- `src/eda`: thống kê mô tả, khám phá dữ liệu và độ dài văn bản
+- `src/eval`, `src/models`: đánh giá, khóa tập test (`lock.py`), hiệu chuẩn, baseline (Hiệp), PhoBERT và mô hình kết hợp (Khang)
 - `src/features`: đặc trưng rủi ro `risk.py` (Phúc, Hiệp; đặc tả ở [docs/feature_spec.md](docs/feature_spec.md)), lương (Hiệp), chữ che giấu (Đạt)
 - `src/prep`: tách từ VnCoreNLP (Khang)
 - `src/ocr`: OCR và tập cặp ảnh–văn bản (Đạt)
-- `app/`: web app FastAPI + Gradio, deploy Render (Phước); URL, cách chạy local và deploy ở [app/README.md](app/README.md)
-- `reports/progress1/`: hình, bảng, `results.csv` (mỗi lần chạy một dòng)
+- `app/`: web app FastAPI + Gradio, deploy Render và Azure Container Apps (Phước); URL, cách chạy local và deploy ở [app/README.md](app/README.md)
+- `scripts/`: script chạy trên Kaggle, đóng gói ZIP nộp bài (`make_zip.py`), deploy Azure và rà dữ liệu
+- `qa/`: tiêu chí chấm, bộ kiểm cơ học (`mech_check.py`), ca biên và đo độ trễ app (`app_cases.yaml`, `app_bench.py`)
+- `docs/`: thẻ dữ liệu, thẻ mô hình, hướng dẫn tái lập ([docs/reproduce.md](docs/reproduce.md)), ghi chú OCR và vấn đáp (`docs/viva/`)
+- `reports/progress1/`, `reports/progress2/`, `reports/final/`: hình, bảng, `results.csv`, `registry.csv`, `facts.yaml` và bản thảo báo cáo
 
 ## App OCR (#117)
 

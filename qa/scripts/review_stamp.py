@@ -74,7 +74,7 @@ def main(argv=None) -> int:
     if a[:1] == ["check"]:
         req = [Path(a[i + 1]) for i, x in enumerate(a) if x == "--require" and i + 1 < len(a)]
         return check(req)
-    print(__doc__)
+    print("Usage: python -m qa.scripts.review_stamp (stamp <review.json> <file>... | check [--require <review.json>...])")
     return 2
 
 

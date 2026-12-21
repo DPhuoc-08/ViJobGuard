@@ -23,7 +23,7 @@ File `oof.csv` của một fold chỉ có tin của fold đó nên không qua `p
 
 **Kaggle** (GPU T4/P100, bật Internet để tải `vinai/phobert-base`):
 1. Dataset **private** `vijobguard-data` chứa `train.csv`, `val.csv`, `test.csv`, `removed.csv`, `MD5SUMS` của `data/splits/v2/`; dataset **private** thứ hai chứa thư mục `data/segmented/` (cache tách từ, khóa theo md5 nên dùng chung; có cache thì không cần Java).
-2. Clone code (`git clone` repo private bằng token trong Kaggle Secrets, hoặc tải zip mã nguồn lên dataset), rồi `pip install -r requirements.txt` nếu thiếu.
+2. Clone code (`git clone` repo private bằng token trong Kaggle Secrets, hoặc tải zip mã nguồn lên dataset). **Lưu ý:** không chạy `pip install -r requirements.txt` trên Kaggle vì bản ghim hiện tại có `torch==2.15.0` sẽ ghi đè `torch` có sẵn của môi trường Kaggle; chỉ cài lẻ gói còn thiếu nếu cần.
 3. Chạy:
    ```bash
    python -m src.models.train_phobert --config configs/phobert_fold0.json \

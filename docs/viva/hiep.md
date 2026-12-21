@@ -1,6 +1,6 @@
 # Hạ tầng đánh giá, SVM, B18, B22: ghi chú vấn đáp (Hiệp)
 
-Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 (so sánh) và 7.2 (phân tích lỗi) của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis,B27_train_insample}.md` và `reports/progress2/registry.csv` (M1, B22). Chưa có số nào trên test.
+Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 (so sánh) và 7.2 (phân tích lỗi) của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis,B27_train_insample}.md` và `reports/progress2/registry.csv` (M1, B22). Số test lấy từ lượt G4 ngày 11/12/2026: mục 6.4 (`6_4_test_eval.md`), 7.1 (`7_1_fit_analysis.md`), 7.6 và `reports/progress2/test_lock.yaml`. Số của app lấy từ `reports/final/figures/A4_app_bench.md` (branch `test/app-edge-cases`, #219, chưa merge).
 
 ## Giải thích phần phụ trách
 
@@ -15,7 +15,27 @@ Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 
 **Khóa test (#114).** `src/eval/lock.py` là nơi duy nhất đọc nhãn test.
 - Từ chối nếu thiếu `freeze_manifest.yaml`, test đã mở (có `test_lock.yaml` hoặc dòng `che_do=test`), hash trọng số lệch, hoặc commit của mô hình không nằm trong lịch sử HEAD.
 - Thứ tự: dự đoán mọi mô hình trên cả ba dạng đầu vào, ghi xác suất, ghi file đánh dấu, rồi mới dùng nhãn. Predictor lỗi thì khóa vẫn mở và chưa ghi gì.
-- `--check` kiểm manifest và hash mà không đọc test. Test chưa mở; việc đó ở #136, sau khi nộp BC2.
+- `--check` kiểm manifest và hash mà không đọc test.
+- Đóng băng (#136, PR #214): `src/models/frozen.py` fit lại LR/SVM trên train (xác suất val khớp file dự đoán đã commit, sai lệch 5e-09) và `reports/progress2/freeze_manifest.yaml` ghi hash trọng số. Phước chạy khóa ngày 11/12/2026 (#235): `test_lock.yaml` ghi 1.988 tin, ba dạng đầu vào (structured, page, post), ba mô hình `b8_lr`, `svm`, `phobert`. Mọi lần chạy sau đều bị từ chối.
+
+## Kết quả cuối (G4, mô hình chọn, app)
+
+**Test có cấu trúc, 1.988 tin (mục 6.4).**
+
+| Mô hình | Macro F1 val [KTC 95%] | Macro F1 test [KTC 95%] | Accuracy test | Page / post test |
+|---|---:|---:|---:|---:|
+| TF-IDF + LR | 0,6548 [0,6246; 0,6846] | 0,6316 [0,6084; 0,6532] | 0,6489 | 0,6111 / 0,5488 |
+| TF-IDF + SVM | 0,6364 [0,6050; 0,6674] | 0,6121 [0,5896; 0,6328] | 0,6424 | 0,5859 / 0,5691 |
+| PhoBERT seed 42 | 0,6892 [0,6586; 0,7193] | 0,6921 [0,6706; 0,7132] | 0,7103 | 0,6361 / 0,5946 |
+
+- **Giả thuyết G4 đúng ở cả ba mô hình:** Macro F1 test nằm trong KTC val tương ứng, thứ tự PhoBERT > LR > SVM giữ nguyên, page và post đều thấp hơn dạng có cấu trúc. Nằm trong KTC val không chứng minh val và test tương đương.
+- **Mô hình được chọn là PhoBERT seed 42**, chọn trên CV và val (mục 7) trước khi mở test; không đổi sau G4.
+- Hiệu số so với LR trên test (paired bootstrap 1.000 lần, seed 42): PhoBERT +0,0606 [+0,0398; +0,0822], SVM −0,0194 [−0,0338; −0,0040]. Cả hai KTC không chứa 0; kết luận giới hạn ở test có cấu trúc.
+- Lỗi nhiều nhất ở cả ba mô hình vẫn là WARNING → CLEAN: 174 (LR), 221 (SVM), 176 (PhoBERT) tin, giống B22 trên OOF.
+- Recall SEEDING trên test: SVM 0,4864, LR 0,6310, PhoBERT 0,7631 (cùng chiều với val).
+- **B21-synth** (ảnh dựng từ 100 tin test, phần của Đạt): cả sáu KTC 95% của ΔMacro F1 (ba mô hình × sạch/nhiễu) đều chứa 0, nên chưa có bằng chứng OCR làm giảm điểm.
+
+**App (A4, #219), đo trước A5, trên bản A1 dùng B8 LR.** 14/14 ca văn bản qua ở cả máy local và URL công khai; 4 ca ảnh còn `pending` ở lượt đo trên bản Render vì bản Render không cài OCR (endpoint `/ocr` đã có trong mã nguồn từ #221). Trên URL Render: p50 0,6–0,9 s, p95 4,9–7,9 s, lần thức dậy sau khi ngủ 53 s. Cùng mô hình chạy ở máy: p50 4–14 ms. Vậy độ trễ chủ yếu do mạng và nền tảng, không do mô hình. RAM tiến trình ở máy 225 MiB lúc rảnh, cao nhất 227 MiB (đo trên Windows, không phải container Render). Phải đo lại trên bản deploy cuối (A5).
 
 **SVM (M1, #123).**
 - TF-IDF n-gram âm tiết (`min_df=2`, tf sublinear) và `LinearSVC` bọc `CalibratedClassifierCV` (sigmoid, `cv=3`) để có xác suất.
@@ -58,6 +78,19 @@ Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 
 
 11. **Accuracy CV xếp SVM trên LR, còn Macro F1 xếp LR trên SVM. Vì sao?** Accuracy CV: SVM 0,6562, LR 0,6480; Macro F1 CV: LR 0,6336, SVM 0,6303 (cả hai hiệu số nhỏ so với độ lệch chuẩn khoảng 0,016). Accuracy đếm mọi tin như nhau nên thưởng cho việc đoán đúng lớp đông CLEAN (44,7% ở validation), còn Macro F1 cho ba lớp trọng số bằng nhau. Cấu hình đã chọn của SVM không đặt trọng số lớp, còn LR dùng `balanced`, và trên validation recall SEEDING của SVM thấp hơn (0,5163 so với 0,6504). Nên một cách giải thích khả dĩ là SVM nghiêng về lớp đông. Nhóm chưa có phép kiểm riêng cho giải thích này, và hai hiệu số CV đều nhỏ nên không nên diễn giải mạnh.
 
-12. **Điểm train cao hơn CV nhiều như vậy thì mô hình overfit hay underfit? Một phần có phải do nhãn nhiễu không?** B27 (mô hình fit trên toàn train rồi dự đoán lại train): LR Macro F1 train 0,8542 so với CV 0,6336; SVM 0,9572 so với 0,6303. Train cao thì không phải underfit; khoảng cách lớn (0,2206 với LR, 0,3269 với SVM) là dấu hiệu overfit, rõ hơn ở SVM. Biện pháp đã dùng là chọn $C$ bằng CV (và lưới có $C$ nhỏ). Khoảng cách không hoàn toàn do mô hình học thuộc: nhãn có nhiễu (mục độ tin cậy nhãn) nên CV và val có một trần, nhưng nhóm chưa đo được bao nhiêu khoảng cách là do trần đó. Số trên test sẽ thêm vào sau G4.
+12. **Điểm train cao hơn CV nhiều như vậy thì mô hình overfit hay underfit? Một phần có phải do nhãn nhiễu không?** B27 (mô hình fit trên toàn train rồi dự đoán lại train): LR Macro F1 train 0,8542 so với CV 0,6336; SVM 0,9572 so với 0,6303. Train cao thì không phải underfit; khoảng cách lớn (0,2206 với LR, 0,3269 với SVM) là dấu hiệu overfit, rõ hơn ở SVM. Biện pháp đã dùng là chọn $C$ bằng CV (và lưới có $C$ nhỏ). Khoảng cách không hoàn toàn do mô hình học thuộc: nhãn có nhiễu (mục độ tin cậy nhãn) nên CV và val có một trần, nhưng nhóm chưa đo được bao nhiêu khoảng cách là do trần đó. Trên test (mục 7.1): khoảng cách train − test là 0,2226 với LR (0,8542 → 0,6316), 0,3451 với SVM (0,9572 → 0,6121) và 0,1143 với PhoBERT (0,8064 → 0,6921). Test gần CV, nên CV không quá lạc quan so với test. PhoBERT có khoảng cách nhỏ nhất nhưng điểm train của nó là checkpoint cuối, lần chạy CV không ghi Macro F1 train theo epoch.
+
+13. **Trên val SVM − LR "chưa có bằng chứng khác biệt", trên test KTC lại không chứa 0. Mâu thuẫn không?** Không mâu thuẫn. Val có 1.000 tin, test 1.988 tin nên KTC hẹp hơn; ước lượng điểm cùng chiều (val −0,0184, test −0,0194). KTC val chứa 0 chỉ nói val không đủ bằng chứng, không nói hai mô hình bằng nhau. Kết luận "SVM thấp hơn LR" chỉ viết cho test có cấu trúc. Test không dùng để chọn gì, nên nhóm không đổi lựa chọn hay viết lại kết quả val.
+
+14. **Test đã mở, nếu bây giờ phát hiện lỗi trong code đánh giá thì sao?** `lock.py` từ chối chạy lại vì đã có `test_lock.yaml`. Xác suất test đã lưu trong `preds/`, nên lỗi ở bước tính chỉ số sửa được bằng cách tính lại từ file đó, không cần dự đoán lại. Nếu lỗi ở mô hình hay dự đoán thì mọi số mới là phân tích sau khi đã thấy test, phải ghi rõ như vậy và giữ số G4 gốc.
+
+15. **Tại sao app báo p95 tới 7,9 s, có phải mô hình chậm?** Không. Cùng mô hình chạy ở máy có p95 ≤ 25 ms. Trên Render free phần lớn thời gian là mạng, hàng đợi của nền tảng và lần thức dậy (53 s). Số đo từ một máy, một lượt, nên chỉ là mô tả; sẽ đo lại trên bản deploy cuối.
+
+## Ôn cho buổi hỏi chéo (#226: Khang hỏi Hiệp câu 10, 15, 19)
+
+Câu và đáp án ở `docs/viva/README.md` (#243). Ý chính cần nói:
+- **10:** trung vị lương theo `job_type` học trên phần train của từng fold, rồi áp cho fold giữ lại; học trên cả tập là rò rỉ. Với văn bản tự do thì bỏ cờ thiếu trường.
+- **15:** CER đếm phép sửa ký tự, nên đọc đảo cột làm CER tăng dù từ khóa còn nguyên. Ảnh thật: CER 37,40%, sai số bỏ thứ tự 4,57%.
+- **19:** O4 xét độ tin cậy dòng OCR, P1 xét độ chắc của bộ phân loại sau hiệu chuẩn. Hai cái khác nhau: bản chép thiếu một dòng vẫn có thể được phân loại rất chắc, nên vẫn nhắc người dùng kiểm tra bản chép.
 
 Ghi chú: bản này do Claude soạn nháp từ code và báo cáo trong repo. Hiệp đọc lại và tự nói được từng câu trả lời trước buổi vấn đáp.

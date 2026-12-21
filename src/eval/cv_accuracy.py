@@ -6,7 +6,6 @@ Macro F1 trung bình qua fold được tính lại để đối chiếu với s�
     python -m src.eval.cv_accuracy    # ghi reports/progress2/figures/CV_accuracy.md
 """
 import numpy as np
-import pandas as pd
 
 from src.data.split import load_data
 from src.eval.compare import OUT_DIR
@@ -41,8 +40,9 @@ def main(preds_dir=PREDS_DIR, out_dir=OUT_DIR) -> None:
         lines.append(f"| {name} | {r['accuracy']:.4f} ± {r['accuracy_std']:.4f} "
                      f"| {r['macro_f1']:.4f} ± {r['macro_f1_std']:.4f} |")
     text = "\n".join(lines) + "\n"
-    (out_dir / OUT_NAME).write_text(text, encoding="utf-8", newline="\n")
-    print(text)
+    out = out_dir / OUT_NAME
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"Saved {out}")
 
 
 if __name__ == "__main__":

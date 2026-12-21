@@ -205,8 +205,10 @@ def neighbor_agreement(out: pd.DataFrame, pairs: pd.DataFrame, split: str = "val
 
 def kept_notes(path: Path) -> str:
     """Giữ phần nhận xét viết tay khi tạo lại bảng."""
-    if path.exists() and NOTES_HEADING in path.read_text():
-        return NOTES_HEADING + path.read_text().split(NOTES_HEADING, 1)[1]
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        if NOTES_HEADING in text:
+            return NOTES_HEADING + text.split(NOTES_HEADING, 1)[1]
     return f"{NOTES_HEADING}\n\n_(to be written)_\n"
 
 
@@ -241,7 +243,7 @@ if __name__ == "__main__":
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     manual = manual_report()
-    (FIGURES_DIR / "B9_manual_review.md").write_text(manual)
+    (FIGURES_DIR / "B9_manual_review.md").write_text(manual, encoding="utf-8")
     print(manual)
 
     if not args.manual_only:
@@ -258,10 +260,9 @@ if __name__ == "__main__":
                 + "\nLabel distribution of removed val/test posts (current threshold) vs all val/test:\n\n"
                 + md_table(rem)
                 + "\nMacro F1 before/after dedup: see B9_dedup_f1.md and B9_dedup_thresholds.md.\n")
-        (FIGURES_DIR / "B9_thresholds.md").write_text(text)
-        print(text)
+        (FIGURES_DIR / "B9_thresholds.md").write_text(text, encoding="utf-8")
 
-        f1_md = (FIGURES_DIR / F1_SOURCE).read_text()
+        f1_md = (FIGURES_DIR / F1_SOURCE).read_text(encoding="utf-8")
         delta = re.search(r"Before - after = .*?\[[^\]]+\]", f1_md).group(0)
         final = final_table(out, pairs, load_reviews(), parse_f1_table(f1_md))
         same, n = neighbor_agreement(out, pairs)
@@ -277,6 +278,5 @@ if __name__ == "__main__":
                 + f"\n{delta} (original val minus val kept at 0.7, paired bootstrap).\n"
                 + f"\nRemoved val posts with the same label as their nearest train post: {same}/{n} ({same / n:.1%}).\n\n"
                 + kept_notes(path))
-        path.write_text(text)
-        print(text)
+        path.write_text(text, encoding="utf-8")
     print(f"Wrote B9 tables to {FIGURES_DIR}")

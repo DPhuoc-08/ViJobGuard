@@ -1,4 +1,9 @@
-"""Khóa tập test (#114, mã E5). Đây là nơi DUY NHẤT được đọc nhãn test; test chạy đúng một lần (#4, quyết định D2).
+"""Khóa tập test (#114, mã E5). Đây là nơi DUY NHẤT được đọc nhãn test cho đánh giá mô hình; test chạy đúng một lần (#4, quyết định D2).
+
+Ngoại lệ đã ghi nhận (đều không dùng để chọn hay đánh giá mô hình):
+- Đọc nhãn test: `src/eda/label_dist.py` (đếm phân bố nhãn H8 cho cả 3 tập) và `scripts/review/build_review_page.py` (dựng trang rà tin gần trùng).
+- Chỉ đọc văn bản test (không dùng nhãn): `src/ocr/render_test_set.py` (vẽ 100 ảnh dựng OCR) và `src/prep/segment.py` (cache tách từ VnCoreNLP).
+- Chuẩn bị dữ liệu thô qua `load_all()` (đọc gộp cả 3 tập gốc trước khi chia/khử trùng, không đánh giá mô hình): `src/data/{clean,dedup,load,review,split,text}.py`, `src/eda/text_noise.py`, `scripts/review/sample_blind.py`.
 
 Điều kiện để chạy, kiểm theo thứ tự, thiếu một điều là từ chối và chưa đọc nhãn test:
 1. Có `reports/progress2/freeze_manifest.yaml` (mẫu: freeze_manifest.example.yaml) liệt kê mọi mô hình đã đóng băng.

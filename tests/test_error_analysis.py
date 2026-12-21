@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from src.data.load import LABELS
-from src.eval.error_analysis import (CODES, HIDDEN, confusion_rows, pool_mask, reading_sample, render, score_codes)
+from src.eval.error_analysis import (CODES, confusion_rows, pool_mask, reading_sample, render, score_codes)
 
 C, W, S = (LABELS.index(x) for x in ("clean", "warning", "seeding"))
 

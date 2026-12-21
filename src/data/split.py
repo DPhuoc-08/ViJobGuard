@@ -184,8 +184,8 @@ if __name__ == "__main__":
 
     b2, b3 = funnel(out), label_dist(splits)
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    (FIGURES_DIR / "B2_funnel.md").write_text(md_table(b2))
-    (FIGURES_DIR / "B3_label_dist.md").write_text(md_table(b3))
+    (FIGURES_DIR / "B2_funnel.md").write_text(md_table(b2), encoding="utf-8")
+    (FIGURES_DIR / "B3_label_dist.md").write_text(md_table(b3), encoding="utf-8")
 
     print(f"B2 funnel\n{b2.to_string()}\n")
     print(f"B3 label distribution ({VERSION})\n{b3.to_string()}\n")

@@ -6,7 +6,8 @@ Gom các tín hiệu đã có số:
   hoặc `promise` của `risk.py` v1 trên `text_base`; cùng hàm với H5 nên số khớp H5.
 - (c) lương lệch so với ngành, `src/features/salary_deviation.py` (#22): salary_mid > 2 × trung vị ngành.
   Mẫu số chính là tin có lương (như bảng B10c); thêm dòng tính trên mọi tin (tin không lương là không lệch).
-(d) câu rủi ro sau token 256 (#29) chưa có số nên để trống, theo #50 ("ý nào chưa có số thì bỏ, không đợi").
+(d) câu rủi ro sau token 256 (#29) chưa có số ở thời điểm BC1 nên bảng B10 để trống theo #50 ("ý nào chưa có số thì bỏ,
+không đợi"); số liệu mục (d) sau đó được tính riêng ở `reports/progress2/figures/B10d_risk_after_cut.md`.
 Mọi bước học (từ vựng của (a), trung vị ngành của (c)) fit trên train; (b) là luật viết tay, không học từ dữ liệu.
 
     python -m src.eda.b10_signals     # ghi reports/progress1/figures/B10_novelty_signals.md
@@ -176,8 +177,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     text = report(load_data("train"), VERSION)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
-    (args.figures_dir / "B10_novelty_signals.md").write_text(text, encoding="utf-8")
-    print(text)
+    out = args.figures_dir / "B10_novelty_signals.md"
+    out.write_text(text, encoding="utf-8")
+    print(f"Saved {out}")
     return 0
 
 

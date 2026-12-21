@@ -130,8 +130,7 @@ Text is normalized to NFC. Line endings become LF and whitespace inside a line
 is collapsed by word wrapping. Text is measured in pixels, not a fixed character
 count. Combining marks and joined emoji are kept together when splitting an
 oversized word. Lines are paginated to the body area of a fixed-height frame;
-none are truncated or replaced by ellipsis. The single-page compatibility helper
-`render_text()` rejects text needing multiple pages; `render_pages()` returns all
+none are truncated or replaced by ellipsis. `render_pages()` returns all
 pages with their references and body boxes.
 
 A clean PNG and a noisy PNG share each page reference. The noise pipeline is:

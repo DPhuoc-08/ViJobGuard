@@ -1,3 +1,4 @@
+import ast
 import hashlib
 import re
 from pathlib import Path
@@ -270,10 +271,57 @@ def test_real_manifest_lists_the_models_frozen_for_g4():
 
 
 def test_only_lock_py_reads_test_labels():
-    """Không module nào khác trong src/ được đọc tập test. Ngoại lệ: render_test_set.py (#45) chỉ lấy recruitment_id
-    và text_base của 100 tin để vẽ ảnh OCR, không đọc nhãn."""
-    pat = re.compile(r"""(load_data|load_split|load_v1)\(\s*['"]test['"]""")
-    bad = [str(p) for p in Path("src").rglob("*.py") if p.name not in ("lock.py", "render_test_set.py") and pat.search(p.read_text(encoding="utf-8"))]
+    """Không module nào khác trong src/ hay scripts/ được đọc tập test (kể cả qua vòng lặp hay load_all).
+
+    Ngoại lệ đã ghi nhận (không dùng để chọn hay đánh giá mô hình):
+    - Đọc tập test trực tiếp: `src/eval/lock.py` (khóa test chính thức), `src/data/load.py`, `src/data/split.py`,
+      `src/eda/label_dist.py` (phân bố nhãn H8), `scripts/review/build_review_page.py` (rà tin gần trùng),
+      `src/ocr/render_test_set.py` và `src/prep/segment.py` (chỉ đọc văn bản, không dùng nhãn).
+    - Chuẩn bị dữ liệu thô qua `load_all()`: `src/data/{clean,dedup,load,review,split,text}.py`,
+      `src/eda/text_noise.py`, `scripts/review/sample_blind.py`.
+    """
+    allowed_split_test = {
+        "src/eval/lock.py",
+        "src/data/load.py",
+        "src/data/split.py",
+        "src/eda/label_dist.py",
+        "src/ocr/render_test_set.py",
+        "src/prep/segment.py",
+        "scripts/review/build_review_page.py",
+    }
+    allowed_load_all = {
+        "src/data/clean.py",
+        "src/data/dedup.py",
+        "src/data/load.py",
+        "src/data/review.py",
+        "src/data/split.py",
+        "src/data/text.py",
+        "src/eda/text_noise.py",
+        "scripts/review/sample_blind.py",
+    }
+    direct_pat = re.compile(r"""\b(?:load_data|load_split|load_v1)\(\s*['"]test['"]""")
+    # Bắt cả các vòng lặp hoặc hàm gọi load_data(var) khi file có nhắc tới "test" hoặc SPLITS (bỏ qua chú thích)
+    dynamic_pat = re.compile(r"""\b(?:load_data|load_split|load_v1)\(\s*(?!['"](?:train|val|removed)['"])[A-Za-z_]""")
+    mentions_test = re.compile(r"""['"]test['"]|\bSPLITS\b""")
+    bad = []
+    for root in ("src", "scripts"):
+        for p in sorted(Path(root).rglob("*.py")):
+            rel = p.as_posix()
+            raw = p.read_text(encoding="utf-8")
+            code = "\n".join(line.split("#", 1)[0] for line in raw.splitlines())
+            if rel not in allowed_split_test:
+                if direct_pat.search(code) or (dynamic_pat.search(code) and mentions_test.search(code)):
+                    bad.append(rel)
+            if rel not in allowed_load_all:
+                tree = ast.parse(raw, filename=rel)
+                uses_load_all = any(
+                    (isinstance(n, ast.Name) and n.id == "load_all")
+                    or (isinstance(n, ast.Attribute) and n.attr == "load_all")
+                    or (isinstance(n, ast.ImportFrom) and any(a.name == "load_all" for a in n.names))
+                    for n in ast.walk(tree)
+                )
+                if uses_load_all:
+                    bad.append(rel)
     assert bad == []
 
 

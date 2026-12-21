@@ -28,7 +28,6 @@ import pandas as pd
 from src.eda.missing import md_table
 from src.ocr.cer_table import (
     DATA_ROOT,
-    HASH_FIELDS,
     ORDER,
     load_approved_inventory,
     load_runs,
@@ -195,7 +194,6 @@ def main(argv=None) -> int:
         args.points_out.parent.mkdir(parents=True, exist_ok=True)
         points.to_csv(args.points_out, index=False)
         print(f"Saved {len(points)} image points to {args.points_out}")
-    print(text)
     print(f"Saved H13_confidence_cer.md and {figure.name} to {args.figures_dir}")
     return 0
 
