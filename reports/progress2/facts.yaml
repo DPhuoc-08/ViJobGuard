@@ -99,6 +99,258 @@
 - key: A2_val#t1/r1:b8lrmix/Macro F1 [KTC 95%]/2
   value: '0.6814'
   source: reports/progress2/figures/A2_val.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/Characters
+  value: '199'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/Max (ms)
+  value: '172'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/Text
+  value: '1'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/p50 (ms)
+  value: '130'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r1:short (1 paragraph)/p95 (ms)
+  value: '142'
+  source: reports/final/figures/A4_app_bench.md table 1 row 1
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/Characters
+  value: '1990'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/Max (ms)
+  value: '183'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/Text
+  value: '10'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/p50 (ms)
+  value: '126'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r2:medium (10 paragraphs)/p95 (ms)
+  value: '144'
+  source: reports/final/figures/A4_app_bench.md table 1 row 2
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/Characters
+  value: '19900'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/Max (ms)
+  value: '174'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/Text
+  value: '100'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/p50 (ms)
+  value: '160'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t1/r3:long (100 paragraphs)/p95 (ms)
+  value: '173'
+  source: reports/final/figures/A4_app_bench.md table 1 row 3
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/Image
+  value: '800'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/Image/1
+  value: '600'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/Max (ms)
+  value: '490'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/Size (KB)
+  value: '1.2'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/n
+  value: '5'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/p50 (ms)
+  value: '477'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r1:blankpng (800x600 white PNG (detection only))/p95 (ms)
+  value: '490'
+  source: reports/final/figures/A4_app_bench.md table 2 row 1
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Image
+  value: '900'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Image/1
+  value: '260'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Image/2
+  value: '3'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Max (ms)
+  value: '2078'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/Size (KB)
+  value: '18.8'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/n
+  value: '5'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/p50 (ms)
+  value: '2041'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t2/r2:textpng (900x260 synthetic 3-line Vietnamese PNG)/p95 (ms)
+  value: '2078'
+  source: reports/final/figures/A4_app_bench.md table 2 row 2
+- key: A4_app_bench#t3/r1:short (1 paragraph)/Characters
+  value: '199'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/Max (ms)
+  value: '15562'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/Text
+  value: '1'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/p50 (ms)
+  value: '920'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r1:short (1 paragraph)/p95 (ms)
+  value: '6236'
+  source: reports/final/figures/A4_app_bench.md table 3 row 1
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/Characters
+  value: '1990'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/Max (ms)
+  value: '15609'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/Text
+  value: '10'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/p50 (ms)
+  value: '879'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r2:medium (10 paragraphs)/p95 (ms)
+  value: '4880'
+  source: reports/final/figures/A4_app_bench.md table 3 row 2
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/Characters
+  value: '19900'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/Max (ms)
+  value: '14498'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/Text
+  value: '100'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/p50 (ms)
+  value: '621'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t3/r3:long (100 paragraphs)/p95 (ms)
+  value: '7929'
+  source: reports/final/figures/A4_app_bench.md table 3 row 3
+- key: A4_app_bench#t4/r1:short (1 paragraph)/Characters
+  value: '199'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/Max (ms)
+  value: '24'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/Text
+  value: '1'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/p50 (ms)
+  value: '4'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r1:short (1 paragraph)/p95 (ms)
+  value: '19'
+  source: reports/final/figures/A4_app_bench.md table 4 row 1
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/Characters
+  value: '1990'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/Max (ms)
+  value: '23'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/Text
+  value: '10'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/p50 (ms)
+  value: '5'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r2:medium (10 paragraphs)/p95 (ms)
+  value: '19'
+  source: reports/final/figures/A4_app_bench.md table 4 row 2
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/Characters
+  value: '19900'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/Errors
+  value: '0'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/Max (ms)
+  value: '26'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/Text
+  value: '100'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/n
+  value: '30'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/p50 (ms)
+  value: '14'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t4/r3:long (100 paragraphs)/p95 (ms)
+  value: '25'
+  source: reports/final/figures/A4_app_bench.md table 4 row 3
+- key: A4_app_bench#t5/r1:Startup time to first /health 200/Memory (local process + children)
+  value: '200'
+  source: reports/final/figures/A4_app_bench.md table 5 row 1
+- key: A4_app_bench#t5/r1:Startup time to first /health 200/MiB
+  value: '10.0'
+  source: reports/final/figures/A4_app_bench.md table 5 row 1
+- key: A4_app_bench#t5/r2:RSS idle after startup/MiB
+  value: '225'
+  source: reports/final/figures/A4_app_bench.md table 5 row 2
+- key: A4_app_bench#t5/r3:Peak RSS during the benchmark/MiB
+  value: '227'
+  source: reports/final/figures/A4_app_bench.md table 5 row 3
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all/3'
   value: '275'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1

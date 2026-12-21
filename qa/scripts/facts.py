@@ -1,7 +1,8 @@
 """Sinh fact sheet: mọi con số mà báo cáo được phép dẫn, kèm nguồn (không dùng LLM).
 
 Nguồn:
-  1. Mọi bảng Markdown trong reports/progress*/figures/*.md (chỉ ô trong bảng, không lấy đoạn nhận xét).
+  1. Mọi bảng Markdown trong reports/progress*/figures/*.md, reports/final/figures/*.md và reports/final/tables/*.md
+     (chỉ ô trong bảng, không lấy đoạn nhận xét).
   2. reports/progress1/results.csv (các cột số).
   3. reports/progress2/facts_manual.yaml (số lấy từ nguồn ngoài repo, ví dụ kết quả của paper ViReCAX), mỗi mục
      bắt buộc có `source`.
@@ -27,6 +28,11 @@ from qa.scripts.common import REPO, parse_en_number
 OUT = REPO / "reports/progress2/facts.yaml"
 MANUAL = REPO / "reports/progress2/facts_manual.yaml"
 RESULTS = REPO / "reports/progress1/results.csv"
+TABLE_GLOBS = (
+    "reports/progress*/figures/*.md",
+    "reports/final/figures/*.md",
+    "reports/final/tables/*.md",
+)
 RESULT_NUM_COLS = ["macro_f1", "delta_f1_p0", "f1_clean", "f1_warning", "f1_seeding"]
 
 
@@ -107,7 +113,7 @@ def facts_manual() -> list[dict]:
 
 def build() -> list[dict]:
     items = []
-    for p in sorted(REPO.glob("reports/progress*/figures/*.md")):
+    for p in sorted({p for pattern in TABLE_GLOBS for p in REPO.glob(pattern)}):
         items += facts_from_md(p)
     items += facts_from_results()
     items += facts_manual()
