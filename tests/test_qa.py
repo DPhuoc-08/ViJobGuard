@@ -43,6 +43,19 @@ def test_md_tables_reads_only_tables():
     assert len(tables) == 1 and tables[0][2][0][0] == "LR"
 
 
+def test_facts_ignore_model_ids_and_preserve_interval_signs(tmp_path, monkeypatch):
+    monkeypatch.setattr(facts, "REPO", tmp_path)
+    table = tmp_path / "metrics.md"
+    table.write_text(f"| Model | Delta | SHA-256 |\n|---|---|---|\n| `b8_lr_mix` | -0.0045 | `{'1a' * 32}` |\n",
+                     encoding="utf-8")
+    assert [item["value"] for item in facts.facts_from_md(table)] == ["-0.0045"]
+
+    results = tmp_path / "results.csv"
+    monkeypatch.setattr(facts, "RESULTS", results)
+    results.write_text("ma,che_do,ktc95\nA,val,0.6186-0.6814\nB,val,-0.12--0.01\n", encoding="utf-8")
+    assert [item["value"] for item in facts.facts_from_results()] == ["0.6186", "0.6814", "-0.12", "-0.01"]
+
+
 def test_numbers_check(tmp_path, monkeypatch):
     fy = tmp_path / "facts.yaml"
     fy.write_text(yaml.safe_dump([{"key": "B8", "value": "0.6548", "source": "x"}]), encoding="utf-8")
