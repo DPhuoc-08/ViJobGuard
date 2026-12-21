@@ -1,0 +1,64 @@
+# Khuyến nghị của lớp giải thích (#218). Thứ tự ở đây là thứ tự hiện trên app. Nguồn đã mở và đối chiếu ngày 19/12/2026.
+# Sửa file này xong thì chạy `python -m app.explain` để tạo lại docs/explanation_advice.md.
+# Luật sửa đổi Bộ luật Lao động có hiệu lực từ 01/03/2027: kiểm lại các điều 11, 16, 17, 21 sau ngày đó.
+signals:
+  fee_request:
+    title: "Nhắc tới phí, tiền cọc hoặc chuyển tiền trước"
+    advice: "Theo Bộ luật Lao động, người lao động không phải trả chi phí tuyển dụng. Bạn nên hỏi rõ lý do thu tiền và đừng chuyển khi chưa xác minh."
+    source: "Bộ luật Lao động 2019, Điều 11 khoản 2"
+    url: "https://hethongphapluat.com/bo-luat-lao-dong-2019/dieu-11"
+    basis: "Luật nói về chi phí tuyển dụng. Học phí hay tiền mua hàng là quan hệ khác, nên app không kết luận tin vi phạm."
+  doc_original:
+    title: "Nhắc tới giấy tờ bản gốc hoặc thế chấp"
+    advice: "Người sử dụng lao động không được giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động. Bạn có thể cho xem để đối chiếu, nhưng đừng để họ giữ lại."
+    source: "Bộ luật Lao động 2019, Điều 17 khoản 1"
+    url: "https://hethongphapluat.com/bo-luat-lao-dong-2019/dieu-17"
+    basis: "Luật cấm giữ bản chính, không cấm yêu cầu xuất trình. Luật từ khóa của app không phân biệt được giữ lại với chỉ đối chiếu."
+  doc_request:
+    title: "Nhắc tới giấy tờ tùy thân"
+    advice: "Chỉ gửi ảnh giấy tờ sau khi đã xác minh nơi tuyển và biết rõ mục đích. Nơi tuyển chỉ được yêu cầu thông tin phục vụ việc tuyển dụng."
+    source: "Luật Bảo vệ dữ liệu cá nhân 2025, Điều 25 khoản 1"
+    url: "https://hethongphapluat.com/luat-bao-ve-du-lieu-ca-nhan-2025/dieu-25"
+    basis: "Hồ sơ xin việc thường có giấy tờ tùy thân, và bằng lái xe là yêu cầu bình thường với nghề lái xe."
+  no_company:
+    title: "Văn bản không nêu rõ công ty hay cửa hàng nào"
+    advice: "Hỏi tên, địa chỉ nơi tuyển rồi tra miễn phí tại dangkykinhdoanh.gov.vn. Không thấy kết quả chưa hẳn là gian dối, vì cá nhân hoặc hộ kinh doanh nhỏ có thể không có ở đó."
+    source: "Cổng thông tin quốc gia về đăng ký doanh nghiệp"
+    url: "https://dangkykinhdoanh.gov.vn"
+    basis: "Chỉ nói về văn bản được dán. Có tên trên cổng cũng không chứng minh tin là thật, vì tin có thể mạo danh công ty thật."
+  offplatform_contact:
+    title: "Liên hệ qua ứng dụng nhắn tin"
+    advice: "Hãy tự tìm website hoặc số điện thoại chính thức của nơi tuyển và hỏi lại về tin này, thay vì chỉ dựa vào liên hệ trong tin."
+    source: "Công an tỉnh Khánh Hòa, 12/02/2026"
+    url: "https://congan.khanhhoa.gov.vn/vi/canh-giac-thu-doan-lua-dao-tuyen-cong-tac-vien-dong-goi-qua-tet-cuoi-nam"
+    basis: "Khuyến cáo nói về việc dẫn dụ sang nhóm kín và xác minh nơi tuyển. Nhiều nơi tuyển thật cũng dùng Zalo."
+  obfuscation:
+    title: "Chữ hoặc số được viết khác thường"
+    advice: "Cách viết này có thể làm bộ lọc của trang đăng tin khó nhận ra liên hệ. Hãy tự tìm số điện thoại hoặc website chính thức của nơi tuyển để đối chiếu."
+    source: "Cách xác minh: Công an tỉnh Khánh Hòa, 12/02/2026"
+    url: "https://congan.khanhhoa.gov.vn/vi/canh-giac-thu-doan-lua-dao-tuyen-cong-tac-vien-dong-goi-qua-tet-cuoi-nam"
+    basis: "Nhận xét về cách viết là của nhóm, không có khuyến cáo chính thức riêng; nguồn chỉ dùng cho cách xác minh."
+  promise:
+    title: "Hứa hẹn thu nhập dễ dàng"
+    advice: "Công an khuyến cáo cảnh giác khi thu nhập cao bất thường mà yêu cầu đơn giản. Hãy hỏi rõ việc phải làm, cách tính lương và tìm hiểu kỹ nơi tuyển."
+    source: "Công an tỉnh Vĩnh Long, 19/10/2026"
+    url: "https://congan.vinhlong.gov.vn/canh-bao-phuong-thuc-thu-doan-cua-toi-pham/canh-giac-voi-thu-doan-lua-dao-tuyen-cong-tac-vien-online-7497.html"
+    basis: "Khuyến cáo viết cho việc cộng tác viên online."
+  high_salary:
+    title: "Mức lương trên 30 triệu đồng/tháng"
+    advice: "Mức này cao hơn khoảng 95% tin có ghi lương trong dữ liệu của nhóm. Hãy hỏi rõ việc phải làm, điều kiện để đạt mức đó và phần lương cố định."
+    source: "Khuyến cáo về thu nhập cao bất thường: Công an tỉnh Vĩnh Long, 19/10/2026"
+    url: "https://congan.vinhlong.gov.vn/canh-bao-phuong-thuc-thu-doan-cua-toi-pham/canh-giac-voi-thu-doan-lua-dao-tuyen-cong-tac-vien-online-7497.html"
+    basis: "Ngưỡng là phân vị 95 của lương tối đa trên tập train ViReCAX, do nhóm chọn, không phải của Công an. Lương này có thể bình thường với vị trí cấp cao."
+  urgency:
+    title: "Thúc giục quyết định nhanh"
+    advice: "Đừng quyết định vội. Hãy dành thời gian kiểm tra nơi tuyển, hỏi rõ công việc và điều kiện trước khi nhận lời, gửi giấy tờ hoặc chuyển tiền."
+    source: "Cục An toàn thông tin, cẩm nang phòng chống lừa đảo trực tuyến, 08/2024"
+    url: "https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20(1).pdf"
+    basis: "Lời khuyên chung về lừa đảo trực tuyến, không riêng cho tuyển dụng. \"Tuyển gấp\" là cách viết thông thường."
+  no_salary:
+    title: "Văn bản không nêu mức lương"
+    advice: "Hãy hỏi rõ mức lương, hình thức và thời hạn trả lương trước khi nhận việc, rồi kiểm tra các nội dung này có ghi trong hợp đồng lao động không."
+    source: "Bộ luật Lao động 2019, Điều 16 khoản 1 và Điều 21 khoản 1"
+    url: "https://legalzone.vn/wp-content/uploads/legal-sources/labor-leasing/vbhn-18-vbhn-vpqh-bo-luat-lao-dong-2026.pdf"
+    basis: "Luật nói về giao kết hợp đồng, không bắt buộc tin đăng phải ghi lương."

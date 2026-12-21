@@ -1275,6 +1275,222 @@
 - key: B10c_salary_deviation#t7/r1:> 2 x job median (chosen), without "Kinh doanh"/warning
   value: '8.1'
   source: reports/progress1/figures/B10c_salary_deviation.md table 7 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/3'
+  value: '3686'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/4'
+  value: '8437'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/3'
+  value: '1266'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/4'
+  value: '3654'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/3'
+  value: '1037'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/4'
+  value: '2016'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/3'
+  value: '1383'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/4'
+  value: '2767'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/3'
+  value: '404'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/4'
+  value: '8437'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/3'
+  value: '65'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/4'
+  value: '3654'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/3'
+  value: '100'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/4'
+  value: '2016'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/3'
+  value: '239'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/4'
+  value: '2767'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/3'
+  value: '194'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/4'
+  value: '3686'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/3'
+  value: '36'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/4'
+  value: '1266'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/3'
+  value: '45'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/4'
+  value: '1037'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/3'
+  value: '113'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/4'
+  value: '1383'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/3'
+  value: '6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/4'
+  value: '120'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/3'
+  value: '0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/4'
+  value: '44'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/3'
+  value: '1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/4'
+  value: '43'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/3'
+  value: '5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/4'
+  value: '33'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/3'
+  value: '162'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/4'
+  value: '1092'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/3'
+  value: '20'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/4'
+  value: '322'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/3'
+  value: '29'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/4'
+  value: '225'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/3'
+  value: '113'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/4'
+  value: '545'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/3'
+  value: '41'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/4'
+  value: '232'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/3'
+  value: '1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/4'
+  value: '26'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/3'
+  value: '4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/4'
+  value: '23'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/3'
+  value: '36'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/4'
+  value: '183'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/3'
+  value: '126'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/4'
+  value: '1263'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/3'
+  value: '35'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/4'
+  value: '570'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/3'
+  value: '40'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/4'
+  value: '297'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/3'
+  value: '51'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/4'
+  value: '396'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/3'
+  value: '78'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/4'
+  value: '2213'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/3'
+  value: '6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/4'
+  value: '585'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/3'
+  value: '17'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/4'
+  value: '721'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/3'
+  value: '55'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/4'
+  value: '907'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/3'
+  value: '0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/4'
+  value: '103'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/3'
+  value: '0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/4'
+  value: '28'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/3'
+  value: '0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/4'
+  value: '42'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning/3'
+  value: '0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning/4'
+  value: '33'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: B11_descriptive#t1/r1:train/kept (v2)
   value: '8437'
   source: reports/progress1/figures/B11_descriptive.md table 1 row 1
@@ -16098,6 +16314,168 @@
 - key: M1_svm#t3/r3:post/folds worse/1
   value: '5'
   source: reports/progress2/figures/M1_svm.md table 3 row 3
+- key: P0_truncation#t1/r1:P0/F1 clean
+  value: '0.7274'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r1:P0/F1 seeding
+  value: '0.5262'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r1:P0/F1 warning
+  value: '0.6101'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r1:P0/Macro F1
+  value: '0.6212'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r1:P0/posts changed (%)
+  value: '0.0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r1:P0/variant
+  value: '0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 1
+- key: P0_truncation#t1/r2:tailcut/F1 clean
+  value: '0.7195'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/F1 seeding
+  value: '0.5157'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/F1 warning
+  value: '0.5996'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/Macro F1
+  value: '0.6116'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/minus P0 (folds higher)
+  value: '-0.0096'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/minus P0 (folds higher)/1
+  value: '0.0102'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/minus P0 (folds higher)/2
+  value: '0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/minus P0 (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r2:tailcut/posts changed (%)
+  value: '41.8'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 2
+- key: P0_truncation#t1/r3:headtail/F1 clean
+  value: '0.7101'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/F1 seeding
+  value: '0.4769'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/F1 warning
+  value: '0.6042'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/Macro F1
+  value: '0.5971'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus P0 (folds higher)
+  value: '-0.0242'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus P0 (folds higher)/1
+  value: '0.0086'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus P0 (folds higher)/2
+  value: '0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus P0 (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus tailcut (folds higher)
+  value: '-0.0145'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus tailcut (folds higher)/1
+  value: '0.0101'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus tailcut (folds higher)/2
+  value: '0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/minus tailcut (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r3:headtail/posts changed (%)
+  value: '41.8'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 3
+- key: P0_truncation#t1/r4:reorder/F1 clean
+  value: '0.7272'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/F1 seeding
+  value: '0.5244'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/F1 warning
+  value: '0.6089'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/Macro F1
+  value: '0.6202'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus P0 (folds higher)
+  value: '-0.0011'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus P0 (folds higher)/1
+  value: '0.0024'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus P0 (folds higher)/2
+  value: '1'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus P0 (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus tailcut (folds higher)
+  value: '0.0086'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus tailcut (folds higher)/1
+  value: '0.0114'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus tailcut (folds higher)/2
+  value: '4'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/minus tailcut (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r4:reorder/posts changed (%)
+  value: '100.0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 4
+- key: P0_truncation#t1/r5:reordertailcut/F1 clean
+  value: '0.7131'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/F1 seeding
+  value: '0.4982'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/F1 warning
+  value: '0.6093'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/Macro F1
+  value: '0.6069'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus P0 (folds higher)
+  value: '-0.0144'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus P0 (folds higher)/1
+  value: '0.0138'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus P0 (folds higher)/2
+  value: '1'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus P0 (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus tailcut (folds higher)
+  value: '-0.0048'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus tailcut (folds higher)/1
+  value: '0.0091'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus tailcut (folds higher)/2
+  value: '2'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/minus tailcut (folds higher)/3
+  value: '5'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
+- key: P0_truncation#t1/r5:reordertailcut/posts changed (%)
+  value: '100.0'
+  source: reports/progress2/figures/P0_truncation.md table 1 row 5
 - key: P1_evaluate#t1/r1:b8lr/ECE sau
   value: '0.0479'
   source: reports/progress2/figures/P1_evaluate.md table 1 row 1
@@ -18231,6 +18609,66 @@
 - key: results#53:A2-val/val/macro_f1
   value: '0.6503'
   source: reports/progress1/results.csv line 53
+- key: results#54:P0_truncation/cv/delta_f1_p0
+  value: '-0.0096'
+  source: reports/progress1/results.csv line 54
+- key: results#54:P0_truncation/cv/f1_clean
+  value: '0.7195'
+  source: reports/progress1/results.csv line 54
+- key: results#54:P0_truncation/cv/f1_seeding
+  value: '0.5157'
+  source: reports/progress1/results.csv line 54
+- key: results#54:P0_truncation/cv/f1_warning
+  value: '0.5996'
+  source: reports/progress1/results.csv line 54
+- key: results#54:P0_truncation/cv/macro_f1
+  value: '0.6116'
+  source: reports/progress1/results.csv line 54
+- key: results#55:P0_truncation/cv/delta_f1_p0
+  value: '-0.0242'
+  source: reports/progress1/results.csv line 55
+- key: results#55:P0_truncation/cv/f1_clean
+  value: '0.7101'
+  source: reports/progress1/results.csv line 55
+- key: results#55:P0_truncation/cv/f1_seeding
+  value: '0.4769'
+  source: reports/progress1/results.csv line 55
+- key: results#55:P0_truncation/cv/f1_warning
+  value: '0.6042'
+  source: reports/progress1/results.csv line 55
+- key: results#55:P0_truncation/cv/macro_f1
+  value: '0.5971'
+  source: reports/progress1/results.csv line 55
+- key: results#56:P0_truncation/cv/delta_f1_p0
+  value: '-0.0011'
+  source: reports/progress1/results.csv line 56
+- key: results#56:P0_truncation/cv/f1_clean
+  value: '0.7272'
+  source: reports/progress1/results.csv line 56
+- key: results#56:P0_truncation/cv/f1_seeding
+  value: '0.5244'
+  source: reports/progress1/results.csv line 56
+- key: results#56:P0_truncation/cv/f1_warning
+  value: '0.6089'
+  source: reports/progress1/results.csv line 56
+- key: results#56:P0_truncation/cv/macro_f1
+  value: '0.6202'
+  source: reports/progress1/results.csv line 56
+- key: results#57:P0_truncation/cv/delta_f1_p0
+  value: '-0.0144'
+  source: reports/progress1/results.csv line 57
+- key: results#57:P0_truncation/cv/f1_clean
+  value: '0.7131'
+  source: reports/progress1/results.csv line 57
+- key: results#57:P0_truncation/cv/f1_seeding
+  value: '0.4982'
+  source: reports/progress1/results.csv line 57
+- key: results#57:P0_truncation/cv/f1_warning
+  value: '0.6093'
+  source: reports/progress1/results.csv line 57
+- key: results#57:P0_truncation/cv/macro_f1
+  value: '0.6069'
+  source: reports/progress1/results.csv line 57
 - key: results#5:B8/cv/f1_clean
   value: '0.4339'
   source: reports/progress1/results.csv line 5

@@ -59,7 +59,12 @@ VARIANTS = {
     "nosalary": ("hybrid_nosalary", _without("salary"), "salary"),
     "nokeyword": ("hybrid_nokeyword", _without("keyword"), "keyword"),
     "noobfuscation": ("hybrid_noobfuscation", _without("obfuscation"), "obfuscation"),
+    # đối chứng (registry M4-ctl): cùng kiến trúc, số tham số và khởi tạo như bản đủ, nhưng mọi đặc trưng bằng 0.
+    # Bản đủ − đối chứng là tác dụng của đặc trưng, không lẫn tác dụng của đầu MLP.
+    "control": ("hybrid_control", GROUPS, None),
 }
+CONTROL = "control"
+ABLATIONS = tuple(v for v in VARIANTS if v not in ("full", CONTROL))
 FULL_TRAIN_VARIANTS = ("full", "nomissing")
 
 
@@ -190,6 +195,9 @@ def run_fold(cfg: HybridConfig) -> dict:
     print(f"{cfg.variant} fold {cfg.fold} held out: fit {len(fit):,} / held {len(held):,} posts", flush=True)
 
     fm, X_fit, X_held = hybrid.fold_features(fit, held, cfg.groups, cfg.formats)     # fit chỉ trên phần train của fold
+    if cfg.variant == CONTROL:
+        X_fit, X_held = X_fit * 0, {f: x * 0 for f, x in X_held.items()}
+        print("control: every feature set to 0", flush=True)
     print(f"{fm.n_features_} features, groups {list(cfg.groups)}", flush=True)
     enc_fit, pad = encodings_of(fit, "structured", cfg.max_len)
     fit_ds = hybrid.HybridDataset(enc_fit, X_fit, fit["label"])

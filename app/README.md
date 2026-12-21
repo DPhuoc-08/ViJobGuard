@@ -12,15 +12,17 @@ FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Re
 |---|---|---|---|
 | POST | `/ocr` | Dữ liệu nhị phân của một ảnh | `text`, `mean_conf`, `model_id`, `threshold`, `needs_review` |
 | GET | `/health` | | `{"status": "ok", "model_id", "model_sha256"}` |
+| POST | `/explain` | `{"text": "<toàn bộ tin>"}` | `{"signals": [{"signal", "title", "quotes", "advice", "source", "url"}]}` |
 | POST | `/predict` | `{"text": "<toàn bộ tin>"}` | `{"label": "clean"\|"warning"\|"seeding", "probs": {...}}` |
 
 Lỗi đầu vào: thiếu trường `text`, có trường lạ, chuỗi rỗng, hoặc chỉ có emoji/khoảng trắng → **422**; dài hơn 50.000 ký tự → **413**. Thông báo lỗi ở trường `detail`.
 
 ## Giao diện `/ui` (A2, #217)
 
-- **Luồng ảnh:** tải hoặc dán ảnh → OCR bằng cùng hàm `transcribe()` với `POST /ocr` → văn bản vào ô sửa được → người dùng sửa rồi bấm **Phân loại**. App không tự phân loại từ ảnh. Khi OCR lỗi (413, 422, 503), giao diện báo bằng tiếng Việt và giữ nguyên văn bản đang có; luồng văn bản vẫn dùng được.
-- **Khuyến nghị rà soát P1:** chỉ hiện khi `model_id` đang phục vụ có T và τ trong [p1_thresholds.yaml](../reports/progress2/p1_thresholds.yaml); độ chắc sau hiệu chuẩn nhỏ hơn τ thì nhắc xem lại. Mô hình chưa có ngưỡng thì không hiện gì và không mượn ngưỡng của mô hình khác. Ngưỡng chọn trên OOF dạng có cấu trúc, nên tỉ lệ bị nhắc trên văn bản tự do có thể khác ngân sách 20%. `POST /predict` không đổi.
-- **`b8_lr_mix`:** chưa có ngưỡng P1 và O4. Khi phục vụ mô hình này, giao diện không hiện khuyến nghị P1 và đọc ảnh báo không dùng được, cho đến khi có ngưỡng đăng ký.
+- **Luồng ảnh:** tải hoặc dán ảnh → OCR bằng cùng hàm `transcribe()` với `POST /ocr` → văn bản vào ô sửa được → người dùng sửa rồi bấm **Phân loại**. App không tự phân loại từ ảnh. Khi OCR lỗi (410, 413, 422, 503), giao diện báo bằng tiếng Việt và giữ nguyên văn bản đang có; luồng văn bản vẫn dùng được. `POST /ocr` nhận tối đa 2 yêu cầu cùng lúc, yêu cầu thêm nhận 429.
+- **Khuyến nghị rà soát P1:** chỉ hiện khi `model_id` đang phục vụ có T và τ trong [p1_thresholds.yaml](../reports/progress2/p1_thresholds.yaml); độ chắc sau hiệu chuẩn nhỏ hơn τ thì nhắc xem lại. Mô hình chưa có ngưỡng thì không hiện gì và không mượn ngưỡng của mô hình khác. Với `b8_lr`, ngưỡng chọn trên OOF dạng có cấu trúc, nên tỉ lệ bị nhắc trên văn bản tự do có thể khác ngân sách 20%. `POST /predict` không đổi.
+- **`b8_lr_mix`:** đã có ngưỡng P1 (chọn trên OOF gộp page + post) nhưng chưa có ngưỡng O4, nên khi phục vụ mô hình này, đọc ảnh báo không dùng được cho đến khi có ngưỡng đăng ký.
+- **Điểm nên tự kiểm tra (#218):** sau khi phân loại, giao diện liệt kê các dấu hiệu tìm bằng luật ([explain.py](explain.py)), mỗi dấu hiệu kèm câu trích từ chính văn bản người dùng, gợi ý xác minh và nguồn. Lớp này tách riêng với mô hình: không đổi nhãn và không giải thích vì sao mô hình chọn nhãn. Bảng khuyến nghị: [docs/explanation_advice.md](../docs/explanation_advice.md), sinh từ [advice.yaml](advice.yaml) bằng `python -m app.explain`.
 
 ## Chạy local
 

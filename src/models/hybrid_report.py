@@ -7,6 +7,8 @@ Val chỉ được đọc khi đã có dự đoán val của đủ ba seed; khô
 Cách so và luật kết luận theo dòng M4 của reports/progress2/registry.csv:
 - CV: hiệu từng fold so với preds/phobert_lr3e5 (trung bình ± độ lệch chuẩn, không tính KTC trên CV);
 - val: trung bình ± độ lệch chuẩn giữa seed, và ensemble so preds/phobert_ens bằng paired bootstrap (seed 42 so preds/phobert là phụ);
+- đối chứng (M4-ctl) và PhoBERT chạy lại (M3r) chỉ để diễn giải: không đổi luật, nhưng mức tăng không được quy cho đặc
+  trưng khi bản đủ − đối chứng không dương ở ít nhất 4/5 fold;
 - chỉ viết "bổ sung giá trị" khi hiệu CV dương ở ít nhất 4/5 fold VÀ KTC 95% của hiệu ensemble trên val nằm hoàn toàn trên 0.
 
     python -m src.models.hybrid_report                             # gộp, ghi B20_hybrid.md (không ghi results.csv)
@@ -26,8 +28,8 @@ from src.data.load import LABELS
 from src.eval.evaluate import append_result, evaluate, paired_bootstrap
 from src.eval.preds import FORMAT_OF, N_FOLDS, PREDS_DIR, PROB_COLS, predicted_labels, read_preds, write_preds
 from src.models import hybrid
-from src.models.hybrid_train import (DEFAULT_CONFIG, DEFAULT_SEEDS, ENSEMBLE_ID, FINAL_ID, VARIANTS, make_config,
-                                     seed_id)
+from src.models.hybrid_train import (ABLATIONS, CONTROL, DEFAULT_CONFIG, DEFAULT_SEEDS, ENSEMBLE_ID, FINAL_ID, VARIANTS,
+                                     make_config, seed_id)
 from src.models.phobert_cv import (check_last_epoch, epoch_curve, fmt_lr, fold_id, fold_scores, load_fold_logs,
                                    mean_curve, merge_folds, summarize, train_seconds)
 from src.models.phobert_final import CV_CONFIG_ID, summarize_seeds, val_scores
@@ -36,18 +38,24 @@ from src.models.phobert_final import FINAL_ID as BASE_SEED_ID
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKPOINTS_DIR = ROOT / "checkpoints"
+M3_CONFIG = ROOT / "configs" / "phobert_cv_lr3e5.json"
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
 RESULTS_CSV = ROOT / "reports" / "progress1" / "results.csv"
 B20_NAME = "B20_hybrid.md"
+RERUN_ID = "phobert_lr3e5_rerun"              # PhoBERT M3 chạy lại cùng phiên với mô hình kết hợp (registry M3r)
 REPRESENTATIVE_SEED = 42                     # preds/hybrid/val.csv, cùng seed với oof.csv (như PhoBERT)
 MIN_POSITIVE_FOLDS = 4                       # luật kết luận (registry M4)
 CV_PREDICTION = (-0.01, 0.015)               # dự đoán đã đăng ký cho hiệu CV (bản đủ − PhoBERT)
 ABLATION_PREDICTION = 0.01                   # dự đoán: bỏ một nhóm đổi Macro F1 CV dưới mức này
+CONTROL_PREDICTION = 0.01                    # dự đoán M4-ctl: đối chứng lệch PhoBERT không quá mức này
+RERUN_PREDICTION = (0.01, 0.02)              # dự đoán M3r: trung bình lệch lần gốc, từng fold lệch lần gốc
 REGISTERED_KEYS = ("lr", "epochs", "batch_size", "max_len", "seed", "fp16", "hidden", "dropout", "weight_decay",
                    "warmup_ratio", "single_gpu", "debug_rows")
 
 
 def variant_label(variant: str) -> str:
+    if variant == CONTROL:
+        return "đối chứng, mọi đặc trưng bằng 0"
     dropped = VARIANTS[variant][2]
     return "đủ 4 nhóm" if dropped is None else f"bỏ nhóm {dropped}"
 
@@ -56,6 +64,8 @@ def check_registered(cfg: dict, variant: str, where: str, config_path: Path = DE
     """Lần chạy phải đúng cấu hình đã đăng ký (configs/hybrid.json) và đúng nhóm đặc trưng của biến thể."""
     ref = make_config(config_path, variant)
     bad = [k for k in REGISTERED_KEYS if k not in skip and cfg.get(k) != getattr(ref, k)]
+    if cfg.get("variant") != variant:            # bản đủ và đối chứng có cùng nhóm, chỉ khác ở đây
+        bad.append("variant")
     if tuple(cfg.get("groups", ())) != ref.groups:
         bad.append("groups")
     if bad:
@@ -102,6 +112,20 @@ def base_scores(train: pd.DataFrame, kinds, preds_dir: Path = PREDS_DIR) -> dict
     ids = train["recruitment_id"].astype(str)
     folds = pd.Series(train["fold"].to_numpy(), index=ids)
     return {k: fold_scores(read_preds(CV_CONFIG_ID, k, ids, folds, preds_dir), train) for k in kinds}
+
+
+def load_rerun(train: pd.DataFrame, preds_dir: Path = PREDS_DIR, checkpoints_dir: Path = CHECKPOINTS_DIR) -> pd.DataFrame | None:
+    """Điểm từng fold của PhoBERT chạy lại (M3r); None nếu chưa đủ 5 fold. Cấu hình phải trùng M3."""
+    if len(finished_folds(RERUN_ID, checkpoints_dir)) != N_FOLDS:
+        return None
+    from src.models.train_phobert import load_config
+
+    ref, cfg = load_config(M3_CONFIG), load_fold_logs(RERUN_ID, checkpoints_dir)[0]["config"]
+    keys = [k for k in REGISTERED_KEYS if hasattr(ref, k)]
+    bad = [k for k in keys if cfg.get(k) != getattr(ref, k)]
+    if bad:
+        raise ValueError(f"{RERUN_ID}: run differs from the M3 config in {bad}")
+    return fold_scores(merge_folds(RERUN_ID, train, kinds=("oof",), preds_dir=preds_dir)["oof"], train)
 
 
 def fold_diff(new: pd.DataFrame, base: pd.DataFrame) -> dict:
@@ -165,8 +189,11 @@ def val_report(seeds, preds_dir: Path = PREDS_DIR, checkpoints_dir: Path = CHECK
 
 # ---------------------------------------------------------------- kết luận theo luật đã đăng ký
 
-def verdict(cv: dict | None, val: dict | None) -> str:
-    """Câu kết luận RQ2. cv = fold_diff(bản đủ, PhoBERT); val = val_report(...)."""
+def verdict(cv: dict | None, val: dict | None, control: dict | None = None) -> str:
+    """Câu kết luận RQ2. cv = fold_diff(bản đủ, PhoBERT); val = val_report(...); control = fold_diff(bản đủ, đối chứng).
+
+    Luật M4 chỉ dùng cv và val. Đối chứng quyết định mức tăng (nếu có) có được quy cho đặc trưng hay không (M4-ctl).
+    """
     if cv is None:
         return "Chưa kết luận: bản đủ đặc trưng chưa chạy CV."
     cv_ok = cv["positive"] >= MIN_POSITIVE_FOLDS
@@ -178,7 +205,14 @@ def verdict(cv: dict | None, val: dict | None) -> str:
     val_text = (f"KTC 95% của hiệu ensemble trên val [{val['paired']['ci_low']:+.4f}; {val['paired']['ci_high']:+.4f}] "
                 + ("nằm hoàn toàn trên 0" if val_ok else "không nằm hoàn toàn trên 0"))
     if cv_ok and val_ok:
-        return f"Đạt cả hai điều kiện ({cv_text}; {val_text}): đặc trưng rủi ro bổ sung giá trị cho PhoBERT."
+        head = f"Đạt cả hai điều kiện ({cv_text}; {val_text})"
+        if control is None:
+            return f"{head}: mô hình kết hợp tốt hơn PhoBERT, nhưng chưa có đối chứng nên chưa quy mức tăng cho đặc trưng rủi ro."
+        ctl = f"bản đủ − đối chứng {control['mean']:+.4f}, dương {control['positive']}/{N_FOLDS} fold"
+        if control["positive"] < MIN_POSITIVE_FOLDS:
+            return (f"{head}: mô hình kết hợp tốt hơn PhoBERT, nhưng không quy mức tăng cho đặc trưng rủi ro ({ctl}); "
+                    "đầu phân loại khác nhau có thể giải thích chênh lệch này.")
+        return f"{head}, và đối chứng ủng hộ ({ctl}): đặc trưng rủi ro bổ sung giá trị cho PhoBERT."
     return f"Không đạt đủ hai điều kiện ({cv_text}; {val_text}) nên không viết đặc trưng rủi ro bổ sung giá trị."
 
 
@@ -186,8 +220,9 @@ def _yes(ok: bool) -> str:
     return "đúng" if ok else "sai"
 
 
-def prediction_lines(cv: dict | None, val: dict | None, ablations: dict[str, dict]) -> list[str]:
-    """Đối chiếu ba dự đoán đã đăng ký; phần chưa chạy ghi rõ."""
+def prediction_lines(cv: dict | None, val: dict | None, ablations: dict[str, dict], control: dict | None = None,
+                     control_base: dict | None = None, rerun: dict | None = None) -> list[str]:
+    """Đối chiếu các dự đoán đã đăng ký (M4, M4-ctl, M3r); phần chưa chạy ghi rõ."""
     lo, hi = CV_PREDICTION
     out = [f"- Hiệu CV trong [{lo:+.3f}; {hi:+.3f}]: " +
            (f"{_yes(lo <= cv['mean'] <= hi)} ({cv['mean']:+.4f})." if cv else "chưa có.")]
@@ -197,10 +232,19 @@ def prediction_lines(cv: dict | None, val: dict | None, ablations: dict[str, dic
                    f"([{d['ci_low']:+.4f}; {d['ci_high']:+.4f}]).")
     else:
         out.append("- KTC val của hiệu ensemble chứa 0: chưa có.")
-    for variant in (v for v in VARIANTS if v != "full"):
+    for variant in ABLATIONS:
         d = ablations.get(variant)
         out.append(f"- {variant_label(variant).capitalize()} đổi Macro F1 CV dưới {ABLATION_PREDICTION:g}: " +
                    (f"{_yes(abs(d['mean']) < ABLATION_PREDICTION)} ({d['mean']:+.4f})." if d else "chưa chạy."))
+    out.append(f"- M4-ctl, bản đủ − đối chứng trong [{lo:+.3f}; {hi:+.3f}]: " +
+               (f"{_yes(lo <= control['mean'] <= hi)} ({control['mean']:+.4f})." if control else "chưa chạy."))
+    out.append(f"- M4-ctl, đối chứng lệch PhoBERT (M3) không quá {CONTROL_PREDICTION:g}: " +
+               (f"{_yes(abs(control_base['mean']) <= CONTROL_PREDICTION)} ({control_base['mean']:+.4f})."
+                if control_base else "chưa chạy."))
+    mean_max, fold_max = RERUN_PREDICTION
+    out.append(f"- M3r, PhoBERT chạy lại lệch lần gốc không quá {mean_max:g} (trung bình) và {fold_max:g} (từng fold): " +
+               (f"{_yes(abs(rerun['mean']) <= mean_max and max(map(abs, rerun['folds'])) <= fold_max)} "
+                f"({rerun['mean']:+.4f}; lớn nhất {max(map(abs, rerun['folds'])):.4f})." if rerun else "chưa chạy."))
     return out
 
 
@@ -239,7 +283,7 @@ def notes(runs: dict, base: dict, cv: dict | None, ablations: dict, val: dict | 
                    f"ba seed {sm['macro_f1']:.4f} ± {sm['macro_f1_std']:.4f}.")
     if ablations:
         worst = max(ablations, key=lambda v: abs(ablations[v]["mean"]))
-        out.append(f"- Ablation ({len(ablations)}/{len(VARIANTS) - 1} biến thể đã chạy): thay đổi lớn nhất là "
+        out.append(f"- Ablation ({len(ablations)}/{len(ABLATIONS)} biến thể đã chạy): thay đổi lớn nhất là "
                    f"{variant_label(worst)}, {ablations[worst]['mean']:+.4f} ± {ablations[worst]['std']:.4f} so với bản đủ. "
                    "Khi chọn mô hình ở G2, hiệu cỡ này phải đọc cùng độ lệch giữa fold.")
     elif cv:
@@ -247,11 +291,15 @@ def notes(runs: dict, base: dict, cv: dict | None, ablations: dict, val: dict | 
     return out
 
 
-def b20_markdown(runs: dict, base: dict, val: dict | None, gpu: str) -> str:
+def b20_markdown(runs: dict, base: dict, val: dict | None, gpu: str, rerun: pd.DataFrame | None = None) -> str:
     """runs = {variant: load_variant(...)}; base = base_scores(...). Số đều tính từ dữ liệu truyền vào."""
     cv = fold_diff(runs["full"]["scores"]["oof"], base["oof"]) if "full" in runs else None
     ablations = ({v: fold_diff(r["scores"]["oof"], runs["full"]["scores"]["oof"])
-                  for v, r in runs.items() if v != "full"} if "full" in runs else {})
+                  for v, r in runs.items() if v in ABLATIONS} if "full" in runs else {})
+    oof = {v: r["scores"]["oof"] for v, r in runs.items()}
+    control = fold_diff(oof["full"], oof[CONTROL]) if "full" in oof and CONTROL in oof else None
+    control_base = fold_diff(oof[CONTROL], base["oof"]) if CONTROL in oof else None
+    rerun_base = fold_diff(rerun, base["oof"]) if rerun is not None else None
     lines = ["# B20: PhoBERT + đặc trưng rủi ro (#125, M4)", "",
              "Vector ẩn của token `<s>` ghép với đặc trưng rủi ro rồi qua MLP; encoder fine-tune cùng đầu phân loại. "
              "Đặc trưng fit trong phần train của từng fold. CV trên train (5 fold theo cụm, cùng fold với PhoBERT M3); "
@@ -287,6 +335,18 @@ def b20_markdown(runs: dict, base: dict, val: dict | None, gpu: str) -> str:
         lines += ["", "## Ablation: bỏ từng nhóm so với bản đủ", "",
                   *_fold_header("Biến thể − bản đủ", ["Trung bình ± std", "Fold dương"])]
         lines += [_diff_row(variant_label(v), d) for v, d in ablations.items()]
+    if control:
+        lines += ["", "## Đối chứng cùng kiến trúc: bản đủ − bản có mọi đặc trưng bằng 0 (registry M4-ctl)", "",
+                  *_fold_header("Hiệu", ["Trung bình ± std", "Fold dương"]),
+                  _diff_row("bản đủ − đối chứng", control)]
+    if rerun is not None:
+        lines += ["", "## PhoBERT chạy lại cùng phiên (registry M3r; chỉ để đo nhiễu, không thay mốc so sánh)", "",
+                  *header, _score_row("PhoBERT (M3r)", rerun), "", *_fold_header("Hiệu", ["Trung bình ± std", "Fold dương"]),
+                  _diff_row("M3r − M3 (cùng cấu hình, cùng seed)", rerun_base)]
+        lines += [_diff_row(f"{variant_label(v)} − M3r", fold_diff(oof[v], rerun)) for v in ("full", CONTROL) if v in oof]
+        if cv and (cv["positive"] >= MIN_POSITIVE_FOLDS) != (fold_diff(oof["full"], rerun)["positive"] >= MIN_POSITIVE_FOLDS):
+            lines += ["", "Số fold dương qua mốc 4/5 với một lần chạy PhoBERT nhưng không qua với lần kia: kết quả CV nhạy với "
+                          "việc chạy lại."]
     secondary = [k for k in runs.get("nomissing", {}).get("scores", {}) if k != "oof" and k in base]
     if secondary:
         lines += ["", "## Dạng page và post (bản bỏ cờ thiếu trường; thăm dò, ngoài luật kết luận)", "",
@@ -321,13 +381,17 @@ def b20_markdown(runs: dict, base: dict, val: dict | None, gpu: str) -> str:
     else:
         lines.append("Chưa chạy.")
 
-    lines += ["", "## Kết luận", "", verdict(cv, val), "", "## Đối chiếu dự đoán đã đăng ký", "",
-              *prediction_lines(cv, val, ablations), "", "## Hạn chế", "",
+    lines += ["", "## Kết luận", "", verdict(cv, val, control), "", "## Đối chiếu dự đoán đã đăng ký", "",
+              *prediction_lines(cv, val, ablations, control, control_base, rerun_base), "", "## Hạn chế", "",
               "- Đầu phân loại là MLP một lớp ẩn, khác đầu phân loại của PhoBERT, nên hiệu số không chỉ do đặc trưng.",
               "- Bản bỏ nhóm cờ thiếu trường vẫn còn `salary_unreadable`, và PhoBERT vẫn đọc \"(trống)\" trong văn bản: "
               "tín hiệu thiếu trường không bị bỏ hoàn toàn.",
               "- Ở dạng post không có trường lương nên nhóm lương lệch xa phân phối lúc huấn luyện (mọi tin coi như "
               "không ghi lương).",
+              "- Nếu hiệu thật bằng 0, xác suất có ít nhất 4/5 fold dương chỉ do ngẫu nhiên vẫn là 6/32 (18,8%), nên điều kiện CV "
+              "tự nó là bằng chứng yếu. KTC trên val lấy mẫu lại theo tin, không gồm nhiễu do huấn luyện; đối chứng không có số val.",
+              "- Các mẫu từ khóa rủi ro được soạn sau khi xem toàn bộ train, không soạn lại theo fold: có thể làm CV của các "
+              "bản dùng đặc trưng cao hơn một chút; val không bị ảnh hưởng.",
               "- CV chỉ có 5 fold và không có KTC; val 1.000 tin có nhiễu lớn; số epoch cố định theo M3, không dò lại.",
               "", "## Nhận xét", "", *notes(runs, base, cv, ablations, val)]
     return "\n".join(lines) + "\n"
@@ -345,7 +409,11 @@ def cv_row(run: dict, base: dict, full: dict | None, data_version: str) -> dict:
     if full and run["variant"] != "full":
         a = fold_diff(scores, full["scores"]["oof"])
         note += f"; delta vs bản đủ {a['mean']:+.4f} ± {a['std']:.4f}"
-    return dict(nguoi=cfg["nguoi"], ma=cfg["ma"], gia_thuyet=cfg["gia_thuyet"], phien_ban_du_lieu=data_version,
+    nguoi, ma, gia_thuyet = cfg["nguoi"], cfg["ma"], cfg["gia_thuyet"]
+    if run["variant"] == CONTROL:
+        nguoi, ma = "Phước", "M4-ctl"
+        gia_thuyet = "Bản đủ đặc trưng và đối chứng có mọi đặc trưng bằng 0 cho Macro F1 CV gần nhau (registry M4-ctl)"
+    return dict(nguoi=nguoi, ma=ma, gia_thuyet=gia_thuyet, phien_ban_du_lieu=data_version,
                 che_do="cv", mo_ta=f"PhoBERT + đặc trưng rủi ro ({variant_label(run['variant'])}), lr {fmt_lr(cfg['lr'])}, "
                                    f"{cfg['epochs']} epoch, CV 5 fold",
                 macro_f1=f"{s['mean']:.4f}", **{f"f1_{c}": f"{s[f'f1_{c}']:.4f}" for c in LABELS}, ghi_chu=note)
@@ -403,6 +471,7 @@ def build(log=(), seeds=DEFAULT_SEEDS, gpu: str = "Kaggle T4, 1 GPU", splits_dir
         raise SystemExit(f"no variant has all {N_FOLDS} folds under {checkpoints_dir}")
     kinds = sorted({k for r in runs.values() for k in r["scores"]})
     base = base_scores(train, kinds, preds_dir)
+    rerun = load_rerun(train, preds_dir, checkpoints_dir)
     val = val_report(seeds, preds_dir, checkpoints_dir, splits_dir)
 
     unavailable = [x for x in log if (x == "val" and val is None) or (x != "val" and x not in runs)]
@@ -411,7 +480,7 @@ def build(log=(), seeds=DEFAULT_SEEDS, gpu: str = "Kaggle T4, 1 GPU", splits_dir
 
     figures_dir = Path(figures_dir)
     figures_dir.mkdir(parents=True, exist_ok=True)
-    (figures_dir / B20_NAME).write_text(b20_markdown(runs, base, val, gpu), encoding="utf-8")
+    (figures_dir / B20_NAME).write_text(b20_markdown(runs, base, val, gpu, rerun), encoding="utf-8")
     print(f"wrote {figures_dir / B20_NAME}", flush=True)
 
     rows = [cv_row(runs[v], base, runs.get("full"), VERSION) for v in runs if v in log]

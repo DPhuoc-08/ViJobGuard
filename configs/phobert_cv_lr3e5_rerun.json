@@ -1,0 +1,21 @@
+{
+  "model_id": "phobert_lr3e5_rerun",
+  "fold": 0,
+  "lr": 3e-05,
+  "epochs": 4,
+  "batch_size": 16,
+  "max_len": 256,
+  "seed": 42,
+  "fp16": true,
+  "formats": [
+    "structured"
+  ],
+  "out_dir": "checkpoints/phobert_lr3e5_rerun_f0",
+  "figures_dir": "checkpoints/phobert_rerun_figures",
+  "save_model": false,
+  "log_results": false,
+  "nguoi": "Phước",
+  "ma": "M3r",
+  "mo_ta": "PhoBERT-base lr 3e-5, 4 epoch, CV 5 fold chạy lại cùng phiên với mô hình kết hợp",
+  "gia_thuyet": "Chạy lại M3 chỉ để đo nhiễu giữa các lần chạy (registry M3r); không thay mốc so sánh của M4"
+}
