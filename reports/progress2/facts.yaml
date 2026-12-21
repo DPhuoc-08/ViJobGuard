@@ -9216,6 +9216,1383 @@
 - key: B19_phobert_rq1#t7/r6:phobertens, seeding/đoán warning/1
   value: '9.8'
   source: reports/progress2/figures/B19_phobert_rq1.md table 7 row 6
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Biến thể
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/Số đặc trưng
+  value: '35'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r1:đủ 4 nhóm/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 1
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/Số đặc trưng
+  value: '15'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r2:bỏ nhóm missing/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 2
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/Số đặc trưng
+  value: '32'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r3:bỏ nhóm salary/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 3
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/Số đặc trưng
+  value: '29'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r4:bỏ nhóm keyword/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 4
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/Số đặc trưng
+  value: '29'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r5:bỏ nhóm obfuscation/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 5
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Batch
+  value: '16'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Biến thể
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Dropout
+  value: '0.1'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Epoch
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/MLP
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/Số đặc trưng
+  value: '35'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/lr
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/lr/1
+  value: '-5'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: B20_hybrid#t1/r6:đối chứng, mọi đặc trưng bằng 0/maxlen
+  value: '256'
+  source: reports/progress2/figures/B20_hybrid.md table 1 row 6
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/F1 clean'
+  value: '0.7585'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/F1 seeding'
+  value: '0.6581'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/F1 warning'
+  value: '0.5433'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Fold 0'
+  value: '0.6698'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Fold 1'
+  value: '0.6475'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Fold 2'
+  value: '0.6827'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Fold 3'
+  value: '0.6376'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Fold 4'
+  value: '0.6290'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Trung bình ± std'
+  value: '0.6533'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r1:page: PhoBERT/Trung bình ± std/1'
+  value: '0.0224'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 1
+- key: 'B20_hybrid#t10/r2:page: kết hợp/F1 clean'
+  value: '0.7557'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/F1 seeding'
+  value: '0.6589'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/F1 warning'
+  value: '0.5254'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Fold 0'
+  value: '0.6674'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Fold 1'
+  value: '0.6464'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Fold 2'
+  value: '0.6520'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Fold 3'
+  value: '0.6376'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Fold 4'
+  value: '0.6299'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Trung bình ± std'
+  value: '0.6466'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r2:page: kết hợp/Trung bình ± std/1'
+  value: '0.0143'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 2
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/F1 clean'
+  value: '0.6889'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/F1 seeding'
+  value: '0.5896'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/F1 warning'
+  value: '0.5605'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Fold 0'
+  value: '0.6246'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Fold 1'
+  value: '0.6093'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Fold 2'
+  value: '0.6257'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Fold 3'
+  value: '0.5996'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Fold 4'
+  value: '0.6059'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Trung bình ± std'
+  value: '0.6130'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r3:post: PhoBERT/Trung bình ± std/1'
+  value: '0.0116'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 3
+- key: 'B20_hybrid#t10/r4:post: kết hợp/F1 clean'
+  value: '0.6822'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/F1 seeding'
+  value: '0.5849'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/F1 warning'
+  value: '0.5676'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Fold 0'
+  value: '0.6130'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Fold 1'
+  value: '0.6142'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Fold 2'
+  value: '0.6258'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Fold 3'
+  value: '0.5950'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Fold 4'
+  value: '0.6099'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Trung bình ± std'
+  value: '0.6116'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: 'B20_hybrid#t10/r4:post: kết hợp/Trung bình ± std/1'
+  value: '0.0110'
+  source: reports/progress2/figures/B20_hybrid.md table 10 row 4
+- key: B20_hybrid#t11/r1:page/Fold 0
+  value: '-0.0024'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold 1
+  value: '-0.0011'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold 2
+  value: '-0.0307'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold 3
+  value: '-0.0000'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold 4
+  value: '0.0009'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold dương
+  value: '1'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Trung bình ± std
+  value: '-0.0067'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r1:page/Trung bình ± std/1
+  value: '0.0135'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 1
+- key: B20_hybrid#t11/r2:post/Fold 0
+  value: '-0.0116'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold 1
+  value: '0.0048'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold 2
+  value: '0.0001'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold 3
+  value: '-0.0046'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold 4
+  value: '0.0039'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold dương
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Trung bình ± std
+  value: '-0.0015'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t11/r2:post/Trung bình ± std/1
+  value: '0.0068'
+  source: reports/progress2/figures/B20_hybrid.md table 11 row 2
+- key: B20_hybrid#t12/r1:42/F1 clean
+  value: '0.7749'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r1:42/F1 seeding
+  value: '0.6691'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r1:42/F1 warning
+  value: '0.6092'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r1:42/Huấn luyện (phút)
+  value: '7.6'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r1:42/Macro F1 val
+  value: '0.6844'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r1:42/Seed
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 1
+- key: B20_hybrid#t12/r2:43/F1 clean
+  value: '0.7702'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r2:43/F1 seeding
+  value: '0.6543'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r2:43/F1 warning
+  value: '0.6053'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r2:43/Huấn luyện (phút)
+  value: '7.6'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r2:43/Macro F1 val
+  value: '0.6766'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r2:43/Seed
+  value: '43'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 2
+- key: B20_hybrid#t12/r3:44/F1 clean
+  value: '0.7646'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t12/r3:44/F1 seeding
+  value: '0.6483'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t12/r3:44/F1 warning
+  value: '0.6177'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t12/r3:44/Huấn luyện (phút)
+  value: '7.6'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t12/r3:44/Macro F1 val
+  value: '0.6768'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t12/r3:44/Seed
+  value: '44'
+  source: reports/progress2/figures/B20_hybrid.md table 12 row 3
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/KTC 95% của Δ
+  value: '-0.0134'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/KTC 95% của Δ/1
+  value: '0.0149'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 PhoBERT (KTC 95%)
+  value: '0.6828'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 PhoBERT (KTC 95%)/1
+  value: '0.6536'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 PhoBERT (KTC 95%)/2
+  value: '0.7122'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 kết hợp (KTC 95%)
+  value: '0.6834'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 kết hợp (KTC 95%)/1
+  value: '0.6547'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Macro F1 kết hợp (KTC 95%)/2
+  value: '0.7129'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r1:Ensemble ba seed (hybridens − phobertens), số chính/Δ
+  value: '0.0006'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 1
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/KTC 95% của Δ
+  value: '-0.0238'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/KTC 95% của Δ/1
+  value: '0.0150'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/Macro F1 PhoBERT (KTC 95%)
+  value: '0.6892'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/Macro F1 PhoBERT (KTC 95%)/1
+  value: '0.6586'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/Macro F1 PhoBERT (KTC 95%)/2
+  value: '0.7193'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/Macro F1 kết hợp (KTC 95%)
+  value: '0.6844'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/So sánh trên val
+  value: '42'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t13/r2:Seed 42 (hybrid − phobert), phụ/Δ
+  value: '-0.0048'
+  source: reports/progress2/figures/B20_hybrid.md table 13 row 2
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Biến thể
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Fold 0
+  value: '6.4'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r1:đủ 4 nhóm/Tổng
+  value: '32.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 1
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Fold 0
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r2:bỏ nhóm missing/Tổng
+  value: '32.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 2
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Fold 0
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r3:bỏ nhóm salary/Tổng
+  value: '32.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 3
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Fold 0
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r4:bỏ nhóm keyword/Tổng
+  value: '32.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 4
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Fold 0
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r5:bỏ nhóm obfuscation/Tổng
+  value: '32.6'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 5
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Biến thể
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Fold 0
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Fold 1
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Fold 2
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Fold 3
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Fold 4
+  value: '6.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t2/r6:đối chứng, mọi đặc trưng bằng 0/Tổng
+  value: '32.5'
+  source: reports/progress2/figures/B20_hybrid.md table 2 row 6
+- key: B20_hybrid#t3/r1:đủ 4 nhóm/Biến thể
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 1
+- key: B20_hybrid#t3/r1:đủ 4 nhóm/Epoch 1
+  value: '0.6084'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 1
+- key: B20_hybrid#t3/r1:đủ 4 nhóm/Epoch 2
+  value: '0.6695'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 1
+- key: B20_hybrid#t3/r1:đủ 4 nhóm/Epoch 3
+  value: '0.6867'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 1
+- key: B20_hybrid#t3/r1:đủ 4 nhóm/Epoch 4
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 1
+- key: B20_hybrid#t3/r2:bỏ nhóm missing/Epoch 1
+  value: '0.6244'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 2
+- key: B20_hybrid#t3/r2:bỏ nhóm missing/Epoch 2
+  value: '0.6701'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 2
+- key: B20_hybrid#t3/r2:bỏ nhóm missing/Epoch 3
+  value: '0.6876'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 2
+- key: B20_hybrid#t3/r2:bỏ nhóm missing/Epoch 4
+  value: '0.6898'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 2
+- key: B20_hybrid#t3/r3:bỏ nhóm salary/Epoch 1
+  value: '0.5954'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 3
+- key: B20_hybrid#t3/r3:bỏ nhóm salary/Epoch 2
+  value: '0.6557'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 3
+- key: B20_hybrid#t3/r3:bỏ nhóm salary/Epoch 3
+  value: '0.6849'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 3
+- key: B20_hybrid#t3/r3:bỏ nhóm salary/Epoch 4
+  value: '0.6842'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 3
+- key: B20_hybrid#t3/r4:bỏ nhóm keyword/Epoch 1
+  value: '0.6190'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 4
+- key: B20_hybrid#t3/r4:bỏ nhóm keyword/Epoch 2
+  value: '0.6631'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 4
+- key: B20_hybrid#t3/r4:bỏ nhóm keyword/Epoch 3
+  value: '0.6810'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 4
+- key: B20_hybrid#t3/r4:bỏ nhóm keyword/Epoch 4
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 4
+- key: B20_hybrid#t3/r5:bỏ nhóm obfuscation/Epoch 1
+  value: '0.6241'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 5
+- key: B20_hybrid#t3/r5:bỏ nhóm obfuscation/Epoch 2
+  value: '0.6759'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 5
+- key: B20_hybrid#t3/r5:bỏ nhóm obfuscation/Epoch 3
+  value: '0.6886'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 5
+- key: B20_hybrid#t3/r5:bỏ nhóm obfuscation/Epoch 4
+  value: '0.6930'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 5
+- key: B20_hybrid#t3/r6:đối chứng, mọi đặc trưng bằng 0/Biến thể
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 6
+- key: B20_hybrid#t3/r6:đối chứng, mọi đặc trưng bằng 0/Epoch 1
+  value: '0.6072'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 6
+- key: B20_hybrid#t3/r6:đối chứng, mọi đặc trưng bằng 0/Epoch 2
+  value: '0.6702'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 6
+- key: B20_hybrid#t3/r6:đối chứng, mọi đặc trưng bằng 0/Epoch 3
+  value: '0.6854'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 6
+- key: B20_hybrid#t3/r6:đối chứng, mọi đặc trưng bằng 0/Epoch 4
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 3 row 6
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/F1 clean
+  value: '0.7762'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/F1 seeding
+  value: '0.6679'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/F1 warning
+  value: '0.6321'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Fold 0
+  value: '0.7137'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Fold 1
+  value: '0.6916'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Fold 2
+  value: '0.7009'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Fold 3
+  value: '0.6748'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Fold 4
+  value: '0.6793'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Trung bình ± std
+  value: '0.6921'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r1:PhoBERT (M3)/Trung bình ± std/1
+  value: '0.0159'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 1
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/F1 clean
+  value: '0.7767'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/F1 seeding
+  value: '0.6619'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/F1 warning
+  value: '0.6221'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Fold 0
+  value: '0.7072'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Fold 1
+  value: '0.6883'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Fold 2
+  value: '0.6977'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Fold 3
+  value: '0.6625'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Fold 4
+  value: '0.6785'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Mô hình
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Trung bình ± std
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r2:Kết hợp, đủ 4 nhóm/Trung bình ± std/1
+  value: '0.0173'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 2
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/F1 clean
+  value: '0.7784'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/F1 seeding
+  value: '0.6655'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/F1 warning
+  value: '0.6256'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Fold 0
+  value: '0.7161'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Fold 1
+  value: '0.6966'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Fold 2
+  value: '0.6924'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Fold 3
+  value: '0.6667'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Fold 4
+  value: '0.6772'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Trung bình ± std
+  value: '0.6898'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r3:Kết hợp, bỏ nhóm missing/Trung bình ± std/1
+  value: '0.0190'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 3
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/F1 clean
+  value: '0.7748'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/F1 seeding
+  value: '0.6518'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/F1 warning
+  value: '0.6260'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Fold 0
+  value: '0.7016'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Fold 1
+  value: '0.6889'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Fold 2
+  value: '0.7013'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Fold 3
+  value: '0.6647'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Fold 4
+  value: '0.6646'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Trung bình ± std
+  value: '0.6842'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r4:Kết hợp, bỏ nhóm salary/Trung bình ± std/1
+  value: '0.0186'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 4
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/F1 clean
+  value: '0.7755'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/F1 seeding
+  value: '0.6547'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/F1 warning
+  value: '0.6305'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Fold 0
+  value: '0.6975'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Fold 1
+  value: '0.6981'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Fold 2
+  value: '0.7092'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Fold 3
+  value: '0.6573'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Fold 4
+  value: '0.6724'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Trung bình ± std
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r5:Kết hợp, bỏ nhóm keyword/Trung bình ± std/1
+  value: '0.0213'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 5
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/F1 clean
+  value: '0.7804'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/F1 seeding
+  value: '0.6650'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/F1 warning
+  value: '0.6337'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Fold 0
+  value: '0.7080'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Fold 1
+  value: '0.7039'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Fold 2
+  value: '0.7016'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Fold 3
+  value: '0.6749'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Fold 4
+  value: '0.6767'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Trung bình ± std
+  value: '0.6930'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r6:Kết hợp, bỏ nhóm obfuscation/Trung bình ± std/1
+  value: '0.0159'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 6
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/F1 clean
+  value: '0.7754'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/F1 seeding
+  value: '0.6627'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/F1 warning
+  value: '0.6225'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Fold 0
+  value: '0.7035'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Fold 1
+  value: '0.6957'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Fold 2
+  value: '0.7132'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Fold 3
+  value: '0.6641'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Fold 4
+  value: '0.6579'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Mô hình
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Trung bình ± std
+  value: '0.6869'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t4/r7:Kết hợp, đối chứng, mọi đặc trưng bằng 0/Trung bình ± std/1
+  value: '0.0245'
+  source: reports/progress2/figures/B20_hybrid.md table 4 row 7
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold 0
+  value: '-0.0065'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold 1
+  value: '-0.0034'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold 2
+  value: '-0.0032'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold 3
+  value: '-0.0122'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold 4
+  value: '-0.0008'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold dương
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Kết hợp − PhoBERT
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Trung bình ± std
+  value: '-0.0052'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r1:đủ 4 nhóm/Trung bình ± std/1
+  value: '0.0044'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 1
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold 0
+  value: '0.0024'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold 1
+  value: '0.0049'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold 2
+  value: '-0.0084'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold 3
+  value: '-0.0081'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold 4
+  value: '-0.0021'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Trung bình ± std
+  value: '-0.0023'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r2:bỏ nhóm missing/Trung bình ± std/1
+  value: '0.0060'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 2
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold 0
+  value: '-0.0122'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold 1
+  value: '-0.0027'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold 2
+  value: '0.0004'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold 3
+  value: '-0.0101'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold 4
+  value: '-0.0147'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold dương
+  value: '1'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Trung bình ± std
+  value: '-0.0079'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r3:bỏ nhóm salary/Trung bình ± std/1
+  value: '0.0064'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 3
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold 0
+  value: '-0.0162'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold 1
+  value: '0.0064'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold 2
+  value: '0.0083'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold 3
+  value: '-0.0175'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold 4
+  value: '-0.0069'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Trung bình ± std
+  value: '-0.0052'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r4:bỏ nhóm keyword/Trung bình ± std/1
+  value: '0.0122'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 4
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold 0
+  value: '-0.0057'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold 1
+  value: '0.0123'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold 2
+  value: '0.0007'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold 3
+  value: '0.0001'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold 4
+  value: '-0.0026'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold dương
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Trung bình ± std
+  value: '0.0010'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r5:bỏ nhóm obfuscation/Trung bình ± std/1
+  value: '0.0068'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 5
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold 0
+  value: '-0.0103'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold 1
+  value: '0.0041'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold 2
+  value: '0.0123'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold 3
+  value: '-0.0106'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold 4
+  value: '-0.0215'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Kết hợp − PhoBERT
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Trung bình ± std
+  value: '-0.0052'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t5/r6:đối chứng, mọi đặc trưng bằng 0/Trung bình ± std/1
+  value: '0.0133'
+  source: reports/progress2/figures/B20_hybrid.md table 5 row 6
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold 0
+  value: '0.0089'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold 1
+  value: '0.0083'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold 2
+  value: '-0.0053'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold 3
+  value: '0.0042'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold 4
+  value: '-0.0013'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold dương
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Trung bình ± std
+  value: '0.0030'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r1:bỏ nhóm missing/Trung bình ± std/1
+  value: '0.0061'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 1
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold 0
+  value: '-0.0057'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold 1
+  value: '0.0006'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold 2
+  value: '0.0035'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold 3
+  value: '0.0021'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold 4
+  value: '-0.0139'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold dương
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Trung bình ± std
+  value: '-0.0027'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r2:bỏ nhóm salary/Trung bình ± std/1
+  value: '0.0072'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 2
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold 0
+  value: '-0.0097'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold 1
+  value: '0.0098'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold 2
+  value: '0.0115'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold 3
+  value: '-0.0052'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold 4
+  value: '-0.0061'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Trung bình ± std
+  value: '0.0000'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r3:bỏ nhóm keyword/Trung bình ± std/1
+  value: '0.0098'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 3
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold 0
+  value: '0.0007'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold 1
+  value: '0.0157'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold 2
+  value: '0.0039'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold 3
+  value: '0.0124'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold 4
+  value: '-0.0018'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold dương
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Trung bình ± std
+  value: '0.0062'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t6/r4:bỏ nhóm obfuscation/Trung bình ± std/1
+  value: '0.0075'
+  source: reports/progress2/figures/B20_hybrid.md table 6 row 4
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold 0
+  value: '0.0038'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold 1
+  value: '-0.0074'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold 2
+  value: '-0.0155'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold 3
+  value: '-0.0016'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold 4
+  value: '0.0207'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Trung bình ± std
+  value: '-0.0000'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t7/r1:bản đủ − đối chứng/Trung bình ± std/1
+  value: '0.0136'
+  source: reports/progress2/figures/B20_hybrid.md table 7 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/F1 clean
+  value: '0.7779'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/F1 seeding
+  value: '0.6592'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/F1 warning
+  value: '0.6328'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Fold 0
+  value: '0.7057'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Fold 1
+  value: '0.7029'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Fold 2
+  value: '0.6979'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Fold 3
+  value: '0.6667'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Fold 4
+  value: '0.6767'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Mô hình
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Trung bình ± std
+  value: '0.6900'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t8/r1:PhoBERT (M3r)/Trung bình ± std/1
+  value: '0.0173'
+  source: reports/progress2/figures/B20_hybrid.md table 8 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold 0
+  value: '-0.0080'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold 1
+  value: '0.0112'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold 2
+  value: '-0.0030'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold 3
+  value: '-0.0080'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold 4
+  value: '-0.0026'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold dương
+  value: '1'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Hiệu
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Hiệu/1
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Trung bình ± std
+  value: '-0.0021'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r1:M3r − M3 (cùng cấu hình, cùng seed)/Trung bình ± std/1
+  value: '0.0079'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 1
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold 0
+  value: '0.0015'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold 1
+  value: '-0.0146'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold 2
+  value: '-0.0001'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold 3
+  value: '-0.0042'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold 4
+  value: '0.0018'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold dương
+  value: '2'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Hiệu
+  value: '4'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Hiệu/1
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Trung bình ± std
+  value: '-0.0031'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r2:đủ 4 nhóm − M3r/Trung bình ± std/1
+  value: '0.0068'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 2
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold 0
+  value: '-0.0023'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold 1
+  value: '-0.0072'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold 2
+  value: '0.0153'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold 3
+  value: '-0.0026'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold 4
+  value: '-0.0188'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold dương
+  value: '1'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Fold dương/1
+  value: '5'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Hiệu
+  value: '0'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Hiệu/1
+  value: '3'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Trung bình ± std
+  value: '-0.0031'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B20_hybrid#t9/r3:đối chứng, mọi đặc trưng bằng 0 − M3r/Trung bình ± std/1
+  value: '0.0123'
+  source: reports/progress2/figures/B20_hybrid.md table 9 row 3
+- key: B21_hybrid#t1/r1:hybridnomissing/10% ≤ CER < 25%
+  value: '15'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/10% ≤ CER < 25%/2
+  value: '27.3'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER < 10%
+  value: '7'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER < 10%/2
+  value: '11.3'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER ≥ 25%
+  value: '44'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/CER ≥ 25%/2
+  value: '24.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/Số ảnh
+  value: '300'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/Tỉ lệ % [KTC 95%]
+  value: '22.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/Tỉ lệ % [KTC 95%]/1
+  value: '17.3'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/Tỉ lệ % [KTC 95%]/2
+  value: '27.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r1:hybridnomissing/Đổi dự đoán
+  value: '66'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 1
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/10% ≤ CER < 25%
+  value: '4'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/10% ≤ CER < 25%/1
+  value: '55'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/10% ≤ CER < 25%/2
+  value: '7.3'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER < 10%
+  value: '9'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER < 10%/1
+  value: '62'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER < 10%/2
+  value: '14.5'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER ≥ 25%
+  value: '50'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER ≥ 25%/1
+  value: '183'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/CER ≥ 25%/2
+  value: '27.3'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/Số ảnh
+  value: '300'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/Tỉ lệ % [KTC 95%]
+  value: '21.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/Tỉ lệ % [KTC 95%]/1
+  value: '16.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/Tỉ lệ % [KTC 95%]/2
+  value: '26.0'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
+- key: B21_hybrid#t1/r2:phobert (chạy lại để kiểm quy trình)/Đổi dự đoán
+  value: '63'
+  source: reports/progress2/figures/B21_hybrid.md table 1 row 2
 - key: B21_ocr_flip#t1/r1:b8lr/10% ≤ CER < 25%
   value: '8'
   source: reports/progress2/figures/B21_ocr_flip.md table 1 row 1
@@ -17364,6 +18741,534 @@
 - key: P1_test#t1/r9:phobert/Tỉ lệ rà
   value: '34.2'
   source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: explain_rates#t1/r10:nosalary/all/3
+  value: '25'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/clean/3
+  value: '0'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/seeding/3
+  value: '1'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/warning/3
+  value: '24'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r11:at least one signal/all/3
+  value: '4021'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/clean/3
+  value: '1326'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/seeding/3
+  value: '1085'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/warning/3
+  value: '1610'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r1:feerequest/all/3
+  value: '70'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/clean/3
+  value: '26'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/seeding/3
+  value: '25'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/warning/3
+  value: '19'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r2:docoriginal/all/3
+  value: '229'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/clean/3
+  value: '26'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/seeding/3
+  value: '21'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/warning/3
+  value: '182'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r3:docrequest/all/3
+  value: '944'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/clean/3
+  value: '306'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/seeding/3
+  value: '214'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/warning/3
+  value: '424'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r4:nocompany/all/3
+  value: '265'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/clean/3
+  value: '36'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/seeding/3
+  value: '27'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/warning/3
+  value: '202'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r5:offplatformcontact/all/3
+  value: '1263'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/clean/3
+  value: '570'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/seeding/3
+  value: '297'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/warning/3
+  value: '396'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r6:obfuscation/all/3
+  value: '63'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/clean/3
+  value: '15'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/seeding/3
+  value: '11'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/warning/3
+  value: '37'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r7:promise/all/3
+  value: '103'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/clean/3
+  value: '28'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/seeding/3
+  value: '42'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/warning/3
+  value: '33'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r8:highsalary/all/3
+  value: '321'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/clean/3
+  value: '68'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/seeding/3
+  value: '113'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/warning/3
+  value: '140'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r9:urgency/all/3
+  value: '2213'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/clean/3
+  value: '585'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/seeding/3
+  value: '721'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/warning/3
+  value: '907'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t2/r10:nosalary/all/3
+  value: '1944'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/clean/3
+  value: '960'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/seeding/3
+  value: '262'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/warning/3
+  value: '722'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r11:at least one signal/all/3
+  value: '6184'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/clean/3
+  value: '2589'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/seeding/3
+  value: '1376'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/warning/3
+  value: '2219'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r1:feerequest/all/3
+  value: '69'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/clean/3
+  value: '26'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/seeding/3
+  value: '24'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/warning/3
+  value: '19'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r2:docoriginal/all/3
+  value: '229'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/clean/3
+  value: '26'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/seeding/3
+  value: '21'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/warning/3
+  value: '182'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r3:docrequest/all/3
+  value: '895'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/clean/3
+  value: '283'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/seeding/3
+  value: '203'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/warning/3
+  value: '409'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r4:nocompany/all/3
+  value: '2568'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/clean/3
+  value: '1258'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/seeding/3
+  value: '470'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/warning/3
+  value: '840'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r5:offplatformcontact/all/3
+  value: '1261'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/clean/3
+  value: '568'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/seeding/3
+  value: '297'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/warning/3
+  value: '396'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r6:obfuscation/all/3
+  value: '63'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/clean/3
+  value: '15'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/seeding/3
+  value: '11'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/warning/3
+  value: '37'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r7:promise/all/3
+  value: '101'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/clean/3
+  value: '27'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/seeding/3
+  value: '41'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/warning/3
+  value: '33'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r8:highsalary/all/3
+  value: '88'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/clean/3
+  value: '21'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/seeding/3
+  value: '30'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/warning/3
+  value: '37'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r9:urgency/all/3
+  value: '2211'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/all/4
+  value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/clean/3
+  value: '584'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/clean/4
+  value: '3654'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/seeding/3
+  value: '720'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/seeding/4
+  value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/warning/3
+  value: '907'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/warning/4
+  value: '2767'
+  source: reports/final/tables/explain_rates.md table 2 row 9
 - key: manual:b10_any_all
   value: '3.3'
   source: 'reports/progress1/figures/B10_novelty_signals.md bảng 1 dòng 1: 3,3 [2,9–3,7]'
@@ -18669,6 +20574,30 @@
 - key: results#57:P0_truncation/cv/macro_f1
   value: '0.6069'
   source: reports/progress1/results.csv line 57
+- key: results#58:M4/cv/f1_clean
+  value: '0.7767'
+  source: reports/progress1/results.csv line 58
+- key: results#58:M4/cv/f1_seeding
+  value: '0.6619'
+  source: reports/progress1/results.csv line 58
+- key: results#58:M4/cv/f1_warning
+  value: '0.6221'
+  source: reports/progress1/results.csv line 58
+- key: results#58:M4/cv/macro_f1
+  value: '0.6869'
+  source: reports/progress1/results.csv line 58
+- key: results#59:M4/cv/f1_clean
+  value: '0.7784'
+  source: reports/progress1/results.csv line 59
+- key: results#59:M4/cv/f1_seeding
+  value: '0.6655'
+  source: reports/progress1/results.csv line 59
+- key: results#59:M4/cv/f1_warning
+  value: '0.6256'
+  source: reports/progress1/results.csv line 59
+- key: results#59:M4/cv/macro_f1
+  value: '0.6898'
+  source: reports/progress1/results.csv line 59
 - key: results#5:B8/cv/f1_clean
   value: '0.4339'
   source: reports/progress1/results.csv line 5
@@ -18681,6 +20610,84 @@
 - key: results#5:B8/cv/macro_f1
   value: '0.3281'
   source: reports/progress1/results.csv line 5
+- key: results#60:M4/cv/f1_clean
+  value: '0.7748'
+  source: reports/progress1/results.csv line 60
+- key: results#60:M4/cv/f1_seeding
+  value: '0.6518'
+  source: reports/progress1/results.csv line 60
+- key: results#60:M4/cv/f1_warning
+  value: '0.6260'
+  source: reports/progress1/results.csv line 60
+- key: results#60:M4/cv/macro_f1
+  value: '0.6842'
+  source: reports/progress1/results.csv line 60
+- key: results#61:M4/cv/f1_clean
+  value: '0.7755'
+  source: reports/progress1/results.csv line 61
+- key: results#61:M4/cv/f1_seeding
+  value: '0.6547'
+  source: reports/progress1/results.csv line 61
+- key: results#61:M4/cv/f1_warning
+  value: '0.6305'
+  source: reports/progress1/results.csv line 61
+- key: results#61:M4/cv/macro_f1
+  value: '0.6869'
+  source: reports/progress1/results.csv line 61
+- key: results#62:M4/cv/f1_clean
+  value: '0.7804'
+  source: reports/progress1/results.csv line 62
+- key: results#62:M4/cv/f1_seeding
+  value: '0.6650'
+  source: reports/progress1/results.csv line 62
+- key: results#62:M4/cv/f1_warning
+  value: '0.6337'
+  source: reports/progress1/results.csv line 62
+- key: results#62:M4/cv/macro_f1
+  value: '0.6930'
+  source: reports/progress1/results.csv line 62
+- key: results#63:M4-ctl/cv/f1_clean
+  value: '0.7754'
+  source: reports/progress1/results.csv line 63
+- key: results#63:M4-ctl/cv/f1_seeding
+  value: '0.6627'
+  source: reports/progress1/results.csv line 63
+- key: results#63:M4-ctl/cv/f1_warning
+  value: '0.6225'
+  source: reports/progress1/results.csv line 63
+- key: results#63:M4-ctl/cv/macro_f1
+  value: '0.6869'
+  source: reports/progress1/results.csv line 63
+- key: results#64:M4/val/f1_clean
+  value: '0.7699'
+  source: reports/progress1/results.csv line 64
+- key: results#64:M4/val/f1_seeding
+  value: '0.6572'
+  source: reports/progress1/results.csv line 64
+- key: results#64:M4/val/f1_warning
+  value: '0.6107'
+  source: reports/progress1/results.csv line 64
+- key: results#64:M4/val/macro_f1
+  value: '0.6793'
+  source: reports/progress1/results.csv line 64
+- key: results#65:M4/val/f1_clean
+  value: '0.7774'
+  source: reports/progress1/results.csv line 65
+- key: results#65:M4/val/f1_seeding
+  value: '0.6569'
+  source: reports/progress1/results.csv line 65
+- key: results#65:M4/val/f1_warning
+  value: '0.6160'
+  source: reports/progress1/results.csv line 65
+- key: results#65:M4/val/ktc95/0
+  value: '0.6547'
+  source: reports/progress1/results.csv line 65
+- key: results#65:M4/val/ktc95/1
+  value: '0.7129'
+  source: reports/progress1/results.csv line 65
+- key: results#65:M4/val/macro_f1
+  value: '0.6834'
+  source: reports/progress1/results.csv line 65
 - key: results#6:B8/cv/f1_clean
   value: '0.6996'
   source: reports/progress1/results.csv line 6
