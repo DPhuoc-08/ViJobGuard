@@ -495,5 +495,4 @@ if __name__ == "__main__":
     out = FIGURES_DIR / "B13_outliers_invalid.md"
     out.write_text(text, encoding="utf-8")
     ids = write_flagged_ids(train)
-    print(text)
     print(f"Saved {out.name} to {FIGURES_DIR} and the flagged post ids to {ids} (not tracked by git)")

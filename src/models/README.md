@@ -23,7 +23,7 @@ File `oof.csv` của một fold chỉ có tin của fold đó nên không qua `p
 
 **Kaggle** (GPU T4/P100, bật Internet để tải `vinai/phobert-base`):
 1. Dataset **private** `vijobguard-data` chứa `train.csv`, `val.csv`, `test.csv`, `removed.csv`, `MD5SUMS` của `data/splits/v2/`; dataset **private** thứ hai chứa thư mục `data/segmented/` (cache tách từ, khóa theo md5 nên dùng chung; có cache thì không cần Java).
-2. Clone code (`git clone` repo private bằng token trong Kaggle Secrets, hoặc tải zip mã nguồn lên dataset), rồi `pip install -r requirements.txt` nếu thiếu.
+2. Clone code (`git clone` repo private bằng token trong Kaggle Secrets, hoặc tải zip mã nguồn lên dataset). **Lưu ý:** không chạy `pip install -r requirements.txt` trên Kaggle vì bản ghim hiện tại có `torch==2.15.0` sẽ ghi đè `torch` có sẵn của môi trường Kaggle; chỉ cài lẻ gói còn thiếu nếu cần.
 3. Chạy:
    ```bash
    python -m src.models.train_phobert --config configs/phobert_fold0.json \
@@ -62,12 +62,15 @@ Giả thuyết, giao thức và luật kết luận ở dòng `M4` của `report
 | `full` | `hybrid` | structured |
 | `nomissing` | `hybrid_nomissing` | structured, page, post |
 | `nosalary`, `nokeyword`, `noobfuscation` | `hybrid_<biến thể>` | structured |
+| `control` | `hybrid_control` | structured; như `full` nhưng mọi đặc trưng bằng 0 (đối chứng, registry `M4-ctl`) |
 
 ```bash
 # 1) Kaggle (GPU). Mặc định chạy biến thể full rồi nomissing; fold/seed đã xong thì bỏ qua.
 python scripts/run_hybrid_kaggle.py --stage cv    --splits-dir <splits> --segmented-dir <cache>
 python scripts/run_hybrid_kaggle.py --stage final --splits-dir <splits> --segmented-dir <cache>   # 3 seed, rồi đọc val MỘT lần
 python scripts/run_hybrid_kaggle.py --stage cv    --variants nosalary nokeyword noobfuscation --splits-dir <splits> --segmented-dir <cache>
+python scripts/run_hybrid_kaggle.py --stage cv    --variants control --splits-dir <splits> --segmented-dir <cache>
+# hoặc chạy tất cả trong một phiên bằng kernel scripts/kaggle_rq2_kernel.py
 # 2) Chép preds/hybrid*/ và checkpoints/ về repo, rồi (không cần GPU):
 python -m src.models.hybrid_report                              # gộp fold, so với PhoBERT, ghi B20_hybrid.md
 python -m src.models.hybrid_report --log full nomissing val     # thêm dòng results.csv; dòng đã có thì bỏ qua

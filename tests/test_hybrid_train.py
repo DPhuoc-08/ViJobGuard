@@ -74,6 +74,14 @@ def test_verdict_needs_both_cv_and_val(cv, val, text):
     assert hr.verdict(cv, val).startswith(text)
 
 
+@pytest.mark.parametrize("control, credited", [(_cv(4), True), (_cv(3), False), (None, False)])
+def test_gain_is_credited_to_the_features_only_with_the_control(control, credited):
+    text = hr.verdict(_cv(5), _val(0.001, 0.05), control)
+    assert text.startswith("Đạt cả hai điều kiện") and ("đặc trưng rủi ro bổ sung giá trị cho PhoBERT" in text) is credited
+    failed = hr.verdict(_cv(3), _val(0.001, 0.05), control)           # đối chứng không cứu được luật M4 đã trượt
+    assert failed.startswith("Không đạt") and failed == hr.verdict(_cv(3), _val(0.001, 0.05))
+
+
 def test_fold_diff_counts_positive_folds_and_rejects_other_folds():
     base = pd.DataFrame({"macro_f1": [0.5] * 5, "n": [10] * 5})
     new = pd.DataFrame({"macro_f1": [0.6, 0.6, 0.5, 0.4, 0.55], "n": [10] * 5})
@@ -85,7 +93,7 @@ def test_fold_diff_counts_positive_folds_and_rejects_other_folds():
 
 def test_run_must_match_the_registered_config():
     cfg = ht.make_config(variant="full")
-    run = {k: getattr(cfg, k) for k in hr.REGISTERED_KEYS} | {"groups": list(cfg.groups)}
+    run = {k: getattr(cfg, k) for k in hr.REGISTERED_KEYS} | {"groups": list(cfg.groups), "variant": "full"}
     hr.check_registered(run, "full", "x")
     with pytest.raises(ValueError, match="epochs"):
         hr.check_registered(run | {"epochs": 2}, "full", "x")
@@ -93,9 +101,51 @@ def test_run_must_match_the_registered_config():
         hr.check_registered(run | {"debug_rows": 24}, "full", "x")
     with pytest.raises(ValueError, match="groups"):
         hr.check_registered(run, "nomissing", "x")
+    with pytest.raises(ValueError, match="variant"):                  # cùng nhóm đặc trưng, nhầm thư mục
+        hr.check_registered(run, "control", "x")
+
+
+def test_rerun_config_differs_from_m3_only_in_outputs():
+    m3, again = (tp.load_config(p) for p in (hr.M3_CONFIG, "configs/phobert_cv_lr3e5_rerun.json"))
+    same = [k for k in hr.REGISTERED_KEYS if hasattr(m3, k)]
+    assert len(same) >= 9 and [getattr(again, k) for k in same] == [getattr(m3, k) for k in same]
+    assert again.model_id == hr.RERUN_ID and again.out_dir != m3.out_dir and tuple(again.formats) == ("structured",)
 
 
 # ---------------------------------------------------------------- script Kaggle
+
+def _kernel():
+    spec = importlib.util.spec_from_file_location("rq2_kernel", "scripts/kaggle_rq2_kernel.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_kernel_runs_the_key_stages_first_and_survives_an_ablation_failure(tmp_path):
+    k = _kernel()
+    plan = k.stages(tmp_path, tmp_path)
+    assert [n for n, _, _ in plan][:3] == ["cv_key", "final", "phobert_rerun"]
+    assert set(k.KEY_VARIANTS + k.ABLATIONS) == set(ht.VARIANTS)
+
+    def run_with(bad):
+        return lambda cmd, cwd: type("R", (), {"returncode": int(bad in cmd)})()
+
+    s = k.run_stages(plan, tmp_path, tmp_path, run_with("nosalary"))
+    assert s["cv_nosalary"].startswith("failed") and [v for n, v in s.items() if n != "cv_nosalary"] == ["ok"] * 7
+    s = k.run_stages(plan, tmp_path, tmp_path, run_with("control"))
+    assert s["final"].startswith("skipped") and s["phobert_rerun"] == "ok"     # thiếu CV thì không đọc val
+    assert json.loads((tmp_path / "status.json").read_text()) == s
+
+
+def test_kernel_restores_the_previous_output(tmp_path):
+    k, prev, out = _kernel(), tmp_path / "input" / "old" / "out", tmp_path / "out"
+    out.mkdir()
+    assert k.restore_previous(out, tmp_path / "input") is False
+    (prev / "preds" / "hybrid_s42").mkdir(parents=True)
+    (prev / "preds" / "hybrid_s42" / "val.csv").write_text("x")
+    (prev / "status.json").write_text("{}")
+    assert k.restore_previous(out, tmp_path / "input") and (out / "preds" / "hybrid_s42" / "val.csv").exists()
+
 
 def _script():
     spec = importlib.util.spec_from_file_location("run_hybrid", "scripts/run_hybrid_kaggle.py")
@@ -247,6 +297,43 @@ def test_cv_folds_to_report_end_to_end(world):
     with pytest.raises(SystemExit, match="not finished"):
         _build(world, log=["val"])
     assert "val" not in world["reads"]
+
+
+def test_control_has_the_same_model_but_no_feature_signal(world, monkeypatch):
+    seen = []
+    real = hybrid.HybridDataset
+    monkeypatch.setattr(hybrid, "HybridDataset", lambda enc, x, y=None: seen.append(np.asarray(x)) or real(enc, x, y))
+    _run_cv(world, "control")
+    assert seen and all((x == 0).all() for x in seen)
+    widths = {x.shape[1] for x in seen}
+    seen.clear()
+    _run_cv(world, "full")
+    assert any((x != 0).any() for x in seen) and {x.shape[1] for x in seen} == widths
+    out = _build(world, log=["full", "control"])
+    md = (world["fig"] / hr.B20_NAME).read_text(encoding="utf-8")
+    assert "Đối chứng cùng kiến trúc" in md and "Ablation: bỏ từng nhóm" not in md      # đối chứng không phải ablation
+    rows = _rows(world)
+    assert list(rows["ma"]) == ["M4", "M4-ctl"] and list(rows["nguoi"]) == ["Khang", "Phước"]
+    assert set(out["runs"]) == {"full", "control"} and "M4-ctl, bản đủ − đối chứng" in md and "M3r, PhoBERT chạy lại" in md
+
+
+def test_rerun_of_phobert_is_reported_but_never_the_baseline(world):
+    _run_cv(world, "full")
+    before = _build(world)["base"]["oof"]["macro_f1"].tolist()
+    cfg = tp.load_config("configs/phobert_cv_lr3e5_rerun.json")
+    train = world["train"]
+    proba = _proba(train["label"], 9)
+    for k in range(5):
+        held = (train["fold"] == k).to_numpy()
+        write_preds(f"{hr.RERUN_ID}_f{k}", "oof", train["recruitment_id"][held], proba[held], fold=train["fold"][held],
+                    preds_dir=world["preds"])
+        d = world["ck"] / f"{hr.RERUN_ID}_f{k}"
+        d.mkdir(parents=True)
+        (d / "train_log.json").write_text(json.dumps({"config": {**vars(cfg), "fold": k}, "log_history": []}))
+    out = _build(world)
+    assert out["base"]["oof"]["macro_f1"].tolist() == before
+    md = (world["fig"] / hr.B20_NAME).read_text(encoding="utf-8")
+    assert "M3r − M3 (cùng cấu hình, cùng seed)" in md and "đủ 4 nhóm − M3r" in md
 
 
 def test_full_nomissing_saves_rq3_checkpoint_without_reading_val_or_test(world, monkeypatch):

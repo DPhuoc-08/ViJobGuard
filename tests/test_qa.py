@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 import yaml
 
-from qa.scripts import common, facts, mech_check, mutate, review_stamp, verify_evidence
+from qa.scripts import facts, mech_check, mutate, review_stamp, verify_evidence
 from qa.scripts.common import parse_en_number, parse_vn_number
 
 
@@ -41,6 +41,45 @@ def test_md_tables_reads_only_tables():
     text = "Nhận xét 0.99\n\n| model | macro F1 |\n|---|---|\n| LR | 0.6548 [0.6246; 0.6846] |\n\nhết"
     tables = list(facts.md_tables(text))
     assert len(tables) == 1 and tables[0][2][0][0] == "LR"
+
+
+def test_facts_ignore_model_ids_and_preserve_interval_signs(tmp_path, monkeypatch):
+    monkeypatch.setattr(facts, "REPO", tmp_path)
+    table = tmp_path / "metrics.md"
+    table.write_text(f"| Model | Delta | SHA-256 |\n|---|---|---|\n| `b8_lr_mix` | -0.0045 | `{'1a' * 32}` |\n",
+                     encoding="utf-8")
+    assert [item["value"] for item in facts.facts_from_md(table)] == ["-0.0045"]
+
+    results = tmp_path / "results.csv"
+    monkeypatch.setattr(facts, "RESULTS", results)
+    results.write_text("ma,che_do,ktc95\nA,val,0.6186-0.6814\nB,val,-0.12--0.01\n", encoding="utf-8")
+    assert [item["value"] for item in facts.facts_from_results()] == ["0.6186", "0.6814", "-0.12", "-0.01"]
+
+
+def test_build_reads_final_tables_and_figures_but_not_notes(tmp_path, monkeypatch):
+    monkeypatch.setattr(facts, "REPO", tmp_path)
+    results = tmp_path / "results.csv"
+    results.write_text("ma,che_do,macro_f1,delta_f1_p0,f1_clean,f1_warning,f1_seeding,ktc95\n", encoding="utf-8")
+    monkeypatch.setattr(facts, "RESULTS", results)
+    monkeypatch.setattr(facts, "MANUAL", tmp_path / "missing_manual.yaml")
+
+    for rel, val in (
+        ("reports/progress2/figures/p2.md", "0.6548"),
+        ("reports/final/figures/a4.md", "130"),
+        ("reports/final/tables/cer_blocks.md", "37.40"),
+        ("reports/final/notes/scratch.md", "999999"),
+    ):
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"| Metric | Val |\n|---|---|\n| row | {val} |\n", encoding="utf-8")
+
+    items = facts.build()
+    sources = {it["source"] for it in items}
+    values = {it["value"] for it in items}
+    assert values == {"0.6548", "130", "37.40"}
+    assert "reports/final/tables/cer_blocks.md table 1 row 1" in sources
+    assert "reports/final/figures/a4.md table 1 row 1" in sources
+    assert not any("notes/scratch.md" in s for s in sources)
 
 
 def test_numbers_check(tmp_path, monkeypatch):

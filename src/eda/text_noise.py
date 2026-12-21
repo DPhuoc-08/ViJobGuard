@@ -188,5 +188,4 @@ if __name__ == "__main__":
             "dedup and split; train above is a subset, so its counts are smaller).\n\n",
             md_table(p2_tab), "\n## Nhận xét\n\n", NOTES]
     (FIGURES_DIR / "B15_text_noise.md").write_text("".join(text), encoding="utf-8")
-    print("".join(text))
     print(f"Saved {png.name} and B15_text_noise.md to {FIGURES_DIR}")

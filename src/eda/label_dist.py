@@ -110,5 +110,4 @@ if __name__ == "__main__":
     text = [f"# H8: label distribution and imbalance ({VERSION})\n\n", md_table(table), "\n", md_table(asp),
             "\n## Nhận xét\n\n", NOTES]
     (FIGURES_DIR / "H8_label_dist.md").write_text("".join(text), encoding="utf-8")
-    print("".join(text))
     print(f"Saved {png.name} and H8_label_dist.md to {FIGURES_DIR}")

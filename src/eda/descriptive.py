@@ -399,5 +399,4 @@ if __name__ == "__main__":
     png = save_fig(plot_attribute_dist(train, num), "H7_attribute_dist.png", close=True)
     text = report(train, VERSION, read_funnel(), num)
     (FIGURES_DIR / "B11_descriptive.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved {png.name} and B11_descriptive.md to {FIGURES_DIR}")

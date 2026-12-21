@@ -1,0 +1,85 @@
+\subsection{Bài toán và tính cấp thiết}
+\label{sec:intro}
+
+Người tìm việc trên mạng có thể gặp tin gian dối hoặc gây hiểu lầm. Theo nhóm tác giả bộ dữ liệu ViReCAX, tin tuyển dụng gian dối có thể làm người tìm việc mất tiền và thông tin cá nhân, đồng thời làm giảm uy tín của nền tảng đăng tin \cite{nguyen2026virecax}. Mức kiểm duyệt không đồng đều giữa các nơi đăng: cùng tài liệu này cho biết phần lớn trang tuyển dụng phổ biến ở Việt Nam có chính sách kiểm duyệt chặt, trong khi trên muaban.net, nguồn của bộ dữ liệu, ai cũng đăng được tin mà không cần xác thực. Ở những nơi như vậy, việc đánh giá độ tin cậy của tin chủ yếu do chính người tìm việc thực hiện.
+
+Tháng 10/2026, theo VTV, đại diện Cục Cảnh sát quản lý hành chính về trật tự xã hội (Bộ Công an) nêu tin tuyển dụng trực tuyến giả mạo là một trong ba phương thức lừa đảo rộ lên gần đây: kẻ gian đăng tin rồi yêu cầu người tìm việc gửi ảnh căn cước và dữ liệu cá nhân \cite{vtv2026luadao}. Nhóm không tìm thấy thống kê chính thức nào của Việt Nam tách riêng số vụ hay thiệt hại do lừa đảo tuyển dụng, nên báo cáo không đưa ra nhận định về quy mô hay xu hướng của vấn đề này ở Việt Nam. Ở Hoa Kỳ, nơi có số liệu tách riêng, thiệt hại được trình báo do lừa đảo việc làm và môi giới việc làm giả tăng từ 90 triệu USD năm 2020 lên 501 triệu USD năm 2024 \cite{ftc2025topscams}. Con số này chỉ gồm các vụ người dân trình báo và không suy ra được cho Việt Nam.
+
+Khó khăn của người tìm việc không chỉ nằm ở các tin lừa đảo rõ ràng. Một tin có thể không ghi tên công ty, nêu mức lương ở tiêu đề khác với phần chi tiết, hoặc trình bày nghĩa vụ của người sử dụng lao động như một quyền lợi đặc biệt. Từng dấu hiệu riêng lẻ chưa đủ để kết luận tin là gian dối, nhưng cho thấy người đọc cần hỏi thêm trước khi nộp hồ sơ. Pháp luật lao động có quy định liên quan đến các thông tin này. Theo Bộ luật Lao động, người lao động không phải trả chi phí cho việc tuyển dụng (Điều 11); khi giao kết hợp đồng, người sử dụng lao động phải cung cấp thông tin trung thực về công việc, nơi làm việc, tiền lương và bảo hiểm mà người lao động yêu cầu (Điều 16) \cite{vn2019bolaodong}. Người sử dụng lao động thu tiền của người tham gia tuyển dụng có thể bị xử phạt hành chính \cite{vn2026nd283}. Các quy định này không phải là danh sách thông tin bắt buộc của một tin đăng, nhưng cho thấy những điểm người tìm việc nên kiểm tra.
+
+Phát hiện tin tuyển dụng gian dối đã được nghiên cứu như một bài toán hai lớp: bộ dữ liệu EMSCAD gồm 17.014 tin thật và 866 tin gian dối \cite{vidros2017emscad}. Đồ án không đặt bài toán là “lừa đảo hay không lừa đảo”. Câu hỏi được đặt ra là thông tin trong tin có đầy đủ, nhất quán và đúng mức hay không, theo ba nhãn của ViReCAX.
+
+Đồ án xây dựng ViJobGuard, một hệ thống hỗ trợ người tìm việc xem xét một tin tuyển dụng tiếng Việt trước khi liên hệ. Hệ thống đưa ra gợi ý, không thay cho việc tự xác minh nhà tuyển dụng.
+
+\subsection{Đầu vào, đầu ra và ba nhãn}
+\label{sec:intro-io}
+
+Đầu vào là nội dung của một tin tuyển dụng, ở dạng văn bản hoặc ảnh chụp màn hình. Với ảnh, văn bản được trích bằng nhận dạng ký tự quang học (OCR) rồi đi qua cùng bộ phân loại. Đầu ra là một trong ba nhãn ở Bảng \ref{tab:label-def}, kèm xác suất của từng nhãn. Về mặt học máy, đây là bài toán phân loại văn bản ba lớp có giám sát.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ba nhãn của bài toán, theo định nghĩa của ViReCAX \cite{nguyen2026virecax}. Cột cuối là tỉ lệ trên tập huấn luyện.}
+\label{tab:label-def}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Nhãn & Ý nghĩa & Tỉ lệ (\%) \\
+\midrule
+CLEAN & Thông tin rõ ràng, đầy đủ, không gây hiểu lầm & 43,3 \\
+WARNING & Thông tin thiếu, mơ hồ, mâu thuẫn hoặc không xác minh được & 32,8 \\
+SEEDING & Có thông tin thêm thắt hoặc phóng đại để thu hút; không hẳn là lừa đảo nhưng có thể gây hiểu lầm về quyền lợi & 23,9 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ba nhãn mô tả chất lượng thông tin của tin, không phải kết luận pháp lý về nhà tuyển dụng. Nhãn CLEAN cũng không bảo đảm tin là thật: mô hình chỉ đọc nội dung tin, không tra cứu thông tin doanh nghiệp.
+
+Độ đo chính là Macro F1, trung bình cộng F1 của ba lớp (mục \ref{sec:metrics-theory}). Cách tính này cho hai lớp cần chú ý là WARNING và SEEDING trọng số ngang với CLEAN, dù CLEAN có nhiều tin nhất.
+
+\subsection{Điểm khó của bài toán}
+\label{sec:intro-challenges}
+
+Bốn đặc điểm dưới đây làm bài toán khó hơn phân loại chủ đề văn bản thông thường, và quyết định cách thiết kế của đồ án.
+
+\begin{enumerate}
+\item \textbf{Dấu hiệu thường là điều không được viết ra.} Từ vựng của ba nhãn khá giống nhau \cite{nguyen2026virecax}, trong khi một tin có thể là WARNING vì thiếu tên công ty hoặc vì hai phần của tin mâu thuẫn. Mô hình dựa trên từ ngữ khó nhận ra các dấu hiệu này. Đây là lý do đồ án thử các đặc trưng rủi ro được trích riêng (mục \ref{sec:risk-features}).
+\item \textbf{Ranh giới giữa các nhãn có phần chủ quan.} Hệ số đồng thuận kappa trung bình giữa những người gán nhãn ViReCAX là 0,60, tính trên 250 mẫu \cite{nguyen2026virecax}. Trên 12.054 tin gốc có 7.960 cặp tin gần trùng (cosine TF-IDF ký tự từ 0,7 trở lên), và 35,1\% số cặp này mang hai nhãn khác nhau. Điểm số của mọi mô hình vì vậy cần được đọc cùng mức nhiễu của nhãn (mục \ref{sec:label-quality}).
+\item \textbf{Đầu vào khi sử dụng khác dữ liệu huấn luyện.} ViReCAX lưu mỗi tin thành 19 trường có tên. Người dùng ứng dụng chỉ dán một đoạn văn bản tự do, thường không có đủ các trường đó. Macro F1 của các mô hình học trên dạng có cấu trúc đều giảm khi đầu vào chuyển sang dạng khác (mục \ref{sec:input-formats}).
+\item \textbf{Ảnh chụp màn hình thêm một nguồn lỗi.} OCR có thể đọc sai ký tự, mất dấu tiếng Việt hoặc ghép sai thứ tự dòng ở trang nhiều cột. Các lỗi này có thể làm nhãn dự đoán thay đổi dù nội dung tin không đổi (mục \ref{sec:rq3-protocol}).
+\end{enumerate}
+
+Hai loại sai lầm có hậu quả khác nhau. Nếu một tin CLEAN bị gắn WARNING, người dùng mất thời gian kiểm tra thêm. Nếu một tin WARNING bị gắn CLEAN, người dùng có thể bỏ qua bước xác minh. Macro F1 không phân biệt hai trường hợp này, nên báo cáo xem thêm độ phủ (recall) của từng lớp và nghiên cứu khi nào nên khuyến nghị người dùng tự kiểm tra thay vì chỉ đưa ra một nhãn (mục \ref{sec:calib-results}).
+
+\subsection{Câu hỏi nghiên cứu}
+\label{sec:intro-rq}
+
+Báo cáo trả lời ba câu hỏi nghiên cứu (RQ) đã nêu trong đề cương:
+
+\begin{enumerate}
+\item[\textbf{RQ1.}] PhoBERT tinh chỉnh có cho Macro F1 cao hơn TF-IDF kết hợp hồi quy logistic không.
+\item[\textbf{RQ2.}] Các đặc trưng rủi ro có cấu trúc (thiếu trường, lương, từ khóa, chữ bị che giấu) có bổ sung giá trị cho PhoBERT không.
+\item[\textbf{RQ3.}] OCR ảnh hưởng thế nào đến kết quả phân loại, và độ tin cậy OCR có giúp nhận ra các trường hợp cần rà soát thủ công không.
+\end{enumerate}
+
+Ba câu hỏi lần lượt được xét ở các mục \ref{sec:rq1}, \ref{sec:rq2} và \ref{sec:rq3-protocol}.
+
+\subsection{Đóng góp so với ViReCAX}
+\label{sec:intro-contrib}
+
+ViReCAX cung cấp dữ liệu có nhãn và các mô hình cơ sở cho ba nhiệm vụ: phân loại tin, đánh giá từng khía cạnh của tin và sinh câu giải thích \cite{nguyen2026virecax}. Đồ án chỉ làm nhiệm vụ thứ nhất. Các phần dưới đây mới so với ViReCAX; những phương pháp được dùng đã có từ trước và được trích dẫn ở mục \ref{sec:calib-theory} và các mục lý thuyết khác.
+
+\begin{itemize}
+\item \textbf{Đánh giá lại dữ liệu và giao thức.} Nhóm tìm thấy 17,0\% tin validation và 17,6\% tin test của bộ chia gốc có một tin gần trùng trong tập huấn luyện. Nhóm tạo phiên bản dữ liệu loại các tin này khỏi hai tập đánh giá và chia fold theo cụm tin gần trùng (mục \ref{sec:data-split}). Luật chọn của các thí nghiệm được ghi trước khi chạy, các ngoại lệ được nêu rõ, và so sánh trên validation, test có khoảng tin cậy (mục \ref{sec:setup}).
+\item \textbf{Đầu vào là ảnh chụp màn hình.} Nhóm thu thập 300 ảnh thật từ các trang tuyển dụng và Facebook, làm bản chép cho từng ảnh, rồi đo cả lỗi ký tự của OCR lẫn tỉ lệ nhãn dự đoán bị đổi (mục \ref{sec:rq3-protocol}).
+\item \textbf{Đặc trưng rủi ro.} Bốn nhóm đặc trưng được trích bằng luật, trong đó có nhóm phát hiện chữ bị che giấu, tức chữ được viết bằng ký tự lạ hoặc bị chèn dấu (mục \ref{sec:risk-features}). Giá trị bổ sung của chúng cho PhoBERT là nội dung của RQ2; đồ án chưa trả lời được câu hỏi này (mục \ref{sec:conclusion}).
+\item \textbf{Độ chắc của mô hình và độ tin cậy của nhãn.} Nhóm hiệu chuẩn xác suất, chọn ngưỡng chuyển tin cho người rà soát (mục \ref{sec:calib-results}), và ước lượng phần nhãn đáng ngờ trong dữ liệu (mục \ref{sec:label-quality}).
+\item \textbf{Từ dữ liệu có cấu trúc đến văn bản tự do.} Nhóm đo mức giảm của Macro F1 khi dạng đầu vào thay đổi (mục \ref{sec:input-formats}), rồi dùng kết quả đó để huấn luyện và chọn mô hình cho ứng dụng web (mục \ref{sec:app-model-choice}).
+\end{itemize}
+
+Điểm số trong báo cáo không so trực tiếp được với điểm trong bài báo ViReCAX, vì hai bên dùng tập đánh giá khác nhau.
+
+\subsection{Cấu trúc báo cáo}
+\label{sec:intro-structure}
+
+% CẦN CẬP NHẬT: số mục dưới đây theo dàn ý bản 1; đổi sang \ref khi có main.tex của báo cáo cuối kỳ.
+Mục 2 trình bày nguồn dữ liệu, cách làm sạch, chia tập và các dạng đầu vào. Mục 3 phân tích khám phá dữ liệu văn bản, thuộc tính và ảnh. Mục 4 nêu cơ sở lý thuyết. Mục 5 mô tả các mô hình, đặc trưng rủi ro và cấu hình huấn luyện. Mục 6 báo kết quả, chọn mô hình và trả lời ba câu hỏi nghiên cứu. Mục 7 phân tích lỗi, hiệu chuẩn và độ tin cậy của nhãn. Mục 8 mô tả ứng dụng web. Mục 9 trình bày việc triển khai và kiểm thử. Mục 10 kết luận, nêu hạn chế và hướng phát triển.

@@ -118,5 +118,4 @@ if __name__ == "__main__":
             md_table(side_by_side(bi, n_docs, TOP_LABEL)),
             "\n## Nhận xét\n\n", NOTES]
     (FIGURES_DIR / "B14_keyword_freq.md").write_text("".join(text), encoding="utf-8")
-    print("".join(text))
     print(f"Saved B14_keyword_freq.md to {FIGURES_DIR}")
