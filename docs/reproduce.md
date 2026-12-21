@@ -8,11 +8,18 @@ Tóm tắt lượt chạy thử 08/12 (32 lệnh): **15 bảng `.md` khớp từ
 
 ## 0. Cài đặt
 
+`requirements.txt` ghim bộ phiên bản cho LR/SVM, lượt test G4 và các bảng báo cáo (`numpy==2.5.4`). Ứng dụng dùng `requirements-app.txt` (`numpy==2.3.5`, khớp mô hình đã xuất cho app), nên cài ở **venv riêng** — không cài chung hai file trong một lệnh hay cùng một venv.
+
 ```bash
+# Môi trường phân tích, huấn luyện LR/SVM, sinh bảng và QA
 uv venv --python 3.12
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
-uv pip install -r requirements.txt     # mã nguồn, EDA, mô hình, QA
-uv pip install -r requirements-app.txt # chỉ khi chạy app (phiên bản cố định, khớp mô hình của app)
+uv pip install -r requirements.txt
+
+# Môi trường chạy ứng dụng (venv riêng, không cài chung với requirements.txt)
+uv venv .venv-app --python 3.12
+source .venv-app/bin/activate          # Windows: .venv-app\Scripts\activate
+uv pip install -r requirements-app.txt
 ```
 
 Đặt `MPLBACKEND=Agg` khi chạy không có màn hình. Trên Windows đặt thêm `PYTHONUTF8=1` (hoặc `PYTHONIOENCODING=utf-8`).
@@ -67,9 +74,11 @@ Chỉ đọc train (trừ H8 đếm nhãn cả ba tập). CPU, mỗi lệnh dư�
 
 Lệnh gốc đã ghi các dòng trong `reports/progress1/results.csv` (chỉ chạy lần đầu, không chạy lại): `python -m src.models.b8_baseline`, `python -m src.models.svm --nguoi … --gia-thuyet …`.
 
-## 4. PhoBERT (cần GPU)
+## 4. PhoBERT và mô hình kết hợp (cần GPU)
 
 Huấn luyện chạy trên Kaggle (1 GPU, fp16). Dự đoán đã gộp được commit ở `preds/phobert*/`, nên các bảng so sánh ở bước 5 và 6 chạy lại được trên CPU mà không cần huấn luyện lại.
+
+- **Phiên bản môi trường Kaggle:** lượt huấn luyện PhoBERT gốc (CV và 3 seed M3) nhóm **không ghi lại** phiên bản thư viện. Lượt chạy RQ2 (mô hình kết hợp, đối chứng và PhoBERT chạy lại) chạy trên Kaggle với Python 3.13.16, `torch==2.11.0`, `transformers==5.20.2`, `scikit-learn==1.6.1`, `pandas==2.3.3`, `numpy==2.1.3`. Trên Kaggle **không** chạy `pip install -r requirements.txt` vì file này ghim `torch==2.15.0` và sẽ ghi đè `torch` có sẵn của Kaggle.
 
 1. Tách từ bằng VnCoreNLP (Java 17, mô hình trong `vncorenlp/`, xem README), cache ở `data/segmented/`:
    `python -m src.prep.segment` (khoảng 6,5 phút trên CPU).

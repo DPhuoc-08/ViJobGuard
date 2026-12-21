@@ -320,14 +320,6 @@ def render_pages(text, font_path, size=20, width=640, dark=False, template="face
     return pages
 
 
-def render_text(text, font_path, size, width, dark):
-    """Compatibility helper for a single page; use render_pages for long text."""
-    pages = render_pages(text, font_path, size, width, dark)
-    if len(pages) != 1:
-        raise ValueError("Text requires multiple pages; use render_pages")
-    return pages[0].image, pages[0].reference
-
-
 def add_noise(image, rng, dark):
     params = dict(blur_radius=round(rng.uniform(.4, 1.0), 3),
                   angle=round(rng.uniform(1.0, 3.0), 3)*rng.choice((-1, 1)),

@@ -334,5 +334,4 @@ if __name__ == "__main__":
     text = render(train, res["num"], res["rho"], res["npairs"], res["vifs"], res["cat"], res["numeric"], res["rank"],
                   existing_notes())
     (FIGURES_DIR / "B12_correlation.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved {png.name} and B12_correlation.md to {FIGURES_DIR}")

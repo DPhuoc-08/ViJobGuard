@@ -290,7 +290,6 @@ def main(argv=None) -> int:
     text = build_report(stats, real_meta, manifest)
     args.figures_dir.mkdir(parents=True, exist_ok=True)
     (args.figures_dir / "B16_image_stats.md").write_text(text, encoding="utf-8")
-    print(text)
     print(f"Saved {png.name} and B16_image_stats.md to {args.figures_dir}")
     return 0
 

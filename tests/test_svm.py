@@ -8,8 +8,8 @@ from src.data.load import LABELS
 from src.eval.preds import read_preds, write_preds
 from src.models.b8_baseline import GRID
 from src.eval.evaluate import macro_f1
-from src.models.svm import (MA, MODEL_ID, argmax_labels, build_svm, describe, formats_cv, formats_from_preds, grid_cv,
-                            main, oof_cv, replace_formats_section)
+from src.models.svm import (MA, MODEL_ID, argmax_labels, build_svm, describe, formats_from_preds, grid_cv,
+                            main, oof_cv)
 from tests.test_evaluate import HEADER
 from tests.test_run_baseline import fake_split, splits_dir  # noqa: F401  (splits_dir là fixture)
 

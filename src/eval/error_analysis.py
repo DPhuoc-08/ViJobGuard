@@ -368,9 +368,11 @@ def main(argv: list[str] | None = None) -> None:
         stats = cmd_sample()
         print(f"Wrote {READ_CSV.name} and {KEY_CSV.name} to {INTERIM_DIR}: {stats}")
     elif args.command == "score":
-        print(cmd_score())
+        cmd_score()
+        print(f"Saved {FIG}")
     else:
-        print(cmd_counts())
+        cmd_counts()
+        print(f"Saved {FIG}")
 
 
 if __name__ == "__main__":

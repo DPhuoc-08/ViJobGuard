@@ -21,7 +21,6 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.data.load import LABELS
 from src.data.split import VERSION, load_data
 from src.eval.preds import PREDS_DIR, PROB_COLS, proba_in_label_order, read_preds
 from src.models.b8_baseline import split_params

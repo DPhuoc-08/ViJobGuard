@@ -474,6 +474,9 @@ no configuration or reference-based tuning was performed between runs.
 
 On 2026-11-17 the writable OCR environment was supplemented with the declared
 base requirements (`uv pip install --python <ocr-python> -r requirements.txt`).
+Note: that historical step predated pinning `requirements.txt` (`Pillow==13.0.0`);
+do **not** install the pinned `requirements.txt` into an OCR venv because it
+replaces the `Pillow==10.2.0` version required by VietOCR.
 Liberation 2.1.5 fonts from the Arch `ttf-liberation` package were temporarily
 provided in the renderer's supported user font search directory. No test or
 renderer code was changed. Full `python -m pytest -ra -q` then completed:

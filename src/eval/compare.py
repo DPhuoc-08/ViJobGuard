@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.load import LABELS
-from src.eval.evaluate import (ALPHA, K, N_BOOT, SEED, _confusion_counts, _encode_pair, bootstrap_ci, confusion,
+from src.eval.evaluate import (ALPHA, K, N_BOOT, SEED, _confusion_counts, _encode_pair, bootstrap_ci,
                                f1_per_class, macro_f1, paired_bootstrap, plot_confusion)
 from src.eval.preds import FORMAT_OF, OOF_KINDS, PREDS_DIR, SPLIT_OF, path_of, predicted_labels, read_preds
 

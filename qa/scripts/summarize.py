@@ -45,7 +45,7 @@ def summarize_verdicts(verdicts: list, name: str) -> str:
 def main(argv=None) -> int:
     paths = argv if argv is not None else sys.argv[1:]
     if not paths:
-        print(__doc__)
+        print("Usage: python -m qa.scripts.summarize <file.json> [<file.json> ...]")
         return 2
     for p in paths:
         data = json.load(open(p, encoding="utf-8"))

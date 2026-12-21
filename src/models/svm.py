@@ -32,7 +32,7 @@ from src.data.load import LABELS
 from src.data.split import VERSION, load_data
 from src.eval.compare import OUT_DIR, aligned_labels, formats_table
 from src.eval.evaluate import N_BOOT, RESULTS_CSV, SEED, confusion, evaluate, f1_per_class, macro_f1
-from src.eval.preds import OOF_KINDS, PREDS_DIR, PROB_COLS, proba_in_label_order, write_preds
+from src.eval.preds import OOF_KINDS, PREDS_DIR, proba_in_label_order, write_preds
 from src.models.b8_baseline import GRID, config_name, confusion_notes, logged_val_rows, pick_best
 from src.models.run_baseline import TEXT_COL, TFIDF_PARAMS, _check_labels, _inputs, _select_text, log_result
 

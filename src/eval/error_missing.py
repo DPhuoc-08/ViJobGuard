@@ -130,8 +130,11 @@ def run(preds_dir: Path = PREDS_DIR, fig: Path = FIG) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
-    print(run())
+    argparse.ArgumentParser(
+        description="B22b: WARNING/SEEDING predicted as CLEAN by missing-field count and near-duplicate label conflict."
+    ).parse_args(argv)
+    run()
+    print(f"Saved {FIG}")
 
 
 if __name__ == "__main__":
