@@ -39,7 +39,7 @@ from src.viz.style import ROOT
 
 FIGURES_DIR = ROOT / "reports" / "progress2" / "figures"
 DEFAULT_PIPELINE = "vietocr:vgg_transformer"
-LABELS = {"synthetic_clean": "Synthetic, clean", "synthetic_noisy": "Synthetic, noisy", "real": "Real screenshots"}
+LABELS = {"synthetic_clean": "Ảnh dựng sạch", "synthetic_noisy": "Ảnh dựng nhiễu", "real": "Ảnh chụp màn hình thật"}
 COLORS = {"synthetic_clean": "#1971c2", "synthetic_noisy": "#e67700", "real": "#c92a2a"}
 CORRELATION_COLUMNS = ["image type", "images", "images without confidence", "source groups",
                        "median confidence", "Spearman rho", "95% CI low", "95% CI high"]
@@ -140,7 +140,7 @@ def plot(points: pd.DataFrame, path: Path) -> Path:
         part = scored[scored["image_type"] == kind]
         ax.scatter(part["mean_conf"], part["cer"] * 100, s=14, alpha=0.6, color=COLORS.get(kind, "#495057"))
         ax.set_title(f"{LABELS.get(kind, kind)} (n={len(part)})")
-        ax.set_xlabel("Mean OCR confidence per image")
+        ax.set_xlabel("Độ tin cậy OCR trung bình theo ảnh")
         ax.grid(alpha=0.3)
     axes[0][0].set_ylabel("CER (%)")
     fig.tight_layout()

@@ -1,0 +1,13 @@
+\subsection{Kiểm tra bản chép trước khi phân loại}
+\label{sec:app-ocr}
+
+Khi người dùng tải ảnh lên, ứng dụng đưa văn bản nhận dạng vào ô có thể sửa. Người dùng cần kiểm tra cả thứ tự các dòng và những chi tiết dễ làm thay đổi nghĩa của tin, chẳng hạn mức lương hoặc số điện thoại. Ngay cả khi từng dòng được nhận dạng với điểm cao, một dòng bị bỏ sót sẽ không có mặt trong phép tính điểm trung bình. Chỉ khi người dùng bấm phân loại, ứng dụng mới dự đoán trên nội dung hiện có trong ô.
+
+\textbf{Hai lần rà có mục đích khác nhau.} Trước khi phân loại, cờ \texttt{needs\_review} của \texttt{/ocr} nhắc kiểm tra bản chép nếu thiếu điểm hoặc nếu điểm trung bình dòng $q$ thấp hơn ngưỡng $\tau$ của mô hình đang phục vụ. Khi $q=\tau$, cờ không bật. Sau khi phân loại, khuyến nghị ở mục~\ref{sec:calib-app} dựa vào độ chắc của bộ phân loại. Hai tín hiệu có thể trái nhau: mô hình vẫn có thể rất chắc về một văn bản bị đọc sai.
+
+\textbf{Ngưỡng cho bản huấn luyện trộn.} Dù giữ nguyên bộ nhận dạng, việc đổi bộ phân loại có thể làm thay đổi tập ảnh khiến dự đoán đổi nhãn. Vì vậy, ngưỡng của bản chỉ học trên dữ liệu có cấu trúc trong Bảng~\ref{tab:rq3-review} không áp dụng cho bản trộn ở mục~\ref{sec:app-model-choice}.
+
+Giao thức bổ sung giữ nguyên hai nhóm 150 ảnh thật ở mục~\ref{sec:rq3-protocol}. Đây là phân tích lại cùng bộ ảnh. Trên nửa chọn, nhóm quy định lấy ngưỡng nhỏ nhất bắt được ít nhất 80\% số ca đổi dự đoán của bản trộn; nếu không có ca đổi thì không đặt ngưỡng. Ngưỡng phải được ghi cố định trước khi đánh giá một lần trên nửa còn lại. Chỉ kết luận có lợi thế so với rà ngẫu nhiên nếu có ca đổi ở nửa đánh giá và cận dưới của khoảng tin cậy 95\% cho hiệu giữa tỉ lệ bắt ca đổi và tỉ lệ chuyển rà lớn hơn 0. Phép đo này không dùng tập validation, tập test hay ảnh dựng.
+
+% Cập nhật cùng mục 8.1 sau khi có kết quả O4-mix và xác minh bản triển khai.
+Tại thời điểm viết, bản trộn chưa có ngưỡng OCR riêng. Khi thiếu ngưỡng của mô hình đang phục vụ, \texttt{/ocr} báo chức năng đọc ảnh chưa khả dụng; người dùng vẫn có thể nhập trực tiếp văn bản để phân loại.
