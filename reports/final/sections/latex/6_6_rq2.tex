@@ -1,0 +1,74 @@
+\subsection{RQ2: Đặc trưng rủi ro có bổ sung giá trị cho PhoBERT không}
+\label{sec:rq2}
+
+Câu hỏi nghiên cứu thứ hai hỏi việc ghép các đặc trưng rủi ro thủ công (mục \ref{sec:risk-features}) vào PhoBERT có làm Macro F1 tăng so với PhoBERT cùng cấu hình huấn luyện hay không. Câu trả lời ngắn: chưa có bằng chứng là có. Kết quả không đạt điều kiện nào trong hai điều kiện đặt trước.
+
+\subsubsection{Thiết kế và luật kết luận}
+
+Mô hình kết hợp nối vectơ 768 chiều của token \texttt{\textless{}s\textgreater{}} ở lớp cuối của PhoBERT với vectơ 35 đặc trưng rủi ro đã chuẩn hóa (cờ thiếu trường, lương, từ khóa, chữ che giấu), rồi phân loại bằng một mạng có một lớp ẩn 256 nút. Đây là cách ghép đơn giản cho dữ liệu gồm văn bản và đặc trưng dạng bảng \cite{gu2021multimodal}; bộ mã hóa được fine-tune cùng phần đầu. Tốc độ học, số epoch, kích thước batch và độ dài tối đa giữ nguyên như PhoBERT (mục \ref{sec:phobert-config}), không dò lại. Thống kê của đặc trưng chỉ học từ phần huấn luyện của từng fold.
+
+Luật kết luận được ghi vào sổ đăng ký thí nghiệm ngày 27/11, trước khi chạy. Báo cáo chỉ được viết “đặc trưng rủi ro bổ sung giá trị” khi đạt cả hai điều kiện:
+\begin{itemize}
+\item hiệu số Macro F1 cross-validation (kết hợp $-$ PhoBERT, seed 42, cùng năm fold) dương ở ít nhất 4 trong 5 fold;
+\item khoảng tin cậy (KTC) 95\% theo bootstrap ghép cặp của hiệu số trên validation, giữa hai ensemble ba seed, nằm hoàn toàn trên 0.
+\end{itemize}
+
+Phần đầu phân loại của mô hình kết hợp khác của PhoBERT, nên hiệu số trên lẫn cả tác dụng của kiến trúc. Vì vậy nhóm đăng ký thêm hai lượt chạy chẩn đoán trước khi chạy bất kỳ lượt nào. Lượt thứ nhất là đối chứng: cùng kiến trúc và cùng seed, nhưng mọi đặc trưng rủi ro (sau chuẩn hóa) được đặt bằng 0. Lượt thứ hai chạy lại PhoBERT trong cùng phiên, để đo nhiễu giữa hai lần chạy và kiểm tra ảnh hưởng của môi trường, vì phiên bản thư viện của lượt gốc không được ghi lại. Hai lượt này chỉ giúp diễn giải, không thay luật kết luận.
+
+Các lượt chạy bắt đầu tối 20/12, sau khi tập test đã mở (11/12). Vì vậy mô hình kết hợp chỉ có số trên cross-validation và validation, không có số trên test, và không làm thay đổi mô hình đã chọn (mục \ref{sec:model-selection}).
+
+\subsubsection{Kết quả cross-validation}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Macro F1 cross-validation của mô hình kết hợp và các biến thể (seed 42, dạng có cấu trúc). Trung bình $\pm$ độ lệch chuẩn qua 5 fold; hiệu số tính theo từng fold so với PhoBERT; không tính KTC trên cross-validation.}
+\label{tab:rq2-cv}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+Mô hình & Macro F1 & Hiệu số với PhoBERT & Fold dương \\
+\midrule
+PhoBERT & 0,6921 $\pm$ 0,0159 & mốc so sánh & \\
+Kết hợp, đủ 35 đặc trưng & 0,6869 $\pm$ 0,0173 & $-$0,0052 $\pm$ 0,0044 & 0/5 \\
+\midrule
+Bỏ cờ thiếu trường & 0,6898 $\pm$ 0,0190 & $-$0,0023 $\pm$ 0,0060 & 2/5 \\
+Bỏ nhóm lương & 0,6842 $\pm$ 0,0186 & $-$0,0079 $\pm$ 0,0064 & 1/5 \\
+Bỏ nhóm từ khóa & 0,6869 $\pm$ 0,0213 & $-$0,0052 $\pm$ 0,0122 & 2/5 \\
+Bỏ nhóm chữ che giấu & 0,6930 $\pm$ 0,0159 & +0,0010 $\pm$ 0,0068 & 3/5 \\
+\midrule
+Đối chứng, mọi đặc trưng bằng 0 & 0,6869 $\pm$ 0,0245 & $-$0,0052 $\pm$ 0,0133 & 2/5 \\
+PhoBERT chạy lại & 0,6900 $\pm$ 0,0173 & $-$0,0021 $\pm$ 0,0079 & 1/5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Theo bảng \ref{tab:rq2-cv}, mô hình kết hợp không cao hơn PhoBERT ở fold nào, nên điều kiện thứ nhất không đạt. Mức giảm trung bình là 0,0052 và cùng chiều ở cả 5 fold. Tuy vậy, chưa thể quy mức giảm này cho đặc trưng: đối chứng có mọi đặc trưng bằng 0 cũng thấp hơn PhoBERT trung bình 0,0052. Khi so với lần chạy lại của PhoBERT, mô hình kết hợp dương ở 2 trong 5 fold, hiệu số trung bình $-$0,0031. Số fold dương vì vậy nhạy với việc chạy lại, nhưng cả hai cách so đều dưới mốc 4 trong 5.
+
+\textbf{Đối chứng.} Đối chứng thấp hơn PhoBERT trung bình 0,0052, và thấp hơn lần chạy lại của PhoBERT 0,0031 (dương ở 1 trong 5 fold). Hiệu số giữa bản đủ đặc trưng và đối chứng có trung bình gần 0 và độ lệch chuẩn 0,0136, dương ở 2 trong 5 fold, dao động từ $-$0,0155 đến +0,0207. Với cùng kiến trúc, thêm đặc trưng không làm Macro F1 trung bình thay đổi đáng kể, nhưng độ dao động này quá lớn để loại trừ một tác dụng nhỏ theo cả hai chiều.
+
+\textbf{Bỏ từng nhóm đặc trưng.} So với bản đủ, bỏ một nhóm làm Macro F1 trung bình thay đổi từ $-$0,0027 (nhóm lương) đến +0,0062 (nhóm chữ che giấu), đều dưới 0,01 như dự đoán đã đăng ký. Bản bỏ nhóm chữ che giấu cao hơn bản đủ ở 4 trong 5 fold, nhưng nhóm không đặt luật kết luận cho phép so này và đã thử bốn biến thể, nên không kết luận rằng nhóm đặc trưng đó có hại. Các mức thay đổi này cùng cỡ với chênh lệch giữa hai lần chạy PhoBERT cùng seed (từng fold từ $-$0,0080 đến +0,0112). Bỏ một nhóm còn làm đổi kích thước và trọng số khởi tạo của phần đầu phân loại, nên hiệu số không chỉ do đặc trưng.
+
+\textbf{Hai dạng đầu vào phụ.} Bản bỏ cờ thiếu trường cũng được đo trên hai dạng phụ (mục \ref{sec:input-def}), chỉ để thăm dò và ngoài luật kết luận. Hiệu số so với PhoBERT là $-$0,0067 $\pm$ 0,0135 ở dạng trang tuyển dụng (dương ở 1 trong 5 fold) và $-$0,0015 $\pm$ 0,0068 ở dạng bài đăng (3 trong 5 fold).
+
+\subsubsection{Kết quả validation}
+
+Mô hình kết hợp được huấn luyện lại trên toàn tập huấn luyện với ba seed, và validation chỉ được đọc một lần sau khi cả ba đã huấn luyện xong. Ba seed đạt Macro F1 0,6844, 0,6766 và 0,6768, trung bình 0,6793 $\pm$ 0,0044. Ensemble ba seed đạt 0,6834 [0,6547; 0,7129], so với 0,6828 [0,6536; 0,7122] của ensemble ba seed của PhoBERT. Hiệu số là +0,0006, KTC 95\% [$-$0,0134; +0,0149] chứa 0, nên điều kiện thứ hai không đạt. Với riêng seed 42, một số phụ, hiệu số là $-$0,0048 [$-$0,0238; +0,0150], cũng chứa 0.
+
+\subsubsection{Ảnh hưởng của OCR}
+
+Nhóm cũng đo tỉ lệ đổi dự đoán khi thay bản chép bằng văn bản OCR trên 300 ảnh thật, theo cách của mục \ref{sec:rq3-protocol}. Văn bản tự do không có trường, nên phép đo dùng bản bỏ cờ thiếu trường, seed 42. Mô hình này đổi dự đoán ở 66 ảnh, tức 22,0\% [17,3; 27,0], nằm trong khoảng đã dự đoán trước (16,0\% đến 26,0\%, tức KTC của PhoBERT). PhoBERT đổi ở 63 ảnh, 21,0\% [16,0; 26,0]. So sánh này chỉ là mô tả. Đổi dự đoán cũng không đồng nghĩa với phân loại sai, vì ảnh thật không có nhãn chuẩn.
+
+\subsubsection{Trả lời và giới hạn}
+
+Theo luật đặt trước, chưa có bằng chứng rằng các đặc trưng rủi ro này bổ sung giá trị cho PhoBERT. Điều này không có nghĩa là hai mô hình tương đương: KTC trên validation vẫn chứa cả mức tăng lẫn mức giảm khoảng 0,01, và nhóm không đặt trước mức chênh nào được coi là tương đương. Một cách giải thích có thể là phần lớn tín hiệu của các đặc trưng đã nằm trong phần văn bản mà PhoBERT đọc. Cách giải thích này chưa đầy đủ: đặc trưng được trích từ toàn bộ tin, còn PhoBERT chỉ đọc tối đa 256 token và 41,8\% tin huấn luyện bị cắt. Thí nghiệm này không kiểm tra trực tiếp điều đó.
+
+Đặc trưng rủi ro vẫn có thông tin về nhãn khi đứng riêng. Hồi quy logistic chỉ dùng 26 đặc trưng (cờ thiếu trường, số trường thiếu và số đếm từ khóa) đạt Macro F1 cross-validation 0,4944, so với 0,2015 khi luôn đoán lớp đông nhất. Ghép chúng vào một cấu hình TF-IDF kết hợp hồi quy logistic ban đầu (Macro F1 0,6212, khác cấu hình 0,6336 ở mục \ref{sec:model-selection}) làm Macro F1 cross-validation tăng lên 0,6254, hiệu số trung bình +0,0042 $\pm$ 0,0031, dương ở 4 trong 5 fold. Đây là một mô hình khác với ít đặc trưng hơn, nên không dùng để trả lời RQ2.
+
+Kết quả có các giới hạn sau:
+\begin{itemize}
+\item Cấu hình huấn luyện được chọn cho PhoBERT trên chính năm fold dùng để so sánh và không dò lại cho mô hình kết hợp, nên so sánh trên cross-validation hơi có lợi cho PhoBERT.
+\item Nếu hiệu số thật bằng 0 và mỗi fold dương hay âm với xác suất như nhau, độc lập giữa các fold, thì vẫn có 18,8\% khả năng ít nhất 4 trong 5 fold dương. Điều kiện thứ nhất vì vậy là bằng chứng yếu nếu đứng một mình.
+\item KTC trên validation lấy mẫu lại theo tin, không gồm nhiễu do huấn luyện lại. Đối chứng chỉ chạy trên cross-validation, một seed.
+\item Danh sách từ khóa được soạn sau khi xem toàn tập huấn luyện, không soạn lại theo fold, nên cross-validation của các bản dùng nhóm từ khóa có thể cao hơn một chút; validation không bị ảnh hưởng.
+\item Bản bỏ cờ thiếu trường vẫn có cờ lương không đọc được và vẫn đọc chữ “(trống)” trong văn bản, nên tín hiệu thiếu trường chưa bị bỏ hoàn toàn.
+\end{itemize}

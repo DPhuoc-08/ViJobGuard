@@ -15,7 +15,7 @@ trong đó $N$ là số văn bản huấn luyện và $\mathrm{df}(t)$ là số 
 
 Từ vựng, df và idf chỉ được học trên phần dữ liệu dùng để huấn luyện. Khi chạy cross-validation, chúng được học lại trong từng fold, nên fold giữ lại không ảnh hưởng đến biểu diễn.
 
-TF-IDF bỏ thứ tự từ, chỉ giữ thông tin trong phạm vi một n-gram. Mô hình vì vậy không phân biệt được ``không yêu cầu đặt cọc'' với một câu có cùng các từ nhưng nghĩa khác, trừ khi cụm đó nằm gọn trong một n-gram. Đổi lại, biểu diễn này nhìn thấy toàn bộ văn bản, không bị giới hạn độ dài như PhoBERT (mục \ref{sec:phobert-theory}).
+TF-IDF chỉ giữ thứ tự trong phạm vi một n-gram. Với n-gram một và hai âm tiết, mô hình thấy các cặp ``không yêu'', ``yêu cầu'', ``đặt cọc'' nhưng không biết trực tiếp rằng ``không'' phủ định cả cụm ``yêu cầu đặt cọc''. Đổi lại, biểu diễn này nhìn thấy toàn bộ văn bản, không bị giới hạn độ dài như PhoBERT (mục \ref{sec:phobert-theory}).
 
 \subsubsection{Hồi quy logistic}
 
@@ -28,10 +28,10 @@ Với $K$ lớp, hồi quy logistic đa lớp gán cho mỗi lớp một vectơ 
 Tham số được học bằng cách cực tiểu hàm mất mát log (cross-entropy) có chính quy hóa $L_2$:
 
 \[
-\min_{\mathbf W,\mathbf b}\;\frac12\sum_{k=1}^{K}\lVert\mathbf w_k\rVert_2^2\;-\;C\sum_{i=1}^{n} s_{y_i}\log\hat p_{y_i}(\mathbf x_i).
+\min_{\mathbf W,\mathbf b}\;\frac12\sum_{k=1}^{K}\lVert\mathbf w_k\rVert_2^2\;-\;C\sum_{i=1}^{n} s_{y_i}\log\hat p_{y_i}(\mathbf x_i),
 \]
 
-Hệ số chệch $b_k$ không bị chính quy hóa. Tham số $C>0$ điều khiển mức chính quy hóa: $C$ nhỏ thì trọng số bị kéo về 0 mạnh hơn, mô hình đơn giản hơn và xác suất ít cực đoan hơn. Hệ số $s_{y}$ là trọng số của lớp $y$. Khi không cân bằng lớp, $s_y=1$. Khi chọn trọng số lớp cân bằng (\texttt{class\_weight=balanced}), $s_y=n/(K\,n_y)$ với $n_y$ là số tin của lớp $y$, nên mỗi lớp đóng góp tổng trọng số như nhau vào hàm mất mát \cite{pedregosa2011sklearn}. Điều này hợp với độ đo Macro F1, vốn cho mỗi lớp trọng số bằng nhau (mục \ref{sec:metrics-theory}). Hàm mục tiêu lồi, nên thuật toán tối ưu hội tụ tới nghiệm tối ưu toàn cục và xác suất dự đoán không phụ thuộc khởi tạo.
+trong đó $n$ là số tin huấn luyện (bằng $N$ ở trên) và $y_i$ là nhãn của tin $\mathbf x_i$. Hệ số chệch $b_k$ không bị chính quy hóa. Tham số $C>0$ điều khiển mức chính quy hóa: $C$ nhỏ thì trọng số bị kéo về 0 mạnh hơn, mô hình đơn giản hơn và xác suất ít cực đoan hơn. Hệ số $s_{y}$ là trọng số của lớp $y$. Khi không cân bằng lớp, $s_y=1$. Khi chọn trọng số lớp cân bằng (\texttt{class\_weight=balanced}), $s_y=n/(K\,n_y)$ với $n_y$ là số tin của lớp $y$, nên mỗi lớp đóng góp tổng trọng số như nhau vào hàm mất mát \cite{pedregosa2011sklearn}. Điều này hợp với độ đo Macro F1, vốn cho mỗi lớp trọng số bằng nhau (mục \ref{sec:metrics-theory}). Hàm mục tiêu lồi, nên thuật toán tối ưu hội tụ tới nghiệm tối ưu toàn cục và xác suất dự đoán không phụ thuộc khởi tạo.
 
 Hồi quy logistic cho ra xác suất trực tiếp. Xác suất này chưa chắc đã hiệu chuẩn tốt, vì chính quy hóa và trọng số lớp đều làm lệch nó khỏi tần suất thật; phần hiệu chuẩn được xử lý riêng ở mục \ref{sec:calib-theory}. Mô hình hồi quy logistic của nhóm dùng $C=1$, n-gram một và hai âm tiết, và trọng số lớp cân bằng.
 
@@ -68,4 +68,4 @@ Trọng số lớp & Cân bằng & Không dùng \\
 \end{tabularx}
 \end{table}
 
-Trọng số lớp của mỗi mô hình do cross-validation chọn, cùng lưới tham số cho cả hai. Vì vậy chênh lệch Macro F1 giữa hai mô hình không quy được riêng cho hàm mất mát. Mất mát log phạt mọi tin theo mức độ chắc chắn, nên hồi quy logistic cho xác suất có ý nghĩa ngay từ đầu. Mất mát hinge chỉ quan tâm các tin trong lề hoặc ở sai phía, nên SVM cần thêm bước ánh xạ để có xác suất. Nhóm dùng hồi quy logistic làm mô hình cơ sở vì nó cho xác suất trực tiếp, cần cho các phần hiệu chuẩn và ngưỡng rà soát, và dùng SVM làm mô hình cổ điển thứ hai để xem kết luận về mô hình cổ điển có đổi khi đổi bộ phân loại tuyến tính hay không.
+Trọng số lớp của mỗi mô hình do cross-validation chọn, cùng lưới tham số cho cả hai. Vì vậy chênh lệch Macro F1 giữa hai mô hình không quy được riêng cho hàm mất mát. Mô hình hồi quy logistic được định nghĩa trực tiếp bằng xác suất và học bằng log-loss. SVM tuyến tính chỉ trả về điểm của từng bộ phân loại một-chống-phần-còn-lại, không nằm trong $[0,1]$ và không có tổng bằng 1, nên cần thêm bước ánh xạ để có xác suất. Nhóm dùng hồi quy logistic làm mô hình cơ sở vì nó cho xác suất trực tiếp, cần cho các phần hiệu chuẩn và ngưỡng rà soát, và dùng SVM làm mô hình cổ điển thứ hai để xem kết luận về mô hình cổ điển có đổi khi đổi bộ phân loại tuyến tính hay không.
