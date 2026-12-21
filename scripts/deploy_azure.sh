@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy app kèm OCR lên Azure Container Apps (#217, #220).
 #
-#   bash scripts/deploy_azure.sh [tag]     # tag của ảnh trong kho, ví dụ 20261219b-amd64
+#   bash scripts/deploy_azure.sh [tag]     # tag của ảnh trong kho, ví dụ 20261219c
 #
 # Cần: `az login` vào gói Azure for Students; ảnh đã push lên kho. Build và push (amd64, một nền tảng):
 #   az acr login -n vijobguardacr
@@ -19,7 +19,7 @@ ENVIRONMENT=vijobguard-env
 APP=vijobguard
 REGISTRY=vijobguardacr.azurecr.io
 PULL_IDENTITY=vijobguard-pull     # user-assigned, quyền AcrPull; Express không nhận system-assigned
-TAG=${1:-20261219b-amd64}
+TAG=${1:-20261219c}
 MODEL_ID=${MODEL_ID:-b8_lr}
 HF_MODEL_REPO=${HF_MODEL_REPO:-vijobguard/vijobguard-models}
 IMAGE="$REGISTRY/vijobguard-ocr:$TAG"
