@@ -81,7 +81,7 @@ Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 786
 Bản này dùng `Dockerfile.ocr`, cấu hình 2 vCPU và 4 GiB RAM, tự tắt khi không có người dùng. Lệnh build, push và deploy nằm ở đầu `scripts/deploy_azure.sh`:
 
 ```bash
-bash scripts/deploy_azure.sh <tag>                       # đổi ảnh, giữ nguyên token
+bash scripts/deploy_azure.sh <tag>                       # đổi ảnh, giữ nguyên token và mô hình đang chạy
 MODEL_ID=b8_lr_mix bash scripts/deploy_azure.sh <tag>    # đổi mô hình, sau khi mô hình có trên repo model
 ```
 

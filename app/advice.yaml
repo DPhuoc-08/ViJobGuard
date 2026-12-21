@@ -1,4 +1,4 @@
-# Khuyến nghị của lớp giải thích (#218). Thứ tự ở đây là thứ tự hiện trên app. Nguồn đã mở và đối chiếu ngày 19/12/2026.
+# Khuyến nghị của lớp giải thích (#218). Thứ tự ở đây là thứ tự hiện trên app. Nguồn đã mở và đối chiếu ngày 20/12/2026.
 # Sửa file này xong thì chạy `python -m app.explain` để tạo lại docs/explanation_advice.md.
 # Luật sửa đổi Bộ luật Lao động có hiệu lực từ 01/03/2027: kiểm lại các điều 11, 16, 17, 21 sau ngày đó.
 signals:
@@ -23,33 +23,33 @@ signals:
   no_company:
     title: "Văn bản không nêu rõ công ty hay cửa hàng nào"
     advice: "Hỏi tên, địa chỉ nơi tuyển rồi tra miễn phí tại dangkykinhdoanh.gov.vn. Không thấy kết quả chưa hẳn là gian dối, vì cá nhân hoặc hộ kinh doanh nhỏ có thể không có ở đó."
-    source: "Cổng thông tin quốc gia về đăng ký doanh nghiệp"
+    source: "Cổng thông tin quốc gia về đăng ký doanh nghiệp (Nghị định 168/2025/NĐ-CP, Điều 74 khoản 1)"
     url: "https://dangkykinhdoanh.gov.vn"
     basis: "Chỉ nói về văn bản được dán. Có tên trên cổng cũng không chứng minh tin là thật, vì tin có thể mạo danh công ty thật."
   offplatform_contact:
     title: "Liên hệ qua ứng dụng nhắn tin"
-    advice: "Hãy tự tìm website hoặc số điện thoại chính thức của nơi tuyển và hỏi lại về tin này, thay vì chỉ dựa vào liên hệ trong tin."
+    advice: "Hãy hỏi mã số thuế, địa chỉ trụ sở và số điện thoại cố định của nơi tuyển rồi kiểm tra lại, thay vì chỉ dựa vào liên hệ trong tin."
     source: "Công an tỉnh Khánh Hòa, 12/02/2026"
     url: "https://congan.khanhhoa.gov.vn/vi/canh-giac-thu-doan-lua-dao-tuyen-cong-tac-vien-dong-goi-qua-tet-cuoi-nam"
-    basis: "Khuyến cáo nói về việc dẫn dụ sang nhóm kín và xác minh nơi tuyển. Nhiều nơi tuyển thật cũng dùng Zalo."
+    basis: "Khuyến cáo nêu cách xác minh này và thủ đoạn lôi kéo sang nhóm kín trên Telegram, không nói riêng về Zalo. Nhận xét của nhóm: nhiều nơi tuyển thật cũng liên hệ qua ứng dụng nhắn tin."
   obfuscation:
     title: "Chữ hoặc số được viết khác thường"
-    advice: "Cách viết này có thể làm bộ lọc của trang đăng tin khó nhận ra liên hệ. Hãy tự tìm số điện thoại hoặc website chính thức của nơi tuyển để đối chiếu."
+    advice: "Cách viết này có thể làm bộ lọc của trang đăng tin khó nhận ra liên hệ. Hãy hỏi mã số thuế, địa chỉ trụ sở và số điện thoại cố định của nơi tuyển để đối chiếu."
     source: "Cách xác minh: Công an tỉnh Khánh Hòa, 12/02/2026"
     url: "https://congan.khanhhoa.gov.vn/vi/canh-giac-thu-doan-lua-dao-tuyen-cong-tac-vien-dong-goi-qua-tet-cuoi-nam"
     basis: "Nhận xét về cách viết là của nhóm, không có khuyến cáo chính thức riêng; nguồn chỉ dùng cho cách xác minh."
   promise:
     title: "Hứa hẹn thu nhập dễ dàng"
-    advice: "Công an khuyến cáo cảnh giác khi thu nhập cao bất thường mà yêu cầu đơn giản. Hãy hỏi rõ việc phải làm, cách tính lương và tìm hiểu kỹ nơi tuyển."
+    advice: "Công an khuyến cáo cảnh giác khi thu nhập cao bất thường mà yêu cầu đơn giản. Hãy tìm hiểu kỹ nơi tuyển, hỏi rõ việc phải làm và đừng chuyển tiền để nhận việc."
     source: "Công an tỉnh Vĩnh Long, 19/10/2026"
     url: "https://congan.vinhlong.gov.vn/canh-bao-phuong-thuc-thu-doan-cua-toi-pham/canh-giac-voi-thu-doan-lua-dao-tuyen-cong-tac-vien-online-7497.html"
-    basis: "Khuyến cáo viết cho việc cộng tác viên online."
+    basis: "Khuyến cáo viết cho việc cộng tác viên online. Gợi ý hỏi rõ việc phải làm là của nhóm."
   high_salary:
     title: "Mức lương trên 30 triệu đồng/tháng"
     advice: "Mức này cao hơn khoảng 95% tin có ghi lương trong dữ liệu của nhóm. Hãy hỏi rõ việc phải làm, điều kiện để đạt mức đó và phần lương cố định."
     source: "Khuyến cáo về thu nhập cao bất thường: Công an tỉnh Vĩnh Long, 19/10/2026"
     url: "https://congan.vinhlong.gov.vn/canh-bao-phuong-thuc-thu-doan-cua-toi-pham/canh-giac-voi-thu-doan-lua-dao-tuyen-cong-tac-vien-online-7497.html"
-    basis: "Ngưỡng là phân vị 95 của lương tối đa trên tập train ViReCAX, do nhóm chọn, không phải của Công an. Lương này có thể bình thường với vị trí cấp cao."
+    basis: "Ngưỡng là phân vị 95 của lương tối đa trên tập train ViReCAX, do nhóm chọn, không phải của Công an. Các câu nên hỏi cũng là gợi ý của nhóm. Lương này có thể bình thường với vị trí cấp cao."
   urgency:
     title: "Thúc giục quyết định nhanh"
     advice: "Đừng quyết định vội. Hãy dành thời gian kiểm tra nơi tuyển, hỏi rõ công việc và điều kiện trước khi nhận lời, gửi giấy tờ hoặc chuyển tiền."
