@@ -29,7 +29,7 @@ from pathlib import Path, PurePath
 import yaml
 
 from qa.scripts import facts as facts_mod
-from qa.scripts.common import PRIVATE, REPO, git, git_state, load_text, numbers_in_vn_text
+from qa.scripts.common import PRIVATE, REPO, git_state, load_text, numbers_in_vn_text
 
 RESULTS = REPO / "reports/progress1/results.csv"
 REGISTRY = REPO / "reports/progress2/registry.csv"

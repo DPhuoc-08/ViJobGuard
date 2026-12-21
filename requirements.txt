@@ -1,4 +1,4 @@
-# Core data, classic models and visualization (pinned to final-run environment)
+# Core data, classic models and visualization (pinned for LR/SVM, G4 test run and report tables; use a separate venv for app/OCR/Kaggle)
 pandas==3.1.0
 numpy==2.5.4
 scikit-learn==1.9.1

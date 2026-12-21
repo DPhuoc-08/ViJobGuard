@@ -1,3 +1,4 @@
+import ast
 import hashlib
 import re
 from pathlib import Path
@@ -270,16 +271,16 @@ def test_real_manifest_lists_the_models_frozen_for_g4():
 
 
 def test_only_lock_py_reads_test_labels():
-    """Không module nào khác trong src/ hay scripts/ được đọc tập test (kể cả qua vòng lặp tên tập).
+    """Không module nào khác trong src/ hay scripts/ được đọc tập test (kể cả qua vòng lặp hay load_all).
 
     Ngoại lệ đã ghi nhận (không dùng để chọn hay đánh giá mô hình):
-    - `src/eval/lock.py`: khóa test chính thức.
-    - `src/data/load.py`, `src/data/split.py`: hàm đọc/tạo bộ chia.
-    - `src/eda/label_dist.py`: đếm phân bố nhãn H8 trên cả 3 tập.
-    - `scripts/review/build_review_page.py`: dựng trang rà cặp tin gần trùng.
-    - `src/ocr/render_test_set.py`, `src/prep/segment.py`: chỉ đọc văn bản test (không dùng nhãn).
+    - Đọc tập test trực tiếp: `src/eval/lock.py` (khóa test chính thức), `src/data/load.py`, `src/data/split.py`,
+      `src/eda/label_dist.py` (phân bố nhãn H8), `scripts/review/build_review_page.py` (rà tin gần trùng),
+      `src/ocr/render_test_set.py` và `src/prep/segment.py` (chỉ đọc văn bản, không dùng nhãn).
+    - Chuẩn bị dữ liệu thô qua `load_all()`: `src/data/{clean,dedup,load,review,split,text}.py`,
+      `src/eda/text_noise.py`, `scripts/review/sample_blind.py`.
     """
-    allowed = {
+    allowed_split_test = {
         "src/eval/lock.py",
         "src/data/load.py",
         "src/data/split.py",
@@ -287,6 +288,16 @@ def test_only_lock_py_reads_test_labels():
         "src/ocr/render_test_set.py",
         "src/prep/segment.py",
         "scripts/review/build_review_page.py",
+    }
+    allowed_load_all = {
+        "src/data/clean.py",
+        "src/data/dedup.py",
+        "src/data/load.py",
+        "src/data/review.py",
+        "src/data/split.py",
+        "src/data/text.py",
+        "src/eda/text_noise.py",
+        "scripts/review/sample_blind.py",
     }
     direct_pat = re.compile(r"""\b(?:load_data|load_split|load_v1)\(\s*['"]test['"]""")
     # Bắt cả các vòng lặp hoặc hàm gọi load_data(var) khi file có nhắc tới "test" hoặc SPLITS (bỏ qua chú thích)
@@ -296,18 +307,20 @@ def test_only_lock_py_reads_test_labels():
     for root in ("src", "scripts"):
         for p in sorted(Path(root).rglob("*.py")):
             rel = p.as_posix()
-            if rel in allowed:
-                continue
-            code = "\n".join(line.split("#", 1)[0] for line in p.read_text(encoding="utf-8").splitlines())
-            if direct_pat.search(code):
-                bad.append(rel)
-            elif dynamic_pat.search(code) and mentions_test.search(code):
-                # Cho phép nếu load_data chỉ gọi trên tập cố định không chứa "test" (ví dụ SPLIT_OF của preds.py)
-                if rel == "src/eval/preds.py" and "test" not in set(lock.INPUT_FORMATS):
-                    from src.eval.preds import SPLIT_OF
-                    if "test" in SPLIT_OF.values():
-                        bad.append(rel)
-                else:
+            raw = p.read_text(encoding="utf-8")
+            code = "\n".join(line.split("#", 1)[0] for line in raw.splitlines())
+            if rel not in allowed_split_test:
+                if direct_pat.search(code) or (dynamic_pat.search(code) and mentions_test.search(code)):
+                    bad.append(rel)
+            if rel not in allowed_load_all:
+                tree = ast.parse(raw, filename=rel)
+                uses_load_all = any(
+                    (isinstance(n, ast.Name) and n.id == "load_all")
+                    or (isinstance(n, ast.Attribute) and n.attr == "load_all")
+                    or (isinstance(n, ast.ImportFrom) and any(a.name == "load_all" for a in n.names))
+                    for n in ast.walk(tree)
+                )
+                if uses_load_all:
                     bad.append(rel)
     assert bad == []
 
