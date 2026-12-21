@@ -32,9 +32,22 @@ python3.12 -m venv .runtime/ocr-venv
 .runtime/ocr-venv/bin/python -X utf8 -m src.ocr.prepare_models   # tải mô hình vào data/ocr_pairs/models (khoảng 334 MB)
 ```
 
-Phiên bản của các lượt chạy dưới đây: paddlepaddle 3.3.1, paddleocr 3.7.0, vietocr
-0.3.13, torch 2.15.0+cpu, jiwer 4.0.0, Python 3.12.16, Linux, CPU, Paddle chạy với
-`enable_mkldnn=False`. Mỗi lượt chạy ghi phiên bản và cấu hình vào `run_status.json`.
+Hai lượt OCR dùng cho [CER](../reports/progress2/figures/B7_cer.md) và RQ3 là
+`20261112T073342_094944Z` (282 ảnh dựng) và `20261123T134033_006383Z` (300 ảnh thật).
+Cả hai `run_status.json` ghi Python 3.12.16, Linux, CPU, `paddlepaddle==3.3.1`,
+`paddleocr==3.7.0`, `vietocr==0.3.13`, `torch==2.15.0+cpu`, `torchvision==0.29.2+cpu`,
+`jiwer==4.0.0` và `opencv-python==5.0.0.93`. Paddle chạy với `enable_mkldnn=False`.
+
+**Lưu ý khi tái lập OpenCV:** `run_ocr.py` ghi phiên bản gói qua `importlib.metadata`.
+Trong môi trường OCR kiểm lại ngày 21/12, `opencv-python` và `opencv-python-headless`
+đều có phiên bản 5.0.0.93, nhưng `cv2.__version__` là 4.10.0. Mã băm của
+`cv2/cv2.abi3.so` khớp với `RECORD` của `opencv-contrib-python==4.10.0.84`.
+Hai lượt cũ không ghi `cv2.__version__`, nên chưa thể xác nhận thư viện thực nạp
+khi đó chỉ từ phiên bản gói. Khi tái lập, kiểm tra cả hai trước khi chạy:
+
+```bash
+.runtime/ocr-venv/bin/python -c 'import cv2, importlib.metadata as m; print(m.version("opencv-python"), cv2.__version__)'
+```
 
 ## Định nghĩa CER sử dụng trong #44 và B7 (#47)
 
