@@ -85,8 +85,14 @@ def parse_vn_number(tok: str) -> tuple[Decimal, int] | None:
 
 
 def parse_en_number(tok: str) -> tuple[Decimal, int] | None:
-    """Đọc số kiểu Anh trong bảng .md/.csv: '0.6548', '8,437', '24.81'."""
+    """Đọc số trong bảng .md/.csv: kiểu Anh '0.6548', '8,437', '24.81' và số thập phân kiểu Việt '30,4', '0,338'.
+
+    Dấu phẩy chỉ được đọc là dấu thập phân khi không thể là dấu nghìn: phần sau không đủ đúng 3 chữ số, hoặc phần
+    nguyên là 0. '8,437' vẫn là 8437.
+    """
     t = tok.strip().replace("−", "-").rstrip("%")
+    if re.fullmatch(r"-?(\d+,(\d{1,2}|\d{4,})|0,\d+)", t):
+        t = t.replace(",", ".")
     if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", t):
         t = t.replace(",", "")
     if not re.fullmatch(r"-?\d+(\.\d+)?", t):

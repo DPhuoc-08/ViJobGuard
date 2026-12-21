@@ -351,11 +351,29 @@
 - key: A4_app_bench#t5/r3:Peak RSS during the benchmark/MiB
   value: '227'
   source: reports/final/figures/A4_app_bench.md table 5 row 3
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all'
+  value: '3.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all/1'
+  value: '2.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all/2'
+  value: '3.7'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all/3'
   value: '275'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/all/4'
   value: '8437'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/clean'
+  value: '2.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/clean/1'
+  value: '1.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/clean/2'
+  value: '2.8'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/clean/3'
   value: '84'
@@ -363,11 +381,29 @@
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/clean/4'
   value: '3654'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/seeding'
+  value: '3.8'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/seeding/1'
+  value: '3.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/seeding/2'
+  value: '4.7'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/seeding/3'
   value: '77'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/seeding/4'
   value: '2016'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/warning'
+  value: '4.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/warning/1'
+  value: '3.4'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/warning/2'
+  value: '4.9'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/warning/3'
   value: '114'
@@ -375,11 +411,29 @@
 - key: 'B10_novelty_signals#t1/r1:(a) obfuscated text, any pattern: % of posts/warning/4'
   value: '2767'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 1
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/all'
+  value: '0.8'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/all/1'
+  value: '0.6'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/all/2'
+  value: '1.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/all/3'
   value: '64'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/all/4'
   value: '8437'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/clean'
+  value: '0.4'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/clean/1'
+  value: '0.2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/clean/2'
+  value: '0.7'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/clean/3'
   value: '15'
@@ -387,11 +441,29 @@
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/clean/4'
   value: '3654'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/seeding'
+  value: '0.5'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/seeding/1'
+  value: '0.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/seeding/2'
+  value: '1.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/seeding/3'
   value: '11'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/seeding/4'
   value: '2016'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/warning'
+  value: '1.4'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/warning/1'
+  value: '1.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/warning/2'
+  value: '1.9'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/warning/3'
   value: '38'
@@ -399,11 +471,29 @@
 - key: 'B10_novelty_signals#t1/r2:(a) obfuscated text, except styled letters: % of posts/warning/4'
   value: '2767'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 2
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/all'
+  value: '27.2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/all/1'
+  value: '26.2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/all/2'
+  value: '28.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/all/3'
   value: '2293'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/all/4'
   value: '8437'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/clean'
+  value: '16.7'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/clean/1'
+  value: '15.5'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/clean/2'
+  value: '18.0'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/clean/3'
   value: '611'
@@ -411,11 +501,29 @@
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/clean/4'
   value: '3654'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/seeding'
+  value: '37.2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/seeding/1'
+  value: '35.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/seeding/2'
+  value: '39.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/seeding/3'
   value: '750'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/seeding/4'
   value: '2016'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/warning'
+  value: '33.7'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/warning/1'
+  value: '31.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/warning/2'
+  value: '35.5'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/warning/3'
   value: '932'
@@ -423,17 +531,44 @@
 - key: 'B10_novelty_signals#t1/r3:(b) pressure words (urgency or promise): % of posts/warning/4'
   value: '2767'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 3
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/all'
+  value: '5.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/all/1'
+  value: '4.8'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/all/2'
+  value: '5.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/all/3'
   value: '397'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/all/4'
   value: '7461'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/clean'
+  value: '2.4'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/clean/1'
+  value: '2.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/clean/2'
+  value: '3.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/clean/3'
   value: '85'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/clean/4'
   value: '3499'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/seeding'
+  value: '6.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/seeding/1'
+  value: '5.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/seeding/2'
+  value: '7.2'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/seeding/3'
   value: '118'
@@ -444,23 +579,59 @@
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/signal (train)'
   value: '2'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/warning'
+  value: '9.6'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/warning/1'
+  value: '8.4'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/warning/2'
+  value: '11.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/warning/3'
   value: '194'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
 - key: 'B10_novelty_signals#t1/r4:(c) salary > 2 x job-type median: % of posts with salary/warning/4'
   value: '2023'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 4
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/all'
+  value: '4.7'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/all/1'
+  value: '4.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/all/2'
+  value: '5.2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/all/3'
   value: '397'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/all/4'
   value: '8437'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/clean'
+  value: '2.3'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/clean/1'
+  value: '1.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/clean/2'
+  value: '2.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/clean/3'
   value: '85'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/clean/4'
   value: '3654'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/seeding'
+  value: '5.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/seeding/1'
+  value: '4.9'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/seeding/2'
+  value: '7.0'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/seeding/3'
   value: '118'
@@ -470,6 +641,15 @@
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/signal (train)'
   value: '2'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/warning'
+  value: '7.0'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/warning/1'
+  value: '6.1'
+  source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
+- key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/warning/2'
+  value: '8.0'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 5
 - key: 'B10_novelty_signals#t1/r5:(c) salary > 2 x job-type median: % of all posts/warning/3'
   value: '194'
@@ -483,8 +663,35 @@
 - key: B10_novelty_signals#t1/r6:(d) risk sentence after token 256 (#29)/signal (train)/1
   value: '29'
   source: reports/progress1/figures/B10_novelty_signals.md table 1 row 6
+- key: 'B10a_obfuscation#t1/r1:any pattern: % of posts/clean'
+  value: '2.30'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 1
+- key: 'B10a_obfuscation#t1/r1:any pattern: % of posts/seeding'
+  value: '3.82'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 1
+- key: 'B10a_obfuscation#t1/r1:any pattern: % of posts/warning'
+  value: '4.12'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 1
 - key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/(a) obfuscated text'
   value: '95'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/clean'
+  value: '1.86'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/clean/1'
+  value: '2.84'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/seeding'
+  value: '3.07'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/seeding/1'
+  value: '4.75'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/warning'
+  value: '3.44'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
+- key: 'B10a_obfuscation#t1/r2:any pattern: 95% CI (Wilson)/warning/1'
+  value: '4.93'
   source: reports/progress1/figures/B10a_obfuscation.md table 1 row 2
 - key: 'B10a_obfuscation#t1/r3:any pattern: posts/clean'
   value: '84'
@@ -504,8 +711,35 @@
 - key: 'B10a_obfuscation#t1/r3:any pattern: posts/warning/1'
   value: '2767'
   source: reports/progress1/figures/B10a_obfuscation.md table 1 row 3
+- key: 'B10a_obfuscation#t1/r4:any pattern except styled letters: % of posts/clean'
+  value: '0.41'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 4
+- key: 'B10a_obfuscation#t1/r4:any pattern except styled letters: % of posts/seeding'
+  value: '0.55'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 4
+- key: 'B10a_obfuscation#t1/r4:any pattern except styled letters: % of posts/warning'
+  value: '1.37'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 4
 - key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/(a) obfuscated text'
   value: '95'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/clean'
+  value: '0.25'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/clean/1'
+  value: '0.68'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/seeding'
+  value: '0.30'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/seeding/1'
+  value: '0.97'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/warning'
+  value: '1.00'
+  source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
+- key: 'B10a_obfuscation#t1/r5:any pattern except styled letters: 95% CI (Wilson)/warning/1'
+  value: '1.88'
   source: reports/progress1/figures/B10a_obfuscation.md table 1 row 5
 - key: 'B10a_obfuscation#t1/r6:any pattern except styled letters: posts/clean'
   value: '15'
@@ -1275,11 +1509,29 @@
 - key: B10c_salary_deviation#t7/r1:> 2 x job median (chosen), without "Kinh doanh"/warning
   value: '8.1'
   source: reports/progress1/figures/B10c_salary_deviation.md table 7 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all'
+  value: '43.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/1'
+  value: '42.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/2'
+  value: '44.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/3'
   value: '3686'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/all/4'
   value: '8437'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean'
+  value: '34.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/1'
+  value: '33.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/2'
+  value: '36.2'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/3'
   value: '1266'
@@ -1287,11 +1539,29 @@
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/clean/4'
   value: '3654'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding'
+  value: '51.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/1'
+  value: '49.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/2'
+  value: '53.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/3'
   value: '1037'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/seeding/4'
   value: '2016'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning'
+  value: '50.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/1'
+  value: '48.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/2'
+  value: '51.8'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/3'
   value: '1383'
@@ -1299,11 +1569,29 @@
 - key: 'B10d_risk_after_cut#t1/r1:has a risk sentence: % of posts/warning/4'
   value: '2767'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 1
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all'
+  value: '4.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/1'
+  value: '4.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/2'
+  value: '5.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/3'
   value: '404'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/all/4'
   value: '8437'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean'
+  value: '1.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/1'
+  value: '1.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/2'
+  value: '2.3'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/3'
   value: '65'
@@ -1311,11 +1599,29 @@
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/clean/4'
   value: '3654'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding'
+  value: '5.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/1'
+  value: '4.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/2'
+  value: '6.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/3'
   value: '100'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/seeding/4'
   value: '2016'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning'
+  value: '8.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/1'
+  value: '7.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/2'
+  value: '9.7'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/3'
   value: '239'
@@ -1323,11 +1629,29 @@
 - key: 'B10d_risk_after_cut#t1/r2:at least one risk sentence lost: % of posts/warning/4'
   value: '2767'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 2
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all'
+  value: '5.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/1'
+  value: '4.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/2'
+  value: '6.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/3'
   value: '194'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/all/4'
   value: '3686'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean'
+  value: '2.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/1'
+  value: '2.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/2'
+  value: '3.9'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/3'
   value: '36'
@@ -1335,11 +1659,29 @@
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/clean/4'
   value: '1266'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding'
+  value: '4.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/1'
+  value: '3.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/2'
+  value: '5.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/3'
   value: '45'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/seeding/4'
   value: '1037'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning'
+  value: '8.2'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/1'
+  value: '6.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/2'
+  value: '9.7'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/3'
   value: '113'
@@ -1347,11 +1689,29 @@
 - key: 'B10d_risk_after_cut#t1/r3:every risk sentence lost: % of posts with one/warning/4'
   value: '1383'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 1 row 3
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all'
+  value: '5.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/1'
+  value: '2.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/2'
+  value: '10.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/3'
   value: '6'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/all/4'
   value: '120'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/1'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/2'
+  value: '8.0'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/3'
   value: '0'
@@ -1359,11 +1719,29 @@
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/clean/4'
   value: '44'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding'
+  value: '2.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/1'
+  value: '0.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/2'
+  value: '12.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/3'
   value: '1'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/seeding/4'
   value: '43'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning'
+  value: '15.2'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/1'
+  value: '6.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/2'
+  value: '30.9'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/3'
   value: '5'
@@ -1371,11 +1749,29 @@
 - key: 'B10d_risk_after_cut#t2/r1:feerequest: lost in % of posts with it/warning/4'
   value: '33'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 1
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all'
+  value: '14.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/1'
+  value: '12.9'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/2'
+  value: '17.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/3'
   value: '162'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/all/4'
   value: '1092'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean'
+  value: '6.2'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/1'
+  value: '4.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/2'
+  value: '9.4'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/3'
   value: '20'
@@ -1383,11 +1779,29 @@
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/clean/4'
   value: '322'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding'
+  value: '12.9'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/1'
+  value: '9.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/2'
+  value: '17.9'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/3'
   value: '29'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/seeding/4'
   value: '225'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning'
+  value: '20.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/1'
+  value: '17.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/2'
+  value: '24.3'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/3'
   value: '113'
@@ -1395,11 +1809,29 @@
 - key: 'B10d_risk_after_cut#t2/r2:docrequest: lost in % of posts with it/warning/4'
   value: '545'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 2
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all'
+  value: '17.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/1'
+  value: '13.3'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/2'
+  value: '23.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/3'
   value: '41'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/all/4'
   value: '232'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean'
+  value: '3.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/1'
+  value: '0.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/2'
+  value: '18.9'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/3'
   value: '1'
@@ -1407,11 +1839,29 @@
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/clean/4'
   value: '26'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding'
+  value: '17.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/1'
+  value: '7.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/2'
+  value: '37.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/3'
   value: '4'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/seeding/4'
   value: '23'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning'
+  value: '19.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/1'
+  value: '14.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/2'
+  value: '26.0'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/3'
   value: '36'
@@ -1419,11 +1869,29 @@
 - key: 'B10d_risk_after_cut#t2/r3:docoriginal: lost in % of posts with it/warning/4'
   value: '183'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 3
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all'
+  value: '10.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/1'
+  value: '8.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/2'
+  value: '11.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/3'
   value: '126'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/all/4'
   value: '1263'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean'
+  value: '6.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/1'
+  value: '4.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/2'
+  value: '8.4'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/3'
   value: '35'
@@ -1431,11 +1899,29 @@
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/clean/4'
   value: '570'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding'
+  value: '13.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/1'
+  value: '10.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/2'
+  value: '17.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/3'
   value: '40'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/seeding/4'
   value: '297'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning'
+  value: '12.9'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/1'
+  value: '9.9'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/2'
+  value: '16.5'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/3'
   value: '51'
@@ -1443,11 +1929,29 @@
 - key: 'B10d_risk_after_cut#t2/r4:offplatformcontact: lost in % of posts with it/warning/4'
   value: '396'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 4
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all'
+  value: '3.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/1'
+  value: '2.8'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/2'
+  value: '4.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/3'
   value: '78'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/all/4'
   value: '2213'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean'
+  value: '1.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/1'
+  value: '0.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/2'
+  value: '2.2'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/3'
   value: '6'
@@ -1455,11 +1959,29 @@
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/clean/4'
   value: '585'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding'
+  value: '2.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/1'
+  value: '1.5'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/2'
+  value: '3.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/3'
   value: '17'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/seeding/4'
   value: '721'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning'
+  value: '6.1'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/1'
+  value: '4.7'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/2'
+  value: '7.8'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/3'
   value: '55'
@@ -1467,11 +1989,29 @@
 - key: 'B10d_risk_after_cut#t2/r5:urgency: lost in % of posts with it/warning/4'
   value: '907'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 5
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/1'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/2'
+  value: '3.6'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/3'
   value: '0'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/all/4'
   value: '103'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/1'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/2'
+  value: '12.1'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/3'
   value: '0'
@@ -1479,11 +2019,29 @@
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/clean/4'
   value: '28'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/1'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/2'
+  value: '8.4'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/3'
   value: '0'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/seeding/4'
   value: '42'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning/1'
+  value: '0.0'
+  source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
+- key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning/2'
+  value: '10.4'
   source: reports/progress2/figures/B10d_risk_after_cut.md table 2 row 6
 - key: 'B10d_risk_after_cut#t2/r6:promise: lost in % of posts with it/warning/3'
   value: '0'
@@ -8019,11 +8577,23 @@
 - key: B17_label_kappa#t1/r2:agreement/value/1
   value: '30'
   source: reports/progress1/figures/B17_label_kappa.md table 1 row 2
+- key: B17_label_kappa#t1/r2:agreement/value/2
+  value: '66.7'
+  source: reports/progress1/figures/B17_label_kappa.md table 1 row 2
 - key: B17_label_kappa#t1/r3:Cohen's kappa [95% bootstrap CI, 1000 resamples]/metric
   value: '95'
   source: reports/progress1/figures/B17_label_kappa.md table 1 row 3
 - key: B17_label_kappa#t1/r3:Cohen's kappa [95% bootstrap CI, 1000 resamples]/metric/1
   value: '1000'
+  source: reports/progress1/figures/B17_label_kappa.md table 1 row 3
+- key: B17_label_kappa#t1/r3:Cohen's kappa [95% bootstrap CI, 1000 resamples]/value
+  value: '0.45'
+  source: reports/progress1/figures/B17_label_kappa.md table 1 row 3
+- key: B17_label_kappa#t1/r3:Cohen's kappa [95% bootstrap CI, 1000 resamples]/value/1
+  value: '0.15'
+  source: reports/progress1/figures/B17_label_kappa.md table 1 row 3
+- key: B17_label_kappa#t1/r3:Cohen's kappa [95% bootstrap CI, 1000 resamples]/value/2
+  value: '0.72'
   source: reports/progress1/figures/B17_label_kappa.md table 1 row 3
 - key: B17_label_kappa#t2/r1:clean/clean
   value: '6'
@@ -11487,6 +12057,15 @@
 - key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Số tin
   value: '2.767'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]
+  value: '25.9'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]/1
+  value: '24.3'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
+- key: B22_error_analysis#t1/r1:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]/2
+  value: '27.6'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 1
 - key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Bị đoán CLEAN
   value: '464'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
@@ -11499,6 +12078,15 @@
 - key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Số tin
   value: '2.016'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]
+  value: '23.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]/1
+  value: '21.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
+- key: B22_error_analysis#t1/r2:TF-IDF + LR (B8)/Tỉ lệ [KTC Wilson 95%]/2
+  value: '24.9'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 2
 - key: B22_error_analysis#t1/r3:TF-IDF + SVM/Bị đoán CLEAN
   value: '891'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
@@ -11508,6 +12096,15 @@
 - key: B22_error_analysis#t1/r3:TF-IDF + SVM/Số tin
   value: '2.767'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]
+  value: '32.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]/1
+  value: '30.5'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
+- key: B22_error_analysis#t1/r3:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]/2
+  value: '34.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 3
 - key: B22_error_analysis#t1/r4:TF-IDF + SVM/Bị đoán CLEAN
   value: '699'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
@@ -11516,6 +12113,15 @@
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
 - key: B22_error_analysis#t1/r4:TF-IDF + SVM/Số tin
   value: '2.016'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]
+  value: '34.7'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]/1
+  value: '32.6'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
+- key: B22_error_analysis#t1/r4:TF-IDF + SVM/Tỉ lệ [KTC Wilson 95%]/2
+  value: '36.8'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 4
 - key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Bị đoán CLEAN
   value: '730'
@@ -11529,6 +12135,15 @@
 - key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Số tin
   value: '2.767'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]
+  value: '26.4'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]/1
+  value: '24.8'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
+- key: B22_error_analysis#t1/r5:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]/2
+  value: '28.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 5
 - key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Bị đoán CLEAN
   value: '306'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
@@ -11541,6 +12156,24 @@
 - key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Số tin
   value: '2.016'
   source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]
+  value: '15.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]/1
+  value: '13.7'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t1/r6:PhoBERT (seed 42)/Tỉ lệ [KTC Wilson 95%]/2
+  value: '16.8'
+  source: reports/progress2/figures/B22_error_analysis.md table 1 row 6
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/A − B [KTC 95%]
+  value: '0.0458'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/A − B [KTC 95%]/1
+  value: '0.1131'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/A − B [KTC 95%]/2
+  value: '0.0448'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
 - key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Phép đo
   value: '8'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
@@ -11550,12 +12183,42 @@
 - key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Số tin B
   value: '4.269'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Tỉ lệ A
+  value: '20.6'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r1:TF-IDF + LR (B8)/Tỉ lệ B
+  value: '25.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 1
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/A − B [KTC 95%]
+  value: '0.0564'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/A − B [KTC 95%]/1
+  value: '0.1447'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/A − B [KTC 95%]/2
+  value: '0.0505'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
 - key: B22_error_analysis#t2/r2:TF-IDF + SVM/Số tin A
   value: '514'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
 - key: B22_error_analysis#t2/r2:TF-IDF + SVM/Số tin B
   value: '4.269'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/Tỉ lệ A
+  value: '28.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r2:TF-IDF + SVM/Tỉ lệ B
+  value: '33.8'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 2
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/A − B [KTC 95%]
+  value: '0.0334'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/A − B [KTC 95%]/1
+  value: '0.0922'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/A − B [KTC 95%]/2
+  value: '0.0443'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
 - key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Phép đo
   value: '42'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
@@ -11565,6 +12228,21 @@
 - key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Số tin B
   value: '4.269'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Tỉ lệ A
+  value: '18.7'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r3:PhoBERT (seed 42)/Tỉ lệ B
+  value: '22.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 3
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/A − B [KTC 95%]
+  value: '0.0447'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/A − B [KTC 95%]/1
+  value: '0.1164'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/A − B [KTC 95%]/2
+  value: '0.0501'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
 - key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Phép đo
   value: '2'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
@@ -11577,14 +12255,56 @@
 - key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Số tin B
   value: '4.269'
   source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Tỉ lệ A
+  value: '23.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
+- key: B22_error_analysis#t2/r4:đa số (≥ 2/3 mô hình đoán CLEAN)/Tỉ lệ B
+  value: '27.4'
+  source: reports/progress2/figures/B22_error_analysis.md table 2 row 4
 - key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]
   value: '629'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]/1
+  value: '53.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]/2
+  value: '50.4'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở M [Wilson]/3
+  value: '56.0'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
 - key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]
   value: '515'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]/1
+  value: '62.6'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]/2
+  value: '59.2'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở O [Wilson]/3
+  value: '65.8'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
 - key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]
   value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]/1
+  value: '0.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]/2
+  value: '0.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Bị cờ ở R [Wilson]/3
+  value: '0.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/M − R [KTC 95%]
+  value: '0.5321'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/M − R [KTC 95%]/1
+  value: '0.5050'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
+- key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/M − R [KTC 95%]/2
+  value: '0.5638'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 1
 - key: B22_error_analysis#t3/r1:TF-IDF + LR (B8)/Mô hình
   value: '8'
@@ -11601,11 +12321,47 @@
 - key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]
   value: '725'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]/1
+  value: '70.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]/2
+  value: '67.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở M [Wilson]/3
+  value: '72.7'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
 - key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]
   value: '544'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]/1
+  value: '72.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]/2
+  value: '68.7'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở O [Wilson]/3
+  value: '75.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
 - key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]
   value: '0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]/1
+  value: '0.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]/2
+  value: '0.0'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Bị cờ ở R [Wilson]/3
+  value: '0.1'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/M − R [KTC 95%]
+  value: '0.6998'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/M − R [KTC 95%]/1
+  value: '0.6710'
+  source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
+- key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/M − R [KTC 95%]/2
+  value: '0.7288'
   source: reports/progress2/figures/B22_error_analysis.md table 3 row 2
 - key: B22_error_analysis#t3/r2:PhoBERT (seed 42)/Mô hình
   value: '42'
@@ -13524,6 +14280,15 @@
 - key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/1
   value: '1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/2
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/3
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
+- key: B6_extractor_accuracy#t1/r1:feerequest/Precision (%)/4
+  value: '79.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
 - key: B6_extractor_accuracy#t1/r1:feerequest/TP
   value: '0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
@@ -13545,11 +14310,29 @@
 - key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/1
   value: '6'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/3
+  value: '61.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
 - key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)
   value: '6'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
 - key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/1
   value: '6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/3
+  value: '61.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
+- key: B6_extractor_accuracy#t1/r2:docrequest/Recall (%)/4
+  value: '100.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 2
 - key: B6_extractor_accuracy#t1/r2:docrequest/TP
   value: '6'
@@ -13572,11 +14355,29 @@
 - key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/1
   value: '1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/3
+  value: '20.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
 - key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)
   value: '1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
 - key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/1
   value: '1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/3
+  value: '20.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
+- key: B6_extractor_accuracy#t1/r3:docoriginal/Recall (%)/4
+  value: '100.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 3
 - key: B6_extractor_accuracy#t1/r3:docoriginal/TP
   value: '1'
@@ -13599,11 +14400,29 @@
 - key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/1
   value: '12'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/2
+  value: '91.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/3
+  value: '64.6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Precision (%)/4
+  value: '98.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
 - key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)
   value: '11'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
 - key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/1
   value: '11'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/3
+  value: '74.1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
+- key: B6_extractor_accuracy#t1/r4:offplatformcontact/Recall (%)/4
+  value: '100.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 4
 - key: B6_extractor_accuracy#t1/r4:offplatformcontact/TP
   value: '11'
@@ -13626,11 +14445,29 @@
 - key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/1
   value: '9'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/2
+  value: '88.9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/3
+  value: '56.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Precision (%)/4
+  value: '98.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
 - key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)
   value: '8'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
 - key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/1
   value: '9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/2
+  value: '88.9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/3
+  value: '56.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
+- key: B6_extractor_accuracy#t1/r5:urgency/Recall (%)/4
+  value: '98.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 5
 - key: B6_extractor_accuracy#t1/r5:urgency/TP
   value: '8'
@@ -13652,6 +14489,15 @@
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
 - key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/1
   value: '4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/2
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/3
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
+- key: B6_extractor_accuracy#t1/r6:promise/Recall (%)/4
+  value: '49.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 6
 - key: B6_extractor_accuracy#t1/r6:promise/TP
   value: '0'
@@ -13761,11 +14607,29 @@
 - key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/1
   value: '1119'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/2
+  value: '95.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/3
+  value: '93.9'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Precision (%)/4
+  value: '96.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
 - key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)
   value: '1066'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
 - key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/1
   value: '1085'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/2
+  value: '98.2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/3
+  value: '97.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
+- key: B6_extractor_accuracy#t3/r1:companyname empty/Recall (%)/4
+  value: '98.9'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 1
 - key: B6_extractor_accuracy#t3/r1:companyname empty/Số tin có cờ
   value: '1.119'
@@ -13794,6 +14658,15 @@
 - key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/1
   value: '1085'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/2
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/3
+  value: '0.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
+- key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Recall (%)/4
+  value: '0.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
 - key: B6_extractor_accuracy#t3/r2:all COMPANY fields empty/Số tin có cờ
   value: '0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 2
@@ -13821,11 +14694,29 @@
 - key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/1
   value: '933'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/2
+  value: '32.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/3
+  value: '29.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Precision (%)/4
+  value: '35.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
 - key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)
   value: '302'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
 - key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/1
   value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/2
+  value: '98.1'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/3
+  value: '95.8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
+- key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Recall (%)/4
+  value: '99.1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 3
 - key: B6_extractor_accuracy#t3/r3:minsalary and maxsalary empty/Số tin có cờ
   value: '933'
@@ -13854,11 +14745,29 @@
 - key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/1
   value: '44'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/2
+  value: '18.2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/3
+  value: '9.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Precision (%)/4
+  value: '32.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
 - key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)
   value: '8'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
 - key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/1
   value: '308'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/2
+  value: '2.6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/3
+  value: '1.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
+- key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Recall (%)/4
+  value: '5.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 3 row 4
 - key: B6_extractor_accuracy#t3/r4:all OTHER fields empty/Số tin có cờ
   value: '44'
@@ -13875,6 +14784,15 @@
 - key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/1
   value: '30'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/2
+  value: '6.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/3
+  value: '1.8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
+- key: B6_extractor_accuracy#t4/r1:feerequest/Precision (%)/4
+  value: '21.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
 - key: B6_extractor_accuracy#t4/r1:feerequest/Số tin train bị bắt
   value: '120'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 1
@@ -13890,6 +14808,15 @@
 - key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/1
   value: '30'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/2
+  value: '96.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/3
+  value: '83.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
+- key: B6_extractor_accuracy#t4/r2:docoriginal/Precision (%)/4
+  value: '99.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
 - key: B6_extractor_accuracy#t4/r2:docoriginal/Số tin train bị bắt
   value: '232'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 2
@@ -13904,6 +14831,15 @@
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
 - key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/1
   value: '30'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/2
+  value: '93.3'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/3
+  value: '78.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
+- key: B6_extractor_accuracy#t4/r3:promise/Precision (%)/4
+  value: '98.2'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 4 row 3
 - key: B6_extractor_accuracy#t4/r3:promise/Số tin train bị bắt
   value: '103'
@@ -13926,6 +14862,9 @@
 - key: B6_extractor_accuracy#t5/r2:docrequest/Giống nhau/1
   value: '50'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
+- key: B6_extractor_accuracy#t5/r2:docrequest/Kappa
+  value: '0.77'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
 - key: B6_extractor_accuracy#t5/r2:docrequest/Tin lệch/2
   value: '16'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 2
@@ -13935,17 +14874,26 @@
 - key: B6_extractor_accuracy#t5/r3:docoriginal/Giống nhau/1
   value: '50'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
+- key: B6_extractor_accuracy#t5/r3:docoriginal/Kappa
+  value: '1.00'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 3
 - key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau
   value: '50'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
 - key: B6_extractor_accuracy#t5/r4:offplatformcontact/Giống nhau/1
   value: '50'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
+- key: B6_extractor_accuracy#t5/r4:offplatformcontact/Kappa
+  value: '1.00'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 4
 - key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau
   value: '49'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
 - key: B6_extractor_accuracy#t5/r5:urgency/Giống nhau/1
   value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
+- key: B6_extractor_accuracy#t5/r5:urgency/Kappa
+  value: '0.94'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 5
 - key: B6_extractor_accuracy#t5/r5:urgency/Tin lệch
   value: '3'
@@ -13955,6 +14903,9 @@
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
 - key: B6_extractor_accuracy#t5/r6:promise/Giống nhau/1
   value: '50'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
+- key: B6_extractor_accuracy#t5/r6:promise/Kappa
+  value: '0.38'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 5 row 6
 - key: B6_extractor_accuracy#t5/r6:promise/Tin lệch/2
   value: '45'
@@ -14046,11 +14997,29 @@
 - key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/1
   value: '7'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/2
+  value: '85.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/3
+  value: '48.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Precision (%)/4
+  value: '97.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
 - key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)
   value: '6'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
 - key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/1
   value: '7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/2
+  value: '85.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/3
+  value: '48.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
+- key: B6_extractor_accuracy#t7/r2:docrequest/Recall (%)/4
+  value: '97.4'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 2
 - key: B6_extractor_accuracy#t7/r2:docrequest/TP
   value: '6'
@@ -14073,11 +15042,29 @@
 - key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/1
   value: '1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/3
+  value: '20.7'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
 - key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)
   value: '1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
 - key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/1
   value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/2
+  value: '50.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/3
+  value: '9.5'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
+- key: B6_extractor_accuracy#t7/r3:docoriginal/Recall (%)/4
+  value: '90.5'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 3
 - key: B6_extractor_accuracy#t7/r3:docoriginal/TP
   value: '1'
@@ -14100,11 +15087,29 @@
 - key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/1
   value: '8'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/3
+  value: '67.6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
 - key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)
   value: '8'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
 - key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/1
   value: '8'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/3
+  value: '67.6'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
+- key: B6_extractor_accuracy#t7/r4:offplatformcontact/Recall (%)/4
+  value: '100.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 4
 - key: B6_extractor_accuracy#t7/r4:offplatformcontact/TP
   value: '8'
@@ -14127,11 +15132,29 @@
 - key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/1
   value: '19'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/3
+  value: '83.2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
 - key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)
   value: '19'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
 - key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/1
   value: '20'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/2
+  value: '95.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/3
+  value: '76.4'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
+- key: B6_extractor_accuracy#t7/r5:urgency/Recall (%)/4
+  value: '99.1'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 5
 - key: B6_extractor_accuracy#t7/r5:urgency/TP
   value: '19'
@@ -14154,11 +15177,29 @@
 - key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/1
   value: '2'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/3
+  value: '34.2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Precision (%)/4
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
 - key: B6_extractor_accuracy#t7/r6:promise/Recall (%)
   value: '2'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
 - key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/1
   value: '2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/2
+  value: '100.0'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/3
+  value: '34.2'
+  source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
+- key: B6_extractor_accuracy#t7/r6:promise/Recall (%)/4
+  value: '100.0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 7 row 6
 - key: B6_extractor_accuracy#t7/r6:promise/TP
   value: '2'
@@ -14898,6 +15939,9 @@
 - key: B8_baseline#t1/r10:5/Macro F1 CV (mean ± sd)/1
   value: '0.0139'
   source: reports/progress1/figures/B8_baseline.md table 1 row 10
+- key: B8_baseline#t1/r10:5/n-gram
+  value: '1.1'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 10
 - key: B8_baseline#t1/r11:1/#
   value: '1'
   source: reports/progress1/figures/B8_baseline.md table 1 row 11
@@ -14918,6 +15962,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 11
 - key: B8_baseline#t1/r11:1/Macro F1 CV (mean ± sd)/1
   value: '0.0188'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 11
+- key: B8_baseline#t1/r11:1/n-gram
+  value: '1.1'
   source: reports/progress1/figures/B8_baseline.md table 1 row 11
 - key: B8_baseline#t1/r12:7/#
   value: '7'
@@ -14940,6 +15987,9 @@
 - key: B8_baseline#t1/r12:7/Macro F1 CV (mean ± sd)/1
   value: '0.0225'
   source: reports/progress1/figures/B8_baseline.md table 1 row 12
+- key: B8_baseline#t1/r12:7/n-gram
+  value: '1.2'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 12
 - key: B8_baseline#t1/r1:10 (best)/#
   value: '10'
   source: reports/progress1/figures/B8_baseline.md table 1 row 1
@@ -14960,6 +16010,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 1
 - key: B8_baseline#t1/r1:10 (best)/Macro F1 CV (mean ± sd)/1
   value: '0.0157'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 1
+- key: B8_baseline#t1/r1:10 (best)/n-gram
+  value: '1.2'
   source: reports/progress1/figures/B8_baseline.md table 1 row 1
 - key: B8_baseline#t1/r2:12/#
   value: '12'
@@ -14982,6 +16035,9 @@
 - key: B8_baseline#t1/r2:12/Macro F1 CV (mean ± sd)/1
   value: '0.0167'
   source: reports/progress1/figures/B8_baseline.md table 1 row 2
+- key: B8_baseline#t1/r2:12/n-gram
+  value: '1.2'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 2
 - key: B8_baseline#t1/r3:11/#
   value: '11'
   source: reports/progress1/figures/B8_baseline.md table 1 row 3
@@ -15002,6 +16058,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 3
 - key: B8_baseline#t1/r3:11/Macro F1 CV (mean ± sd)/1
   value: '0.0171'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 3
+- key: B8_baseline#t1/r3:11/n-gram
+  value: '1.2'
   source: reports/progress1/figures/B8_baseline.md table 1 row 3
 - key: B8_baseline#t1/r4:9/#
   value: '9'
@@ -15024,6 +16083,9 @@
 - key: B8_baseline#t1/r4:9/Macro F1 CV (mean ± sd)/1
   value: '0.0188'
   source: reports/progress1/figures/B8_baseline.md table 1 row 4
+- key: B8_baseline#t1/r4:9/n-gram
+  value: '1.2'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 4
 - key: B8_baseline#t1/r5:4/#
   value: '4'
   source: reports/progress1/figures/B8_baseline.md table 1 row 5
@@ -15044,6 +16106,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 5
 - key: B8_baseline#t1/r5:4/Macro F1 CV (mean ± sd)/1
   value: '0.0148'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 5
+- key: B8_baseline#t1/r5:4/n-gram
+  value: '1.1'
   source: reports/progress1/figures/B8_baseline.md table 1 row 5
 - key: B8_baseline#t1/r6:3/#
   value: '3'
@@ -15066,6 +16131,9 @@
 - key: B8_baseline#t1/r6:3/Macro F1 CV (mean ± sd)/1
   value: '0.0182'
   source: reports/progress1/figures/B8_baseline.md table 1 row 6
+- key: B8_baseline#t1/r6:3/n-gram
+  value: '1.1'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 6
 - key: B8_baseline#t1/r7:8/#
   value: '8'
   source: reports/progress1/figures/B8_baseline.md table 1 row 7
@@ -15086,6 +16154,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 7
 - key: B8_baseline#t1/r7:8/Macro F1 CV (mean ± sd)/1
   value: '0.0216'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 7
+- key: B8_baseline#t1/r7:8/n-gram
+  value: '1.2'
   source: reports/progress1/figures/B8_baseline.md table 1 row 7
 - key: B8_baseline#t1/r8:2/#
   value: '2'
@@ -15108,6 +16179,9 @@
 - key: B8_baseline#t1/r8:2/Macro F1 CV (mean ± sd)/1
   value: '0.0199'
   source: reports/progress1/figures/B8_baseline.md table 1 row 8
+- key: B8_baseline#t1/r8:2/n-gram
+  value: '1.1'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 8
 - key: B8_baseline#t1/r9:6/#
   value: '6'
   source: reports/progress1/figures/B8_baseline.md table 1 row 9
@@ -15128,6 +16202,9 @@
   source: reports/progress1/figures/B8_baseline.md table 1 row 9
 - key: B8_baseline#t1/r9:6/Macro F1 CV (mean ± sd)/1
   value: '0.0161'
+  source: reports/progress1/figures/B8_baseline.md table 1 row 9
+- key: B8_baseline#t1/r9:6/n-gram
+  value: '1.1'
   source: reports/progress1/figures/B8_baseline.md table 1 row 9
 - key: B8_baseline#t2/r1:Majority class/F1 clean
   value: '0.6178'
@@ -15200,6 +16277,9 @@
   source: reports/progress1/figures/B8_baseline.md table 2 row 3
 - key: 'B8_baseline#t2/r3:TF-IDF + LR (best: (1,2), C=1, balanced)/Macro F1 val [95% CI]/2'
   value: '0.6846'
+  source: reports/progress1/figures/B8_baseline.md table 2 row 3
+- key: 'B8_baseline#t2/r3:TF-IDF + LR (best: (1,2), C=1, balanced)/Model'
+  value: '1.2'
   source: reports/progress1/figures/B8_baseline.md table 2 row 3
 - key: B8_baseline#t3/r1:clean/clean
   value: '333'
@@ -16605,203 +17685,587 @@
 - key: H4_salary_status#t1/r6:unreadable/warning
   value: '26.9'
   source: reports/progress1/figures/H4_salary_status.md table 1 row 6
+- key: H5_risk_by_label#t1/r1:feerequest/Tất cả
+  value: '1.4'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/Tất cả/1
+  value: '1.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/Tất cả/2
+  value: '1.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/clean (n = 3.654)
+  value: '1.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/clean (n = 3.654)/1
+  value: '0.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/clean (n = 3.654)/2
+  value: '1.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/seeding (n = 2.016)
+  value: '2.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/seeding (n = 2.016)/1
+  value: '1.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/seeding (n = 2.016)/2
+  value: '2.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/warning (n = 2.767)
+  value: '1.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/warning (n = 2.767)/1
+  value: '0.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r1:feerequest/warning (n = 2.767)/2
+  value: '1.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 1
+- key: H5_risk_by_label#t1/r2:docrequest/Tất cả
+  value: '12.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/Tất cả/1
+  value: '12.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/Tất cả/2
+  value: '13.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/clean (n = 3.654)
+  value: '8.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/clean (n = 3.654)/1
+  value: '7.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/clean (n = 3.654)/2
+  value: '9.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/seeding (n = 2.016)
+  value: '11.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/seeding (n = 2.016)/1
+  value: '9.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/seeding (n = 2.016)/2
+  value: '12.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/warning (n = 2.767)
+  value: '19.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/warning (n = 2.767)/1
+  value: '18.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r2:docrequest/warning (n = 2.767)/2
+  value: '21.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 2
+- key: H5_risk_by_label#t1/r3:docoriginal/Tất cả
+  value: '2.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/Tất cả/1
+  value: '2.4'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/Tất cả/2
+  value: '3.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/clean (n = 3.654)
+  value: '0.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/clean (n = 3.654)/1
+  value: '0.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/clean (n = 3.654)/2
+  value: '1.0'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/seeding (n = 2.016)
+  value: '1.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/seeding (n = 2.016)/1
+  value: '0.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/seeding (n = 2.016)/2
+  value: '1.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/warning (n = 2.767)
+  value: '6.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/warning (n = 2.767)/1
+  value: '5.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r3:docoriginal/warning (n = 2.767)/2
+  value: '7.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 3
+- key: H5_risk_by_label#t1/r4:offplatformcontact/Tất cả
+  value: '15.0'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/Tất cả/1
+  value: '14.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/Tất cả/2
+  value: '15.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/clean (n = 3.654)
+  value: '15.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/clean (n = 3.654)/1
+  value: '14.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/clean (n = 3.654)/2
+  value: '16.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/seeding (n = 2.016)
+  value: '14.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/seeding (n = 2.016)/1
+  value: '13.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/seeding (n = 2.016)/2
+  value: '16.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/warning (n = 2.767)
+  value: '14.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/warning (n = 2.767)/1
+  value: '13.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r4:offplatformcontact/warning (n = 2.767)/2
+  value: '15.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 4
+- key: H5_risk_by_label#t1/r5:urgency/Tất cả
+  value: '26.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/Tất cả/1
+  value: '25.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/Tất cả/2
+  value: '27.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/clean (n = 3.654)
+  value: '16.0'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/clean (n = 3.654)/1
+  value: '14.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/clean (n = 3.654)/2
+  value: '17.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/seeding (n = 2.016)
+  value: '35.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/seeding (n = 2.016)/1
+  value: '33.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/seeding (n = 2.016)/2
+  value: '37.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/warning (n = 2.767)
+  value: '32.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/warning (n = 2.767)/1
+  value: '31.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r5:urgency/warning (n = 2.767)/2
+  value: '34.6'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 5
+- key: H5_risk_by_label#t1/r6:promise/Tất cả
+  value: '1.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/Tất cả/1
+  value: '1.0'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/Tất cả/2
+  value: '1.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/clean (n = 3.654)
+  value: '0.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/clean (n = 3.654)/1
+  value: '0.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/clean (n = 3.654)/2
+  value: '1.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/seeding (n = 2.016)
+  value: '2.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/seeding (n = 2.016)/1
+  value: '1.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/seeding (n = 2.016)/2
+  value: '2.8'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/warning (n = 2.767)
+  value: '1.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/warning (n = 2.767)/1
+  value: '0.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r6:promise/warning (n = 2.767)/2
+  value: '1.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 6
+- key: H5_risk_by_label#t1/r7:pressureany/Tất cả
+  value: '27.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/Tất cả/1
+  value: '26.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/Tất cả/2
+  value: '28.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/clean (n = 3.654)
+  value: '16.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/clean (n = 3.654)/1
+  value: '15.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/clean (n = 3.654)/2
+  value: '18.0'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/seeding (n = 2.016)
+  value: '37.2'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/seeding (n = 2.016)/1
+  value: '35.1'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/seeding (n = 2.016)/2
+  value: '39.3'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/warning (n = 2.767)
+  value: '33.7'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/warning (n = 2.767)/1
+  value: '31.9'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
+- key: H5_risk_by_label#t1/r7:pressureany/warning (n = 2.767)/2
+  value: '35.5'
+  source: reports/progress1/figures/H5_risk_by_label.md table 1 row 7
 - key: H5_risk_by_label#t2/r11:missingexperience/Cramér's V
-  value: '54'
+  value: '0.054'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 11
+- key: H5_risk_by_label#t2/r11:missingexperience/Kỳ vọng nhỏ nhất
+  value: '415.5'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 11
 - key: H5_risk_by_label#t2/r11:missingexperience/V theo cụm
-  value: '38'
+  value: '0.038'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 11
+- key: H5_risk_by_label#t2/r11:missingexperience/chi²
+  value: '24.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 11
 - key: H5_risk_by_label#t2/r11:missingexperience/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 11
 - key: H5_risk_by_label#t2/r12:missingeducation/Cramér's V
-  value: '216'
+  value: '0.216'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 12
+- key: H5_risk_by_label#t2/r12:missingeducation/Kỳ vọng nhỏ nhất
+  value: '506.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 12
 - key: H5_risk_by_label#t2/r12:missingeducation/V theo cụm
-  value: '206'
+  value: '0.206'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 12
+- key: H5_risk_by_label#t2/r12:missingeducation/chi²
+  value: '394.0'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 12
 - key: H5_risk_by_label#t2/r12:missingeducation/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 12
 - key: H5_risk_by_label#t2/r13:missingcertification/Cramér's V
-  value: '39'
+  value: '0.039'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 13
+- key: H5_risk_by_label#t2/r13:missingcertification/Kỳ vọng nhỏ nhất
+  value: '519.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 13
 - key: H5_risk_by_label#t2/r13:missingcertification/V theo cụm
-  value: '41'
+  value: '0.041'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 13
+- key: H5_risk_by_label#t2/r13:missingcertification/chi²
+  value: '12.7'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 13
 - key: H5_risk_by_label#t2/r13:missingcertification/p
-  value: '2'
+  value: '0.002'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 13
 - key: H5_risk_by_label#t2/r14:missingbenefit/Cramér's V
-  value: '134'
+  value: '0.134'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 14
+- key: H5_risk_by_label#t2/r14:missingbenefit/Kỳ vọng nhỏ nhất
+  value: '650.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 14
 - key: H5_risk_by_label#t2/r14:missingbenefit/V theo cụm
-  value: '129'
+  value: '0.129'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 14
+- key: H5_risk_by_label#t2/r14:missingbenefit/chi²
+  value: '151.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 14
 - key: H5_risk_by_label#t2/r14:missingbenefit/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 14
 - key: H5_risk_by_label#t2/r15:missingcompanyname/Cramér's V
-  value: '326'
+  value: '0.326'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 15
+- key: H5_risk_by_label#t2/r15:missingcompanyname/Kỳ vọng nhỏ nhất
+  value: '267.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 15
 - key: H5_risk_by_label#t2/r15:missingcompanyname/V theo cụm
-  value: '312'
+  value: '0.312'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 15
+- key: H5_risk_by_label#t2/r15:missingcompanyname/chi²
+  value: '898.0'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 15
 - key: H5_risk_by_label#t2/r15:missingcompanyname/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 15
 - key: H5_risk_by_label#t2/r18:missingcontactname/Cramér's V
-  value: '12'
+  value: '0.012'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 18
+- key: H5_risk_by_label#t2/r18:missingcontactname/Kỳ vọng nhỏ nhất
+  value: '0.2'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 18
 - key: H5_risk_by_label#t2/r18:missingcontactname/V theo cụm
-  value: '13'
+  value: '0.013'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 18
+- key: H5_risk_by_label#t2/r18:missingcontactname/chi²
+  value: '1.3'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 18
 - key: H5_risk_by_label#t2/r18:missingcontactname/p
-  value: '520'
+  value: '0.520'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 18
 - key: H5_risk_by_label#t2/r19:missingvacancy/Cramér's V
-  value: '88'
+  value: '0.088'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 19
+- key: H5_risk_by_label#t2/r19:missingvacancy/Kỳ vọng nhỏ nhất
+  value: '878.1'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 19
 - key: H5_risk_by_label#t2/r19:missingvacancy/V theo cụm
-  value: '83'
+  value: '0.083'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 19
+- key: H5_risk_by_label#t2/r19:missingvacancy/chi²
+  value: '65.3'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 19
 - key: H5_risk_by_label#t2/r19:missingvacancy/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 19
 - key: H5_risk_by_label#t2/r1:feerequest/Cramér's V
-  value: '34'
+  value: '0.034'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 1
+- key: H5_risk_by_label#t2/r1:feerequest/Kỳ vọng nhỏ nhất
+  value: '28.7'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 1
 - key: H5_risk_by_label#t2/r1:feerequest/V theo cụm
-  value: '32'
+  value: '0.032'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 1
+- key: H5_risk_by_label#t2/r1:feerequest/chi²
+  value: '9.5'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 1
 - key: H5_risk_by_label#t2/r1:feerequest/p
-  value: '8'
+  value: '0.008'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 1
 - key: H5_risk_by_label#t2/r20:missingcontacttype/Cramér's V
-  value: '74'
+  value: '0.074'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 20
+- key: H5_risk_by_label#t2/r20:missingcontacttype/Kỳ vọng nhỏ nhất
+  value: '12.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 20
 - key: H5_risk_by_label#t2/r20:missingcontacttype/V theo cụm
-  value: '77'
+  value: '0.077'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 20
+- key: H5_risk_by_label#t2/r20:missingcontacttype/chi²
+  value: '46.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 20
 - key: H5_risk_by_label#t2/r20:missingcontacttype/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 20
 - key: H5_risk_by_label#t2/r21:missingsalarytype/Cramér's V
-  value: '155'
+  value: '0.155'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 21
+- key: H5_risk_by_label#t2/r21:missingsalarytype/Kỳ vọng nhỏ nhất
+  value: '44.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 21
 - key: H5_risk_by_label#t2/r21:missingsalarytype/V theo cụm
-  value: '122'
+  value: '0.122'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 21
+- key: H5_risk_by_label#t2/r21:missingsalarytype/chi²
+  value: '201.6'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 21
 - key: H5_risk_by_label#t2/r21:missingsalarytype/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 21
 - key: H5_risk_by_label#t2/r22:missingminsalary/Cramér's V
-  value: '316'
+  value: '0.316'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 22
+- key: H5_risk_by_label#t2/r22:missingminsalary/Kỳ vọng nhỏ nhất
+  value: '271.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 22
 - key: H5_risk_by_label#t2/r22:missingminsalary/V theo cụm
-  value: '309'
+  value: '0.309'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 22
+- key: H5_risk_by_label#t2/r22:missingminsalary/chi²
+  value: '841.1'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 22
 - key: H5_risk_by_label#t2/r22:missingminsalary/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 22
 - key: H5_risk_by_label#t2/r23:missingmaxsalary/Cramér's V
-  value: '347'
+  value: '0.347'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 23
+- key: H5_risk_by_label#t2/r23:missingmaxsalary/Kỳ vọng nhỏ nhất
+  value: '434.2'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 23
 - key: H5_risk_by_label#t2/r23:missingmaxsalary/V theo cụm
-  value: '355'
+  value: '0.355'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 23
+- key: H5_risk_by_label#t2/r23:missingmaxsalary/chi²
+  value: '1013.0'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 23
 - key: H5_risk_by_label#t2/r23:missingmaxsalary/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 23
 - key: H5_risk_by_label#t2/r24:missinggender/Cramér's V
-  value: '79'
+  value: '0.079'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 24
+- key: H5_risk_by_label#t2/r24:missinggender/Kỳ vọng nhỏ nhất
+  value: '10.5'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 24
 - key: H5_risk_by_label#t2/r24:missinggender/V theo cụm
-  value: '84'
+  value: '0.084'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 24
+- key: H5_risk_by_label#t2/r24:missinggender/chi²
+  value: '52.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 24
 - key: H5_risk_by_label#t2/r24:missinggender/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 24
 - key: H5_risk_by_label#t2/r25:missingminage/Cramér's V
-  value: '317'
+  value: '0.317'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 25
+- key: H5_risk_by_label#t2/r25:missingminage/Kỳ vọng nhỏ nhất
+  value: '434.6'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 25
 - key: H5_risk_by_label#t2/r25:missingminage/V theo cụm
-  value: '299'
+  value: '0.299'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 25
+- key: H5_risk_by_label#t2/r25:missingminage/chi²
+  value: '845.2'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 25
 - key: H5_risk_by_label#t2/r25:missingminage/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 25
 - key: H5_risk_by_label#t2/r26:missingmaxage/Cramér's V
-  value: '273'
+  value: '0.273'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 26
+- key: H5_risk_by_label#t2/r26:missingmaxage/Kỳ vọng nhỏ nhất
+  value: '559.1'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 26
 - key: H5_risk_by_label#t2/r26:missingmaxage/V theo cụm
-  value: '260'
+  value: '0.260'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 26
+- key: H5_risk_by_label#t2/r26:missingmaxage/chi²
+  value: '630.1'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 26
 - key: H5_risk_by_label#t2/r26:missingmaxage/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 26
 - key: H5_risk_by_label#t2/r2:docrequest/Cramér's V
-  value: '143'
+  value: '0.143'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 2
+- key: H5_risk_by_label#t2/r2:docrequest/Kỳ vọng nhỏ nhất
+  value: '260.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 2
 - key: H5_risk_by_label#t2/r2:docrequest/V theo cụm
-  value: '116'
+  value: '0.116'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 2
+- key: H5_risk_by_label#t2/r2:docrequest/chi²
+  value: '173.0'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 2
 - key: H5_risk_by_label#t2/r2:docrequest/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 2
 - key: H5_risk_by_label#t2/r3:docoriginal/Cramér's V
-  value: '165'
+  value: '0.165'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 3
+- key: H5_risk_by_label#t2/r3:docoriginal/Kỳ vọng nhỏ nhất
+  value: '55.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 3
 - key: H5_risk_by_label#t2/r3:docoriginal/V theo cụm
-  value: '145'
+  value: '0.145'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 3
+- key: H5_risk_by_label#t2/r3:docoriginal/chi²
+  value: '230.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 3
 - key: H5_risk_by_label#t2/r3:docoriginal/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 3
 - key: H5_risk_by_label#t2/r4:offplatformcontact/Cramér's V
-  value: '16'
+  value: '0.016'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 4
+- key: H5_risk_by_label#t2/r4:offplatformcontact/Kỳ vọng nhỏ nhất
+  value: '301.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 4
 - key: H5_risk_by_label#t2/r4:offplatformcontact/V theo cụm
-  value: '5'
+  value: '0.005'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 4
+- key: H5_risk_by_label#t2/r4:offplatformcontact/chi²
+  value: '2.2'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 4
 - key: H5_risk_by_label#t2/r4:offplatformcontact/p
-  value: '338'
+  value: '0.338'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 4
 - key: H5_risk_by_label#t2/r5:urgency/Cramér's V
-  value: '205'
+  value: '0.205'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 5
+- key: H5_risk_by_label#t2/r5:urgency/Kỳ vọng nhỏ nhất
+  value: '528.8'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 5
 - key: H5_risk_by_label#t2/r5:urgency/V theo cụm
-  value: '187'
+  value: '0.187'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 5
+- key: H5_risk_by_label#t2/r5:urgency/chi²
+  value: '353.3'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 5
 - key: H5_risk_by_label#t2/r5:urgency/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 5
 - key: H5_risk_by_label#t2/r6:promise/Cramér's V
-  value: '47'
+  value: '0.047'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 6
+- key: H5_risk_by_label#t2/r6:promise/Kỳ vọng nhỏ nhất
+  value: '24.6'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 6
 - key: H5_risk_by_label#t2/r6:promise/V theo cụm
-  value: '50'
+  value: '0.050'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 6
+- key: H5_risk_by_label#t2/r6:promise/chi²
+  value: '18.7'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 6
 - key: H5_risk_by_label#t2/r6:promise/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 6
 - key: H5_risk_by_label#t2/r7:pressureany/Cramér's V
-  value: '208'
+  value: '0.208'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 7
+- key: H5_risk_by_label#t2/r7:pressureany/Kỳ vọng nhỏ nhất
+  value: '547.9'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 7
 - key: H5_risk_by_label#t2/r7:pressureany/V theo cụm
-  value: '192'
+  value: '0.192'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 7
+- key: H5_risk_by_label#t2/r7:pressureany/chi²
+  value: '363.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 7
 - key: H5_risk_by_label#t2/r7:pressureany/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 7
 - key: H5_risk_by_label#t2/r9:missingjobtype/Cramér's V
-  value: '75'
+  value: '0.075'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
+- key: H5_risk_by_label#t2/r9:missingjobtype/Kỳ vọng nhỏ nhất
+  value: '11.5'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
 - key: H5_risk_by_label#t2/r9:missingjobtype/V theo cụm
-  value: '80'
+  value: '0.080'
+  source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
+- key: H5_risk_by_label#t2/r9:missingjobtype/chi²
+  value: '47.4'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
 - key: H5_risk_by_label#t2/r9:missingjobtype/p
-  value: '1'
+  value: '0.001'
   source: reports/progress1/figures/H5_risk_by_label.md table 2 row 9
 - key: H6_phobert_curve_cv#t1/r1:1/Epoch
   value: '1'
@@ -17364,6 +18828,9 @@
 - key: M1_svm#t1/r10:4/Macro F1 CV (mean ± sd)/1
   value: '0.0151'
   source: reports/progress2/figures/M1_svm.md table 1 row 10
+- key: M1_svm#t1/r10:4/n-gram
+  value: '1.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 10
 - key: M1_svm#t1/r11:6/#
   value: '6'
   source: reports/progress2/figures/M1_svm.md table 1 row 11
@@ -17384,6 +18851,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 11
 - key: M1_svm#t1/r11:6/Macro F1 CV (mean ± sd)/1
   value: '0.0164'
+  source: reports/progress2/figures/M1_svm.md table 1 row 11
+- key: M1_svm#t1/r11:6/n-gram
+  value: '1.1'
   source: reports/progress2/figures/M1_svm.md table 1 row 11
 - key: M1_svm#t1/r12:5/#
   value: '5'
@@ -17406,6 +18876,9 @@
 - key: M1_svm#t1/r12:5/Macro F1 CV (mean ± sd)/1
   value: '0.0168'
   source: reports/progress2/figures/M1_svm.md table 1 row 12
+- key: M1_svm#t1/r12:5/n-gram
+  value: '1.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 12
 - key: M1_svm#t1/r1:9 (selected)/#
   value: '9'
   source: reports/progress2/figures/M1_svm.md table 1 row 1
@@ -17426,6 +18899,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 1
 - key: M1_svm#t1/r1:9 (selected)/Macro F1 CV (mean ± sd)/1
   value: '0.0160'
+  source: reports/progress2/figures/M1_svm.md table 1 row 1
+- key: M1_svm#t1/r1:9 (selected)/n-gram
+  value: '1.2'
   source: reports/progress2/figures/M1_svm.md table 1 row 1
 - key: M1_svm#t1/r2:10/#
   value: '10'
@@ -17448,6 +18924,9 @@
 - key: M1_svm#t1/r2:10/Macro F1 CV (mean ± sd)/1
   value: '0.0161'
   source: reports/progress2/figures/M1_svm.md table 1 row 2
+- key: M1_svm#t1/r2:10/n-gram
+  value: '1.2'
+  source: reports/progress2/figures/M1_svm.md table 1 row 2
 - key: M1_svm#t1/r3:8/#
   value: '8'
   source: reports/progress2/figures/M1_svm.md table 1 row 3
@@ -17468,6 +18947,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 3
 - key: M1_svm#t1/r3:8/Macro F1 CV (mean ± sd)/1
   value: '0.0241'
+  source: reports/progress2/figures/M1_svm.md table 1 row 3
+- key: M1_svm#t1/r3:8/n-gram
+  value: '1.2'
   source: reports/progress2/figures/M1_svm.md table 1 row 3
 - key: M1_svm#t1/r4:7/#
   value: '7'
@@ -17490,6 +18972,9 @@
 - key: M1_svm#t1/r4:7/Macro F1 CV (mean ± sd)/1
   value: '0.0234'
   source: reports/progress2/figures/M1_svm.md table 1 row 4
+- key: M1_svm#t1/r4:7/n-gram
+  value: '1.2'
+  source: reports/progress2/figures/M1_svm.md table 1 row 4
 - key: M1_svm#t1/r5:11/#
   value: '11'
   source: reports/progress2/figures/M1_svm.md table 1 row 5
@@ -17510,6 +18995,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 5
 - key: M1_svm#t1/r5:11/Macro F1 CV (mean ± sd)/1
   value: '0.0137'
+  source: reports/progress2/figures/M1_svm.md table 1 row 5
+- key: M1_svm#t1/r5:11/n-gram
+  value: '1.2'
   source: reports/progress2/figures/M1_svm.md table 1 row 5
 - key: M1_svm#t1/r6:12/#
   value: '12'
@@ -17532,6 +19020,9 @@
 - key: M1_svm#t1/r6:12/Macro F1 CV (mean ± sd)/1
   value: '0.0120'
   source: reports/progress2/figures/M1_svm.md table 1 row 6
+- key: M1_svm#t1/r6:12/n-gram
+  value: '1.2'
+  source: reports/progress2/figures/M1_svm.md table 1 row 6
 - key: M1_svm#t1/r7:2/#
   value: '2'
   source: reports/progress2/figures/M1_svm.md table 1 row 7
@@ -17552,6 +19043,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 7
 - key: M1_svm#t1/r7:2/Macro F1 CV (mean ± sd)/1
   value: '0.0194'
+  source: reports/progress2/figures/M1_svm.md table 1 row 7
+- key: M1_svm#t1/r7:2/n-gram
+  value: '1.1'
   source: reports/progress2/figures/M1_svm.md table 1 row 7
 - key: M1_svm#t1/r8:1/#
   value: '1'
@@ -17574,6 +19068,9 @@
 - key: M1_svm#t1/r8:1/Macro F1 CV (mean ± sd)/1
   value: '0.0175'
   source: reports/progress2/figures/M1_svm.md table 1 row 8
+- key: M1_svm#t1/r8:1/n-gram
+  value: '1.1'
+  source: reports/progress2/figures/M1_svm.md table 1 row 8
 - key: M1_svm#t1/r9:3/#
   value: '3'
   source: reports/progress2/figures/M1_svm.md table 1 row 9
@@ -17594,6 +19091,9 @@
   source: reports/progress2/figures/M1_svm.md table 1 row 9
 - key: M1_svm#t1/r9:3/Macro F1 CV (mean ± sd)/1
   value: '0.0150'
+  source: reports/progress2/figures/M1_svm.md table 1 row 9
+- key: M1_svm#t1/r9:3/n-gram
+  value: '1.1'
   source: reports/progress2/figures/M1_svm.md table 1 row 9
 - key: M1_svm#t2/r1:clean/clean
   value: '359'
@@ -18741,11 +20241,29 @@
 - key: P1_test#t1/r9:phobert/Tỉ lệ rà
   value: '34.2'
   source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: explain_rates#t1/r10:nosalary/all
+  value: '0.3'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/all/1
+  value: '0.2'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/all/2
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/all/3
   value: '25'
   source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/clean
+  value: '0.0'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/clean/1
+  value: '0.0'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/clean/2
+  value: '0.1'
   source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/clean/3
   value: '0'
@@ -18753,11 +20271,29 @@
 - key: explain_rates#t1/r10:nosalary/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/seeding
+  value: '0.0'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/seeding/1
+  value: '0.0'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/seeding/2
+  value: '0.3'
+  source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/seeding/3
   value: '1'
   source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/warning
+  value: '0.9'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/warning/1
+  value: '0.6'
+  source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r10:nosalary/warning/2
+  value: '1.3'
   source: reports/final/tables/explain_rates.md table 1 row 10
 - key: explain_rates#t1/r10:nosalary/warning/3
   value: '24'
@@ -18765,11 +20301,29 @@
 - key: explain_rates#t1/r10:nosalary/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 10
+- key: explain_rates#t1/r11:at least one signal/all
+  value: '47.7'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/all/1
+  value: '46.6'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/all/2
+  value: '48.7'
+  source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/all/3
   value: '4021'
   source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/clean
+  value: '36.3'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/clean/1
+  value: '34.7'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/clean/2
+  value: '37.9'
   source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/clean/3
   value: '1326'
@@ -18777,11 +20331,29 @@
 - key: explain_rates#t1/r11:at least one signal/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/seeding
+  value: '53.8'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/seeding/1
+  value: '51.6'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/seeding/2
+  value: '56.0'
+  source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/seeding/3
   value: '1085'
   source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/warning
+  value: '58.2'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/warning/1
+  value: '56.3'
+  source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r11:at least one signal/warning/2
+  value: '60.0'
   source: reports/final/tables/explain_rates.md table 1 row 11
 - key: explain_rates#t1/r11:at least one signal/warning/3
   value: '1610'
@@ -18789,11 +20361,29 @@
 - key: explain_rates#t1/r11:at least one signal/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 11
+- key: explain_rates#t1/r1:feerequest/all
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/all/1
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/all/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/all/3
   value: '70'
   source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/clean
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/clean/2
+  value: '1.0'
   source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/clean/3
   value: '26'
@@ -18801,11 +20391,29 @@
 - key: explain_rates#t1/r1:feerequest/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/seeding
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/seeding/1
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/seeding/2
+  value: '1.8'
+  source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/seeding/3
   value: '25'
   source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/warning
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/warning/1
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r1:feerequest/warning/2
+  value: '1.1'
   source: reports/final/tables/explain_rates.md table 1 row 1
 - key: explain_rates#t1/r1:feerequest/warning/3
   value: '19'
@@ -18813,11 +20421,29 @@
 - key: explain_rates#t1/r1:feerequest/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 1
+- key: explain_rates#t1/r2:docoriginal/all
+  value: '2.7'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/all/1
+  value: '2.4'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/all/2
+  value: '3.1'
+  source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/all/3
   value: '229'
   source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/clean
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/clean/2
+  value: '1.0'
   source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/clean/3
   value: '26'
@@ -18825,11 +20451,29 @@
 - key: explain_rates#t1/r2:docoriginal/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/seeding
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/seeding/1
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/seeding/2
+  value: '1.6'
+  source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/seeding/3
   value: '21'
   source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/warning
+  value: '6.6'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/warning/1
+  value: '5.7'
+  source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r2:docoriginal/warning/2
+  value: '7.6'
   source: reports/final/tables/explain_rates.md table 1 row 2
 - key: explain_rates#t1/r2:docoriginal/warning/3
   value: '182'
@@ -18837,11 +20481,29 @@
 - key: explain_rates#t1/r2:docoriginal/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 2
+- key: explain_rates#t1/r3:docrequest/all
+  value: '11.2'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/all/1
+  value: '10.5'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/all/2
+  value: '11.9'
+  source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/all/3
   value: '944'
   source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/clean
+  value: '8.4'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/clean/1
+  value: '7.5'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/clean/2
+  value: '9.3'
   source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/clean/3
   value: '306'
@@ -18849,11 +20511,29 @@
 - key: explain_rates#t1/r3:docrequest/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/seeding
+  value: '10.6'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/seeding/1
+  value: '9.3'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/seeding/2
+  value: '12.0'
+  source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/seeding/3
   value: '214'
   source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/warning
+  value: '15.3'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/warning/1
+  value: '14.0'
+  source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r3:docrequest/warning/2
+  value: '16.7'
   source: reports/final/tables/explain_rates.md table 1 row 3
 - key: explain_rates#t1/r3:docrequest/warning/3
   value: '424'
@@ -18861,11 +20541,29 @@
 - key: explain_rates#t1/r3:docrequest/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 3
+- key: explain_rates#t1/r4:nocompany/all
+  value: '3.1'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/all/1
+  value: '2.8'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/all/2
+  value: '3.5'
+  source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/all/3
   value: '265'
   source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/clean
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/clean/1
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/clean/2
+  value: '1.4'
   source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/clean/3
   value: '36'
@@ -18873,11 +20571,29 @@
 - key: explain_rates#t1/r4:nocompany/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/seeding
+  value: '1.3'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/seeding/1
+  value: '0.9'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/seeding/2
+  value: '1.9'
+  source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/seeding/3
   value: '27'
   source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/warning
+  value: '7.3'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/warning/1
+  value: '6.4'
+  source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r4:nocompany/warning/2
+  value: '8.3'
   source: reports/final/tables/explain_rates.md table 1 row 4
 - key: explain_rates#t1/r4:nocompany/warning/3
   value: '202'
@@ -18885,11 +20601,29 @@
 - key: explain_rates#t1/r4:nocompany/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 4
+- key: explain_rates#t1/r5:offplatformcontact/all
+  value: '15.0'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/all/1
+  value: '14.2'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/all/2
+  value: '15.7'
+  source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/all/3
   value: '1263'
   source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/clean
+  value: '15.6'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/clean/1
+  value: '14.5'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/clean/2
+  value: '16.8'
   source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/clean/3
   value: '570'
@@ -18897,11 +20631,29 @@
 - key: explain_rates#t1/r5:offplatformcontact/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/seeding
+  value: '14.7'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/seeding/1
+  value: '13.3'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/seeding/2
+  value: '16.3'
+  source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/seeding/3
   value: '297'
   source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/warning
+  value: '14.3'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/warning/1
+  value: '13.1'
+  source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r5:offplatformcontact/warning/2
+  value: '15.7'
   source: reports/final/tables/explain_rates.md table 1 row 5
 - key: explain_rates#t1/r5:offplatformcontact/warning/3
   value: '396'
@@ -18909,11 +20661,29 @@
 - key: explain_rates#t1/r5:offplatformcontact/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 5
+- key: explain_rates#t1/r6:obfuscation/all
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/all/1
+  value: '0.6'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/all/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/all/3
   value: '63'
   source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/clean
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/clean/1
+  value: '0.2'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/clean/2
+  value: '0.7'
   source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/clean/3
   value: '15'
@@ -18921,11 +20691,29 @@
 - key: explain_rates#t1/r6:obfuscation/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/seeding
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/seeding/1
+  value: '0.3'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/seeding/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/seeding/3
   value: '11'
   source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/warning
+  value: '1.3'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/warning/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r6:obfuscation/warning/2
+  value: '1.8'
   source: reports/final/tables/explain_rates.md table 1 row 6
 - key: explain_rates#t1/r6:obfuscation/warning/3
   value: '37'
@@ -18933,11 +20721,29 @@
 - key: explain_rates#t1/r6:obfuscation/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 6
+- key: explain_rates#t1/r7:promise/all
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/all/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/all/2
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/all/3
   value: '103'
   source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/clean
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/clean/2
+  value: '1.1'
   source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/clean/3
   value: '28'
@@ -18945,11 +20751,29 @@
 - key: explain_rates#t1/r7:promise/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/seeding
+  value: '2.1'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/seeding/1
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/seeding/2
+  value: '2.8'
+  source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/seeding/3
   value: '42'
   source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/warning
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/warning/1
+  value: '0.9'
+  source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r7:promise/warning/2
+  value: '1.7'
   source: reports/final/tables/explain_rates.md table 1 row 7
 - key: explain_rates#t1/r7:promise/warning/3
   value: '33'
@@ -18957,11 +20781,29 @@
 - key: explain_rates#t1/r7:promise/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 7
+- key: explain_rates#t1/r8:highsalary/all
+  value: '3.8'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/all/1
+  value: '3.4'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/all/2
+  value: '4.2'
+  source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/all/3
   value: '321'
   source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/clean
+  value: '1.9'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/clean/1
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/clean/2
+  value: '2.4'
   source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/clean/3
   value: '68'
@@ -18969,11 +20811,29 @@
 - key: explain_rates#t1/r8:highsalary/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/seeding
+  value: '5.6'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/seeding/1
+  value: '4.7'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/seeding/2
+  value: '6.7'
+  source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/seeding/3
   value: '113'
   source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/warning
+  value: '5.1'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/warning/1
+  value: '4.3'
+  source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r8:highsalary/warning/2
+  value: '5.9'
   source: reports/final/tables/explain_rates.md table 1 row 8
 - key: explain_rates#t1/r8:highsalary/warning/3
   value: '140'
@@ -18981,11 +20841,29 @@
 - key: explain_rates#t1/r8:highsalary/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 8
+- key: explain_rates#t1/r9:urgency/all
+  value: '26.2'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/all/1
+  value: '25.3'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/all/2
+  value: '27.2'
+  source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/all/3
   value: '2213'
   source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/clean
+  value: '16.0'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/clean/1
+  value: '14.9'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/clean/2
+  value: '17.2'
   source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/clean/3
   value: '585'
@@ -18993,11 +20871,29 @@
 - key: explain_rates#t1/r9:urgency/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/seeding
+  value: '35.8'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/seeding/1
+  value: '33.7'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/seeding/2
+  value: '37.9'
+  source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/seeding/3
   value: '721'
   source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/warning
+  value: '32.8'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/warning/1
+  value: '31.1'
+  source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t1/r9:urgency/warning/2
+  value: '34.6'
   source: reports/final/tables/explain_rates.md table 1 row 9
 - key: explain_rates#t1/r9:urgency/warning/3
   value: '907'
@@ -19005,11 +20901,29 @@
 - key: explain_rates#t1/r9:urgency/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 1 row 9
+- key: explain_rates#t2/r10:nosalary/all
+  value: '23.0'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/all/1
+  value: '22.2'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/all/2
+  value: '24.0'
+  source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/all/3
   value: '1944'
   source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/clean
+  value: '26.3'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/clean/1
+  value: '24.9'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/clean/2
+  value: '27.7'
   source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/clean/3
   value: '960'
@@ -19017,11 +20931,29 @@
 - key: explain_rates#t2/r10:nosalary/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/seeding
+  value: '13.0'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/seeding/1
+  value: '11.6'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/seeding/2
+  value: '14.5'
+  source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/seeding/3
   value: '262'
   source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/warning
+  value: '26.1'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/warning/1
+  value: '24.5'
+  source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r10:nosalary/warning/2
+  value: '27.8'
   source: reports/final/tables/explain_rates.md table 2 row 10
 - key: explain_rates#t2/r10:nosalary/warning/3
   value: '722'
@@ -19029,11 +20961,29 @@
 - key: explain_rates#t2/r10:nosalary/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 10
+- key: explain_rates#t2/r11:at least one signal/all
+  value: '73.3'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/all/1
+  value: '72.3'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/all/2
+  value: '74.2'
+  source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/all/3
   value: '6184'
   source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/clean
+  value: '70.9'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/clean/1
+  value: '69.4'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/clean/2
+  value: '72.3'
   source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/clean/3
   value: '2589'
@@ -19041,11 +20991,29 @@
 - key: explain_rates#t2/r11:at least one signal/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/seeding
+  value: '68.3'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/seeding/1
+  value: '66.2'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/seeding/2
+  value: '70.2'
+  source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/seeding/3
   value: '1376'
   source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/warning
+  value: '80.2'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/warning/1
+  value: '78.7'
+  source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r11:at least one signal/warning/2
+  value: '81.6'
   source: reports/final/tables/explain_rates.md table 2 row 11
 - key: explain_rates#t2/r11:at least one signal/warning/3
   value: '2219'
@@ -19053,11 +21021,29 @@
 - key: explain_rates#t2/r11:at least one signal/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 11
+- key: explain_rates#t2/r1:feerequest/all
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/all/1
+  value: '0.6'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/all/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/all/3
   value: '69'
   source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/clean
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/clean/2
+  value: '1.0'
   source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/clean/3
   value: '26'
@@ -19065,11 +21051,29 @@
 - key: explain_rates#t2/r1:feerequest/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/seeding
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/seeding/1
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/seeding/2
+  value: '1.8'
+  source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/seeding/3
   value: '24'
   source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/warning
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/warning/1
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r1:feerequest/warning/2
+  value: '1.1'
   source: reports/final/tables/explain_rates.md table 2 row 1
 - key: explain_rates#t2/r1:feerequest/warning/3
   value: '19'
@@ -19077,11 +21081,29 @@
 - key: explain_rates#t2/r1:feerequest/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 1
+- key: explain_rates#t2/r2:docoriginal/all
+  value: '2.7'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/all/1
+  value: '2.4'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/all/2
+  value: '3.1'
+  source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/all/3
   value: '229'
   source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/clean
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/clean/2
+  value: '1.0'
   source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/clean/3
   value: '26'
@@ -19089,11 +21111,29 @@
 - key: explain_rates#t2/r2:docoriginal/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/seeding
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/seeding/1
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/seeding/2
+  value: '1.6'
+  source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/seeding/3
   value: '21'
   source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/warning
+  value: '6.6'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/warning/1
+  value: '5.7'
+  source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r2:docoriginal/warning/2
+  value: '7.6'
   source: reports/final/tables/explain_rates.md table 2 row 2
 - key: explain_rates#t2/r2:docoriginal/warning/3
   value: '182'
@@ -19101,11 +21141,29 @@
 - key: explain_rates#t2/r2:docoriginal/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 2
+- key: explain_rates#t2/r3:docrequest/all
+  value: '10.6'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/all/1
+  value: '10.0'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/all/2
+  value: '11.3'
+  source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/all/3
   value: '895'
   source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/clean
+  value: '7.7'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/clean/1
+  value: '6.9'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/clean/2
+  value: '8.7'
   source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/clean/3
   value: '283'
@@ -19113,11 +21171,29 @@
 - key: explain_rates#t2/r3:docrequest/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/seeding
+  value: '10.1'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/seeding/1
+  value: '8.8'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/seeding/2
+  value: '11.5'
+  source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/seeding/3
   value: '203'
   source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/warning
+  value: '14.8'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/warning/1
+  value: '13.5'
+  source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r3:docrequest/warning/2
+  value: '16.2'
   source: reports/final/tables/explain_rates.md table 2 row 3
 - key: explain_rates#t2/r3:docrequest/warning/3
   value: '409'
@@ -19125,11 +21201,29 @@
 - key: explain_rates#t2/r3:docrequest/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 3
+- key: explain_rates#t2/r4:nocompany/all
+  value: '30.4'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/all/1
+  value: '29.5'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/all/2
+  value: '31.4'
+  source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/all/3
   value: '2568'
   source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/clean
+  value: '34.4'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/clean/1
+  value: '32.9'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/clean/2
+  value: '36.0'
   source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/clean/3
   value: '1258'
@@ -19137,11 +21231,29 @@
 - key: explain_rates#t2/r4:nocompany/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/seeding
+  value: '23.3'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/seeding/1
+  value: '21.5'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/seeding/2
+  value: '25.2'
+  source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/seeding/3
   value: '470'
   source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/warning
+  value: '30.4'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/warning/1
+  value: '28.7'
+  source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r4:nocompany/warning/2
+  value: '32.1'
   source: reports/final/tables/explain_rates.md table 2 row 4
 - key: explain_rates#t2/r4:nocompany/warning/3
   value: '840'
@@ -19149,11 +21261,29 @@
 - key: explain_rates#t2/r4:nocompany/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 4
+- key: explain_rates#t2/r5:offplatformcontact/all
+  value: '14.9'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/all/1
+  value: '14.2'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/all/2
+  value: '15.7'
+  source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/all/3
   value: '1261'
   source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/clean
+  value: '15.5'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/clean/1
+  value: '14.4'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/clean/2
+  value: '16.8'
   source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/clean/3
   value: '568'
@@ -19161,11 +21291,29 @@
 - key: explain_rates#t2/r5:offplatformcontact/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/seeding
+  value: '14.7'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/seeding/1
+  value: '13.3'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/seeding/2
+  value: '16.3'
+  source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/seeding/3
   value: '297'
   source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/warning
+  value: '14.3'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/warning/1
+  value: '13.1'
+  source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r5:offplatformcontact/warning/2
+  value: '15.7'
   source: reports/final/tables/explain_rates.md table 2 row 5
 - key: explain_rates#t2/r5:offplatformcontact/warning/3
   value: '396'
@@ -19173,11 +21321,29 @@
 - key: explain_rates#t2/r5:offplatformcontact/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 5
+- key: explain_rates#t2/r6:obfuscation/all
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/all/1
+  value: '0.6'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/all/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/all/3
   value: '63'
   source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/clean
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/clean/1
+  value: '0.2'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/clean/2
+  value: '0.7'
   source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/clean/3
   value: '15'
@@ -19185,11 +21351,29 @@
 - key: explain_rates#t2/r6:obfuscation/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/seeding
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/seeding/1
+  value: '0.3'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/seeding/2
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/seeding/3
   value: '11'
   source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/warning
+  value: '1.3'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/warning/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r6:obfuscation/warning/2
+  value: '1.8'
   source: reports/final/tables/explain_rates.md table 2 row 6
 - key: explain_rates#t2/r6:obfuscation/warning/3
   value: '37'
@@ -19197,11 +21381,29 @@
 - key: explain_rates#t2/r6:obfuscation/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 6
+- key: explain_rates#t2/r7:promise/all
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/all/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/all/2
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/all/3
   value: '101'
   source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/clean
+  value: '0.7'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/clean/1
+  value: '0.5'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/clean/2
+  value: '1.1'
   source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/clean/3
   value: '27'
@@ -19209,11 +21411,29 @@
 - key: explain_rates#t2/r7:promise/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/seeding
+  value: '2.0'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/seeding/1
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/seeding/2
+  value: '2.7'
+  source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/seeding/3
   value: '41'
   source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/warning
+  value: '1.2'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/warning/1
+  value: '0.9'
+  source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r7:promise/warning/2
+  value: '1.7'
   source: reports/final/tables/explain_rates.md table 2 row 7
 - key: explain_rates#t2/r7:promise/warning/3
   value: '33'
@@ -19221,11 +21441,29 @@
 - key: explain_rates#t2/r7:promise/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 7
+- key: explain_rates#t2/r8:highsalary/all
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/all/1
+  value: '0.8'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/all/2
+  value: '1.3'
+  source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/all/3
   value: '88'
   source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/clean
+  value: '0.6'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/clean/1
+  value: '0.4'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/clean/2
+  value: '0.9'
   source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/clean/3
   value: '21'
@@ -19233,11 +21471,29 @@
 - key: explain_rates#t2/r8:highsalary/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/seeding
+  value: '1.5'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/seeding/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/seeding/2
+  value: '2.1'
+  source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/seeding/3
   value: '30'
   source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/warning
+  value: '1.3'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/warning/1
+  value: '1.0'
+  source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r8:highsalary/warning/2
+  value: '1.8'
   source: reports/final/tables/explain_rates.md table 2 row 8
 - key: explain_rates#t2/r8:highsalary/warning/3
   value: '37'
@@ -19245,11 +21501,29 @@
 - key: explain_rates#t2/r8:highsalary/warning/4
   value: '2767'
   source: reports/final/tables/explain_rates.md table 2 row 8
+- key: explain_rates#t2/r9:urgency/all
+  value: '26.2'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/all/1
+  value: '25.3'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/all/2
+  value: '27.2'
+  source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/all/3
   value: '2211'
   source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/all/4
   value: '8437'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/clean
+  value: '16.0'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/clean/1
+  value: '14.8'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/clean/2
+  value: '17.2'
   source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/clean/3
   value: '584'
@@ -19257,11 +21531,29 @@
 - key: explain_rates#t2/r9:urgency/clean/4
   value: '3654'
   source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/seeding
+  value: '35.7'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/seeding/1
+  value: '33.7'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/seeding/2
+  value: '37.8'
+  source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/seeding/3
   value: '720'
   source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/seeding/4
   value: '2016'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/warning
+  value: '32.8'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/warning/1
+  value: '31.1'
+  source: reports/final/tables/explain_rates.md table 2 row 9
+- key: explain_rates#t2/r9:urgency/warning/2
+  value: '34.6'
   source: reports/final/tables/explain_rates.md table 2 row 9
 - key: explain_rates#t2/r9:urgency/warning/3
   value: '907'
@@ -19470,6 +21762,15 @@
 - key: manual:bootstrap_percentile_ci_upper
   value: '97.5'
   source: 'src/eval/calibration.py: cận trên của bootstrap phân vị 95%'
+- key: manual:dedup_clusters_all_splits
+  value: '10349'
+  source: 'src/data/dedup.py, dedup.csv: số cluster_id trên ba tập gốc; docs/data_card.md mục Mức rò rỉ và lưu ý'
+- key: manual:emscad_fraudulent_posts
+  value: '866'
+  source: Vidros et al. 2017 (doi 10.3390/fi9010006); trích nguyên văn ở reports/final/notes/nguon_gioi_thieu.md mục N6
+- key: manual:emscad_legitimate_posts
+  value: '17014'
+  source: Vidros et al. 2017 (doi 10.3390/fi9010006); trích nguyên văn ở reports/final/notes/nguon_gioi_thieu.md mục N6
 - key: manual:feature_matrix_total_cols
   value: '35'
   source: 'src/features/build_matrix.py dòng 41–46: 20 missing + 3 salary + 6 keyword + 6 obfuscation = 35'
@@ -19737,6 +22038,27 @@
 - key: manual:h5b_urgency_v_cluster
   value: '0.187'
   source: reports/progress1/figures/H5_risk_by_label.md bảng H5b dòng 5
+- key: manual:hybrid_s42_val_ci_high
+  value: '0.7134'
+  source: src.eval.evaluate.bootstrap_ci (n=1000, seed 42) trên preds/hybrid_s42/val.csv; Macro F1 0,6844 ở B20_hybrid.md
+- key: manual:label_quality_below_threshold_b8_lr
+  value: '2539'
+  source: 'reports/progress2/figures/B23_label_quality.md mục b8_lr: tin không đạt ngưỡng lớp nào'
+- key: manual:label_quality_below_threshold_phobert
+  value: '1412'
+  source: 'reports/progress2/figures/B23_label_quality.md mục phobert: tin không đạt ngưỡng lớp nào'
+- key: manual:lr_peak_rss_mb
+  value: '165'
+  source: docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh
+- key: manual:near_pairs_train_train
+  value: '3814'
+  source: 'src/data/dedup.py, near_pairs.csv: cặp có cosine từ 0,7 và hai tin cùng ở train; reports/final/notes/gop_bc1_bc2.md mục A1'
+- key: manual:p1_mix_tau
+  value: '0.481113'
+  source: reports/progress2/p1_thresholds.yaml, b8_lr_mix.tau
+- key: manual:p1_mix_temperature
+  value: '0.98754'
+  source: reports/progress2/p1_thresholds.yaml, b8_lr_mix.temperature
 - key: manual:phobert_base_dropout
   value: '0.1'
   source: 'vinai/phobert-base config.json: hidden_dropout_prob, attention_probs_dropout_prob; classifier_dropout null'
@@ -19779,6 +22101,9 @@
 - key: manual:phobert_cv_tie_tolerance
   value: '0.002'
   source: 'reports/progress2/registry.csv, dòng M3: hòa trong 0,002'
+- key: manual:phobert_peak_rss_mb
+  value: '2538'
+  source: docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh
 - key: manual:phobert_pretrain_corpus_gb
   value: '20'
   source: 'PhoBERT paper, mục 2 Pre-training data: 20GB'

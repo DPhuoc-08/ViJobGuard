@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 import yaml
 
-from qa.scripts import facts, mech_check, mutate, review_stamp, verify_evidence
+from qa.scripts import common, facts, mech_check, mutate, review_stamp, verify_evidence
 from qa.scripts.common import parse_en_number, parse_vn_number
 
 
@@ -481,3 +481,11 @@ def test_pool_rejects_bad_arguments_and_canary(mut_env, capsys):
     _write_key(mut_env, "a3", muts, criteria="final")
     assert mutate.pool(["a1", "a3"], [v, v], [], [leak]) == 1
     assert "INVALID" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("tok, value", [
+    ("30,4", "30.4"), ("0,338", "0.338"), ("-0,05", "-0.05"), ("0,6548", "0.6548"),   # thập phân kiểu Việt
+    ("8,437", "8437"), ("12,054", "12054"), ("1,234,567", "1234567"), ("0.6548", "0.6548"),   # kiểu Anh giữ nguyên
+])
+def test_table_numbers_accept_vietnamese_decimals(tok, value):
+    assert str(common.parse_en_number(tok)[0]) == value

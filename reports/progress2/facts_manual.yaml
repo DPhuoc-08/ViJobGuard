@@ -188,3 +188,15 @@
 - {key: v2_train_share_percent, value: 73.8, source: "docs/data_card.md bảng số tin v2: 8437/11425"}
 - {key: v2_val_share_percent, value: 8.8, source: "docs/data_card.md bảng số tin v2: 1000/11425"}
 - {key: v2_test_share_percent, value: 17.4, source: "docs/data_card.md bảng số tin v2: 1988/11425"}
+# Số của báo cáo cuối kỳ nằm ở câu văn, không ở ô bảng (đối chiếu 21/12/2026).
+- {key: emscad_legitimate_posts, value: 17014, source: "Vidros et al. 2017 (doi 10.3390/fi9010006); trích nguyên văn ở reports/final/notes/nguon_gioi_thieu.md mục N6"}
+- {key: emscad_fraudulent_posts, value: 866, source: "Vidros et al. 2017 (doi 10.3390/fi9010006); trích nguyên văn ở reports/final/notes/nguon_gioi_thieu.md mục N6"}
+- {key: near_pairs_train_train, value: 3814, source: "src/data/dedup.py, near_pairs.csv: cặp có cosine từ 0,7 và hai tin cùng ở train; reports/final/notes/gop_bc1_bc2.md mục A1"}
+- {key: dedup_clusters_all_splits, value: 10349, source: "src/data/dedup.py, dedup.csv: số cluster_id trên ba tập gốc; docs/data_card.md mục Mức rò rỉ và lưu ý"}
+- {key: hybrid_s42_val_ci_high, value: 0.7134, source: "src.eval.evaluate.bootstrap_ci (n=1000, seed 42) trên preds/hybrid_s42/val.csv; Macro F1 0,6844 ở B20_hybrid.md"}
+- {key: p1_mix_temperature, value: 0.98754, source: "reports/progress2/p1_thresholds.yaml, b8_lr_mix.temperature"}
+- {key: p1_mix_tau, value: 0.481113, source: "reports/progress2/p1_thresholds.yaml, b8_lr_mix.tau"}
+- {key: label_quality_below_threshold_b8_lr, value: 2539, source: "reports/progress2/figures/B23_label_quality.md mục b8_lr: tin không đạt ngưỡng lớp nào"}
+- {key: label_quality_below_threshold_phobert, value: 1412, source: "reports/progress2/figures/B23_label_quality.md mục phobert: tin không đạt ngưỡng lớp nào"}
+- {key: phobert_peak_rss_mb, value: 2538, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
+- {key: lr_peak_rss_mb, value: 165, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
