@@ -1,0 +1,47 @@
+\subsection{Trả lời các câu hỏi nghiên cứu}
+\label{sec:conclusion}
+
+Đồ án xây dựng và đánh giá các mô hình phân loại tin tuyển dụng tiếng Việt thành CLEAN, WARNING và SEEDING, rồi đưa một mô hình vào ứng dụng web nhận văn bản và ảnh chụp màn hình. Các kết luận dưới đây chỉ áp dụng cho dữ liệu ViReCAX đã loại tin gần trùng và cho đúng điều kiện đo được nêu. Khoảng tin cậy (KTC) đều ở mức 95\%.
+
+\textbf{RQ1: PhoBERT so với TF-IDF kết hợp hồi quy logistic.} Với mô hình đã đóng băng và đầu vào có cấu trúc, PhoBERT cho Macro F1 cao hơn. Trên 1.988 tin test, PhoBERT (seed 42) đạt 0,6921 [0,6706; 0,7132], TF-IDF kết hợp hồi quy logistic đạt 0,6316 [0,6084; 0,6532]; hiệu số ghép cặp là +0,0606 [+0,0398; +0,0822], không chứa 0 (mục \ref{sec:test-results}). Kết luận này chỉ có cho một seed. Trên validation, hiệu số của seed 42 là +0,0344 [+0,0047; +0,0646], nhưng hiệu số của ensemble ba seed là +0,0280 [$-$0,0015; +0,0581]. Khoảng sau chứa 0, nên với ensemble thì chưa có bằng chứng khác biệt (mục \ref{sec:rq1}).
+
+\textbf{RQ2: giá trị bổ sung của đặc trưng rủi ro cho PhoBERT.} Đồ án chưa trả lời được câu hỏi này. Mô hình ghép PhoBERT với 35 đặc trưng rủi ro đã có thiết kế, luật kết luận và mã huấn luyện, nhưng nhóm không chạy mô hình này trong phạm vi đồ án, nên không có kết quả trên cross-validation hay validation (mục \ref{sec:rq2}). Bằng chứng hiện có chỉ là gián tiếp: ghép 26 đặc trưng vào TF-IDF kết hợp hồi quy logistic làm Macro F1 cross-validation thay đổi trung bình +0,0042, dương ở 4 trong 5 fold và không kèm khoảng tin cậy. Kết quả này thuộc về một mô hình khác, nên không dùng để kết luận cho PhoBERT.
+
+\textbf{RQ3: ảnh hưởng của OCR và vai trò của độ tin cậy OCR.} Câu hỏi có hai phần (mục \ref{sec:rq3-protocol}).
+
+\begin{itemize}
+\item \textbf{Ảnh hưởng đến kết quả phân loại.} Trên 300 ảnh chụp màn hình thật, thay bản chép bằng văn bản OCR làm nhãn dự đoán thay đổi ở 10,0\% [6,7; 13,3] số ảnh với TF-IDF kết hợp hồi quy logistic và 21,0\% [16,0; 26,0] với PhoBERT seed 42. Đổi nhãn không đồng nghĩa với phân loại sai, vì ảnh thật không có nhãn chuẩn. Trên ảnh dựng từ 100 tin test có nhãn, cả sáu KTC của hiệu số Macro F1 đều chứa 0: chưa có bằng chứng OCR làm Macro F1 thay đổi, và cũng chưa chứng minh được là không có ảnh hưởng.
+\item \textbf{Độ tin cậy OCR để chọn ảnh cần rà soát.} Trên ảnh thật, ảnh có độ tin cậy cao hơn thường có tỉ lệ lỗi ký tự thấp hơn (tương quan Spearman $-$0,488 [$-$0,574; $-$0,386]). Tuy vậy, khi dùng ngưỡng độ tin cậy để tìm các ảnh bị đổi nhãn, hiệu số so với rà ngẫu nhiên cùng số ảnh chỉ từ +2,9 đến +6,9 điểm phần trăm, và KTC của cả bốn mô hình đều chứa 0. Chưa có bằng chứng rằng độ tin cậy OCR giúp nhận ra các trường hợp này. Ứng dụng vì vậy chỉ dùng nó để nhắc người dùng đọc lại bản chép.
+\end{itemize}
+
+\textbf{Các kết quả khác.} Độ chắc của bộ phân loại giúp chọn phần tin nên chuyển cho người xem. Trên validation, sau khi chuyển 22,9\% số tin có độ chắc thấp, Macro F1 của PhoBERT trên phần giữ lại là 0,7536 so với 0,6892 trên toàn bộ, hiệu số +0,0644 [+0,0445; +0,0846] (mục \ref{sec:calib-results}). Con số 0,7536 chỉ đúng cho phần giữ lại, không phải chất lượng trên mọi tin. Về dữ liệu, confident learning gắn cờ 19,8\% đến 20,5\% số tin huấn luyện là có nhãn đáng ngờ, tùy mô hình (mục \ref{sec:label-quality}).
+
+\textbf{Mô hình của ứng dụng.} Ứng dụng cần nhận văn bản tự do và chạy trên CPU cùng OCR, nên nhóm chọn riêng một mô hình: TF-IDF kết hợp hồi quy logistic, huấn luyện trộn ba dạng đầu vào (mục \ref{sec:app-model-choice}). So với bản chỉ học dạng có cấu trúc, Macro F1 cross-validation của bản trộn cao hơn trung bình 0,0135 ở dạng trang tuyển dụng và 0,0271 ở dạng bài đăng. Đây là so sánh mô tả giữa các số trung bình qua fold, không có khoảng tin cậy. Trên validation ở dạng có cấu trúc, bản trộn đạt 0,6503 [0,6186; 0,6814], hiệu số $-$0,0045 [$-$0,0191; +0,0100] chứa 0, nên chưa có bằng chứng khác biệt. Ngưỡng rà soát của bản trộn được chọn trên dự đoán ngoài fold của hai dạng trang và bài đăng; trên validation ở dạng có cấu trúc, sau khi chuyển 16,9\% số tin cho người xem, Macro F1 của phần giữ lại là 0,6786 so với 0,6503 trên toàn bộ, hiệu số +0,0284 [+0,0139; +0,0417]. \textbf{Mô hình này không có điểm test}; điểm test ở RQ1 không mô tả chất lượng của ứng dụng.
+
+% CẦN CẬP NHẬT: thêm một câu về bản triển khai cuối (nơi chạy, kiểm thử ca biên, lớp giải thích) khi mục 8.3, 9.1 và 9.2 hoàn tất.
+
+\subsection{Hạn chế}
+\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{RQ2 chưa được trả lời.} Nhóm chưa chạy mô hình ghép PhoBERT với đặc trưng rủi ro, nên không có kết luận về giá trị bổ sung của các đặc trưng này, theo cả hai chiều.
+\item \textbf{Mức độ dùng được của mô hình.} Trên test có cấu trúc, PhoBERT chỉ nhận ra 52,0\% số tin WARNING, và 176 tin WARNING bị đoán thành CLEAN (mục \ref{sec:test-results}). Nhãn CLEAN vì vậy không có nghĩa là tin an toàn.
+\item \textbf{Phạm vi dữ liệu.} Dữ liệu ViReCAX được thu thập từ một trang web duy nhất (muaban.net), gồm các tin đăng từ tháng 5/2022 đến tháng 7/2023 \cite{nguyen2026virecax}. Nhóm chưa đo mô hình trên nguồn khác hay thời gian khác, nên mọi điểm số trong báo cáo chỉ áp dụng cho nguồn này. Dạng trang tuyển dụng và bài đăng được dựng lại từ các trường của ViReCAX, không phải văn bản người dùng thật. Khi chuyển sang hai dạng này, Macro F1 cross-validation của cả ba mô hình học trên dạng có cấu trúc đều giảm ở 5 trên 5 fold (mục \ref{sec:input-formats}).
+\item \textbf{Nhiễu nhãn.} Tỉ lệ nhãn đáng ngờ là ước lượng trên tập huấn luyện. Phần đọc tay chỉ có một người đọc và không có mẫu đối chứng, và nhóm chưa đo mức nhiễu trên validation và test.
+\item \textbf{Giao thức đánh giá.} Validation chỉ có 1.000 tin nên khoảng tin cậy rộng. Tập test đã mở một lần, nên không dùng được để chọn hay so sánh các mô hình làm sau. Những thí nghiệm chạy sau ngày mở test, như mô hình của ứng dụng cùng ngưỡng rà soát của nó và phép thử các cách cắt văn bản, chỉ dùng tập huấn luyện và validation, không dùng số test.
+\item \textbf{Đánh giá OCR.} Bản chép của 300 ảnh thật được rà ở các mức khác nhau, nên tỉ lệ lỗi ký tự có thể lệch theo hướng chưa biết. Phép đo Macro F1 trên ảnh dựng chỉ có 100 tin.
+% CẦN CẬP NHẬT: sửa ý dưới khi có ngưỡng OCR của mô hình huấn luyện trộn.
+\item \textbf{Ứng dụng.} Mô hình được chọn chưa có ngưỡng OCR riêng, nên khi phục vụ mô hình này, ứng dụng hiện chưa đọc được ảnh. Ngưỡng rà soát của nó chưa được kiểm tra trên văn bản người dùng thật. Ứng dụng cũng không tra cứu thông tin doanh nghiệp.
+\end{itemize}
+
+\subsection{Hướng phát triển}
+\label{sec:future-work}
+
+\begin{itemize}
+\item \textbf{Trả lời RQ2.} Chạy mô hình kết hợp theo đúng thiết kế đã đăng ký, gồm cross-validation, một lần validation và phép bỏ từng nhóm đặc trưng. Nên thêm một đối chứng có cùng phần đầu phân loại nhưng không có đặc trưng, để tách tác dụng của đặc trưng khỏi tác dụng của kiến trúc.
+\item \textbf{Hoàn thiện cơ chế rà soát của ứng dụng.} Chọn ngưỡng OCR cho đúng mô hình được phục vụ trên nửa ảnh dành cho việc chọn rồi đánh giá một lần trên nửa còn lại; kiểm tra ngưỡng rà soát trên văn bản người dùng thật.
+\item \textbf{Tập đánh giá mới.} Thu thập tin từ nhiều nguồn, ở đúng dạng người dùng dán hoặc chụp, và gán nhãn độc lập. Tập này vừa thay cho tập test đã mở, vừa cho phép đánh giá mô hình của ứng dụng.
+\item \textbf{Kiểm tra lại nhãn.} Cho nhiều người đọc mù cả tin bị gắn cờ lẫn tin đối chứng, và làm rõ tiêu chí “thiếu thông tin” và “phóng đại”.
+\item \textbf{Huấn luyện PhoBERT trên nhiều dạng đầu vào.} Áp dụng cách huấn luyện trộn cho PhoBERT để xem mức giảm Macro F1 trên văn bản tự do có thu hẹp không, đồng thời cân nhắc bộ nhớ và độ trễ khi triển khai.
+\item \textbf{Thứ tự đọc của OCR.} Trên ảnh thật, tỉ lệ lỗi ký tự toàn tập là 37,40\%, còn sai số không tính thứ tự là 4,57\%. Chênh lệch này gợi ý thử bước phân tích bố cục cho trang nhiều cột, rồi đo lại cả lỗi ký tự lẫn tỉ lệ đổi nhãn.
+\end{itemize}

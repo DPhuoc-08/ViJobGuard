@@ -1,0 +1,59 @@
+\subsection{Chia tập dữ liệu}
+\label{sec:data-split}
+
+Sau khi loại tin gần trùng, bộ dữ liệu còn 11.425 tin. Bảng \ref{tab:data-split} cho kích thước, phân bố nhãn và vai trò của ba tập.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kích thước, phân bố nhãn và vai trò của ba tập. Cột “Tỉ lệ” tính trên 11.425 tin; ba cột nhãn tính trong từng tập.}
+\label{tab:data-split}
+\begin{tabularx}{\linewidth}{@{}lrrrrrX@{}}
+\toprule
+Tập & Số tin & \shortstack[r]{Tỉ lệ\\(\%)} & \shortstack[r]{CLEAN\\(\%)} & \shortstack[r]{WARNING\\(\%)} & \shortstack[r]{SEEDING\\(\%)} & Dùng để \\
+\midrule
+Huấn luyện & 8.437 & 73,8 & 43,3 & 32,8 & 23,9 & Huấn luyện, chọn cấu hình bằng cross-validation \\
+Validation & 1.000 & 8,8 & 44,7 & 30,7 & 24,6 & Kiểm tra cấu hình đã chọn, một lần \\
+Test & 1.988 & 17,4 & 45,0 & 31,0 & 24,0 & Đánh giá cuối, mở một lần \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cách chia này dựa trên ba quyết định:
+
+\begin{itemize}
+\item \textbf{Giữ bộ chia gốc của ViReCAX.} Nhóm không chia lại từ đầu, để kết quả còn đối chiếu được với bài báo gốc ở mức tham khảo. Hai bên không dùng cùng tập đánh giá, vì nhóm đã loại một phần validation và test.
+\item \textbf{Loại tin rò rỉ khỏi validation và test.} Không còn tin nào ở hai tập này có cosine từ 0,7 trở lên với một tin huấn luyện (mục \ref{sec:preprocessing}).
+\item \textbf{Chọn cấu hình bằng 5-fold cross-validation trên tập huấn luyện.} Năm fold được chia sẵn một lần và dùng chung cho mọi mô hình. Mỗi cụm tin gần trùng nằm trọn trong một fold, và tỉ lệ ba nhãn được giữ gần bằng nhau giữa các fold. Nhờ vậy mỗi cấu hình được chấm trên cả 8.437 tin, mỗi tin do một mô hình không học từ nó dự đoán. Các dự đoán này gọi là \emph{dự đoán ngoài fold}. Validation chỉ có 1.000 tin nên được để dành cho một lần kiểm tra cuối, không dùng để thử nhiều cấu hình.
+\end{itemize}
+
+Có hai điểm cần lưu ý khi đọc kết quả. Thứ nhất, tin bị loại nghiêng về WARNING: nhãn này chiếm 41,2\% số tin bị loại, so với 32,7\% của validation và test gốc gộp lại. Vì vậy tỉ lệ CLEAN ở hai tập đánh giá cao hơn ở tập huấn luyện một chút. Thứ hai, bước loại chỉ so với tập huấn luyện, nên trong cùng một tập đánh giá vẫn có thể có tin gần trùng với nhau. Validation còn 5 cặp tin cùng cụm (10 trên 1.000 tin), nên khoảng tin cậy tính theo tin có thể hẹp hơn thực tế một chút. Nhóm chưa đếm số cặp như vậy ở test. Ngoài ra, ba tin validation nằm cùng cụm với tin huấn luyện qua một tin trung gian, dù cosine trực tiếp của chúng với mọi tin huấn luyện đều dưới 0,7; ba tin này được giữ lại.
+
+\subsection{Ba dạng đầu vào và văn bản tự do}
+\label{sec:input-def}
+
+ViReCAX lưu mỗi tin thành 19 trường, kể cả những trường để trống. Người dùng ứng dụng thường chỉ có ảnh chụp một trang tuyển dụng hoặc nội dung một bài đăng trên mạng xã hội. Để đo ảnh hưởng của khác biệt này trên dữ liệu có nhãn, cùng một tin được ghép theo ba dạng (Bảng \ref{tab:input-def}). Cả ba dạng dùng cùng hàm ghép và cùng bước chuẩn hóa ở mục \ref{sec:preprocessing}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ba dạng đầu vào của cùng một tin.}
+\label{tab:input-def}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{25mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{35mm}>{\raggedright\arraybackslash}p{43mm}@{}}
+\toprule
+Dạng & Cách ghép & Mô phỏng & Nơi đánh giá \\
+\midrule
+Có cấu trúc & Đủ 19 trường, có tên trường, trường trống ghi “(trống)” & Tin có đủ trường như trên trang rao vặt gốc & Cross-validation, validation, test; mọi so sánh chính \\
+\addlinespace
+Trang tuyển dụng & Chỉ các trường có giá trị, có tên trường & Ảnh chụp một trang tuyển dụng & Dự đoán ngoài fold và test \\
+\addlinespace
+Bài đăng & Chỉ tiêu đề và mô tả, không có tên trường & Bài đăng trên mạng xã hội & Dự đoán ngoài fold và test \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các mô hình được so sánh trong báo cáo đều học trên dạng có cấu trúc, là dạng giữ đủ thông tin nhất. Hai dạng còn lại dùng để kiểm tra độ bền khi đầu vào khác lúc huấn luyện (mục \ref{sec:input-formats}). Chúng không được đo trên validation, để tập này chỉ phục vụ một lần kiểm tra ở dạng chính. Ngoại lệ duy nhất về dữ liệu huấn luyện là mô hình của ứng dụng, học trên cả ba dạng (mục \ref{sec:app-model-choice}).
+
+Hai dạng phụ vẫn được dựng từ các trường của ViReCAX. Kết quả trên chúng cho biết mô hình nhạy đến đâu với cách trình bày và lượng thông tin, không phải chất lượng trên tin do người dùng thật nhập vào.
+
+\textbf{Văn bản tự do} gồm văn bản người dùng dán vào ứng dụng, văn bản do OCR đọc được và bản chép của ảnh thật. Loại văn bản này không có trường, nên chỉ đi qua bước làm sạch và chuẩn hóa, không qua hàm ghép trường. Nếu đặt cả tin vào trường mô tả rồi ghi “(trống)” cho các trường còn lại, mô hình coi đó là một tin thiếu gần hết thông tin: trong một thử nghiệm của nhóm, TF-IDF kết hợp hồi quy logistic khi đó đoán WARNING cho phần lớn số tin.

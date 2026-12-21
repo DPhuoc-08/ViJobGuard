@@ -1,0 +1,63 @@
+\subsection{Lớp giải thích}
+\label{sec:app-explanations}
+
+Nhãn và xác suất không cho người tìm việc biết nên kiểm tra điều gì. Ứng dụng vì vậy có thêm một lớp giải thích: lớp này chỉ ra những chỗ trong tin nên tự kiểm tra, trích nguyên văn câu liên quan và kèm một khuyến nghị có dẫn nguồn.
+
+\textbf{Lớp này không giải thích mô hình.} Các dấu hiệu do luật tìm từ khóa đưa ra, chạy độc lập với mô hình phân loại. Chúng không làm thay đổi nhãn hay xác suất, và không phải lý do mô hình chọn nhãn đó. Giao diện ghi rõ điều này phía trên danh sách dấu hiệu. Khi không có dấu hiệu nào, giao diện cũng nhắc rằng điều đó không có nghĩa là tin an toàn.
+
+\subsubsection{Các dấu hiệu và khuyến nghị}
+
+Lớp giải thích có mười dấu hiệu, chia thành ba nhóm theo cách phát hiện:
+
+\begin{itemize}
+\item \textbf{Nhóm từ khóa} (sáu dấu hiệu): phí hoặc tiền cọc, giấy tờ bản gốc, giấy tờ tùy thân, liên hệ qua ứng dụng nhắn tin, hứa hẹn thu nhập dễ dàng, thúc giục. Luật lấy từ bộ đặc trưng rủi ro ở mục \ref{sec:risk-features}. Ứng dụng có thêm một bước lọc để bỏ các chỗ báo nhầm, ví dụ câu phủ định viết tắt như “ko thu phí”, tiền cọc của khách hàng, hoặc “không giữ CCCD”.
+\item \textbf{Cách viết và mức lương} (hai dấu hiệu): chữ hoặc số viết khác thường, và lương trên 30 triệu đồng một tháng. Ngưỡng 30 triệu là phân vị 95 của mức lương tối đa, tính trên các tin huấn luyện đọc được mức này.
+\item \textbf{Thông tin không thấy trong văn bản} (hai dấu hiệu): không nêu rõ công ty hay cửa hàng, và không nêu mức lương. Hai dấu hiệu này nói về văn bản được nhập, không nói về nhà tuyển dụng, vì người dùng có thể chỉ dán một phần tin.
+\end{itemize}
+
+Mỗi dấu hiệu hiện tối đa ba câu trích. Câu trích luôn là một đoạn nguyên văn của văn bản người dùng nhập; ứng dụng không tự sinh câu giải thích. Cách này khác nhiệm vụ sinh câu giải thích của ViReCAX \cite{nguyen2026virecax}, nhiệm vụ mà đồ án không thực hiện.
+
+Khuyến nghị được viết sẵn và dựa trên văn bản luật, cổng đăng ký doanh nghiệp hoặc khuyến cáo của cơ quan chức năng. Ví dụ, khi tin nhắc tới phí hoặc tiền cọc, ứng dụng dẫn quy định rằng người lao động không phải trả chi phí cho việc tuyển dụng \cite{vn2019bolaodong}. Đường dẫn tới nguồn hiện cạnh khuyến nghị. Ngoại lệ là cách viết khác thường: nhóm không tìm thấy khuyến cáo chính thức về dấu hiệu này, nên nguồn chỉ dùng cho cách xác minh nơi tuyển.
+
+\subsubsection{Tần suất trên tập huấn luyện}
+
+Bảng \ref{tab:explain-rates} cho biết tỉ lệ tin có từng dấu hiệu ở dạng trang tuyển dụng (mục \ref{sec:input-def}). Bảng này chỉ để mô tả, không dùng để chọn luật. Tuy vậy, nhóm đã sửa một số lỗi bắt nhầm và bỏ sót khi đối chiếu luật trên chính tập huấn luyện, nên đây không phải kết quả trên dữ liệu độc lập.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tỉ lệ tin có từng dấu hiệu (\%), tập huấn luyện, dạng trang tuyển dụng.}
+\label{tab:explain-rates}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Dấu hiệu & CLEAN & WARNING & SEEDING & Tất cả \\
+\midrule
+Nhắc tới phí hoặc tiền cọc & 0,7 & 0,7 & 1,2 & 0,8 \\
+Giấy tờ bản gốc hoặc thế chấp & 0,7 & 6,6 & 1,0 & 2,7 \\
+Giấy tờ tùy thân & 8,4 & 15,3 & 10,6 & 11,2 \\
+Không nêu rõ công ty hay cửa hàng & 1,0 & 7,3 & 1,3 & 3,1 \\
+Liên hệ qua ứng dụng nhắn tin & 15,6 & 14,3 & 14,7 & 15,0 \\
+Chữ hoặc số viết khác thường & 0,4 & 1,3 & 0,5 & 0,7 \\
+Hứa hẹn thu nhập dễ dàng & 0,8 & 1,2 & 2,1 & 1,2 \\
+Lương trên 30 triệu đồng một tháng & 1,9 & 5,1 & 5,6 & 3,8 \\
+Thúc giục quyết định nhanh & 16,0 & 32,8 & 35,8 & 26,2 \\
+Không nêu mức lương & 0,0 & 0,9 & 0,0 & 0,3 \\
+\midrule
+Ít nhất một dấu hiệu & 36,3 & 58,2 & 53,8 & 47,7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hơn một phần ba số tin CLEAN có ít nhất một dấu hiệu, nên một dấu hiệu riêng lẻ không đủ để nghi ngờ tin. Giấy tờ bản gốc và thiếu tên công ty gặp ở WARNING nhiều hơn rõ rệt so với CLEAN. Liên hệ qua ứng dụng nhắn tin gần như bằng nhau ở ba nhãn, nên mục này chỉ là lời nhắc.
+
+Kết quả phụ thuộc vào phần tin được nhập. Ở dạng bài đăng, vốn chỉ có tiêu đề và mô tả, 70,9\% tin CLEAN có ít nhất một dấu hiệu. Phần tăng thêm chủ yếu do hai dấu hiệu về thông tin không thấy trong văn bản: tính trên cả ba nhãn, tỉ lệ không nêu rõ công ty hay cửa hàng là 30,4\%, không nêu mức lương là 23,0\%.
+
+\subsubsection{Hạn chế}
+
+\begin{itemize}
+\item \textbf{Chưa đo độ chính xác của từng dấu hiệu trong ứng dụng.} Bảng \ref{tab:explain-rates} cho biết luật bật bao nhiêu lần, không cho biết luật đúng bao nhiêu lần.
+\item \textbf{Luật không hiểu ngữ cảnh.} Ví dụ, luật không phân biệt được yêu cầu giữ giấy tờ gốc với yêu cầu mang bản gốc để đối chiếu. Tin chỉ ghi tên riêng của nơi tuyển, không có từ như “công ty” hay “cửa hàng”, vẫn bị nhắc là không nêu rõ.
+\item \textbf{Lỗi OCR ảnh hưởng đến luật.} Từ bị nhận dạng sai có thể làm mất một dấu hiệu hoặc tạo ra dấu hiệu thừa. Nhóm chưa đo mức ảnh hưởng này.
+\item \textbf{Chưa thử với người dùng thật.} Đồ án chưa kiểm tra liệu các khuyến nghị có giúp người tìm việc kiểm tra tin tốt hơn không.
+\end{itemize}
+% CẦN CẬP NHẬT: đối chiếu các điều luật trên vbpl.vn trước khi ghép (mới đọc bản sao); xác nhận bản triển khai cuối có lớp này.
