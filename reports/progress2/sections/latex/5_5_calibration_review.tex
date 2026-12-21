@@ -9,20 +9,18 @@ Bảng \ref{tab:p1-select} tóm tắt bước chọn. TF-IDF + LR và PhoBERT l�
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Hiệu chuẩn và ngưỡng rà soát chọn trên dự đoán ngoài fold của tập huấn luyện. ECE và NLL sau hiệu chuẩn tính bằng cross-fitting; $\tau$ là phân vị 20\% của MSP sau hiệu chuẩn.}
 \label{tab:p1-select}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrrrr}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & $T$ & ECE trước & ECE sau & NLL trước & NLL sau & $\tau$ & AURC \\
-\hline
+\midrule
 TF-IDF + LR & 0,761 & 0,0633 & 0,0174 & 0,8200 & 0,8086 & 0,4928 & 0,2199 \\
 PhoBERT & 1,429 & 0,1050 & 0,0312 & 0,7555 & 0,7160 & 0,5869 & 0,1578 \\
 TF-IDF + SVM & 0,861 & 0,0417 & 0,0135 & 0,8047 & 0,8013 & 0,5050 & 0,2116 \\
-\hline
-\end{tabular}
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 \begin{figure}[ht]
@@ -47,20 +45,18 @@ Ngưỡng $\tau$ chọn theo ngân sách rà soát 20\% trên dự đoán ngoài
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Đánh giá ngưỡng đã chọn trên tập validation (một lần). KTC 95\% bootstrap theo tin.}
 \label{tab:p1-val}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrr}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Mô hình & Tỉ lệ rà & Macro F1 toàn bộ & Macro F1 giữ lại & Hiệu số [KTC 95\%] & Bỏ ngẫu nhiên [95\%] \\
-\hline
+\midrule
 TF-IDF + LR & 17,9\% & 0,6548 & 0,6965 & +0,0417 [+0,0271; +0,0578] & 0,6546 [0,6407; 0,6687] \\
 PhoBERT & 22,9\% & 0,6892 & 0,7536 & +0,0644 [+0,0445; +0,0846] & 0,6892 [0,6735; 0,7045] \\
 TF-IDF + SVM & 20,6\% & 0,6364 & 0,6927 & +0,0564 [+0,0364; +0,0758] & 0,6362 [0,6201; 0,6528] \\
-\hline
-\end{tabular}
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 \subsubsection{Khi dạng đầu vào thay đổi}

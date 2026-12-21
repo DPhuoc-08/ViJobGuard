@@ -5,18 +5,18 @@ Mọi thí nghiệm dùng bộ dữ liệu ViReCAX phiên bản v2 của Báo c�
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Kích thước ba tập của bộ v2 (đơn vị: tin và phần trăm của 11.425 tin).}
 \label{tab:data-split}
-\begin{tabular}{llll}
-\hline
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
 Tập & Số tin & Tỉ lệ (\%) & Dùng để \\
-\hline
+\midrule
 {Huấn luyện} & {8.437} & {73,8} & {huấn luyện và 5-fold cross-validation} \\
 {Validation} & {1.000} & {8,8} & {một lần chạy cho mỗi cấu hình đã chọn} \\
 {Test} & {1.988} & {17,4} & {đánh giá cuối, một lần} \\
-\hline
-\end{tabular}
+\bottomrule
+\end{tabularx}
 \end{table}
 
 Lý do chia như vậy:

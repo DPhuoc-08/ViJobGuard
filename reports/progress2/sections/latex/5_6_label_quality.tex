@@ -9,39 +9,37 @@ Với mỗi lớp $j$, ngưỡng $t_j$ là xác suất trung bình của lớp $
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Confident learning trên 8.437 tin huấn luyện. Nhóm A gồm 719 tin nằm trong một cặp tin gần trùng (độ tương đồng $\geq$ 0,7) mà hai tin mang nhãn khác nhau; nhóm B là 7.718 tin còn lại. KTC bootstrap theo cụm tin gần trùng, 1.000 lần.}
 \label{tab:label-quality}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrrrrrr}
-\hline
-Mô hình & Tin bị gắn cờ & Cờ WARNING$\leftrightarrow$SEEDING & Nhiễu ước lượng ($Q$) & Tỉ lệ cờ nhóm A & Tỉ lệ cờ nhóm B & Hiệu A $-$ B [KTC 95\%] \\
-\hline
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\toprule
+Mô hình & Tin bị gắn cờ & Cờ WARNING$\leftrightarrow$\allowbreak SEEDING & Nhiễu ước lượng ($Q$) & Tỉ lệ cờ nhóm A & Tỉ lệ cờ nhóm B & Hiệu A $-$ B [KTC 95\%] \\
+\midrule
 TF-IDF + LR & 1.672 (19,8\%) & 515 (30,8\%) & 28,1\% & 32,7\% & 18,6\% & 0,1407 [0,1057; 0,1799] \\
 PhoBERT & 1.732 (20,5\%) & 544 (31,4\%) & 24,7\% & 32,8\% & 19,4\% & 0,1344 [0,0979; 0,1755] \\
-\hline
-\end{tabular}
-}
+\bottomrule
+\end{tabularx}
 \end{table}
 
-Dự đoán rằng ít nhất một nửa số cờ thuộc cặp WARNING$\leftrightarrow$SEEDING không đúng với cả hai mô hình: cặp này chỉ chiếm khoảng 31\% số cờ. Bảng \ref{tab:flag-pairs} cho thấy hướng gắn cờ phổ biến nhất là tin mang nhãn WARNING được gợi ý CLEAN (423 tin với TF-IDF + LR, 544 tin với PhoBERT). Số cờ giữa CLEAN và SEEDING, hai lớp ở hai đầu thang, cũng đáng kể: với TF-IDF + LR, con số này ngang với số cờ giữa WARNING và SEEDING; với PhoBERT thì ít hơn. Như vậy, nhãn đáng ngờ không tập trung ở ranh giới WARNING–SEEDING như nhóm dự kiến. Hướng WARNING $\to$ CLEAN đông nhất còn có một cách giải thích khác: mô hình nghiêng về CLEAN, lớp đông nhất, nên cờ ở hướng này có thể phản ánh lỗi của mô hình nhiều hơn lỗi nhãn.
+Dự đoán rằng ít nhất một nửa số cờ thuộc cặp WARNING$\leftrightarrow$\allowbreak SEEDING không đúng với cả hai mô hình: cặp này chỉ chiếm khoảng 31\% số cờ. Bảng \ref{tab:flag-pairs} cho thấy hướng gắn cờ phổ biến nhất là tin mang nhãn WARNING được gợi ý CLEAN (423 tin với TF-IDF + LR, 544 tin với PhoBERT). Số cờ giữa CLEAN và SEEDING, hai lớp ở hai đầu thang, cũng đáng kể: với TF-IDF + LR, con số này ngang với số cờ giữa WARNING và SEEDING; với PhoBERT thì ít hơn. Như vậy, nhãn đáng ngờ không tập trung ở ranh giới WARNING–SEEDING như nhóm dự kiến. Hướng WARNING $\to$ CLEAN đông nhất còn có một cách giải thích khác: mô hình nghiêng về CLEAN, lớp đông nhất, nên cờ ở hướng này có thể phản ánh lỗi của mô hình nhiều hơn lỗi nhãn.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Số tin bị gắn cờ theo cặp nhãn.}
 \label{tab:flag-pairs}
-\begin{tabular}{lrr}
-\hline
+\begin{tabular}{lcc}
+\toprule
 Nhãn gốc $\to$ nhãn gợi ý & TF-IDF + LR & PhoBERT \\
-\hline
+\midrule
 CLEAN $\to$ WARNING & 213 & 214 \\
 CLEAN $\to$ SEEDING & 315 & 249 \\
 WARNING $\to$ CLEAN & 423 & 544 \\
 WARNING $\to$ SEEDING & 362 & 361 \\
 SEEDING $\to$ CLEAN & 206 & 181 \\
 SEEDING $\to$ WARNING & 153 & 183 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -59,19 +57,19 @@ Bảng \ref{tab:flag-examples} nêu năm tin trong số 24 tin nói trên, mỗi
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \caption{Năm tin bị gắn cờ mà nhãn người đọc trùng nhãn gợi ý của mô hình. Nội dung tóm lược đã bỏ thông tin cá nhân.}
 \label{tab:flag-examples}
 \begin{tabular}{p{21mm}p{49mm}p{38mm}}
-\hline
+\toprule
 Nhãn gốc $\to$ nhãn gợi ý & Nội dung chính của tin & Lý do nhãn gốc đáng ngờ \\
-\hline
+\midrule
 WARNING $\to$ CLEAN & Quán ăn tuyển phục vụ ca trưa; mô tả chỉ một câu nêu giờ làm và lương theo giờ, các trường quận, hình thức và loại lương đều có. & Tin ngắn nhưng không thiếu thông tin cốt lõi và không mâu thuẫn. Ranh giới giữa “sơ sài” và “ngắn nhưng đủ” không rõ. \\
 WARNING $\to$ SEEDING & Công ty bất động sản tuyển chuyên viên kinh doanh, lương cơ bản thấp, hứa hoa hồng gần như toàn bộ giao dịch, “thu nhập không giới hạn”, khách hàng “giàu và siêu giàu”. & Thông tin đủ, nhưng quyền lợi bị phóng đại để thu hút. Đây là dấu hiệu của SEEDING. \\
 CLEAN $\to$ SEEDING & Tuyển nhân viên kinh doanh bất động sản, không cần kinh nghiệm, nhấn “hoa hồng cao” tính theo hàng chục triệu mỗi giao dịch; khoảng lương trong trường dữ liệu rất rộng. & Lời hứa thu nhập không tương xứng với yêu cầu đầu vào. Gán CLEAN thì bỏ qua yếu tố phóng đại. \\
 SEEDING $\to$ WARNING & Tuyển cộng tác viên bán thực phẩm chức năng trực tuyến, “không bỏ vốn, không nhập hàng, không cọc”, “khả năng chốt đơn rất cao”; lương tính theo ngày. & Có lời mời chào, nhưng điểm chính là tin không cho xác minh được: không rõ công việc cụ thể và cách trả lương. \\
 SEEDING $\to$ CLEAN & Xưởng tuyển thợ may có kinh nghiệm, giờ làm cố định, nghỉ chủ nhật, lương từ 6 đến 9 triệu đồng; tiêu đề có cụm “lương cao”. & Ngoài cụm “lương cao” ở tiêu đề, tin rõ ràng và mức lương bình thường. Nhãn gốc có thể dựa vào cụm từ ở tiêu đề. \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
