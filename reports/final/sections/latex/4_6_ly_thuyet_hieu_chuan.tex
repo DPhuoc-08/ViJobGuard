@@ -1,11 +1,11 @@
 \subsection{Hiệu chuẩn, dự đoán có lựa chọn, độ tin cậy nhãn và dịch chuyển phân bố đầu vào}
 \label{sec:calib-theory}
 
-Ứng dụng phân loại tin tuyển dụng không chỉ cần nhãn dự đoán đúng. Người dùng còn cần biết khi nào nên tin vào nhãn đó, khi nào nên tự kiểm tra lại. Mục này trình bày bốn khái niệm làm nền cho phần đánh giá độ chắc của mô hình (mục \ref{sec:calib-results}): hiệu chuẩn xác suất, dự đoán có lựa chọn, phát hiện nhãn đáng ngờ bằng confident learning, và dịch chuyển phân bố đầu vào. Độ chắc ở đây là độ chắc của mô hình phân loại, khác với điểm tin cậy của bộ nhận dạng chữ ở mục \ref{sec:ocr-cer}.
+Ứng dụng phân loại tin tuyển dụng không chỉ cần nhãn dự đoán đúng. Người dùng còn cần biết khi nào nên tin vào nhãn đó, khi nào nên tự kiểm tra lại. Mục này trình bày bốn khái niệm làm nền cho các mục \ref{sec:calib-results}, \ref{sec:label-quality} và \ref{sec:input-formats}: hiệu chuẩn xác suất, dự đoán có lựa chọn, phát hiện nhãn đáng ngờ bằng confident learning, và dịch chuyển phân bố đầu vào. Độ chắc ở đây là độ chắc của mô hình phân loại, khác với điểm tin cậy của bộ nhận dạng chữ ở mục \ref{sec:ocr-cer}.
 
 \subsubsection{Hiệu chuẩn xác suất}
 
-Xét bài toán $K$ lớp với nhãn $y\in\{1,\dots,K\}$. Mô hình trả về vectơ xác suất $\hat{\mathbf p}(x)=(\hat p_1(x),\dots,\hat p_K(x))$, nhãn dự đoán $\hat y(x)=\arg\max_k \hat p_k(x)$ và \emph{độ chắc} $\hat c(x)=\max_k \hat p_k(x)$, tức xác suất lớn nhất. Mô hình được gọi là hiệu chuẩn tốt theo nhãn dự đoán (top-label) nếu trong các tin có độ chắc bằng $c$, tỉ lệ đoán đúng cũng bằng $c$ \cite{guo2017calibration}:
+Xét bài toán $K$ lớp với nhãn $y\in\{1,\dots,K\}$. Mô hình trả về vectơ xác suất $\hat{\mathbf p}(x)$ có các thành phần $\hat p_1(x),\dots,\hat p_K(x)$, nhãn dự đoán $\hat y(x)=\arg\max_k \hat p_k(x)$ và \emph{độ chắc} $\hat c(x)=\max_k \hat p_k(x)$, tức xác suất lớn nhất. Mô hình được gọi là hiệu chuẩn tốt theo nhãn dự đoán (top-label) nếu trong các tin có độ chắc bằng $c$, tỉ lệ đoán đúng cũng bằng $c$ \cite{guo2017calibration}:
 
 \[
 \Pr\!\left(Y=\hat y(X)\mid \hat c(X)=c\right)=c,\qquad c\in[0,1].
@@ -24,7 +24,7 @@ Hiệu chuẩn và độ chính xác là hai tính chất khác nhau. Hai mô h�
 \operatorname{conf}(B_m)=\frac{1}{|B_m|}\sum_{i\in B_m}\hat c_i .
 \]
 
-Khoảng rỗng có trọng số bằng 0. Nhóm dùng $M=15$ như \cite{guo2017calibration}. ECE phụ thuộc vào số khoảng và chỉ xét độ chắc của lớp được chọn, nên được báo cùng hai độ đo dùng toàn bộ vectơ xác suất. Thứ nhất là log-loss trung bình (NLL) $\operatorname{NLL}=-\tfrac1n\sum_i\log\hat p_{y_i}(x_i)$. Thứ hai là điểm Brier đa lớp $\tfrac1n\sum_i\sum_k(\hat p_k(x_i)-\mathbf 1[y_i=k])^2$ \cite{brier1950}. Biểu đồ độ tin cậy vẽ $\operatorname{acc}(B_m)$ theo $\operatorname{conf}(B_m)$. Điểm nằm dưới đường chéo nghĩa là mô hình tự tin quá mức, điểm nằm trên đường chéo nghĩa là mô hình thiếu tự tin.
+Khoảng rỗng có trọng số bằng 0. Nhóm dùng $M=15$ như \cite{guo2017calibration}. ECE phụ thuộc vào số khoảng và chỉ xét độ chắc của lớp được chọn, nên được báo cùng hai độ đo không cần chia khoảng. Thứ nhất là log-loss trung bình (NLL) $\operatorname{NLL}=-\tfrac1n\sum_i\log\hat p_{y_i}(x_i)$, chỉ dùng xác suất của lớp đúng. Thứ hai là điểm Brier đa lớp $\tfrac1n\sum_i\sum_k(\hat p_k(x_i)-\mathbf 1[y_i=k])^2$ \cite{brier1950}, dùng toàn bộ vectơ xác suất. Biểu đồ độ tin cậy vẽ $\operatorname{acc}(B_m)$ theo $\operatorname{conf}(B_m)$. Điểm nằm dưới đường chéo nghĩa là mô hình tự tin quá mức, điểm nằm trên đường chéo nghĩa là mô hình thiếu tự tin.
 
 \textbf{Temperature scaling.} Phương pháp này chia logit $\mathbf z(x)$ cho một tham số duy nhất $T>0$ rồi lấy softmax \cite{guo2017calibration}:
 
@@ -32,13 +32,13 @@ Khoảng rỗng có trọng số bằng 0. Nhóm dùng $M=15$ như \cite{guo2017
 \hat q_k(x;T)=\frac{\exp\!\left(z_k(x)/T\right)}{\sum_{l=1}^{K}\exp\!\left(z_l(x)/T\right)} .
 \]
 
-Khi $T>1$, phân bố xác suất phẳng hơn (mô hình bớt tự tin); khi $T<1$ thì ngược lại. Vì phép chia cho $T$ giữ nguyên thứ tự các logit, nhãn dự đoán và mọi độ đo dựa trên nhãn (Macro F1, ma trận nhầm lẫn) không đổi; chỉ độ chắc thay đổi. Với mô hình chỉ cho ra xác suất như hồi quy logistic, có thể dùng $z_k=\log\hat p_k$, vì softmax của $\log\hat{\mathbf p}$ trả lại đúng $\hat{\mathbf p}$ khi $T=1$. Tham số được chọn bằng cách cực tiểu NLL trên dữ liệu không dùng để huấn luyện mô hình:
+Khi $T>1$, phân bố xác suất phẳng hơn (mô hình bớt tự tin); khi $T<1$ thì ngược lại. Vì phép chia cho $T$ giữ nguyên thứ tự các logit, nhãn dự đoán và mọi độ đo dựa trên nhãn (Macro F1, ma trận nhầm lẫn) không đổi; chỉ độ chắc thay đổi. Nhóm chỉ lưu xác suất nên dùng $z_k=\log\hat p_k$ cho cả ba mô hình. Với hồi quy logistic và PhoBERT, $\log\hat p_k$ chỉ lệch logit gốc một hằng số chung cho mọi lớp, nên kết quả như chia logit gốc cho $T$; SVM sau ánh xạ sigmoid không có logit ba lớp. Khi $T=1$, softmax của $\log\hat{\mathbf p}$ trả lại đúng $\hat{\mathbf p}$. Tham số được chọn bằng cách cực tiểu NLL trên dữ liệu không dùng để huấn luyện mô hình:
 
 \[
 T^\star=\arg\min_{T>0}\;-\frac1n\sum_{i=1}^{n}\log\hat q_{y_i}(x_i;T).
 \]
 
-Nhóm dùng các dự đoán ngoài fold của 5-fold cross-validation trên tập huấn luyện (mục \ref{sec:data-split}). Nếu fit $T$ và đo ECE trên cùng các dự đoán đó thì ECE sau hiệu chuẩn bị lạc quan. Vì vậy ECE trên các dự đoán ngoài fold được tính bằng cross-fitting: fit $T$ trên bốn fold, áp lên fold còn lại, lặp đủ năm fold. Giá trị $T$ dùng về sau được fit trên toàn bộ dự đoán ngoài fold và cố định trước khi chạy tập validation.
+Nhóm dùng các dự đoán ngoài fold của 5-fold cross-validation trên tập huấn luyện (mục \ref{sec:data-split}). Nếu fit $T$ và đo ECE trên cùng các dự đoán đó thì ECE sau hiệu chuẩn bị lạc quan. Vì vậy ECE trên các dự đoán ngoài fold được tính bằng cross-fitting: fit $T$ trên bốn fold, áp lên fold còn lại, lặp đủ năm fold. Giá trị $T$ dùng về sau được fit trên toàn bộ dự đoán ngoài fold và cố định trước khi áp lên các dự đoán validation đã lưu; việc chọn $T$ không dùng validation.
 
 \subsubsection{Dự đoán có lựa chọn và ngưỡng rà soát}
 
@@ -63,7 +63,7 @@ AURC càng nhỏ thì tin sai càng dồn về cuối thứ tự. Nếu loại t
 
 \subsubsection{Độ tin cậy nhãn và confident learning}
 
-Nhãn của dữ liệu do người gán nên có thể sai. Gọi $\tilde y$ là nhãn quan sát và $y^\ast$ là nhãn đúng chưa biết. Confident learning \cite{northcutt2021confident} ước lượng phân bố chung của $(\tilde y,y^\ast)$ từ xác suất dự đoán ngoài fold (chưa hiệu chuẩn), với giả định nhiễu chỉ phụ thuộc lớp: $\Pr(\tilde y=i\mid y^\ast=j,x)=\Pr(\tilde y=i\mid y^\ast=j)$. Bước đầu tiên tính ngưỡng riêng cho mỗi lớp, bằng độ chắc trung bình mà mô hình gán cho lớp đó trên các tin mang nhãn đó:
+Nhãn của dữ liệu do người gán nên có thể sai. Gọi $\tilde y$ là nhãn quan sát và $y^\ast$ là nhãn đúng chưa biết. Confident learning \cite{northcutt2021confident} ước lượng phân bố chung của $(\tilde y,y^\ast)$ từ xác suất dự đoán ngoài fold (chưa hiệu chuẩn), với giả định nhiễu chỉ phụ thuộc lớp: $\Pr(\tilde y=i\mid y^\ast=j,x)=\Pr(\tilde y=i\mid y^\ast=j)$. Bước đầu tiên tính ngưỡng riêng cho mỗi lớp, bằng xác suất trung bình mà mô hình gán cho lớp đó trên các tin mang nhãn đó:
 
 \[
 t_j=\frac{1}{|X_{\tilde y=j}|}\sum_{x\in X_{\tilde y=j}}\hat p_j(x).

@@ -1,4 +1,4 @@
-# Khuyến nghị của lớp giải thích (#218). Thứ tự ở đây là thứ tự hiện trên app. Nguồn đã mở và đối chiếu ngày 20/12/2026.
+# Khuyến nghị của lớp giải thích (#218). Thứ tự ở đây là thứ tự hiện trên app. Nguồn đã mở và đối chiếu ngày 20/12/2026; các điều luật đối chiếu lại với bản Công báo ngày 21/12/2026.
 # Sửa file này xong thì chạy `python -m app.explain` để tạo lại docs/explanation_advice.md.
 # Luật sửa đổi Bộ luật Lao động có hiệu lực từ 01/03/2027: kiểm lại các điều 11, 16, 17, 21 sau ngày đó.
 signals:
@@ -6,19 +6,19 @@ signals:
     title: "Nhắc tới phí, tiền cọc hoặc chuyển tiền trước"
     advice: "Theo Bộ luật Lao động, người lao động không phải trả chi phí tuyển dụng. Bạn nên hỏi rõ lý do thu tiền và đừng chuyển khi chưa xác minh."
     source: "Bộ luật Lao động 2019, Điều 11 khoản 2"
-    url: "https://hethongphapluat.com/bo-luat-lao-dong-2019/dieu-11"
+    url: "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf"
     basis: "Luật nói về chi phí tuyển dụng. Học phí hay tiền mua hàng là quan hệ khác, nên app không kết luận tin vi phạm."
   doc_original:
     title: "Nhắc tới giấy tờ bản gốc hoặc thế chấp"
     advice: "Người sử dụng lao động không được giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động. Bạn có thể cho xem để đối chiếu, nhưng đừng để họ giữ lại."
     source: "Bộ luật Lao động 2019, Điều 17 khoản 1"
-    url: "https://hethongphapluat.com/bo-luat-lao-dong-2019/dieu-17"
+    url: "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf"
     basis: "Luật cấm giữ bản chính, không cấm yêu cầu xuất trình. Luật từ khóa của app không phân biệt được giữ lại với chỉ đối chiếu."
   doc_request:
     title: "Nhắc tới giấy tờ tùy thân"
     advice: "Chỉ gửi ảnh giấy tờ sau khi đã xác minh nơi tuyển và biết rõ mục đích. Nơi tuyển chỉ được yêu cầu thông tin phục vụ việc tuyển dụng."
     source: "Luật Bảo vệ dữ liệu cá nhân 2025, Điều 25 khoản 1"
-    url: "https://hethongphapluat.com/luat-bao-ve-du-lieu-ca-nhan-2025/dieu-25"
+    url: "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/6/45578/57730-1-2025971-97291-2025-qh15.pdf"
     basis: "Hồ sơ xin việc thường có giấy tờ tùy thân, và bằng lái xe là yêu cầu bình thường với nghề lái xe."
   no_company:
     title: "Văn bản không nêu rõ công ty hay cửa hàng nào"
@@ -60,5 +60,5 @@ signals:
     title: "Văn bản không nêu mức lương"
     advice: "Hãy hỏi rõ mức lương, hình thức và thời hạn trả lương trước khi nhận việc, rồi kiểm tra các nội dung này có ghi trong hợp đồng lao động không."
     source: "Bộ luật Lao động 2019, Điều 16 khoản 1 và Điều 21 khoản 1"
-    url: "https://legalzone.vn/wp-content/uploads/legal-sources/labor-leasing/vbhn-18-vbhn-vpqh-bo-luat-lao-dong-2026.pdf"
+    url: "https://congbaocdn.chinhphu.vn/180507251028987904/2026/3/5/468971-1772684381_v1_1772690833_signed.pdf"
     basis: "Luật nói về giao kết hợp đồng, không bắt buộc tin đăng phải ghi lương."

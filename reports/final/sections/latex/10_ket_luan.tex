@@ -5,7 +5,7 @@
 
 \textbf{RQ1: PhoBERT so với TF-IDF kết hợp hồi quy logistic.} Với mô hình đã đóng băng và đầu vào có cấu trúc, PhoBERT cho Macro F1 cao hơn. Trên 1.988 tin test, PhoBERT (seed 42) đạt 0,6921 [0,6706; 0,7132], TF-IDF kết hợp hồi quy logistic đạt 0,6316 [0,6084; 0,6532]; hiệu số ghép cặp là +0,0606 [+0,0398; +0,0822], không chứa 0 (mục \ref{sec:test-results}). Kết luận này chỉ có cho một seed. Trên validation, hiệu số của seed 42 là +0,0344 [+0,0047; +0,0646], nhưng hiệu số của ensemble ba seed là +0,0280 [$-$0,0015; +0,0581]. Khoảng sau chứa 0, nên với ensemble thì chưa có bằng chứng khác biệt (mục \ref{sec:rq1}).
 
-\textbf{RQ2: giá trị bổ sung của đặc trưng rủi ro cho PhoBERT.} Đồ án chưa trả lời được câu hỏi này. Mô hình ghép PhoBERT với 35 đặc trưng rủi ro đã có thiết kế, luật kết luận và mã huấn luyện, nhưng nhóm không chạy mô hình này trong phạm vi đồ án, nên không có kết quả trên cross-validation hay validation (mục \ref{sec:rq2}). Bằng chứng hiện có chỉ là gián tiếp: ghép 26 đặc trưng vào TF-IDF kết hợp hồi quy logistic làm Macro F1 cross-validation thay đổi trung bình +0,0042, dương ở 4 trong 5 fold và không kèm khoảng tin cậy. Kết quả này thuộc về một mô hình khác, nên không dùng để kết luận cho PhoBERT.
+\textbf{RQ2: giá trị bổ sung của đặc trưng rủi ro cho PhoBERT.} Chưa có bằng chứng rằng ghép 35 đặc trưng rủi ro vào PhoBERT làm Macro F1 tăng. Cả hai điều kiện đặt trước đều không đạt. Trên cross-validation, mô hình kết hợp đạt 0,6869 so với 0,6921 của PhoBERT, và không cao hơn ở fold nào trong 5 fold. Trên validation, hiệu số giữa hai ensemble ba seed là +0,0006, KTC 95\% [$-$0,0134; +0,0149] chứa 0. Khi thay mọi đặc trưng bằng 0 mà giữ nguyên kiến trúc, Macro F1 cross-validation trung bình gần như không đổi. Kết quả này không chứng minh hai mô hình tương đương: KTC vẫn cho phép một mức tăng hoặc giảm khoảng 0,01. Mô hình kết hợp không có số trên test (mục \ref{sec:rq2}).
 
 \textbf{RQ3: ảnh hưởng của OCR và vai trò của độ tin cậy OCR.} Câu hỏi có hai phần (mục \ref{sec:rq3-protocol}).
 
@@ -24,7 +24,7 @@
 \label{sec:limitations}
 
 \begin{itemize}
-\item \textbf{RQ2 chưa được trả lời.} Nhóm chưa chạy mô hình ghép PhoBERT với đặc trưng rủi ro, nên không có kết luận về giá trị bổ sung của các đặc trưng này, theo cả hai chiều.
+\item \textbf{RQ2 chỉ có số trên cross-validation và validation.} Mô hình kết hợp chạy sau khi test đã mở nên không được đánh giá trên test. Với 5 fold và 1.000 tin validation, thí nghiệm không đủ nhạy để phát hiện hoặc loại trừ một tác dụng nhỏ của đặc trưng rủi ro.
 \item \textbf{Mức độ dùng được của mô hình.} Trên test có cấu trúc, PhoBERT chỉ nhận ra 52,0\% số tin WARNING, và 176 tin WARNING bị đoán thành CLEAN (mục \ref{sec:test-results}). Nhãn CLEAN vì vậy không có nghĩa là tin an toàn.
 \item \textbf{Phạm vi dữ liệu.} Dữ liệu ViReCAX được thu thập từ một trang web duy nhất (muaban.net), gồm các tin đăng từ tháng 5/2022 đến tháng 7/2023 \cite{nguyen2026virecax}. Nhóm chưa đo mô hình trên nguồn khác hay thời gian khác, nên mọi điểm số trong báo cáo chỉ áp dụng cho nguồn này. Dạng trang tuyển dụng và bài đăng được dựng lại từ các trường của ViReCAX, không phải văn bản người dùng thật. Khi chuyển sang hai dạng này, Macro F1 cross-validation của cả ba mô hình học trên dạng có cấu trúc đều giảm ở 5 trên 5 fold (mục \ref{sec:input-formats}).
 \item \textbf{Nhiễu nhãn.} Tỉ lệ nhãn đáng ngờ là ước lượng trên tập huấn luyện. Phần đọc tay chỉ có một người đọc và không có mẫu đối chứng, và nhóm chưa đo mức nhiễu trên validation và test.
@@ -38,7 +38,7 @@
 \label{sec:future-work}
 
 \begin{itemize}
-\item \textbf{Trả lời RQ2.} Chạy mô hình kết hợp theo đúng thiết kế đã đăng ký, gồm cross-validation, một lần validation và phép bỏ từng nhóm đặc trưng. Nên thêm một đối chứng có cùng phần đầu phân loại nhưng không có đặc trưng, để tách tác dụng của đặc trưng khỏi tác dụng của kiến trúc.
+\item \textbf{Kiểm tra tiếp đặc trưng rủi ro.} Thí nghiệm hiện tại chỉ thử một cách ghép (nối vectơ) và một bộ siêu tham số chọn cho PhoBERT. Bước tiếp theo là chạy nhiều seed cho cả mô hình kết hợp và đối chứng không có đặc trưng, trên tập đánh giá lớn hơn, để phát hiện được chênh lệch nhỏ.
 \item \textbf{Hoàn thiện cơ chế rà soát của ứng dụng.} Chọn ngưỡng OCR cho đúng mô hình được phục vụ trên nửa ảnh dành cho việc chọn rồi đánh giá một lần trên nửa còn lại; kiểm tra ngưỡng rà soát trên văn bản người dùng thật.
 \item \textbf{Tập đánh giá mới.} Thu thập tin từ nhiều nguồn, ở đúng dạng người dùng dán hoặc chụp, và gán nhãn độc lập. Tập này vừa thay cho tập test đã mở, vừa cho phép đánh giá mô hình của ứng dụng.
 \item \textbf{Kiểm tra lại nhãn.} Cho nhiều người đọc mù cả tin bị gắn cờ lẫn tin đối chứng, và làm rõ tiêu chí “thiếu thông tin” và “phóng đại”.

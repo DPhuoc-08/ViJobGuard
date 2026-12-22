@@ -1,0 +1,46 @@
+\subsection{Độ đo đánh giá và khoảng tin cậy bootstrap}
+\label{sec:metrics-theory}
+
+Mục này định nghĩa các độ đo dùng trong báo cáo và cách tính khoảng tin cậy (KTC) cho chúng. Hai câu hỏi cần trả lời là: mô hình tốt đến đâu, và chênh lệch giữa hai mô hình có lớn hơn mức dao động do lấy mẫu hay không.
+
+\subsubsection{Độ đo phân loại}
+
+Với mỗi lớp $k$, gọi $\mathrm{TP}_k$ là số tin thuộc lớp $k$ được đoán đúng là $k$, $\mathrm{FP}_k$ là số tin thuộc lớp khác bị đoán thành $k$, và $\mathrm{FN}_k$ là số tin thuộc lớp $k$ bị đoán thành lớp khác. Ba số này đọc được trực tiếp từ ma trận nhầm lẫn, trong đó ô $(i,j)$ là số tin có nhãn thật $i$ và nhãn dự đoán $j$. Precision, recall và F1 của lớp $k$ là \cite{sokolova2009systematic}:
+
+\[
+P_k=\frac{\mathrm{TP}_k}{\mathrm{TP}_k+\mathrm{FP}_k},\qquad R_k=\frac{\mathrm{TP}_k}{\mathrm{TP}_k+\mathrm{FN}_k},\qquad F1_k=\frac{2P_kR_k}{P_k+R_k}=\frac{2\,\mathrm{TP}_k}{2\,\mathrm{TP}_k+\mathrm{FP}_k+\mathrm{FN}_k}.
+\]
+
+Khi mẫu số bằng 0, giá trị của độ đo đó được quy ước bằng 0. Precision trả lời ``trong các tin bị gắn nhãn $k$, bao nhiêu tin đúng là $k$''; recall trả lời ``trong các tin thật sự là $k$, mô hình tìm được bao nhiêu''. F1 là trung bình điều hòa của hai số, nên chỉ cao khi cả hai cùng cao.
+
+Độ đo chính của đồ án là \textbf{Macro F1}, trung bình cộng của F1 các lớp với trọng số bằng nhau:
+
+\[
+\text{Macro F1}=\frac1K\sum_{k=1}^{K}F1_k,\qquad K=3.
+\]
+
+Khác với accuracy (tỉ lệ tin đoán đúng, $\sum_k \mathrm{TP}_k/n$) hay F1 có trọng số theo số tin của từng lớp, Macro F1 không cho lớp đông tin chiếm ưu thế. Ba nhãn của ViReCAX không cân bằng: SEEDING chỉ chiếm 23,9\% tập huấn luyện (Bảng \ref{tab:data-split}). Một mô hình gần như bỏ qua SEEDING vẫn có thể đạt accuracy khá, nhưng Macro F1 sẽ giảm rõ, vì lớp ít tin như SEEDING ảnh hưởng đến độ đo ngang với lớp đông nhất. Macro F1 không phân biệt loại lỗi nào nghiêm trọng hơn; việc bỏ sót tin WARNING hay SEEDING (đoán thành CLEAN) được xem riêng qua recall từng lớp và ma trận nhầm lẫn. Bài báo ViReCAX cũng báo Macro F1 \cite{nguyen2026virecax}. Báo cáo vẫn ghi kèm accuracy và precision, recall, F1 từng lớp để người đọc thấy mô hình mạnh yếu ở lớp nào.
+
+\subsubsection{Khoảng tin cậy bootstrap}
+
+Macro F1 trên tập validation 1.000 tin là một ước lượng có sai số do lấy mẫu: nếu lấy một tập validation khác từ cùng phân bố, con số sẽ khác. Bootstrap ước lượng mức dao động này mà không cần giả định về phân bố của độ đo \cite{efron1979bootstrap,efron1993introduction}. Từ $n$ tin đánh giá, lấy ngẫu nhiên có hoàn lại $n$ tin để được một tập bootstrap, tính lại độ đo trên tập đó, và lặp lại $R$ lần. KTC phân vị 95\% là khoảng giữa phân vị $2{,}5\%$ và $97{,}5\%$ của $R$ giá trị thu được. Đồ án dùng $R=1.000$ và cố định seed ngẫu nhiên bằng 42 để kết quả tái lập được. Số được báo là Macro F1 tính trên toàn bộ tập đánh giá, không phải trung bình của các giá trị bootstrap; bootstrap chỉ cho độ rộng của khoảng.
+
+\textbf{Bootstrap ghép cặp.} Để so hai mô hình trên cùng tập đánh giá, cả hai được tính trên \textbf{cùng} các tập bootstrap (cùng chỉ số tin được rút), và đại lượng được lấy mẫu lại là hiệu số $\Delta=\text{Macro F1}_{\text{so sánh}}-\text{Macro F1}_{\text{gốc}}$ \cite{koehn2004statistical}. Mỗi bảng ghi rõ mô hình nào là mô hình gốc. Hai mô hình thường cùng đúng hoặc cùng sai trên nhiều tin, nên hiệu số ghép cặp thường dao động ít hơn so với khi hai mô hình được chấm trên hai mẫu độc lập. Vì vậy hai KTC riêng chồng nhau chưa có nghĩa là hiệu số chứa 0. Luật đọc kết quả được nhóm đặt trước khi chạy validation (mục \ref{sec:model-selection}): nếu KTC 95\% của $\Delta$ không chứa 0, báo cáo viết mô hình này cao hơn mô hình kia; nếu khoảng chứa 0, báo cáo viết ``chưa có bằng chứng khác biệt''. Khoảng chứa 0 không có nghĩa hai mô hình tương đương, chỉ là dữ liệu hiện có chưa đủ để phân biệt. Mỗi khoảng được đọc riêng, không hiệu chỉnh cho việc có nhiều phép so sánh.
+
+\textbf{Bootstrap theo cụm.} Bootstrap theo tin giả định các tin độc lập với nhau. Giả định này sai khi dữ liệu có các tin gần trùng: hai bản đăng lại của cùng một tin gần như luôn được đoán giống nhau, nên lấy mẫu theo tin sẽ cho KTC hẹp hơn thực tế. Khi các tin được gom thành cụm, như các cụm tin gần trùng của tập huấn luyện, đơn vị lấy mẫu lại là cụm: lấy có hoàn lại các cụm, giữ nguyên mọi tin trong cụm \cite{field2007bootstrapping}. Với các hiệu số tỉ lệ ở phần chất lượng nhãn (mục \ref{sec:label-quality}) và phân tích lỗi, nhóm tính tỉ lệ gộp trên các cụm được rút rồi lấy phân vị $2{,}5\%$ và $97{,}5\%$ của hiệu số.
+
+Bước loại tin gần trùng chỉ so với tập huấn luyện (mục \ref{sec:data-split}), nên KTC trên validation lấy mẫu theo tin. Validation còn 5 cặp tin cùng cụm trên 1.000 tin, nên các KTC này có thể hẹp hơn thực tế một chút; với số cặp ít như vậy, nhóm cho rằng ảnh hưởng nhỏ nhưng chưa đo. Nhóm chưa đếm số cặp tương ứng ở test. Mỗi kết quả trong báo cáo ghi rõ đơn vị lấy mẫu lại là tin hay cụm.
+
+\subsubsection{Khoảng tin cậy cho một tỉ lệ}
+
+Với một tỉ lệ đơn giản trên mẫu nhỏ, ví dụ tỉ lệ tin có nhãn bị đánh giá là sai trong 50 tin đọc tay, báo cáo dùng khoảng Wilson \cite{wilson1927probable}. Với $\hat p$ là tỉ lệ quan sát trên $n$ tin và $z=1{,}96$:
+
+\[
+\frac{\hat p+\frac{z^2}{2n}\pm z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}}{1+\frac{z^2}{n}}.
+\]
+
+Khác với khoảng chuẩn $\hat p\pm z\sqrt{\hat p(1-\hat p)/n}$, khoảng Wilson luôn nằm trong $[0,1]$ và vẫn dùng được khi $\hat p$ gần 0 hoặc 1. Khoảng này coi các tin là độc lập, nên cũng chịu cùng giới hạn về tin gần trùng như bootstrap theo tin.
+
+\subsubsection{Kết quả trên cross-validation và nhiều seed}
+
+Trên cross-validation, báo cáo ghi trung bình và độ lệch chuẩn mẫu (mẫu số $m-1$) của độ đo qua $m=5$ fold, không kèm KTC bootstrap, vì tập huấn luyện có các cụm tin gần trùng. Độ lệch chuẩn này phản ánh độ khó khác nhau giữa các fold, nên không dùng để kết luận một mô hình tốt hơn mô hình khác. Khi so hai mô hình trên cùng năm fold, báo cáo ghi hiệu số trong từng fold, trung bình hiệu số và số fold mà một mô hình cao hơn, và nói rõ đây là so sánh mô tả, không có kiểm định. Với mô hình có thành phần ngẫu nhiên như PhoBERT, báo cáo chạy nhiều seed và ghi trung bình cùng độ lệch chuẩn giữa các seed \cite{dodge2020seeds}. Ensemble ba seed (trung bình xác suất của ba lần chạy rồi lấy nhãn có xác suất lớn nhất) được xem là một mô hình riêng và được chấm bằng bootstrap trên tin như mọi mô hình khác.

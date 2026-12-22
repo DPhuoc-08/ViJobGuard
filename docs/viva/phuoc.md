@@ -1,6 +1,6 @@
 # Dữ liệu, hiệu chuẩn, ngưỡng rà soát, độ tin cậy nhãn, app: ghi chú vấn đáp (Phước)
 
-Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết quả test, mô hình của app, ngưỡng của mô hình đó, lớp giải thích, hai phép thử về cắt văn bản, và giới hạn của RQ2. Tên file nguồn theo dàn ý cũ của BC2, nên mở bằng liên kết.
+Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết quả test, mô hình của app, ngưỡng của mô hình đó, lớp giải thích, hai phép thử về cắt văn bản, và kết quả RQ2 (cập nhật T2 21/12). Tên file nguồn theo dàn ý cũ của BC2, nên mở bằng liên kết.
 
 **Ba câu phải nói đúng:**
 1. PhoBERT là mô hình được chọn cho bài toán, có điểm test 0,6921. App dùng mô hình khác, và mô hình của app **không có điểm test**.
@@ -96,9 +96,9 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 2. **KTC chứa 0 nghĩa là hai mô hình bằng nhau?** Không. Nghĩa là dữ liệu chưa đủ để nói bên nào cao hơn. Ví dụ `b8_lr_mix` và `b8_lr` trên val: −0,0045 [−0,0191; +0,0100]. Bản trộn có thể thấp hơn tới khoảng 0,02 hoặc cao hơn 0,01. Muốn nói "tương đương" thì phải đặt trước một mức chênh chấp nhận được, nhóm không làm việc đó.
 
-3. **RQ2 trả lời thế nào?** Chưa trả lời được. Nhóm có thiết kế và mã cho PhoBERT ghép 35 đặc trưng rủi ro, nhưng không chạy, nên không có số. Bằng chứng gần nhất là ghép 26 đặc trưng vào TF-IDF + LR: Macro F1 CV tăng 0,0042, dương ở 4/5 fold, nhỏ hơn độ lệch chuẩn giữa các fold (0,0167). Đó là mô hình khác, không suy ra cho PhoBERT. Mình không nói đặc trưng vô ích, cũng không nói có ích. Nguồn: [RQ2](../../reports/progress2/sections/6_6_rq2.md).
+3. **RQ2 trả lời thế nào?** Chưa có bằng chứng đặc trưng rủi ro bổ sung giá trị cho PhoBERT. Luật đặt trước cần hai điều kiện, cả hai đều không đạt: hiệu CV dương ở 0/5 fold (0,6869 so với 0,6921, cần ít nhất 4/5), và KTC của hiệu ensemble trên val chứa 0 (+0,0006 [−0,0134; +0,0149]). Mình không nói đặc trưng vô ích hay hai mô hình bằng nhau, vì KTC vẫn cho phép chênh khoảng 0,01 theo cả hai chiều. Có đối chứng cùng kiến trúc với mọi đặc trưng bằng 0: hiệu trung bình −0,0000, dao động từ −0,0155 đến +0,0207 theo fold. Nguồn: [B20](../../reports/progress2/figures/B20_hybrid.md).
 
-4. **Sao không chạy nốt RQ2?** Đây là thiếu sót về tiến độ. Mô hình không kịp trước hạn chốt danh sách đóng băng. Ngày 19/12 nhóm quyết định dừng, vì còn app và báo cáo bắt buộc, và test đã mở nên nếu chạy cũng chỉ có thêm số CV và val.
+4. **Sao RQ2 chạy muộn và không có số test?** Mô hình không kịp trước hạn chốt danh sách đóng băng, nên BC2 không có số. Nhóm chạy từ tối 20/12, theo luật kết luận đã đăng ký từ trước. Lúc đó test đã mở (11/12), nên chỉ đọc CV và val, val đọc một lần. Kết quả không đổi mô hình đã chọn: seed 42 của mô hình kết hợp đạt 0,6844 trên val, PhoBERT đạt 0,6892.
 
 5. **Làm sao biết nhóm không chọn theo test?** Danh sách mô hình và mã băm trọng số được chốt trước. Code khóa test chỉ cho mở một lần, ngày 11/12. Các phép đo sau đó đọc lại xác suất đã lưu. Khóa này chặn lỡ tay, không chặn được người cố ý sửa code; phần còn lại dựa vào lịch sử commit.
 
