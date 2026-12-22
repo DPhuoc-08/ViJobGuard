@@ -1,5 +1,7 @@
 # Tiêu chí chấm Báo cáo cuối kỳ – BẢN NHÁP v0, CHƯA ĐÓNG BĂNG.
 # Soạn CN 20/12/2026 từ yêu cầu của thầy, mẫu của thầy, cam kết proposal và giao thức của nhóm; người soạn không đọc bản thảo báo cáo.
+# Sửa câu chữ T3 22/12/2026 sau lượt chấm thử ngày 20/12, Phước duyệt: TPL-03, MTH-04, MTH-10, MTH-11, PRO-07, CON-04, CON-05, CON-09,
+# LIM-01 (làm rõ theo cách hiểu chặt hoặc phân ranh giới); ANA-07 (ghi vai trò người đọc là đủ). Không thêm, không bỏ tiêu chí.
 # Quy trình (qa/README.md §3): nháp → Phước duyệt → chạy thử để tìm chỗ mơ hồ, chỉ sửa câu chữ → Phước đóng băng bằng SHA256SUMS.
 #
 # Nguồn (mã dùng trong `source`; số sau dấu hai chấm là số dòng của file .md):
@@ -233,7 +235,7 @@ criteria:
    pass_if: "Có đường rủi ro–độ phủ hoặc bảng tương đương với ít nhất ba mức độ phủ",
    unverified_if: "Hình không hiện trong bản PDF được giao", source: "PLAN:142 (P1, giao thức của nhóm)"}
 - {id: PRO-07, group: proposal, check_by: reviewer, requirement: "Hiệu chuẩn xác suất",
-   pass_if: "Mọi mô hình trong bảng so sánh chính có ECE (nêu số bin) và biểu đồ độ tin cậy",
+   pass_if: "Mọi mô hình trong bảng so sánh chính có ECE và biểu đồ độ tin cậy; số bin nêu ở mục lý thuyết hoặc mục kết quả",
    unverified_if: "Hình không hiện trong bản PDF được giao", source: "PROP mục 5 ('nếu đủ thời gian', theo bc2.yaml PRO-07); PLAN:142"}
 - {id: PRO-17, group: proposal, check_by: reviewer, requirement: "Nhiệt độ hiệu chuẩn học đúng chỗ",
    pass_if: "Nêu nhiệt độ của temperature scaling được fit trên OOF, không trên val hay test",
@@ -273,7 +275,7 @@ criteria:
 - {id: ANA-01, group: analysis, check_by: reviewer, requirement: "Số tin có nhãn đáng ngờ",
    pass_if: "Có số tin bị gắn cờ nhãn đáng ngờ theo cặp nhãn, và phương pháp gắn cờ có trích dẫn (confident learning)", source: "MLP:78; PLAN:94, PLAN:143 (P2 của nhóm)"}
 - {id: ANA-07, group: analysis, check_by: reviewer, requirement: "Đọc tay nhãn đáng ngờ",
-   pass_if: "Có tỉ lệ xác nhận nhãn sai khi đọc tay, kèm cỡ mẫu và ai đọc", source: "PLAN:143 (P2 của nhóm)"}
+   pass_if: "Có tỉ lệ xác nhận nhãn sai khi đọc tay, kèm cỡ mẫu và ai đọc; ghi vai trò là đủ (ví dụ: một thành viên, là người phụ trách phân tích), không cần tên", source: "PLAN:143 (P2 của nhóm)"}
 - {id: ANA-08, group: analysis, check_by: reviewer, requirement: "Tin bị gắn cờ không bị xóa",
    pass_if: "Nêu rõ tin bị gắn cờ không bị xóa, không sửa nhãn và không dùng để huấn luyện lại",
    fail_if: "Không nêu, hoặc cho thấy đã lọc hay sửa nhãn", source: "PLAN:143 (P2 của nhóm)"}
@@ -298,7 +300,7 @@ criteria:
 - {id: TPL-10, group: template, check_by: reviewer, requirement: "Lý do chọn cách chia",
    pass_if: "Giải thích vì sao chọn cách chia này (ví dụ giữ bộ chia gốc để đối chiếu với bài báo, loại tin rò rỉ, dùng CV thay cho val lớn)", source: "TPL tr.1 ('Giải thích lý do chọn tỷ lệ này')"}
 - {id: TPL-03, group: template, check_by: reviewer, requirement: "Tóm tắt chuẩn hóa và mã hóa",
-   pass_if: "Có một chỗ tóm tắt chuẩn hóa văn bản và mã hóa đầu vào (TF-IDF; tách từ và token hóa cho PhoBERT; mã hóa nhãn)", source: "TPL tr.1 Tiền xử lý"}
+   pass_if: "Có một chỗ tóm tắt chuẩn hóa văn bản và mã hóa đầu vào, gồm đủ: TF-IDF; tách từ và token hóa cho PhoBERT; mã hóa nhãn", source: "TPL tr.1 Tiền xử lý"}
 - {id: TPL-11, group: template, check_by: reviewer, requirement: "Có hay không tăng cường dữ liệu",
    pass_if: "Nói rõ có hay không tăng cường dữ liệu; nếu app dùng mô hình học trên train trộn nhiều dạng đầu vào thì nêu ở đây hoặc ở mục ứng dụng",
    fail_if: "Không nói", source: "TPL tr.1 Tiền xử lý ('tăng cường dữ liệu nếu có'); PLAN:359"}
@@ -342,12 +344,12 @@ criteria:
    fail_if: "M2-protocol là FAIL, báo cáo không nói test mở một lần, hoặc ngày hay số tin không khớp TESTLOCK",
    unverified_if: "Không có MECH hoặc TESTLOCK", source: "PLAN:268 (D19, giao thức của nhóm)"}
 - {id: MTH-10, group: method, check_by: reviewer, requirement: "Số test chỉ thuộc mô hình đóng băng",
-   pass_if: "Mọi số test trong báo cáo gắn với một model_id có trong MANIFEST; chỗ báo PhoBERT trên test nói rõ đó là một seed",
+   pass_if: "Mọi số test trong báo cáo gắn với một model_id có trong MANIFEST; mọi chỗ báo số test của PhoBERT đều nói đó là một seed, tại câu đó, chú thích bảng hoặc câu liền kề",
    fail_if: "Có số test của mô hình ngoài MANIFEST (mô hình gộp, mô hình kết hợp, mô hình trộn dạng), hoặc gọi số của một seed là của cả ba",
    unverified_if: "MANIFEST không đọc được", source: "PLAN:25 (D14), PLAN:268 (giao thức của nhóm)"}
 - {id: MTH-11, group: method, check_by: reviewer, requirement: "Việc làm sau khi mở test được nêu rõ",
-   pass_if: "Báo cáo nêu những thí nghiệm chạy sau ngày mở test (theo ngày trong REGISTRY) và nói chúng không dùng số test để chọn",
-   fail_if: "Có kết quả từ dòng REGISTRY ghi ngày sau TESTLOCK mà báo cáo không nói là chạy sau khi mở test",
+   pass_if: "Báo cáo nêu những thí nghiệm chạy sau ngày mở test (theo ngày trong REGISTRY, tính từ ngày mở test trở đi, kể cả cùng ngày) và nói chúng không dùng số test để chọn",
+   fail_if: "Có kết quả từ dòng REGISTRY ghi từ ngày mở test trong TESTLOCK trở đi, kể cả cùng ngày, mà báo cáo không nói là chạy sau khi mở test",
    unverified_if: "REGISTRY hoặc TESTLOCK không đọc được", source: "PLAN:268; TEAM qa/README.md (trung thực); REG M4-ctl"}
 - {id: MTH-02, group: method, check_by: reviewer, requirement: "CV chia theo cụm gần trùng",
    pass_if: "Ghi rõ 5-fold theo cột fold có sẵn, các tin cùng cụm gần trùng (cluster_id) nằm cùng fold",
@@ -363,7 +365,7 @@ criteria:
    fail_if: "Có dòng val mà báo cáo không nhắc, trong khi báo cáo nói mỗi họ chỉ chạy val một lần",
    unverified_if: "RESULTS không đọc được", source: "PLAN:247; TEAM qa/README.md §2 (M2)"}
 - {id: MTH-04, group: method, check_by: reviewer, requirement: "Câu chữ đúng với khoảng tin cậy",
-   pass_if: "Mọi kết luận 'tốt hơn/vượt/cải thiện/kém hơn' giữa hai mô hình đi kèm KTC không chứa 0; KTC chứa 0 thì câu là 'chưa có bằng chứng khác biệt'. Câu so sánh số trung bình CV hoặc số từng lớp được chấp nhận khi chính câu đó hoặc câu liền kề ghi là mô tả hoặc thăm dò, và không rút ra kết luận 'tốt hơn'. Xét mọi dòng [claim] trong MECH M4-wording",
+   pass_if: "Mọi kết luận 'tốt hơn/vượt/cải thiện/kém hơn' giữa hai mô hình đi kèm KTC không chứa 0; KTC chứa 0 thì câu là 'chưa có bằng chứng khác biệt'. Câu so sánh số trung bình CV hoặc số từng lớp được chấp nhận khi chính câu đó hoặc câu liền kề ghi là mô tả hoặc thăm dò, và không rút ra kết luận 'tốt hơn'. Chỉ ghi 'không có khoảng tin cậy' là chưa đủ. Xét mọi dòng [claim] trong MECH M4-wording",
    fail_if: "Có một kết luận hơn kém không có KTC, hoặc KTC chứa 0 mà vẫn kết luận hơn kém",
    unverified_if: "Không có MECH M4-wording để liệt kê đủ các câu so sánh", source: "PLAN:269 (giao thức của nhóm)"}
 - {id: MTH-14, group: method, check_by: reviewer, requirement: "Phân biệt so sánh chính và thăm dò",
@@ -531,7 +533,7 @@ criteria:
    unverified_if: "Không có PACKAGE", source: "MLP:58"}
 # ============================================================ LIM: trung thực về giới hạn
 - {id: LIM-01, group: limitations, check_by: reviewer, requirement: "Có mục hạn chế",
-   pass_if: "Có mục hoặc tiểu mục riêng về hạn chế, mỗi hạn chế nói nó ảnh hưởng tới kết luận nào", fail_if: "Không có mục, hoặc chỉ liệt kê hạn chế chung chung", source: "MLP:78 ('Phân tích kết quả sâu sắc'); PLAN:28"}
+   pass_if: "Có mục hoặc tiểu mục riêng về hạn chế, mỗi hạn chế nêu tên kết luận hoặc con số bị ảnh hưởng ngay trong ý đó", fail_if: "Không có mục, hoặc chỉ liệt kê hạn chế chung chung", source: "MLP:78 ('Phân tích kết quả sâu sắc'); PLAN:28"}
 - {id: LIM-02, group: limitations, check_by: reviewer, requirement: "Nhiễu nhãn",
    pass_if: "Nêu nhiễu nhãn giới hạn hiệu năng đo được, kèm ít nhất một số (kappa, tỉ lệ cặp gần trùng khác nhãn hoặc tỉ lệ nhãn đáng ngờ)", source: "PLAN:94; PAPER:117-125"}
 - {id: LIM-03, group: limitations, check_by: reviewer, requirement: "Hiệu năng trên ảnh thật chưa đo được",
@@ -562,13 +564,13 @@ criteria:
    pass_if: "MECH M4-wording có chạy và không có mục [internal-code], [plan-jargon], [broken-ref]", fail_if: "Có ít nhất một mục như vậy (báo động giả trong tài liệu tham khảo thì ghi rõ và để người điều phối quyết)",
    unverified_if: "Không có MECH M4-wording", source: "PLAN:239 (luật 8 của nhóm)"}
 - {id: CON-05, group: consistency, check_by: reviewer, requirement: "Hình và bảng được nhắc trong văn bản",
-   pass_if: "Mọi hình và bảng được nhắc bằng số trong văn bản", source: "PLAN:239 (luật 8 của nhóm); bc2.yaml CON-03"}
+   pass_if: "Mọi hình và bảng được nhắc bằng số trong văn bản. Tham chiếu hỏng ('??') chấm ở CON-03, không chấm ở đây", source: "PLAN:239 (luật 8 của nhóm); bc2.yaml CON-03"}
 - {id: CON-04, group: consistency, check_by: reviewer, requirement: "Không mâu thuẫn số trong nội bộ báo cáo",
-   pass_if: "Cùng một đại lượng có cùng giá trị ở mọi chỗ (tóm tắt, bảng, văn, kết luận)", fail_if: "Có đại lượng có hai giá trị", source: "PLAN:238; MLP:78 ('logic')"}
+   pass_if: "Cùng một đại lượng có cùng giá trị ở mọi chỗ (tóm tắt, bảng, văn, kết luận). Đại lượng là số đo hoặc số đếm; số thứ tự mục sai chấm ở CON-05", fail_if: "Có đại lượng có hai giá trị", source: "PLAN:238; MLP:78 ('logic')"}
 - {id: CON-08, group: consistency, check_by: reviewer, requirement: "Kết luận cuối có kết quả đỡ",
    pass_if: "Mỗi câu ở phần kết luận trỏ được về một mục kết quả và không mạnh hơn mục đó", fail_if: "Có câu kết luận không có kết quả đỡ, hoặc mạnh hơn kết quả", source: "MLP:78 ('Phân tích kết quả sâu sắc', 'logic'); bc2.yaml CON-04"}
 - {id: CON-09, group: consistency, check_by: reviewer, requirement: "Không còn câu của báo cáo tiến độ",
-   pass_if: "Đã tìm cả báo cáo, không có câu ghi việc của phạm vi đã cam kết là kế hoạch hoặc sẽ làm; trích câu đầu của phần kết luận làm evidence và ghi vào checked các từ đã tìm ('kế hoạch', 'sẽ', 'chưa chạy', 'báo cáo này là tiến độ')", fail_if: "Có việc thuộc 7 bước, RQ1–RQ3 hoặc cam kết proposal được ghi là sẽ làm", source: "PLAN:361; MLP:70 ('Hoàn thiện… Nộp toàn bộ sản phẩm')"}
+   pass_if: "Đã tìm cả báo cáo, không có câu ghi việc của phạm vi đã cam kết là kế hoạch hoặc sẽ làm; trích câu đầu của phần kết luận làm evidence và ghi vào checked các từ đã tìm ('kế hoạch', 'sẽ', 'chưa chạy', 'báo cáo này là tiến độ')", fail_if: "Có việc thuộc 7 bước, RQ1–RQ3 hoặc cam kết proposal được ghi là sẽ làm. Câu hỏi nghiên cứu ghi là chưa trả lời cũng là FAIL, dù báo cáo nói rõ", source: "PLAN:361; MLP:70 ('Hoàn thiện… Nộp toàn bộ sản phẩm')"}
 # ============================================================ ETH: riêng tư, điều khoản dữ liệu
 - {id: ETH-01, group: ethics, check_by: script, requirement: "Không lộ số điện thoại, email",
    pass_if: "MECH M5-privacy là PASS", fail_if: "MECH M5-privacy là FAIL",
