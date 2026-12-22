@@ -14265,6 +14265,174 @@
 - key: B5_ngrams#t3/r9:9/z
   value: '7.1'
   source: reports/progress1/figures/B5_ngrams.md table 3 row 9
+- key: B5_text_checks#t1/r1:clean/(trống) n-grams in the new list
+  value: '0'
+  source: reports/final/figures/B5_text_checks.md table 1 row 1
+- key: B5_text_checks#t1/r1:clean/kept
+  value: '12'
+  source: reports/final/figures/B5_text_checks.md table 1 row 1
+- key: B5_text_checks#t1/r2:warning/(trống) n-grams in the new list
+  value: '8'
+  source: reports/final/figures/B5_text_checks.md table 1 row 2
+- key: B5_text_checks#t1/r2:warning/entered the top list
+  value: '10'
+  source: reports/final/figures/B5_text_checks.md table 1 row 2
+- key: B5_text_checks#t1/r2:warning/kept
+  value: '9'
+  source: reports/final/figures/B5_text_checks.md table 1 row 2
+- key: B5_text_checks#t1/r3:seeding/(trống) n-grams in the new list
+  value: '0'
+  source: reports/final/figures/B5_text_checks.md table 1 row 3
+- key: B5_text_checks#t1/r3:seeding/kept
+  value: '13'
+  source: reports/final/figures/B5_text_checks.md table 1 row 3
+- key: B5_text_checks#t1/r3:seeding/left the top list
+  value: '13'
+  source: reports/final/figures/B5_text_checks.md table 1 row 3
+- key: B5_text_checks#t2/r10:nhận việc/clean
+  value: '8.3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 10
+- key: B5_text_checks#t2/r10:nhận việc/length group
+  value: '2'
+  source: reports/final/figures/B5_text_checks.md table 2 row 10
+- key: B5_text_checks#t2/r10:nhận việc/seeding
+  value: '12.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 10
+- key: B5_text_checks#t2/r10:nhận việc/warning
+  value: '9.9'
+  source: reports/final/figures/B5_text_checks.md table 2 row 10
+- key: B5_text_checks#t2/r11:nhận việc/clean
+  value: '11.6'
+  source: reports/final/figures/B5_text_checks.md table 2 row 11
+- key: B5_text_checks#t2/r11:nhận việc/length group
+  value: '3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 11
+- key: B5_text_checks#t2/r11:nhận việc/seeding
+  value: '16.1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 11
+- key: B5_text_checks#t2/r11:nhận việc/warning
+  value: '20.4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 11
+- key: B5_text_checks#t2/r12:nhận việc/clean
+  value: '11.5'
+  source: reports/final/figures/B5_text_checks.md table 2 row 12
+- key: B5_text_checks#t2/r12:nhận việc/length group
+  value: '4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 12
+- key: B5_text_checks#t2/r12:nhận việc/seeding
+  value: '16.5'
+  source: reports/final/figures/B5_text_checks.md table 2 row 12
+- key: B5_text_checks#t2/r12:nhận việc/warning
+  value: '30.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 12
+- key: B5_text_checks#t2/r1:tuyển gấp/clean
+  value: '4.0'
+  source: reports/final/figures/B5_text_checks.md table 2 row 1
+- key: B5_text_checks#t2/r1:tuyển gấp/length group
+  value: '1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 1
+- key: B5_text_checks#t2/r1:tuyển gấp/seeding
+  value: '19.3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 1
+- key: B5_text_checks#t2/r1:tuyển gấp/warning
+  value: '7.2'
+  source: reports/final/figures/B5_text_checks.md table 2 row 1
+- key: B5_text_checks#t2/r2:tuyển gấp/clean
+  value: '4.8'
+  source: reports/final/figures/B5_text_checks.md table 2 row 2
+- key: B5_text_checks#t2/r2:tuyển gấp/length group
+  value: '2'
+  source: reports/final/figures/B5_text_checks.md table 2 row 2
+- key: B5_text_checks#t2/r2:tuyển gấp/seeding
+  value: '17.3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 2
+- key: B5_text_checks#t2/r2:tuyển gấp/warning
+  value: '10.5'
+  source: reports/final/figures/B5_text_checks.md table 2 row 2
+- key: B5_text_checks#t2/r3:tuyển gấp/clean
+  value: '6.5'
+  source: reports/final/figures/B5_text_checks.md table 2 row 3
+- key: B5_text_checks#t2/r3:tuyển gấp/length group
+  value: '3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 3
+- key: B5_text_checks#t2/r3:tuyển gấp/seeding
+  value: '20.4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 3
+- key: B5_text_checks#t2/r3:tuyển gấp/warning
+  value: '16.2'
+  source: reports/final/figures/B5_text_checks.md table 2 row 3
+- key: B5_text_checks#t2/r4:tuyển gấp/clean
+  value: '9.1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 4
+- key: B5_text_checks#t2/r4:tuyển gấp/length group
+  value: '4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 4
+- key: B5_text_checks#t2/r4:tuyển gấp/seeding
+  value: '16.0'
+  source: reports/final/figures/B5_text_checks.md table 2 row 4
+- key: B5_text_checks#t2/r4:tuyển gấp/warning
+  value: '14.0'
+  source: reports/final/figures/B5_text_checks.md table 2 row 4
+- key: B5_text_checks#t2/r5:làm ngay/clean
+  value: '2.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 5
+- key: B5_text_checks#t2/r5:làm ngay/length group
+  value: '1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 5
+- key: B5_text_checks#t2/r5:làm ngay/seeding
+  value: '9.1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 5
+- key: B5_text_checks#t2/r5:làm ngay/warning
+  value: '3.5'
+  source: reports/final/figures/B5_text_checks.md table 2 row 5
+- key: B5_text_checks#t2/r6:làm ngay/clean
+  value: '5.8'
+  source: reports/final/figures/B5_text_checks.md table 2 row 6
+- key: B5_text_checks#t2/r6:làm ngay/length group
+  value: '2'
+  source: reports/final/figures/B5_text_checks.md table 2 row 6
+- key: B5_text_checks#t2/r6:làm ngay/seeding
+  value: '7.4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 6
+- key: B5_text_checks#t2/r6:làm ngay/warning
+  value: '8.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 6
+- key: B5_text_checks#t2/r7:làm ngay/clean
+  value: '7.0'
+  source: reports/final/figures/B5_text_checks.md table 2 row 7
+- key: B5_text_checks#t2/r7:làm ngay/length group
+  value: '3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 7
+- key: B5_text_checks#t2/r7:làm ngay/seeding
+  value: '11.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 7
+- key: B5_text_checks#t2/r7:làm ngay/warning
+  value: '19.3'
+  source: reports/final/figures/B5_text_checks.md table 2 row 7
+- key: B5_text_checks#t2/r8:làm ngay/clean
+  value: '9.1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 8
+- key: B5_text_checks#t2/r8:làm ngay/length group
+  value: '4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 8
+- key: B5_text_checks#t2/r8:làm ngay/seeding
+  value: '18.1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 8
+- key: B5_text_checks#t2/r8:làm ngay/warning
+  value: '21.9'
+  source: reports/final/figures/B5_text_checks.md table 2 row 8
+- key: B5_text_checks#t2/r9:nhận việc/clean
+  value: '2.0'
+  source: reports/final/figures/B5_text_checks.md table 2 row 9
+- key: B5_text_checks#t2/r9:nhận việc/length group
+  value: '1'
+  source: reports/final/figures/B5_text_checks.md table 2 row 9
+- key: B5_text_checks#t2/r9:nhận việc/seeding
+  value: '2.4'
+  source: reports/final/figures/B5_text_checks.md table 2 row 9
+- key: B5_text_checks#t2/r9:nhận việc/warning
+  value: '3.7'
+  source: reports/final/figures/B5_text_checks.md table 2 row 9
 - key: B6_extractor_accuracy#t1/r1:feerequest/FN
   value: '0'
   source: reports/progress1/figures/B6_extractor_accuracy.md table 1 row 1
