@@ -7,7 +7,7 @@ Mục \ref{sec:app-architecture} đã mô tả ứng dụng và hai bản đóng
 
 Bản có OCR được dựng từ một Dockerfile riêng, trên nền Python 3.12. Các thư viện quyết định kết quả OCR được cố định phiên bản theo lần đo thực nghiệm: PaddlePaddle 3.3.1, PaddleOCR 3.7.0 và VietOCR 0.3.13. PyTorch dùng bản dành cho CPU. Thư viện scikit-learn cũng được cố định đúng phiên bản đã dùng khi xuất mô hình, vì file mô hình có thể không nạp được hoặc cho kết quả khác ở phiên bản khác.
 
-Trọng số OCR công khai được tải khi dựng ảnh Docker, nên dịch vụ không phải tải lại mỗi lần khởi động. Mô hình phân loại thì ngược lại: ảnh Docker không chứa file này, dịch vụ tải file từ kho riêng tư lúc khởi động rồi so mã băm SHA-256 với file mô tả. Nếu không tải được hoặc mã băm không khớp, dịch vụ dừng. Cách tách này giữ trọng số ngoài ảnh Docker và cho phép đổi mô hình mà không phải dựng lại ảnh, với điều kiện ảnh đã chứa ngưỡng rà soát của mô hình mới.
+Trọng số OCR công khai được tải khi dựng ảnh Docker, nên dịch vụ không phải tải lại mỗi lần khởi động. Mô hình phân loại thì ngược lại: ảnh Docker không chứa file này, dịch vụ tải file từ kho riêng tư lúc khởi động rồi so mã băm SHA-256 với file mô tả. Nếu không tải được hoặc mã băm không khớp, dịch vụ dừng. Cách tách này giữ trọng số ngoài ảnh Docker và cho phép đổi mô hình mà không phải dựng lại ảnh, với điều kiện ảnh đã chứa hai ngưỡng của mô hình mới. Thiếu ngưỡng độ chắc thì giao diện chỉ mất ghi chú rà soát; thiếu ngưỡng OCR thì chức năng đọc ảnh báo lỗi.
 
 \subsubsection{Nơi chạy}
 
@@ -18,20 +18,20 @@ Dịch vụ được cấp 2 vCPU và 4 GiB bộ nhớ, với số bản chạy 
 \begin{itemize}
 \item \textbf{Phải chờ khi dịch vụ vừa thức dậy.} Khi số bản chạy về 0, yêu cầu tiếp theo phải chờ dịch vụ khởi động và nạp mô hình phân loại. Ảnh đầu tiên còn phải chờ nạp hai mô hình OCR.
 % CẦN CẬP NHẬT: hai số dưới đo ngày 20/12/2026 với mô hình b8_lr; thay bằng số đo trên bản triển khai cuối và giữ khớp với mục 9.2.
-Trong một lần đo ngày 20/12/2026 trên bản chạy thử, yêu cầu đầu tiên mất khoảng 12 giây; sau đó, lần gọi OCR đầu tiên mất khoảng 8 giây.
-\item \textbf{Không tăng số bản khi nhiều người dùng cùng lúc.} Giới hạn một bản giữ chi phí và bộ nhớ trong mức dự tính, nhưng khi nhiều ảnh được gửi cùng lúc, các ảnh sau phải chờ hoặc nhận thông báo dịch vụ đang bận.
+Trong một lần đo ngày 20/12/2026 trên bản chạy thử, yêu cầu đầu tiên mất khoảng 12 giây; sau đó, lần gọi OCR đầu tiên mất khoảng 8 giây. Lần gọi này dùng một ảnh trắng, nên con số chủ yếu là thời gian nạp mô hình OCR. Ảnh chụp tin thật có nhiều dòng chữ cần nhận dạng nên phải chờ lâu hơn: khi mô hình đã nạp sẵn, một ảnh mẫu chỉ có ba dòng chữ đã mất khoảng 2 giây.
+\item \textbf{Không tăng số bản khi nhiều người dùng cùng lúc.} Giới hạn một bản giữ chi phí và bộ nhớ trong mức dự tính, nhưng khi nhiều ảnh được gửi cùng lúc, các ảnh sau phải chờ. Riêng đường dẫn \texttt{/ocr} từ chối yêu cầu thứ ba bằng thông báo bận; giới hạn này có trong mã nguồn nhưng chưa có ở bản đang chạy thử.
 \end{itemize}
 
 \subsubsection{Quy trình đưa lên và kiểm tra}
 
 Việc đưa lên được viết thành một script, nhận tên phiên bản của ảnh Docker đã có trên kho ảnh. Ở lần tạo đầu tiên, script hỏi mã truy cập chỉ đọc của kho mô hình, không hiện mã khi gõ và lưu mã thành thông tin bí mật của nền tảng. Nền tảng kéo ảnh Docker bằng một danh tính được cấp quyền, không dùng mật khẩu. Ở các lần sau, script chỉ đổi ảnh và giữ mô hình đang chạy, trừ khi người triển khai chỉ định mô hình khác.
 
-Trong lúc bản mới khởi động, bản cũ vẫn có thể trả lời. Vì vậy, script chỉ báo thành công khi \texttt{/health} trả về đúng mã mô hình vừa yêu cầu, và báo lỗi nếu chờ khoảng 3 phút mà chưa thấy. Script không so mã băm. Người triển khai đọc trường \texttt{model\_sha256} của \texttt{/health} và đối chiếu với file mô tả trong kho mô hình. Hai giá trị trùng nhau cho biết dịch vụ đang phục vụ đúng file đã xuất.
+Trong lúc bản mới khởi động, bản cũ vẫn có thể trả lời. Vì vậy, script chỉ báo thành công khi \texttt{/health} trả về đúng mã mô hình vừa yêu cầu, và báo lỗi nếu chờ khoảng 3 phút mà chưa thấy. Script không so mã băm. Người triển khai đọc trường \texttt{model\_sha256} của \texttt{/health} và đối chiếu với file mô tả trong kho mô hình. Hai giá trị trùng nhau chỉ cho biết dịch vụ đang dùng phiên bản hiện có trên kho. Để biết đó đúng là file đã xuất, cần đối chiếu thêm với mã băm mà bước xuất in ra, vì giá trị này nằm ngoài kho.
 
 Đường dẫn \texttt{/health} không cho biết phiên bản ảnh Docker. Khi chỉ đổi mã nguồn mà giữ mô hình, phải thử thêm một chức năng mới của ảnh đó để biết bản mới đã chạy.
 
 % CẦN CẬP NHẬT: sau khi triển khai bản cuối (b8_lr_mix), thay đoạn dưới bằng địa chỉ công khai, mã mô hình và mã băm đọc từ /health, ngày kiểm. Không ghi điểm test cho mô hình này vì không có.
-Tại thời điểm viết, địa chỉ công khai vẫn phục vụ mô hình có cùng cấu hình với bản đóng băng, chỉ học trên dạng có cấu trúc. Bản trộn đã được chọn (mục \ref{sec:app-model-choice}) và đã có trên kho riêng tư, nhưng chưa được đưa lên vì chưa có ngưỡng OCR riêng: nếu đưa lên ngay, chức năng đọc ảnh sẽ báo lỗi.
+Tại thời điểm viết, địa chỉ công khai vẫn phục vụ mô hình chỉ học trên dạng có cấu trúc. File này được huấn luyện lại với cùng cấu hình và cùng tập huấn luyện như bản đóng băng, không phải chính file đã chấm trên test. Bản trộn đã được chọn (mục \ref{sec:app-model-choice}) và đã có trên kho riêng tư, nhưng chưa được đưa lên vì chưa có ngưỡng OCR riêng: nếu đưa lên ngay, chức năng đọc ảnh sẽ báo lỗi.
 
 \subsubsection{Phương án trình diễn}
 

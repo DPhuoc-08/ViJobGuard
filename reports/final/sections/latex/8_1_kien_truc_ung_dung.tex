@@ -72,14 +72,14 @@ Nhóm chọn Azure Container Apps làm nơi chạy bản có OCR, với 2 vCPU v
 \subsubsection{Chọn mô hình cho ứng dụng}
 \label{sec:app-model-choice}
 
-\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Nhóm đã so sánh hai bản của TF-IDF kết hợp hồi quy logistic, mô hình cần ít tài nguyên hơn nhiều so với PhoBERT khi đo trên CPU của máy cá nhân (độ trễ trung bình 2,1 ms so với 156 ms mỗi văn bản, bộ nhớ cao nhất 165 MB so với 2.538 MB):
+\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Hai ràng buộc này không loại PhoBERT: mô hình vẫn nhận được văn bản tự do và chạy được trên CPU. Nhóm không đưa PhoBERT vào phép so sánh vì tài nguyên: khi đo riêng từng mô hình trên CPU của máy cá nhân, PhoBERT dùng bộ nhớ cao nhất 2.538 MB và mất trung bình 156 ms mỗi văn bản, so với 165 MB và 2,1 ms của TF-IDF kết hợp hồi quy logistic. OCR còn cần thêm bộ nhớ trong cùng dịch vụ (mục \ref{sec:deployment}). Nhóm chưa đo PhoBERT chạy cùng OCR, nên chưa biết hai thành phần có vừa mức bộ nhớ được cấp hay không. Hai bản được so sánh đều là TF-IDF kết hợp hồi quy logistic:
 
 \begin{itemize}
 \item \textbf{Bản đóng băng}: huấn luyện trên dạng có cấu trúc, là mô hình đã được đánh giá ở mục \ref{sec:test-results}.
 \item \textbf{Bản trộn}: cùng cấu hình, nhưng mỗi tin huấn luyện xuất hiện ba lần, ở dạng có cấu trúc, dạng trang tuyển dụng và dạng bài đăng (mục \ref{sec:input-def}).
 \end{itemize}
 
-Phép thử tương tự cho PhoBERT cần GPU và chưa được thực hiện.
+Phép thử huấn luyện trộn cho PhoBERT cần GPU và chưa được thực hiện.
 % CẦN CẬP NHẬT: ghi quyết định cuối cùng về PhoBERT trong ứng dụng sau khi chốt nơi chạy, kèm số đo bộ nhớ và độ trễ ở mục 9.2.
 
 \textbf{Luật chọn.} Luật được ghi vào sổ đăng ký trước khi chạy. Bản trộn được chọn nếu thỏa cả ba điều kiện trên 5-fold cross-validation: hiệu số Macro F1 trung bình so với bản đóng băng dương ở cả dạng trang tuyển dụng và dạng bài đăng; ở mỗi dạng này, bản trộn kém hơn trong tối đa 1 trên 5 fold; và ở dạng có cấu trúc, Macro F1 giảm không quá 0,01. Nếu không thỏa, ứng dụng giữ bản đóng băng. Ba bản của một tin luôn nằm cùng một fold, nên mô hình không được huấn luyện trên tin mà nó dự đoán. Bước này diễn ra sau khi tập test đã được mở cho các mô hình khác, nhưng không đọc validation hay test.

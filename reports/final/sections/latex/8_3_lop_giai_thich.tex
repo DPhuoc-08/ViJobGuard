@@ -17,7 +17,7 @@ Lớp giải thích có mười dấu hiệu, chia thành ba nhóm theo cách ph
 
 Mỗi dấu hiệu hiện tối đa ba câu trích. Câu trích luôn là một đoạn nguyên văn của văn bản người dùng nhập; ứng dụng không tự sinh câu giải thích. Cách này khác nhiệm vụ sinh câu giải thích của ViReCAX \cite{nguyen2026virecax}, nhiệm vụ mà đồ án không thực hiện.
 
-Khuyến nghị được viết sẵn và dựa trên văn bản luật đăng trên Công báo, cổng đăng ký doanh nghiệp hoặc khuyến cáo của cơ quan chức năng. Ví dụ, khi tin nhắc tới phí hoặc tiền cọc, ứng dụng dẫn quy định rằng người lao động không phải trả chi phí cho việc tuyển dụng \cite{vn2019bolaodong}. Đường dẫn tới nguồn hiện cạnh khuyến nghị. Ngoại lệ là cách viết khác thường: nhóm không tìm thấy khuyến cáo chính thức về dấu hiệu này, nên nguồn chỉ dùng cho cách xác minh nơi tuyển.
+Khuyến nghị được viết sẵn và dựa trên văn bản luật đăng trên Công báo, cổng đăng ký doanh nghiệp hoặc khuyến cáo của cơ quan chức năng. Ví dụ, khi tin nhắc tới phí hoặc tiền cọc, ứng dụng dẫn quy định rằng người lao động không phải trả chi phí cho việc tuyển dụng \cite{vn2019bolaodong}. Đường dẫn tới nguồn hiện cạnh khuyến nghị. Mức chống đỡ của nguồn không đều giữa các dấu hiệu. Với cách viết khác thường, nhóm không tìm thấy khuyến cáo chính thức, nên nguồn chỉ dùng cho cách xác minh nơi tuyển. Một số khuyến nghị khác có phần do nhóm tự nêu hoặc dựa trên nguồn viết cho tình huống gần giống: ngưỡng 30 triệu và các câu nên hỏi về lương là của nhóm; khuyến cáo về ứng dụng nhắn tin nói về các nhóm kín trên Telegram, không nói riêng về Zalo; luật không bắt buộc tin đăng phải ghi lương. Giới hạn của từng khuyến nghị được ghi trong file khuyến nghị của ứng dụng.
 
 \subsubsection{Tần suất trên tập huấn luyện}
 
@@ -48,9 +48,9 @@ Không nêu mức lương & 0,0 & 0,9 & 0,0 & 0,3 \\
 \end{tabularx}
 \end{table}
 
-Hơn một phần ba số tin CLEAN có ít nhất một dấu hiệu, nên một dấu hiệu riêng lẻ không đủ để nghi ngờ tin. Giấy tờ bản gốc và thiếu tên công ty gặp ở WARNING nhiều hơn rõ rệt so với CLEAN. Liên hệ qua ứng dụng nhắn tin gần như bằng nhau ở ba nhãn, nên mục này chỉ là lời nhắc.
+Hơn một phần ba số tin CLEAN có ít nhất một dấu hiệu, nên một dấu hiệu riêng lẻ không đủ để nghi ngờ tin. Dấu hiệu gặp nhiều nhất là thúc giục: khoảng một phần ba số tin WARNING và SEEDING, so với 16,0\% số tin CLEAN. Tuy vậy, “tuyển gấp” là cách viết thông thường, nên dấu hiệu này không đủ để kết luận. Ở dạng trang tuyển dụng, giấy tờ bản gốc và thiếu tên công ty gặp ở WARNING nhiều hơn rõ rệt so với CLEAN. Liên hệ qua ứng dụng nhắn tin gần như bằng nhau ở ba nhãn, nên mục này chỉ là lời nhắc.
 
-Kết quả phụ thuộc vào phần tin được nhập. Ở dạng bài đăng, vốn chỉ có tiêu đề và mô tả, 70,9\% tin CLEAN có ít nhất một dấu hiệu. Phần tăng thêm chủ yếu do hai dấu hiệu về thông tin không thấy trong văn bản: tính trên cả ba nhãn, tỉ lệ không nêu rõ công ty hay cửa hàng là 30,4\%, không nêu mức lương là 23,0\%.
+Kết quả phụ thuộc vào phần tin được nhập. Ở dạng bài đăng, vốn chỉ có tiêu đề và mô tả, 70,9\% tin CLEAN có ít nhất một dấu hiệu. Phần tăng thêm chủ yếu do hai dấu hiệu về thông tin không thấy trong văn bản: ở tin CLEAN, tỉ lệ không nêu rõ công ty hay cửa hàng tăng từ 1,0\% lên 34,4\%, không nêu mức lương tăng từ 0,0\% lên 26,3\%. Ở dạng này, thiếu tên công ty còn gặp ở CLEAN nhiều hơn WARNING (30,4\%), ngược với dạng trang tuyển dụng, nên không giúp phân biệt hai nhãn.
 
 \subsubsection{Hạn chế}
 
