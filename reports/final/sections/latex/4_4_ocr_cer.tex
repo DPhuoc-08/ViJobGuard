@@ -1,0 +1,24 @@
+\subsection{Quy trình nhận dạng chữ và tỉ lệ lỗi ký tự}
+\label{sec:ocr-cer}
+
+Nhận dạng ký tự quang học (OCR) chuyển ảnh tin tuyển dụng thành văn bản trước khi phân loại. Nhóm dùng \texttt{PP-OCRv5\_mobile\_det} của PaddleOCR để xác định vùng bao quanh từng dòng chữ \cite{paddleocr_detection}. Sau khi sắp xếp các vùng theo vị trí và hiệu chỉnh phối cảnh, nhóm dùng VietOCR với cấu hình \texttt{vgg\_transformer} để nhận dạng tiếng Việt \cite{vietocr}. Trên ảnh nhiều cột, hệ thống có thể đọc đúng từng dòng nhưng ghép các dòng ở hai cột xen kẽ nhau. Vì vậy, cần phân biệt sai lệch của cả chuỗi với sai lệch về số lần xuất hiện của từng ký tự.
+
+\textbf{Tỉ lệ lỗi ký tự (CER).} Với ảnh $i$, gọi $r_i$ là văn bản tham chiếu và $h_i$ là đầu ra OCR. Tham chiếu là văn bản dùng để dựng ảnh hoặc bản chép của ảnh thật, được rà ở các mức khác nhau (mục~\ref{sec:rq3-protocol}). Sau khi chuẩn hóa hai chuỗi theo cùng quy tắc, nhóm tính CER từ khoảng cách chỉnh sửa tối thiểu \cite{levenshtein1966,torchmetrics_cer}:
+
+\[
+\operatorname{CER}_i=\frac{S_i+D_i+I_i}{N_i},
+\]
+
+trong đó $S_i$, $D_i$, $I_i$ lần lượt là số phép thay thế, xóa và chèn ký tự; $N_i$ là số ký tự của chuỗi tham chiếu sau chuẩn hóa. CER càng nhỏ thì chuỗi OCR càng gần tham chiếu. Do phép chèn cũng được tính, CER có thể lớn hơn một. Tham chiếu rỗng sau chuẩn hóa không có mẫu số hợp lệ và phải được xử lý trước khi chấm.
+
+Quy trình chấm đưa văn bản về Unicode NFC, bỏ biểu tượng cảm xúc, ký hiệu trang trí và dấu đầu dòng, thống nhất dấu gạch ngang và gộp khoảng trắng. Lượt chấm chính giữ chữ hoa, chữ số, dấu tiếng Việt và ký hiệu \texttt{[?]} cho đoạn không đọc rõ. Nhóm chấm thêm một lượt sau khi bỏ dấu ở cả hai chuỗi để khảo sát độ nhạy của CER với dấu tiếng Việt.
+
+Nhóm báo cáo trung bình và trung vị CER theo ảnh, cùng CER toàn tập. Trung bình theo ảnh cho mỗi ảnh cùng trọng số. CER toàn tập bằng tổng số phép chỉnh sửa chia cho tổng số ký tự tham chiếu, nên tin dài có trọng số lớn hơn.
+
+\textbf{Sai số không tính thứ tự.} Sau khi loại khoảng trắng, gọi $R_i$ và $H_i$ là số ký tự của hai chuỗi; $r_i(c)$ và $h_i(c)$ là số lần ký tự $c$ xuất hiện trong từng chuỗi. Nhóm tính tỉ lệ sai lệch giữa hai đa tập ký tự:
+\[
+ E_i=\frac{\max(R_i,H_i)-\sum_c\min\{r_i(c),h_i(c)\}}{R_i},\qquad R_i>0.
+\]
+Sai số toàn tập là trung bình của $E_i$ với trọng số $R_i$. Nếu OCR chỉ đảo thứ tự các dòng, $E_i$ bằng 0 dù CER có thể cao. Các lỗi thay thế ký tự cũng có thể bù trừ nhau khi đếm. Vì vậy, chênh lệch giữa hai thước đo không cho biết chính xác bao nhiêu lỗi do ghép sai dòng hay cột.
+
+\textbf{Độ tin cậy OCR.} Điểm của từng dòng phản ánh mức tin cậy của bộ nhận dạng, không phải xác suất đã hiệu chuẩn rằng cả tin được đọc đúng. Mục~\ref{sec:rq3-protocol} kiểm tra riêng hai câu hỏi: điểm trung bình theo ảnh có liên hệ với CER không, và điểm này có giúp tìm những ảnh khiến bộ phân loại đổi nhãn không?
