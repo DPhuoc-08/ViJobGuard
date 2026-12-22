@@ -55,7 +55,7 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 - Chỉ gắn cờ, không xóa tin, không huấn luyện lại.
 - Bằng chứng tự gán tay: `data/interim/p2_blind.csv` trên máy Phước, không commit vì chứa nội dung tin. [Phước chuẩn bị cách chứng minh, ví dụ lịch sử sửa file.]
 
-**Mô hình của app: `b8_lr_mix`.** Cùng cấu hình với `b8_lr` (TF-IDF + LR), nhưng mỗi tin train xuất hiện ba lần, ở ba dạng. Lý do: app nhận văn bản tự do và phải chạy trên CPU cùng OCR.
+**Mô hình của app: `b8_lr_mix`.** Cùng cấu hình với `b8_lr` (TF-IDF + LR), nhưng mỗi tin train xuất hiện ba lần, ở ba dạng. Lý do trộn: app nhận văn bản tự do. Lý do dùng LR: tốn ít bộ nhớ khi chạy cùng OCR trên CPU. PhoBERT vẫn chạy được trên CPU, nên đừng nói PhoBERT "không chạy được".
 - *Luật ghi trước khi chạy:* chọn bản trộn nếu hiệu số trung bình dương ở cả `page` và `post`, mỗi dạng kém ở tối đa 1/5 fold, và dạng có cấu trúc giảm không quá 0,01.
 
 | Dạng (5-fold CV) | `b8_lr` | `b8_lr_mix` | Hiệu số | Số fold kém |
@@ -126,13 +126,13 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 ### App
 
-15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy. App phải chạy OCR và mô hình trên CPU, không tốn tiền. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, bản trộn đạt 0,5936 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, `b8_lr` 10,0% (so sánh mô tả; bản trộn `b8_lr_mix` chưa được đo). Về chi phí trên CPU: PhoBERT cần khoảng 2,5 GB bộ nhớ và 156 ms mỗi văn bản, LR cần 165 MB và 2,1 ms. Điểm yếu: nhóm chưa thử PhoBERT học trộn ba dạng.
+15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy, không phải vì PhoBERT không chạy được trên CPU. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, bản trộn đạt 0,5936 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, `b8_lr` 10,0% (so sánh mô tả; bản trộn `b8_lr_mix` chưa được đo). Về chi phí trên CPU: PhoBERT cần khoảng 2,5 GB bộ nhớ và 156 ms mỗi văn bản, LR cần 165 MB và 2,1 ms. Điểm yếu: nhóm chưa đo PhoBERT chạy cùng OCR trong mức 4 GiB, và chưa thử PhoBERT học trộn ba dạng.
 
 16. **Mô hình của app không có điểm test, sao tin được?** Bằng chứng là CV và một lần val. Lợi thế ở `page` và `post` chỉ dựa trên CV, không có KTC. Mở lại test cho nó thì phá nguyên tắc mở một lần. Muốn có số thật cần một tập mới, gồm văn bản người dùng dán và được gán nhãn độc lập.
 
 17. **Mức tăng của bản trộn do đâu?** Chưa tách được. Có thể do mô hình đã thấy dạng `page` và `post`. Cũng có thể do mỗi tin lặp ba lần: điều chuẩn yếu đi tương đối, và bộ lọc "từ có trong ít nhất hai văn bản" gần như mất tác dụng.
 
-18. **App đang chạy mô hình nào?** `b8_lr`, kiểm ngày 20/12. File này được huấn luyện lại cùng cấu hình, mã băm khác với file đã chấm test. Bản `b8_lr_mix` đã chọn xong, còn chờ ngưỡng OCR và chờ đưa lên kho riêng tư. [Phước mở `/health` và sửa câu này trước buổi thi.]
+18. **App đang chạy mô hình nào?** `b8_lr`, kiểm ngày 20/12. File này được huấn luyện lại cùng cấu hình, mã băm khác với file đã chấm test. Bản `b8_lr_mix` đã chọn xong và đã ở trên kho riêng tư (Khang đưa lên ngày 20/12), còn chờ ngưỡng OCR rồi mới triển khai. [Phước mở `/health` và sửa câu này trước buổi thi.]
 
 19. **Vì sao lần đầu mở app chậm?** App tự tắt khi không ai dùng để tiết kiệm. Lần gọi đầu phải khởi động và nạp mô hình, đo được khoảng 12–13 giây. Trước khi demo, mở `/health` trước. Số đo ít và tuần tự, nhóm chưa đo nhiều người dùng cùng lúc.
 
@@ -140,7 +140,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 21. **Lớp giải thích có cho biết vì sao mô hình đoán WARNING không?** Không. Nó là luật riêng, mô hình không dùng. Có thể mô hình đoán CLEAN mà lớp này vẫn nêu dấu hiệu: trên train, 36,3% tin có nhãn CLEAN ở dạng trang và 70,9% ở dạng bài đăng có ít nhất một dấu hiệu (tính theo nhãn gốc, không phải nhãn mô hình đoán). Vì vậy app gọi đó là "Điểm nên tự kiểm tra". Điểm yếu: luật vẫn có thể bắt nhầm, và chưa thử với người dùng thật.
 
-22. **Lời khuyên lấy từ đâu?** Mỗi mục dẫn một nguồn, như Bộ luật Lao động 2019 hoặc cảnh báo của công an tỉnh. Giới hạn được ghi ngay trong bảng: ngưỡng lương 30 triệu đồng là phân vị 95 trên train do nhóm chọn, không phải của cơ quan nào. Một số điều luật nhóm mới đọc trên trang đăng lại, chưa đối chiếu bản chính thức.
+22. **Lời khuyên lấy từ đâu?** Mỗi mục dẫn một nguồn, như Bộ luật Lao động 2019 hoặc cảnh báo của công an tỉnh. Giới hạn được ghi ngay trong bảng: ngưỡng lương 30 triệu đồng là phân vị 95 trên train do nhóm chọn, không phải của cơ quan nào. Các điều luật đã đối chiếu với bản Công báo ngày 21/12. Nguồn chống đỡ không đều: ví dụ khuyến cáo về nhóm kín nói về Telegram, không nói riêng về Zalo, và luật không bắt buộc tin đăng phải ghi lương.
 
 ### Cắt văn bản
 
