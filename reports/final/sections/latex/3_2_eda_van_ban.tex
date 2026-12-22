@@ -65,7 +65,7 @@ Tin SEEDING và WARNING dài hơn, nên có nhiều chỗ để chứa các cụ
 \item \textbf{CLEAN} nổi bật ở tên trường và chữ số lương, tức là dấu hiệu của tin điền đủ thông tin, bên cạnh vài từ chỉ ngành như “quán”, “nhà hàng”.
 \end{itemize}
 
-Tin đăng lại nhiều lần làm lệch danh sách này. Từ “lơ xe” nằm trong 15 từ đứng đầu của WARNING, nhưng 85 trên 214 tin WARNING chứa từ đó thuộc cùng một cụm tin gần trùng. Khi tính lại với một tin cho mỗi cụm (7.410 tin), “lơ xe” và năm từ, cụm từ khác rời khỏi danh sách của WARNING; danh sách của CLEAN đổi 3 từ, của SEEDING đổi 2 từ, trong đó có “tháng 13”. Số cụm liên quan tới dấu “(trống)” vẫn là 8, nên nhận xét về trường bị bỏ trống không phải do tin đăng lại. Ví dụ “lơ xe” cũng cho thấy vì sao cross-validation phải giữ mỗi cụm tin gần trùng trong một fold (mục \ref{sec:data-split}): nếu không, mô hình có thể được chấm trên bản đăng lại của tin đã học.
+Tin đăng lại nhiều lần làm lệch danh sách này. Từ “lơ xe” nằm trong 15 từ đứng đầu của WARNING, nhưng 85 trên 214 tin WARNING chứa từ đó thuộc cùng một cụm tin gần trùng. Khi tính lại với một tin cho mỗi cụm tin gần trùng (7.410 tin), “lơ xe” và năm từ khác rời khỏi danh sách của WARNING; danh sách của CLEAN đổi 3 từ, của SEEDING đổi 2 từ, trong đó có “tháng 13”. Số mục liên quan tới dấu “(trống)” vẫn là 8 trên 15, nên nhận xét về trường bị bỏ trống không phải do tin đăng lại. Ví dụ “lơ xe” cũng cho thấy vì sao cross-validation phải giữ mỗi cụm tin gần trùng trong một fold (mục \ref{sec:data-split}): nếu không, mô hình có thể được chấm trên bản đăng lại của tin đã học.
 
 Từ dừng được giữ lại ở mọi mô hình, chỉ bị bỏ khi đếm từ phổ biến. Lý do là từ dừng có thể đảo nghĩa: trong 632 tin có cụm “cần kinh nghiệm” sau khi bỏ từ dừng, ít nhất 595 tin thực ra viết “không cần kinh nghiệm”.
 
@@ -76,7 +76,7 @@ Trước khi làm sạch, 94,0\% số tin có thẻ HTML và 0,3\% chưa ở d�
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,trim=0 0 0 27bp,clip]{figures/H9_sentence_noise.png}
-\caption{Số câu mỗi tin, số từ mỗi câu và tỉ lệ các loại ký tự theo nhãn, tập huấn luyện (không vẽ điểm ngoại lai).}
+\caption{Số câu mỗi tin, số âm tiết mỗi câu (trong hình ghi là “từ”) và tỉ lệ các loại ký tự theo nhãn, tập huấn luyện (không vẽ điểm ngoại lai).}
 \label{fig:text-noise}
 \end{figure}
 
