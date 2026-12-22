@@ -1,0 +1,87 @@
+\subsection{Phân tích văn bản}
+\label{sec:text-eda}
+
+Mục này xem xét độ dài, từ ngữ và ký tự của phần văn bản, trên 8.437 tin huấn luyện. Validation và test không được dùng.
+
+\subsubsection{Độ dài}
+
+Tin CLEAN thường ngắn nhất, tin SEEDING thường dài nhất (Bảng \ref{tab:text-length}, Hình \ref{fig:text-length}). Phần mô tả của tin SEEDING có trung vị 16 câu, của CLEAN là 10 câu, trong khi trung vị số từ mỗi câu ở cả ba nhãn đều là 8. Như vậy tin dài hơn vì liệt kê nhiều ý hơn, không phải vì câu dài hơn.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Độ dài văn bản theo nhãn trên tập huấn luyện (trung vị). Số từ và số token tính trên văn bản ghép đủ các trường; số câu và số từ mỗi câu tính trên trường mô tả.}
+\label{tab:text-length}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Đại lượng & CLEAN & WARNING & SEEDING \\
+\midrule
+Số từ sau khi tách từ & 180 & 201 & 225 \\
+Số token của PhoBERT, trước khi cắt & 219 & 243 & 270 \\
+Số câu & 10 & 12 & 16 \\
+Số từ mỗi câu & 8 & 8 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=135mm,trim=0 0 0 27bp,clip]{figures/H3_length_by_label.png}
+\caption{Phân bố độ dài văn bản theo nhãn trên tập huấn luyện. Đường đứt là giới hạn 256 token của PhoBERT.}
+\label{fig:text-length}
+\end{figure}
+
+Độ dài ảnh hưởng trực tiếp tới PhoBERT, vì mô hình chỉ đọc 256 token. Tin SEEDING và WARNING bị cắt nhiều hơn tin CLEAN, và phần bị cắt nằm ở cuối, nơi có thông tin công ty, lương và tuổi. Mục \ref{sec:phobert-method} nêu tỉ lệ cụ thể.
+
+Nhóm đã thử hai cách cắt khác trên TF-IDF kết hợp hồi quy logistic bằng 5-fold cross-validation: giữ cả phần đầu và phần cuối, hoặc đưa thông tin công ty và lương lên trước rồi mới cắt. So với giữ phần đầu, cách thứ nhất cho Macro F1 thấp hơn ở cả 5 fold (trung bình $-0{,}0145$); cách thứ hai cho điểm cao hơn ở 2 trên 5 fold (trung bình $-0{,}0048$). Vì vậy đồ án giữ cách cắt phần đầu. Phép thử này không dùng PhoBERT, nên chưa cho biết hai cách cắt trên ảnh hưởng thế nào tới PhoBERT.
+
+\subsubsection{Từ phổ biến và từ đặc trưng}
+
+\textbf{Từ phổ biến} gần như giống nhau ở ba nhãn. Các từ “tuyển” (67,9\% số tin) và “lương” (66,8\%) đứng đầu ở mọi nhãn, vì đó là phần khung của một tin tuyển dụng. Khác biệt nằm ở tần suất, chẳng hạn của các cụm giục giã (Bảng \ref{tab:keyword-share}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tỉ lệ tin (\%) có chứa một số cụm từ, tập huấn luyện.}
+\label{tab:keyword-share}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cụm từ & CLEAN & WARNING & SEEDING \\
+\midrule
+“tuyển gấp” & 5,6 & 11,7 & 18,1 \\
+“làm ngay” & 5,2 & 11,5 & 11,9 \\
+“nhận việc” & 7,0 & 14,6 & 12,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Một phần chênh lệch trong bảng có thể do tin SEEDING và WARNING dài hơn, nên có nhiều chỗ để chứa các cụm này hơn.
+
+\textbf{Từ đặc trưng} của mỗi nhãn được tìm bằng tỉ số log-odds có phân phối tiên nghiệm Dirichlet \cite{monroe2008fightin}: so tần suất của từng âm tiết và cụm hai âm tiết ở một nhãn với hai nhãn còn lại, rồi xếp hạng theo điểm $z$. Kết quả trên 15 từ hoặc cụm đứng đầu mỗi nhãn:
+
+\begin{itemize}
+\item \textbf{SEEDING} nổi bật ở từ về đãi ngộ: “bhxh”, “bhyt”, “bảo hiểm”, “chế độ”, “tháng 13”, “thưởng”. Riêng “bhxh” có trong 48\% số tin SEEDING.
+\item \textbf{WARNING} nổi bật ở dấu “(trống)”: 8 trên 15 cụm liên quan tới trường bị bỏ trống. Mô hình vì thế có thể nhận ra WARNING nhờ việc thiếu trường hơn là nhờ nội dung.
+\item \textbf{CLEAN} nổi bật ở tên trường và chữ số lương, tức là dấu hiệu của tin điền đủ thông tin, bên cạnh vài từ chỉ ngành như “quán”, “nhà hàng”.
+\end{itemize}
+
+Tin đăng lại nhiều lần làm lệch danh sách này. Từ “lơ xe” nằm trong 15 từ đứng đầu của WARNING, nhưng 85 trên 214 tin WARNING chứa từ đó thuộc cùng một cụm tin gần trùng. Ví dụ này cho thấy vì sao cross-validation phải giữ mỗi cụm tin gần trùng trong một fold (mục \ref{sec:data-split}): nếu không, mô hình có thể được chấm trên bản đăng lại của tin đã học.
+
+Từ dừng được giữ lại ở mọi mô hình, chỉ bị bỏ khi đếm từ phổ biến. Lý do là từ dừng có thể đảo nghĩa: trong 632 tin có cụm “cần kinh nghiệm” sau khi bỏ từ dừng, ít nhất 595 tin thực ra viết “không cần kinh nghiệm”.
+
+\subsubsection{Ký tự và nhiễu}
+
+Trước khi làm sạch, 94,0\% số tin có thẻ HTML và 0,3\% chưa ở dạng chuẩn NFC. Đường dẫn web chỉ có ở 0,9\% số tin. Tỉ lệ từng loại ký tự (chữ số, dấu câu, chữ hoa) chênh nhau dưới 1,5 điểm phần trăm giữa các nhãn (Hình \ref{fig:text-noise}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,trim=0 0 0 27bp,clip]{figures/H9_sentence_noise.png}
+\caption{Số câu mỗi tin, số từ mỗi câu và tỉ lệ các loại ký tự theo nhãn, tập huấn luyện (không vẽ điểm ngoại lai).}
+\label{fig:text-noise}
+\end{figure}
+
+Khác biệt rõ hơn nằm ở cách trình bày: tỉ lệ tin có biểu tượng cảm xúc là 29,5\% ở CLEAN, 33,6\% ở WARNING và 40,5\% ở SEEDING. Bước chuẩn hóa bỏ biểu tượng cảm xúc và chuyển chữ thường, nên các mô hình không thấy tín hiệu này (mục \ref{sec:preprocessing}).
+
+\subsubsection{Hệ quả cho bước xây dựng mô hình}
+
+Ba nhãn dùng chung phần lớn từ vựng, nên khó tách chúng chỉ bằng vài từ khóa. Các khác biệt tìm được gồm việc thiếu trường, từ về đãi ngộ và cụm giục giã; đồ án đưa các tín hiệu thiếu trường và giục giã vào nhóm đặc trưng rủi ro (mục \ref{sec:risk-features}). Mọi khác biệt ở mục này là mô tả trên tập huấn luyện, không phải quan hệ nhân quả.

@@ -22158,6 +22158,12 @@
 - key: manual:virecax_total_posts
   value: '12054'
   source: paper.pdf mục 3; proposal.pdf mục 4
+- key: manual:warning_posts_with_lo_xe
+  value: '214'
+  source: 'đếm trên train v2: tin WARNING có "lơ xe" trong title + body (chữ thường, load_data("train"), src/data/split.py)'
+- key: manual:warning_posts_with_lo_xe_largest_cluster
+  value: '85'
+  source: 'đếm trên train v2: tin WARNING có "lơ xe" trong title + body (chữ thường, load_data("train"), src/data/split.py); trong đó thuộc cụm lớn nhất của train (107 tin)'
 - key: manual:wilson_95_normal_quantile
   value: '1.96'
   source: 'src/data/review.py: tham số z của khoảng Wilson 95%'
