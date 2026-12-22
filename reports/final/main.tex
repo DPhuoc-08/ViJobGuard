@@ -1,0 +1,115 @@
+% Khung ghép báo cáo cuối kỳ (#223). Dựng thử từ thư mục reports/final/:
+%   tectonic main.tex        (hoặc: latexmk -xelatex main.tex)
+%
+% \muc{<file mới>}{<file cũ>}: lấy sections/latex/<file mới>.tex nếu đã có; chưa có thì lấy tạm mục cũ của BC1/BC2 và in
+% cảnh báo "FINAL-FALLBACK" trong log; để trống file cũ thì in cảnh báo "FINAL-MISSING" và một dòng nhắc trong PDF.
+% Người viết chỉ cần thêm file mới đúng tên ở đây, không phải sửa khung.
+% Trước khi nộp: log không còn FINAL-FALLBACK, FINAL-MISSING, tham chiếu lỗi; các mục không còn dòng "CẦN CẬP NHẬT".
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{booktabs,tabularx,amsmath,amssymb,graphicx,longtable,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{../progress2/}{../progress1/}}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\appendixname}{Phụ lục}
+
+\newcommand{\bcmot}{../progress1/sections/latex}
+\newcommand{\bchai}{../progress2/sections/latex}
+\newcommand{\muc}[2]{%
+  \IfFileExists{sections/latex/#1.tex}{\input{sections/latex/#1}}{%
+    \if\relax\detokenize{#2}\relax
+      \typeout{FINAL-MISSING: #1}\par\textbf{[Chưa có mục: \detokenize{#1}]}\par
+    \else
+      \typeout{FINAL-FALLBACK: #1}\input{#2}%
+    \fi}}
+
+\title{ViJobGuard: phân loại tin tuyển dụng tiếng Việt\\ và hỗ trợ người tìm việc kiểm tra tin}
+\author{Nhóm ViJobGuard}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Tóm tắt}
+\muc{0_tom_tat}{}
+
+\tableofcontents
+\clearpage
+
+\section{Giới thiệu}
+\muc{1_gioi_thieu}{}
+
+\section{Dữ liệu}\label{sec:data}
+\muc{2_1_nguon_thu_thap}{\bcmot/data_sources}
+\muc{2_2_lam_sach_khu_trung}{}
+\muc{2_3_chat_luong_du_lieu}{\bcmot/2_4_chat_luong_du_lieu}
+\muc{2_3_luu_tru_quan_ly}{\bcmot/2_5_luu_tru_quan_ly}
+\muc{2_4_chia_tap_dang_dau_vao}{}
+
+\section{Phân tích khám phá dữ liệu}\label{sec:eda}
+\muc{3_1_thong_ke_mo_ta}{\bcmot/3_1_thong_ke_mo_ta}
+\muc{3_2_eda_van_ban}{}
+\muc{3_3_quan_he_thuoc_tinh}{\bcmot/3_3_quan_he_thuoc_tinh}
+\muc{3_4_kiem_tra_chat_luong}{\bcmot/3_4_kiem_tra_chat_luong}
+\muc{3_5_eda_anh}{\bcmot/image_eda}
+
+\section{Cơ sở lý thuyết}\label{sec:theory}
+\muc{4_1_ly_thuyet_tuyen_tinh}{}
+\muc{4_2_ly_thuyet_phobert}{\bchai/2_2_transformer_phobert}
+\muc{4_3_ly_thuyet_ghep_dac_trung}{\bchai/3_3_feature_fusion}
+\muc{4_4_ocr_cer}{\bchai/2_4_ocr_cer}
+\muc{4_5_ly_thuyet_do_do}{}
+\muc{4_6_ly_thuyet_hieu_chuan}{}
+
+\section{Mô hình, đặc trưng và cấu hình huấn luyện}\label{sec:models}
+\muc{5_1_mo_hinh_co_so}{\bchai/4_1_classic_models}
+\muc{5_2_mo_hinh_phobert}{\bchai/4_2_phobert_method}
+\muc{5_3_dac_trung_rui_ro}{\bchai/4_3_risk_features}
+\muc{5_4_giao_thuc_danh_gia}{\bchai/5_1_protocol}
+\muc{5_5_cau_hinh_co_so}{\bchai/5_2_classic_config}
+\muc{5_6_cau_hinh_phobert}{\bchai/5_3_phobert_config}
+
+\section{Kết quả}\label{sec:results}
+\muc{6_1_duong_hoc}{\bchai/6_1_learning_curves}
+\muc{6_2_so_sanh_validation}{\bchai/6_2_val_comparison}
+\muc{6_3_chon_mo_hinh}{}
+\muc{6_4_ket_qua_test}{\bchai/6_4_test_eval}
+\muc{6_5_rq1}{\bchai/5_2_rq1}
+\muc{6_6_rq2}{}
+\muc{6_7_rq3_protocol}{\bchai/5_4_rq3_protocol}
+
+\section{Thảo luận}\label{sec:discussion}
+\muc{7_1_do_khop}{\bchai/7_1_fit_analysis}
+\muc{7_2_phan_tich_loi}{\bchai/6_error_analysis}
+\muc{7_3_hieu_chuan_nguong_ra_soat}{}
+\muc{7_4_do_tin_cay_nhan}{}
+\muc{7_5_do_ben_dang_dau_vao}{}
+
+\section{Ứng dụng web}\label{sec:app}
+\muc{8_1_kien_truc_ung_dung}{}
+\muc{8_2_luong_anh_nguong_ocr}{}
+\muc{8_3_lop_giai_thich}{}
+
+\section{Triển khai và kiểm thử ứng dụng}\label{sec:deploy}
+\muc{9_1_trien_khai}{}
+\muc{9_2_kiem_thu_do_tre}{}
+
+\section{Kết luận}\label{sec:closing}
+\muc{10_ket_luan}{}
+
+\bibliographystyle{plain}
+\bibliography{../progress2/references,references_bo_sung}
+
+\appendix
+\section{Khai báo sử dụng công cụ AI}
+\muc{A_khai_bao_ai}{\bchai/A_ai_use}
+
+\end{document}

@@ -67,7 +67,7 @@ Sau khi làm sạch, mỗi tin được ghép thành một chuỗi văn bản v�
 \item \textbf{Chuẩn hóa chuỗi đã ghép.} Bỏ biểu tượng cảm xúc, chuyển chữ thường và gộp lại khoảng trắng, theo cách làm của ViReCAX \cite{nguyen2026virecax}. Chữ số, ký tự đặc biệt và từ dừng được giữ, vì mức lương, giờ làm hay các từ phủ định đều có thể liên quan đến nhãn.
 \item \textbf{Biểu diễn cho TF-IDF.} Văn bản được tách theo âm tiết, không tách từ. Từ vựng và trọng số idf chỉ học từ phần huấn luyện, và học lại trong từng fold khi cross-validation (mục \ref{sec:classic-method}).
 \item \textbf{Biểu diễn cho PhoBERT.} Các trường cách nhau bằng \texttt{</s>}. Văn bản được tách từ bằng VnCoreNLP \cite{vu2018vncorenlp}, vì PhoBERT được tiền huấn luyện trên văn bản đã tách từ, rồi được cắt ở 256 token và giữ phần đầu (mục \ref{sec:phobert-method}).
-\item \textbf{Mã hóa nhãn.} Ba nhãn theo thứ tự cố định CLEAN, WARNING, SEEDING; với PhoBERT chúng ứng với 0, 1, 2. File dự đoán của mọi mô hình ghi xác suất theo đúng thứ tự này.
+\item \textbf{Mã hóa nhãn.} Thứ tự nhãn cố định là CLEAN, WARNING, SEEDING; với PhoBERT, ba nhãn này lần lượt là 0, 1 và 2. File dự đoán của mọi mô hình ghi xác suất theo đúng thứ tự này.
 \end{enumerate}
 
 Nhóm không tăng cường dữ liệu bằng cách sinh tin mới và không lấy mẫu lại theo lớp. Mất cân bằng giữa các lớp chỉ được xử lý bằng trọng số lớp, khi cross-validation chọn như vậy.
