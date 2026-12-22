@@ -20409,6 +20409,111 @@
 - key: P1_test#t1/r9:phobert/Tỉ lệ rà
   value: '34.2'
   source: reports/progress2/figures/P1_test.md table 1 row 9
+- key: cer_review_blocks#t1/r1:Thăm dò/CER (%)
+  value: '24.81'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Ký tự tham chiếu
+  value: '27855'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Phép sửa
+  value: '6911'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Số ảnh
+  value: '30'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Ảnh cuối
+  value: '30'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Ảnh web
+  value: '23'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r1:Thăm dò/Ảnh đầu
+  value: '1'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 1
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/CER (%)
+  value: '44.74'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Ký tự tham chiếu
+  value: '207440'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Phép sửa
+  value: '92800'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Số ảnh
+  value: '90'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Ảnh cuối
+  value: '120'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Ảnh web
+  value: '90'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r2:Đối chiếu từng dòng/Ảnh đầu
+  value: '31'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 2
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/CER (%)
+  value: '40.89'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Ký tự tham chiếu
+  value: '206692'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Phép sửa
+  value: '84508'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Số ảnh
+  value: '90'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Ảnh cuối
+  value: '210'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Ảnh web
+  value: '90'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r3:Duyệt gợi ý sửa/Ảnh đầu
+  value: '121'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 3
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/CER (%)
+  value: '24.96'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Ký tự tham chiếu
+  value: '152023'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Phép sửa
+  value: '37948'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Số ảnh
+  value: '90'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Ảnh cuối
+  value: '300'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Ảnh web
+  value: '25'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r4:Rà tay rồi đối chiếu bằng AI/Ảnh đầu
+  value: '211'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 4
+- key: cer_review_blocks#t1/r5:Tổng/CER (%)
+  value: '37.40'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Ký tự tham chiếu
+  value: '594010'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Phép sửa
+  value: '222167'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Số ảnh
+  value: '300'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Ảnh cuối
+  value: '300'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Ảnh web
+  value: '228'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
+- key: cer_review_blocks#t1/r5:Tổng/Ảnh đầu
+  value: '1'
+  source: reports/final/tables/cer_review_blocks.md table 1 row 5
 - key: explain_rates#t1/r10:nosalary/all
   value: '0.3'
   source: reports/final/tables/explain_rates.md table 1 row 10
