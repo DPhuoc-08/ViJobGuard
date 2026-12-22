@@ -235,7 +235,7 @@ def plot_image_stats(stats: pd.DataFrame):
     ax.set_xlim(stats["width"].min() - 120, stats["width"].max() + 60)
     ax.set_ylim(stats["height"].min() - 130, stats["height"].max() + 40)
     ax.legend(loc="lower left", frameon=False)
-    fig.suptitle("H11. Độ sáng, độ nét và độ phân giải của ảnh thật và ảnh dựng\n"
+    fig.suptitle("Độ sáng, độ nét và độ phân giải của ảnh thật và ảnh dựng\n"
                  "(nét chấm: trung vị của nhóm; vạch xám: ngưỡng nền tối 128)", fontsize=12)
     return fig
 

@@ -1,0 +1,16 @@
+\subsection{Nguồn dữ liệu, cách thu thập và gán nhãn}
+\label{sec:data-sources}
+
+\subsubsection{Tin tuyển dụng và nhãn của ViReCAX}
+
+ViReCAX gồm 12.054 tin tiếng Việt thuộc 27 nhóm ngành, đăng trên muaban.net từ tháng 5/2022 đến tháng 7/2023~\cite{nguyen2026virecax}. Ngày 27/10/2026, nhóm nhận dữ liệu từ tác giả sau khi gửi thỏa thuận sử dụng cho nghiên cứu và giáo dục có chữ ký của giảng viên hướng dẫn. Nhóm giữ riêng bản gốc, kiểm tra các cột, mã tin, nhãn và số mẫu từng tập. Mục~\ref{sec:preprocessing} trình bày cách làm sạch và loại tin gần trùng; mục~\ref{sec:data-split} báo cáo quy mô từng tập sau xử lý.
+
+Nhóm giữ nguyên ba nhãn tin trong Bảng~\ref{tab:label-def}. Theo tác giả ViReCAX~\cite{nguyen2026virecax}, ba người gán nhãn thực hiện năm vòng thử, mỗi vòng 50 mẫu, để chỉnh hướng dẫn trước khi đào tạo thêm năm người bản ngữ. Mỗi mẫu chính thức được một người khác rà chéo và người gán ban đầu sửa theo phản hồi. Trong đánh giá cuối trên 250 mẫu, tác giả báo cáo hệ số kappa trung bình của nhãn tin là 0,60. Con số này chỉ mô tả mức đồng thuận trên ViReCAX.
+
+\subsubsection{Ảnh chụp màn hình và ảnh dựng}
+
+Nhóm chụp 300 tin tuyển dụng công khai khác nhau trên máy tính: 30 ảnh ngày 10/11/2026 và 270 ảnh ngày 14/11/2026. Có 228 ảnh từ 19 trang web tuyển dụng hoặc mục tuyển dụng của công ty và 72 ảnh từ 19 trang cùng 5 nhóm Facebook. Nhóm kết hợp chụp thủ công với điều khiển trình duyệt bằng Selenium, ghi lại địa chỉ nguồn và thời điểm chụp, loại tin trùng, trang bắt đăng nhập, bài ngoài chủ đề và ảnh lộ bình luận. Người rà tự gõ bản chép đầu tiên. Các bản còn lại có nháp từ OCR hoặc trợ lý AI và được thành viên rà ở các mức khác nhau (mục~\ref{sec:rq3-protocol}).
+
+Để tách ảnh hưởng của nhiễu trên cùng nội dung, nhóm lấy ngẫu nhiên 100 tin từ tập test v2 với seed 42. Khi dựng ảnh, chương trình chỉ dùng mã tin và văn bản \texttt{text\_base}, không dùng cột nhãn. Nhãn chỉ được dùng ở lần mở test để tính mức thay đổi Macro F1 (mục~\ref{sec:rq3-protocol}). Nhóm dùng Pillow để dàn trang, kiểm tra văn bản ghép từ các trang khớp với tin nguồn và tạo cho mỗi trang một bản sạch cùng một bản nhiễu do làm mờ, xoay và nén. Từ 141 trang, nhóm thu được 282 ảnh. Các trang và biến thể của một tin luôn thuộc cùng một nhóm nguồn. Ảnh dựng từ test chỉ phục vụ đánh giá OCR và ảnh hưởng của OCR đến phân loại sau khi cố định cấu hình.
+
+Nhóm giữ dữ liệu ViReCAX trong kho riêng tư và giới hạn quyền truy cập ảnh, bản chép cùng thông tin nguồn trên Drive của nhóm. Các ví dụ công bố chỉ dùng trích đoạn ngắn đã che tên, số điện thoại và địa chỉ.
