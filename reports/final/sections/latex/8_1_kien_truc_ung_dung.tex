@@ -43,7 +43,7 @@ Trước khi nạp, ứng dụng tính mã băm SHA-256 của file mô hình và
 % CẦN CẬP NHẬT: file b8_lr hiện có trên kho riêng tư (cf053aa1) được tạo trước khi có bước xuất này: huấn luyện lại cùng cấu hình trên cùng tập huấn luyện, file mô tả không có mã băm nguồn. Đoạn dưới chỉ đúng cho file xuất bằng --from-joblib; xác nhận file của bản triển khai cuối rồi xóa chú thích này.
 File dùng cho bản triển khai cuối không phải là file đã đóng băng khi huấn luyện, mà được xuất từ file đó và không huấn luyện lại. Bước xuất kiểm tra mã băm của file nguồn, chỉ giữ phần TF-IDF và bộ phân loại, rồi so xác suất của hai bản trên văn bản của tập huấn luyện; nếu có khác biệt vượt mức sai số số học, bước xuất dừng lại. File mô tả ghi cả mã băm của file nguồn và của file xuất, nên có thể truy ngược từ ứng dụng về lần huấn luyện.
 
-Phép kiểm này phát hiện file bị hỏng hoặc bị thay nhầm. Phép kiểm không chống được người có quyền ghi vào kho, vì file mô hình và file mô tả nằm cùng một chỗ.
+Phép kiểm này phát hiện file mô hình bị hỏng hoặc không khớp file mô tả. Nếu cả hai file cùng bị thay, do nhầm lẫn hay do người có quyền ghi vào kho, phép kiểm vẫn qua, vì hai file nằm cùng một chỗ.
 
 \subsubsection{Xử lý văn bản tự do}
 
@@ -65,21 +65,21 @@ Văn bản và ảnh được gửi từ trình duyệt đến máy chủ để 
 
 Trọng số của mô hình được giữ riêng tư, vì thỏa thuận sử dụng ViReCAX không cho phát tán dữ liệu. Từ vựng của mô hình TF-IDF chứa các cụm một và hai âm tiết lấy từ tin huấn luyện, nên nhóm coi trọng số là sản phẩm dẫn xuất của dữ liệu. Ứng dụng được đóng gói thành ảnh Docker, tức gói phần mềm dùng để triển khai, theo hai bản. Bản chỉ xử lý văn bản không cài các thư viện OCR, nên chức năng đọc ảnh ở bản này báo lỗi. Bản có OCR cài thêm hai mô hình của mục trên và chứa sẵn trọng số công khai của chúng. Cả hai bản chỉ chép các file mã nguồn và file ngưỡng được liệt kê, không chứa dữ liệu ViReCAX hay trọng số do nhóm huấn luyện; mô hình phân loại được tải từ kho riêng tư khi dịch vụ khởi động. Ứng dụng không có đường dẫn nào trả về tin của ViReCAX hay từ vựng của mô hình.
 
-% CẦN CẬP NHẬT: nơi chạy chính thức chưa được công bố; đoạn dưới mô tả bản chạy thử. Chốt nền tảng, địa chỉ và cấu hình rồi viết lại. Số đo bộ nhớ và độ trễ thuộc mục 9.2, chỉ điền khi đã đo trên bản triển khai.
+% CẦN CẬP NHẬT: nơi chạy đã chốt là Azure Container Apps; đoạn dưới còn mô tả bản chạy thử, viết lại sau khi triển khai bản cuối. Số đo bộ nhớ và độ trễ thuộc mục 9.2, chỉ điền khi đã đo trên bản triển khai.
 % CẦN CẬP NHẬT khi triển khai lại: bản trên Azure ngày 20/12 cũ hơn mã mô tả ở mục này.
-Bản có OCR đang được chạy thử trên Azure Container Apps với 2 vCPU và 4 GiB bộ nhớ. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản đang chạy thử (kiểm ngày 20/12/2026) cũ hơn mã mô tả ở mục này: chưa có \texttt{/explain} và chưa giới hạn hai yêu cầu cùng lúc ở \texttt{/ocr}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker. Nơi chạy chính thức chưa được chốt.
+Nhóm chọn Azure Container Apps làm nơi chạy bản có OCR, với 2 vCPU và 4 GiB bộ nhớ; lý do chọn và quy trình đưa lên ở mục \ref{sec:deployment}. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản đang chạy thử (kiểm ngày 20/12/2026) cũ hơn mã mô tả ở mục này: chưa có \texttt{/explain} và chưa giới hạn hai yêu cầu cùng lúc ở \texttt{/ocr}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker.
 
 \subsubsection{Chọn mô hình cho ứng dụng}
 \label{sec:app-model-choice}
 
-\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Nhóm đã so sánh hai bản của TF-IDF kết hợp hồi quy logistic, mô hình cần ít tài nguyên hơn nhiều so với PhoBERT khi đo trên CPU của máy cá nhân (độ trễ trung bình 2,1 ms so với 156 ms mỗi văn bản, bộ nhớ cao nhất 165 MB so với 2.538 MB):
+\textbf{Phạm vi lựa chọn.} Theo luật chọn mô hình của đồ án, PhoBERT là mô hình được chọn cho bài toán phân loại trên dạng có cấu trúc (mục \ref{sec:model-selection}). Ứng dụng có thêm hai ràng buộc: đầu vào là văn bản tự do, và mô hình phải chạy trên CPU cùng với OCR. Hai ràng buộc này không loại PhoBERT: mô hình vẫn nhận được văn bản tự do và chạy được trên CPU. Nhóm không đưa PhoBERT vào phép so sánh vì tài nguyên: khi đo riêng từng mô hình trên CPU của máy cá nhân, PhoBERT dùng bộ nhớ cao nhất 2.538 MB và mất trung bình 156 ms mỗi văn bản, so với 165 MB và 2,1 ms của TF-IDF kết hợp hồi quy logistic. OCR còn cần thêm bộ nhớ trong cùng dịch vụ (mục \ref{sec:deployment}). Nhóm chưa đo PhoBERT chạy cùng OCR, nên chưa biết hai thành phần có vừa mức bộ nhớ được cấp hay không. Hai bản được so sánh đều là TF-IDF kết hợp hồi quy logistic:
 
 \begin{itemize}
 \item \textbf{Bản đóng băng}: huấn luyện trên dạng có cấu trúc, là mô hình đã được đánh giá ở mục \ref{sec:test-results}.
 \item \textbf{Bản trộn}: cùng cấu hình, nhưng mỗi tin huấn luyện xuất hiện ba lần, ở dạng có cấu trúc, dạng trang tuyển dụng và dạng bài đăng (mục \ref{sec:input-def}).
 \end{itemize}
 
-Phép thử tương tự cho PhoBERT cần GPU và chưa được thực hiện.
+Phép thử huấn luyện trộn cho PhoBERT cần GPU và chưa được thực hiện.
 % CẦN CẬP NHẬT: ghi quyết định cuối cùng về PhoBERT trong ứng dụng sau khi chốt nơi chạy, kèm số đo bộ nhớ và độ trễ ở mục 9.2.
 
 \textbf{Luật chọn.} Luật được ghi vào sổ đăng ký trước khi chạy. Bản trộn được chọn nếu thỏa cả ba điều kiện trên 5-fold cross-validation: hiệu số Macro F1 trung bình so với bản đóng băng dương ở cả dạng trang tuyển dụng và dạng bài đăng; ở mỗi dạng này, bản trộn kém hơn trong tối đa 1 trên 5 fold; và ở dạng có cấu trúc, Macro F1 giảm không quá 0,01. Nếu không thỏa, ứng dụng giữ bản đóng băng. Ba bản của một tin luôn nằm cùng một fold, nên mô hình không được huấn luyện trên tin mà nó dự đoán. Bước này diễn ra sau khi tập test đã được mở cho các mô hình khác, nhưng không đọc validation hay test.
