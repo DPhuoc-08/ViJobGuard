@@ -48,6 +48,7 @@ Chỉ đọc train (trừ H8 đếm nhãn cả ba tập). CPU, mỗi lệnh dư�
 | H8 | `python -m src.eda.label_dist` | **khớp** |
 | B4, H3 | `python -m src.eda.length` | cần VnCoreNLP (đếm token PhoBERT trên văn bản đã tách từ) |
 | B5 | `python -m src.eda.ngrams` | **khớp** (sau bản sửa giữ `## Nhận xét` viết tay) |
+| Kiểm tra B5 cho mục 3.2 báo cáo cuối | `python -m src.eda.text_checks` | **khớp** |
 | B15, H9 | `python -m src.eda.text_noise` | cần `data/raw/` (so dữ liệu gốc với bản đã làm sạch) |
 | B13 | `python -m src.eda.quality` | **khớp** |
 | B12, H10 | `python -m src.eda.correlation` | **khớp** sau bản sửa thứ tự (trên cả pandas 2.3.3 và 3.1.2) |

@@ -200,3 +200,6 @@
 - {key: label_quality_below_threshold_phobert, value: 1412, source: "reports/progress2/figures/B23_label_quality.md mục phobert: tin không đạt ngưỡng lớp nào"}
 - {key: phobert_peak_rss_mb, value: 2538, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
 - {key: lr_peak_rss_mb, value: 165, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
+# Mục 3.2 (22/12/2026)
+- {key: warning_posts_with_lo_xe, value: 214, source: 'đếm trên train v2: tin WARNING có "lơ xe" trong title + body (chữ thường, load_data("train"), src/data/split.py)'}
+- {key: warning_posts_with_lo_xe_largest_cluster, value: 85, source: 'đếm trên train v2: tin WARNING có "lơ xe" trong title + body (chữ thường, load_data("train"), src/data/split.py); trong đó thuộc cụm lớn nhất của train (107 tin)'}
