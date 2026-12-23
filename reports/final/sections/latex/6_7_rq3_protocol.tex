@@ -89,7 +89,7 @@ Với ảnh $i$, nhóm lấy trung bình điểm tin cậy của các dòng có 
 \setlength{\tabcolsep}{1.5pt}
 \caption{Tương quan thứ hạng Spearman giữa độ tin cậy trung bình của các dòng trong ảnh và CER từng ảnh.}
 \label{tab:ocr-conf}
-\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}Xcc}
 \toprule
 Loại ảnh & Số ảnh & Thiếu điểm & Tin nguồn & Trung vị $q_i$ & $\rho$ & KTC 95\% \\
 \midrule
@@ -129,7 +129,7 @@ Ngưỡng này dựa trên điểm nhận dạng chữ, khác với ngưỡng d�
 
 \subsubsection{Kết quả trên ảnh chụp màn hình thật}
 
-Trên 300 ảnh thật, tỉ lệ đổi dự đoán dao động từ 10,0\% với TF-IDF + LR đến 21,0\% với PhoBERT đơn (Bảng~\ref{tab:rq3-flips}). Cả bốn mô hình đều đổi nhãn thường xuyên hơn ở nhóm CER từ 25\% trở lên so với nhóm dưới 10\%. Tuy nhiên, chỉ SVM có tỉ lệ tăng qua cả ba khoảng. Với LR, tỉ lệ cao nhất nằm ở khoảng giữa; với hai cấu hình PhoBERT, đây lại là khoảng có tỉ lệ thấp nhất. Các so sánh này mang tính mô tả.
+Trong bốn mô hình ở Bảng~\ref{tab:rq3-flips}, TF-IDF + LR có tỉ lệ đổi dự đoán thấp nhất (10,0\%) và PhoBERT đơn có tỉ lệ cao nhất (21,0\%) trên 300 ảnh thật. Cả bốn mô hình đều đổi nhãn thường xuyên hơn ở nhóm CER từ 25\% trở lên so với nhóm dưới 10\%. Tuy nhiên, chỉ SVM có tỉ lệ tăng qua cả ba khoảng. Với LR, tỉ lệ cao nhất nằm ở khoảng giữa; với hai cấu hình PhoBERT, đây lại là khoảng có tỉ lệ thấp nhất. Các so sánh này mang tính mô tả.
 
 \begin{table}[htbp]
 \centering
@@ -187,7 +187,7 @@ Trong lần mở test duy nhất (mục~\ref{sec:test-results}), nhóm đánh gi
 \setlength{\tabcolsep}{1.5pt}
 \caption{Hiệu Macro F1 (OCR trừ gốc) trên ảnh dựng từ test. Hiệu được tính trước khi làm tròn.}
 \label{tab:rq3-synth}
-\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X}
+\begin{tabularx}{\linewidth}{l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}Xc}
 \toprule
 \textbf{Mô hình} & \textbf{Loại ảnh} & \textbf{Macro F1 gốc} & \textbf{Macro F1 OCR} & \textbf{$\Delta$Macro F1 [KTC 95\%]} \\
 \midrule
@@ -203,4 +203,6 @@ PhoBERT seed 42 & Nhiễu & 0,6109 & 0,5302 & −0,0807 [−0,1685; +0,0059] \\
 
 Ước lượng điểm của $\Delta F$ trên ảnh nhiễu thấp hơn trên ảnh sạch ở cả ba mô hình. Mức giảm quan sát lớn nhất thuộc về PhoBERT trên ảnh nhiễu (−0,0807), nhưng KTC 95\% trải từ −0,1685 đến +0,0059. Cả sáu KTC đều chứa 0 (Bảng~\ref{tab:rq3-synth}): chưa có bằng chứng khác biệt ở từng cặp. Kết quả này không chứng minh hai đầu vào tương đương. Nhóm không dùng tập test để chọn lại mô hình, cấu hình OCR hay ngưỡng rà soát.
 
-\textbf{Trả lời RQ3.} Trên ảnh thật, thay bản chép bằng văn bản OCR làm đổi nhãn dự đoán ở 10,0\%--21,0\% số ảnh tùy mô hình. Điểm OCR thấp thường đi cùng CER cao, nhưng chưa cho thấy lợi thế so với rà ngẫu nhiên khi tìm ca đổi nhãn. Trên 100 tin dựng ảnh có nhãn chuẩn, chưa cặp mô hình--loại ảnh nào đạt tiêu chí xác nhận mức giảm Macro F1.
+\textbf{Trả lời RQ3.} Khi thay bản chép bằng văn bản OCR, tỉ lệ đổi dự đoán của bốn mô hình ở Bảng~\ref{tab:rq3-flips} dao động từ 10,0\% đến 21,0\%. Trên cùng 300 ảnh thật, mô hình kết hợp PhoBERT với đặc trưng rủi ro (bỏ cờ thiếu trường, seed 42) đổi nhãn ở 66 ảnh, tức 22,0\% (KTC 95\% [17,3; 27,0]; mục~\ref{sec:rq2}). Nhóm không chọn ngưỡng OCR cho mô hình kết hợp. Các tỉ lệ này đo độ nhạy với OCR, không cho biết dự đoán nào đúng.
+
+Điểm OCR thấp thường đi cùng CER cao. Tuy nhiên, với cả bốn mô hình được đánh giá ngưỡng ở Bảng~\ref{tab:rq3-review}, chưa có bằng chứng rằng dựa vào điểm OCR giúp tìm thêm ca đổi nhãn so với rà ngẫu nhiên cùng số ảnh. Trên 100 tin dựng ảnh có nhãn chuẩn, chưa cặp mô hình--loại ảnh nào đạt tiêu chí xác nhận mức giảm Macro F1.
