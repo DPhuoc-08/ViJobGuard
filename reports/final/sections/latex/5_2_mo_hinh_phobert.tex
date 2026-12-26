@@ -1,0 +1,69 @@
+\subsection{Mô hình PhoBERT tinh chỉnh}
+\label{sec:phobert-method}
+
+PhoBERT được chọn làm mô hình ngữ cảnh để đối chiếu với mô hình cơ sở TF-IDF kết hợp hồi quy logistic. Lý do chọn: đây là mô hình đơn ngữ được tiền huấn luyện cho tiếng Việt \cite{nguyen2020phobert}, cỡ bản base đủ nhỏ để huấn luyện nhiều lần trên một GPU miễn phí, và bài báo ViReCAX cũng dùng đúng bản này \cite{nguyen2026virecax}. Cơ sở lý thuyết đã trình bày ở mục \ref{sec:phobert-theory}.
+
+\subsubsection{Từ một tin đến đầu vào của mô hình}
+
+Mỗi tin được làm sạch, ghép trường và chuẩn hóa theo quy trình chung ở mục \ref{sec:preprocessing}, giống nhau khi huấn luyện và khi đánh giá. Phần riêng của PhoBERT gồm hai bước.
+
+\begin{enumerate}
+\item \textbf{Tách từ.} VnCoreNLP \cite{vu2018vncorenlp} tách từ cho toàn bộ văn bản. Dấu phân cách \texttt{\textless{}/s\textgreater{}} giữa các trường được thay tạm bằng một ký hiệu khác trước khi tách rồi khôi phục, vì bộ tách từ làm hỏng chuỗi này. Kết quả được lưu theo nội dung văn bản để các lần chạy sau dùng lại và cho cùng đầu vào.
+\item \textbf{Mã hóa và cắt.} Bộ mã hóa của PhoBERT chia từ thành đơn vị con và cắt ở 256 token: giữ phần đầu, bỏ phần cuối. Trong mỗi lô, các chuỗi được đệm đến chiều dài của chuỗi dài nhất trong lô.
+\end{enumerate}
+
+Bốn nhóm trường được xếp theo thứ tự cố định: (i) tiêu đề, ngành nghề; (ii) mô tả, kinh nghiệm, học vấn, chứng chỉ, quyền lợi; (iii) tên công ty, địa điểm, số điện thoại, tên người liên hệ; (iv) số lượng tuyển, loại hợp đồng, lương, giới tính, tuổi. Thứ tự này quyết định trường nào bị mất khi cắt.
+
+Văn bản tự do (người dùng dán vào ứng dụng, văn bản đọc từ ảnh) không đi qua bước dựng văn bản: theo quy ước chung, loại đầu vào này chỉ được chuẩn hóa rồi tách từ, không được gán tên trường và không được điền “(trống)” cho các trường không có.
+
+\textbf{Ảnh hưởng của giới hạn 256 token.} Trên tập huấn luyện, 41,8\% số tin dài hơn 256 token, và tỉ lệ này khác nhau theo nhãn: 30,8\% ở CLEAN, 45,5\% ở WARNING và 56,9\% ở SEEDING. Vì cắt phần cuối, tiêu đề không bao giờ bị mất; nhóm thông tin công ty mất hoàn toàn ở 18,9\% số tin và nhóm lương, tuổi mất hoàn toàn ở 26,3\% số tin. Đồ án giữ cách cắt phần đầu cho mọi thí nghiệm PhoBERT và chưa thử các cách cắt khác với PhoBERT. Một phép thử trên TF-IDF kết hợp hồi quy logistic bằng cross-validation không cho thấy cách khác tốt hơn: so với giữ phần đầu, giữ cả đầu và cuối cho Macro F1 thấp hơn 0,0145 (thấp hơn ở cả 5 fold), còn đưa nhóm công ty và nhóm trường khác lên trước phần mô tả rồi cắt cho Macro F1 thấp hơn 0,0048 (cao hơn ở 2/5 fold). Kết quả này không kết luận được cho PhoBERT. Đây là một hạn chế: mô hình không thấy một phần các trường mà mô hình dựa trên toàn văn bản vẫn dùng được.
+
+\subsubsection{Kiến trúc}
+
+Mô hình là PhoBERT-base \cite{nguyen2020phobert} với một đầu phân loại ba lớp, dựng bằng thư viện Transformers \cite{wolf2020transformers}. Hình \ref{fig:phobert-arch} tóm tắt luồng dữ liệu; các phần như sau, kích thước lấy từ tệp cấu hình của mô hình \cite{phobert_config}.
+
+\begin{enumerate}
+\item \textbf{Lớp nhúng.} Mỗi token con được ánh xạ thành một vectơ 768 chiều từ bảng 64.001 token, cộng với vectơ vị trí (tối đa 258 vị trí), rồi qua chuẩn hóa lớp và dropout.
+\item \textbf{Bộ mã hóa.} 12 khối mã hóa Transformer giống nhau (mục \ref{sec:phobert-theory}). Mỗi khối có self-attention 12 đầu và một mạng truyền thẳng hai lớp $768 \to 3.072 \to 768$; sau mỗi khối con có kết nối tắt và chuẩn hóa lớp.
+\item \textbf{Đầu phân loại.} Lấy vectơ của token \texttt{\textless{}s\textgreater{}} ở lớp cuối, cho qua dropout, một lớp tuyến tính $768 \to 768$, hàm tanh, dropout, rồi lớp tuyến tính $768 \to 3$ cho ra ba giá trị logit.
+\end{enumerate}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw, rounded corners=2pt, align=center, text width=12.5cm, inner sep=4pt, font=\small}]
+\matrix[row sep=5mm] {
+\node[box] (in) {Văn bản đã tách từ, mã hóa thành tối đa 256 token con}; \\
+\node[box] (emb) {Lớp nhúng: token ($64.001 \times 768$) $+$ vị trí ($258 \times 768$) $\to$ chuẩn hóa lớp $\to$ dropout}; \\
+\node[box] (enc) {$12\times$ khối mã hóa Transformer:\\ self-attention 12 đầu (softmax) $\to$ cộng tắt, chuẩn hóa lớp $\to$\\ truyền thẳng $768 \to 3.072$ (GELU) $\to 768$ $\to$ cộng tắt, chuẩn hóa lớp}; \\
+\node[box] (cls) {Vectơ $h_0$ của token \texttt{\textless{}s\textgreater{}} ở lớp cuối (768 chiều)}; \\
+\node[box] (head) {Đầu phân loại: dropout $\to$ tuyến tính $768 \to 768$ $\to$ tanh $\to$ dropout $\to$ tuyến tính $768 \to 3$}; \\
+\node[box] (out) {softmax $\to$ xác suất CLEAN, WARNING, SEEDING}; \\
+};
+\draw[->] (in) -- (emb); \draw[->] (emb) -- (enc); \draw[->] (enc) -- (cls);
+\draw[->] (cls) -- (head); \draw[->] (head) -- (out);
+\end{tikzpicture}
+\caption{Kiến trúc PhoBERT-base với đầu phân loại ba lớp. Số trong ngoặc là kích thước ma trận.}
+\label{fig:phobert-arch}
+\end{figure}
+
+\textbf{Hàm kích hoạt.} Mạng truyền thẳng trong mỗi khối mã hóa dùng GELU \cite{phobert_config}. Trọng số chú ý trong self-attention được chuẩn hóa bằng softmax. Đầu phân loại dùng tanh giữa hai lớp tuyến tính. Ở đầu ra, softmax biến ba logit thành xác suất của CLEAN, WARNING và SEEDING; xác suất này được dùng khi tính hàm mất mát (mục \ref{sec:phobert-config}) và khi dự đoán. Dropout có tỉ lệ 0,1 ở lớp nhúng, trong self-attention, sau mỗi khối con và ở đầu phân loại (đầu phân loại không đặt tỉ lệ riêng nên dùng tỉ lệ chung).
+
+\textbf{Số tham số.} Bảng \ref{tab:phobert-params} đếm tham số theo từng phần. Tổng là 135.000.579 tham số, trong đó đầu phân loại mới chỉ có 592.899; mọi tham số đều được cập nhật khi fine-tune.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Số tham số của PhoBERT-base với đầu phân loại ba lớp (đơn vị: tham số). Đếm bằng thư viện Transformers từ cấu hình \texttt{vinai/phobert-base} với ba nhãn.}
+\label{tab:phobert-params}
+\begin{tabular}{lr}
+\toprule
+Thành phần & Số tham số \\
+\midrule
+Lớp nhúng (token, vị trí, chuẩn hóa lớp) & 49.353.216 \\
+12 khối mã hóa (mỗi khối 7.087.872) & 85.054.464 \\
+Đầu phân loại ($768 \to 768 \to 3$) & 592.899 \\
+\midrule
+\textbf{Tổng} & \textbf{135.000.579} \\
+\bottomrule
+\end{tabular}
+\end{table}
