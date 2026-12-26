@@ -30,8 +30,8 @@ Trong lúc bản mới khởi động, bản cũ vẫn có thể trả lời. V�
 
 Đường dẫn \texttt{/health} không cho biết phiên bản ảnh Docker. Khi chỉ đổi mã nguồn mà giữ mô hình, phải thử thêm một chức năng mới của ảnh đó để biết bản mới đã chạy.
 
-% CẦN CẬP NHẬT: sau khi triển khai bản cuối (b8_lr_mix), thay đoạn dưới bằng địa chỉ công khai, mã mô hình và mã băm đọc từ /health, ngày kiểm. Không ghi điểm test cho mô hình này vì không có.
-Tại thời điểm viết, địa chỉ công khai vẫn phục vụ mô hình chỉ học trên dạng có cấu trúc. File này được huấn luyện lại với cùng cấu hình và cùng tập huấn luyện như bản đóng băng, không phải chính file đã chấm trên test. Bản trộn đã được chọn (mục \ref{sec:app-model-choice}) và đã có trên kho riêng tư, nhưng chưa được đưa lên vì chưa có ngưỡng OCR riêng: nếu đưa lên ngay, chức năng đọc ảnh sẽ báo lỗi.
+% CẦN CẬP NHẬT: sau khi triển khai bản cuối (b8_lr xuất từ file đóng băng), thêm địa chỉ công khai, mã băm đọc từ /health và ngày kiểm.
+Bản triển khai cuối phục vụ bản TF-IDF + hồi quy logistic đóng băng. File trên kho được xuất từ đúng file đã chấm trên test và không huấn luyện lại; khi xuất, xác suất của hai file trùng nhau trên toàn bộ văn bản huấn luyện. Bản chạy thử trước đó dùng một file huấn luyện lại với cùng cấu hình, nên mã băm của hai bản khác nhau. Bản huấn luyện trộn đã có trên kho riêng tư nhưng không được đưa lên vì chưa có ngưỡng OCR riêng (mục \ref{sec:app-model-choice}).
 
 \subsubsection{Phương án trình diễn}
 
@@ -53,7 +53,7 @@ Mất kết nối Internet & Chạy ứng dụng trên máy cá nhân, với fil
 \end{tabularx}
 \end{table}
 
-% CẦN CẬP NHẬT: thử cả ba phương án với mô hình của bản triển khai cuối trước buổi trình diễn, rồi ghi kết quả. render.yaml chưa đặt MODEL_ID nên bản Render sẽ tiếp tục phục vụ b8_lr nếu không cấu hình thêm.
+% CẦN CẬP NHẬT: thử cả ba phương án với mô hình của bản triển khai cuối trước buổi trình diễn, rồi ghi kết quả. Render chỉ tải file mới khi khởi động lại; so model_sha256 ở /health của hai nơi.
 Bảng này là kế hoạch, còn phải thử lại với mô hình của bản triển khai cuối. Các phương án dự phòng phải dùng cùng mô hình với bản chính. Nếu không, cùng một tin có thể nhận nhãn khác nhau. Mã mô hình là một biến cấu hình của từng nơi chạy, nên cần kiểm tra \texttt{/health} ở mỗi nơi.
 
 \subsubsection{Giới hạn}

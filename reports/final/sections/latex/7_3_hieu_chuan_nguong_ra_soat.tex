@@ -124,15 +124,15 @@ Ngưỡng $\tau$ được chọn trên dạng có cấu trúc nên có thể kh�
 
 Nhóm cũng dự đoán ECE trước hiệu chuẩn sẽ tăng khi đổi dạng. Dự đoán này chỉ đúng một phần. Trên dự đoán ngoài fold, ECE của PhoBERT tăng ở cả hai dạng phụ (0,1279 và 0,1154, so với 0,1050), còn hai mô hình TF-IDF có dạng tăng, có dạng giảm. Phép hiệu chuẩn cũng không luôn có lợi: trên test, ECE của TF-IDF + LR ở dạng bài đăng tăng từ 0,0302 lên 0,0371 sau hiệu chuẩn, trong khi tám trường hợp còn lại đều giảm. ECE sau hiệu chuẩn của PhoBERT ở dạng trang tuyển dụng vẫn là 0,0635, cao hơn ở dạng có cấu trúc. Nhiệt độ học trên một dạng vì vậy không bảo đảm xác suất đúng ở dạng khác.
 
-\subsubsection{Ngưỡng của mô hình trong ứng dụng}
+\subsubsection{Ngưỡng của bản học trên ba dạng đầu vào}
 \label{sec:calib-app}
 
-Ứng dụng dùng một bản TF-IDF + LR khác, học trên cả ba dạng đầu vào (mục \ref{sec:app-model-choice}). Bản này cần $T$ và $\tau$ riêng, vì xác suất của hai mô hình không cùng thang. Hai tham số được chọn theo cùng phương pháp và cùng ngân sách 20\%, nhưng trên dự đoán ngoài fold gộp hai dạng trang tuyển dụng và bài đăng, là hai dạng gần với văn bản người dùng nhập hơn. Kết quả là $T$ = 0,988 và $\tau$ = 0,4811.
+Theo luật chọn mô hình cho ứng dụng, bản được chọn là một bản TF-IDF + LR khác, học trên cả ba dạng đầu vào (mục \ref{sec:app-model-choice}). Bản triển khai cuối chưa dùng bản này mà dùng bản TF-IDF + LR đóng băng, với $T$ và $\tau$ đã nêu ở các mục trên. Phần dưới đây báo kết quả của bản học trên ba dạng. Bản này cần $T$ và $\tau$ riêng, vì xác suất của hai mô hình không cùng thang. Hai tham số được chọn theo cùng phương pháp và cùng ngân sách 20\%, nhưng trên dự đoán ngoài fold gộp hai dạng trang tuyển dụng và bài đăng, là hai dạng gần với văn bản người dùng nhập hơn. Kết quả là $T$ = 0,988 và $\tau$ = 0,4811.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Ngưỡng rà soát của mô hình trong ứng dụng. Ở hai dòng đầu, $T$ và $\tau$ được chọn trên bốn fold rồi áp lên fold còn lại, nên các số đo quy trình chọn. Hai dòng sau dùng đúng $T$ và $\tau$ của ứng dụng.}
+\caption{Ngưỡng rà soát của bản TF-IDF + LR học trên ba dạng đầu vào. Ở hai dòng đầu, $T$ và $\tau$ được chọn trên bốn fold rồi áp lên fold còn lại, nên các số đo quy trình chọn. Hai dòng sau dùng đúng $T$ và $\tau$ đã chốt.}
 \label{tab:p1-app}
 \begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
 \toprule
@@ -148,7 +148,7 @@ Validation, có cấu trúc & 16,9 & 0,6503 & 0,6786 & +0,0284 [+0,0139; +0,0417
 \end{tabularx}
 \end{table}
 
-Macro F1 trên phần giữ lại cao hơn trên toàn bộ ở cả bốn dòng của Bảng \ref{tab:p1-app}, và tỉ lệ chuyển rà ở hai dạng phụ đều gần 20\%. Riêng ở dạng bài đăng, tỉ lệ này là 21,6\%, so với 33,8\% của bản TF-IDF + LR có ngưỡng chọn trên dạng có cấu trúc. Nhiệt độ gần 1 nên phép hiệu chuẩn hầu như không đổi xác suất; tác dụng đến từ ngưỡng. KTC của các dòng ngoài fold có thể hẹp hơn thực tế, vì tập huấn luyện có các cụm tin gần trùng. Mô hình này không có kết quả test, vì test đã được mở trước khi mô hình được huấn luyện.
+Macro F1 trên phần giữ lại cao hơn trên toàn bộ ở cả bốn dòng của Bảng \ref{tab:p1-app}, và tỉ lệ chuyển rà ở hai dạng phụ đều gần 20\%. Riêng ở dạng bài đăng, tỉ lệ này là 21,6\%, so với 33,8\% của bản đóng băng mà ứng dụng đang dùng, có ngưỡng chọn trên dạng có cấu trúc. Nhiệt độ gần 1 nên phép hiệu chuẩn hầu như không đổi xác suất; tác dụng đến từ ngưỡng. KTC của các dòng ngoài fold có thể hẹp hơn thực tế, vì tập huấn luyện có các cụm tin gần trùng. Mô hình này không có kết quả test, vì test đã được mở trước khi mô hình được huấn luyện.
 
 \subsubsection{Ý nghĩa và hạn chế}
 

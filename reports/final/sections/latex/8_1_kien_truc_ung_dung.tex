@@ -40,7 +40,7 @@ Mô hình được nạp một lần khi dịch vụ khởi động. Nếu nạp
 
 Trước khi nạp, ứng dụng tính mã băm SHA-256 của file mô hình và so với giá trị ghi trong file mô tả đi kèm. Hai giá trị khác nhau thì ứng dụng từ chối chạy. Sau khi nạp, ứng dụng kiểm tra thêm rằng mô hình có đúng ba nhãn. Người kiểm tra có thể đọc mã băm ở \texttt{/health} để biết mô hình nào đang phục vụ.
 
-% CẦN CẬP NHẬT: file b8_lr hiện có trên kho riêng tư (cf053aa1) được tạo trước khi có bước xuất này: huấn luyện lại cùng cấu hình trên cùng tập huấn luyện, file mô tả không có mã băm nguồn. Đoạn dưới chỉ đúng cho file xuất bằng --from-joblib; xác nhận file của bản triển khai cuối rồi xóa chú thích này.
+% CẦN CẬP NHẬT: đoạn dưới chỉ đúng khi kho riêng tư đã có file b8_lr xuất bằng --from-joblib (source_sha256 = 4d7d868f...), thay cho file huấn luyện lại cf053aa1. Xác nhận qua /health rồi xóa chú thích này.
 File dùng cho bản triển khai cuối không phải là file đã đóng băng khi huấn luyện, mà được xuất từ file đó và không huấn luyện lại. Bước xuất kiểm tra mã băm của file nguồn, chỉ giữ phần TF-IDF và bộ phân loại, rồi so xác suất của hai bản trên văn bản của tập huấn luyện; nếu có khác biệt vượt mức sai số số học, bước xuất dừng lại. File mô tả ghi cả mã băm của file nguồn và của file xuất, nên có thể truy ngược từ ứng dụng về lần huấn luyện.
 
 Phép kiểm này phát hiện file mô hình bị hỏng hoặc không khớp file mô tả. Nếu cả hai file cùng bị thay, do nhầm lẫn hay do người có quyền ghi vào kho, phép kiểm vẫn qua, vì hai file nằm cùng một chỗ.
@@ -55,8 +55,7 @@ Văn bản người dùng nhập không có cấu trúc trường. Ứng dụng 
 
 OCR và phân loại là hai bước tách rời: \texttt{/ocr} chỉ trả văn bản, không tự gán nhãn, để người dùng có thể sửa lỗi nhận dạng trước khi phân loại. Cờ đề nghị rà soát bật khi độ tin cậy OCR trung bình thấp hơn ngưỡng hoặc không có điểm. Cờ này chỉ nhắc người dùng xem lại bản chép. Trên ảnh thật, với cả bốn mô hình đã đánh giá, chưa có bằng chứng khác biệt giữa việc rà theo ngưỡng loại này và rà ngẫu nhiên cùng số ảnh (mục \ref{sec:rq3-protocol}), nên cờ không được dùng để chặn dự đoán.
 
-Ngưỡng OCR phụ thuộc vào mô hình phân loại, vì được chọn theo các ảnh làm chính mô hình đó đổi nhãn. Ứng dụng tra ngưỡng theo mã mô hình và báo lỗi nếu không có, thay vì mượn ngưỡng của mô hình khác. Mô hình được chọn cho ứng dụng ở phần dưới chưa có ngưỡng riêng: cách chọn đã được ghi vào sổ đăng ký thí nghiệm nhưng chưa có kết quả. Vì vậy, khi phục vụ mô hình này, chức năng đọc ảnh chưa dùng được.
-% CẦN CẬP NHẬT: khi có ngưỡng OCR của mô hình huấn luyện trộn (đã đăng ký, chưa chạy), thay câu trên bằng kết quả và dẫn mục 8.2. Trước đó /ocr báo lỗi khi phục vụ mô hình này. Nếu nhóm chọn phương án tạm (luôn đề nghị rà soát), mô tả đúng phương án đó.
+Ngưỡng OCR phụ thuộc vào mô hình phân loại, vì được chọn theo các ảnh làm chính mô hình đó đổi nhãn. Ứng dụng tra ngưỡng theo mã mô hình và báo lỗi nếu không có, thay vì mượn ngưỡng của mô hình khác. Bản đóng băng mà ứng dụng phục vụ có ngưỡng riêng (mục \ref{sec:app-ocr}). Bản huấn luyện trộn ở phần dưới chưa có: cách chọn đã được ghi vào sổ đăng ký thí nghiệm nhưng chưa có kết quả, nên nếu phục vụ bản này thì chức năng đọc ảnh báo lỗi.
 
 \subsubsection{Quyền riêng tư và điều kiện sử dụng dữ liệu}
 
@@ -100,21 +99,20 @@ Bài đăng & 0,5665 ± 0,0137 & 0,5936 ± 0,0169 & +0,0271 ± 0,0103 & 0/5 \\
 \end{tabularx}
 \end{table}
 
-\textbf{Kết quả cross-validation.} Bảng \ref{tab:app-model-cv} cho thấy cả ba điều kiện đều thỏa, nên bản trộn được chọn. Macro F1 trung bình tăng nhiều nhất ở dạng bài đăng, dạng có ít thông tin nhất, và giảm 0,0053 ở dạng có cấu trúc. Các số này chỉ kèm độ lệch chuẩn qua fold, không có khoảng tin cậy.
+\textbf{Kết quả cross-validation.} Bảng \ref{tab:app-model-cv} cho thấy cả ba điều kiện đều thỏa, nên theo luật, bản trộn được chọn. Macro F1 trung bình tăng nhiều nhất ở dạng bài đăng, dạng có ít thông tin nhất, và giảm 0,0053 ở dạng có cấu trúc. Các số này chỉ kèm độ lệch chuẩn qua fold, không có khoảng tin cậy.
 
 \textbf{Kiểm tra trên validation.} Bản trộn được huấn luyện lại trên toàn bộ tập huấn luyện và chạy validation đúng một lần, ở dạng có cấu trúc. Macro F1 là 0,6503, khoảng tin cậy 95\% [0,6186; 0,6814]. Hiệu số ghép cặp so với bản đóng băng là $-$0,0045 [$-$0,0191; +0,0100]. Khoảng này chứa 0, nên chưa có bằng chứng khác biệt giữa hai bản ở dạng có cấu trúc; kết quả cũng không chứng minh hai bản tương đương. Theo giao thức, hai dạng còn lại không được đo trên validation, nên lợi thế của bản trộn ở hai dạng đó chỉ dựa trên cross-validation.
 
-\textbf{Mô hình của ứng dụng không có điểm test.} Tập test chỉ được mở một lần, trước khi bản trộn được huấn luyện. Các điểm test ở mục \ref{sec:test-results} thuộc về những mô hình khác và không được dùng để mô tả chất lượng của ứng dụng.
+\textbf{Chỗ lệch so với luật chọn.} Bản triển khai cuối phục vụ bản đóng băng, không phải bản trộn. Lý do là bản trộn chưa có ngưỡng OCR riêng khi tới hạn triển khai. Đưa bản này lên sẽ làm mất chức năng đọc ảnh, một yêu cầu của đề tài, còn mượn ngưỡng của bản đóng băng thì trái với cách chọn ngưỡng đã nêu. Quyết định được đưa ra sau khi nhóm đã biết điểm test của bản đóng băng, nhưng không dựa vào điểm đó. Cái giá phải trả là mức chênh trong Bảng \ref{tab:app-model-cv}: Macro F1 cross-validation của bản đóng băng thấp hơn trung bình 0,0135 ở dạng trang tuyển dụng và 0,0271 ở dạng bài đăng.
 
-% CẦN CẬP NHẬT: app/model.py và scripts/deploy_azure.sh hiện mặc định phục vụ b8_lr; bản trộn được bật bằng biến môi trường MODEL_ID sau khi đã tải lên kho riêng tư. Xác nhận mã mô hình và mã băm qua /health của bản triển khai cuối, rồi xóa hoặc sửa câu dưới đây.
-Tại thời điểm viết, bản trộn đã được chọn nhưng mã nguồn vẫn mặc định phục vụ mô hình cùng cấu hình chỉ học trên dạng có cấu trúc, cho đến khi bản triển khai cuối hoàn tất.
+\textbf{Điểm test của mô hình đang dùng.} Mô hình trong ứng dụng cho cùng xác suất với bản đóng băng đã chấm trên test (mục \ref{sec:test-results}). Macro F1 test là 0,6316 ở dạng có cấu trúc, 0,6111 ở dạng trang tuyển dụng và 0,5488 ở dạng bài đăng. Văn bản tự do gần với hai dạng sau hơn, nên không nên lấy số 0,6316 để mô tả ứng dụng. Bản trộn không có điểm test, vì tập test đã mở trước khi bản này được huấn luyện.
 
 \subsubsection{Hạn chế}
 
 \begin{itemize}
-\item \textbf{Macro F1 không phải cao nhất.} Trên cross-validation, PhoBERT học trên dạng có cấu trúc có Macro F1 trung bình 0,6533 ở dạng trang tuyển dụng và 0,6130 ở dạng bài đăng (mục \ref{sec:input-formats}), cao hơn số tương ứng của bản trộn trong Bảng \ref{tab:app-model-cv}. Đây là so sánh mô tả, nhóm chưa kiểm định có cặp. Chọn TF-IDF cho ứng dụng là đánh đổi một phần chất lượng để lấy chi phí chạy thấp.
+\item \textbf{Macro F1 không phải cao nhất.} Trên cross-validation, PhoBERT học trên dạng có cấu trúc có Macro F1 trung bình 0,6533 ở dạng trang tuyển dụng và 0,6130 ở dạng bài đăng (mục \ref{sec:input-formats}), cao hơn số tương ứng của cả hai bản trong Bảng \ref{tab:app-model-cv}. Đây là so sánh mô tả, nhóm chưa kiểm định có cặp. Chọn TF-IDF cho ứng dụng là đánh đổi một phần chất lượng để lấy chi phí chạy thấp.
 \item \textbf{Chưa đo trên văn bản của người dùng.} Hai dạng trang tuyển dụng và bài đăng được dựng lại từ các trường của ViReCAX. Văn bản người dùng dán vào có thể chứa phần thừa của trang web hoặc thiếu nội dung theo cách khác.
 \item \textbf{Chưa tách được nguyên nhân của mức tăng.} Khi mỗi tin xuất hiện ba lần, bộ lọc chỉ giữ cụm từ có trong ít nhất hai văn bản gần như mất tác dụng, và mức điều chuẩn của hồi quy logistic yếu đi tương đối dù tham số $C$ không đổi. Mức tăng vì vậy có thể đến từ cả dạng đầu vào mới lẫn hai thay đổi này.
-\item \textbf{Xác suất và ngưỡng rà soát.} Xác suất hiển thị là đầu ra trực tiếp của mô hình, không nên đọc như tỉ lệ đoán đúng. Bản trộn có nhiệt độ và ngưỡng độ chắc riêng, chọn trên dự đoán ngoài fold gộp hai dạng trang và bài đăng với mức rà 20\%. Nhiệt độ gần 1 nên việc hiệu chuẩn hầu như không đổi xác suất. Khi chọn chéo theo fold, mức rà là 18,4\% ở dạng trang và 21,6\% ở dạng bài đăng, và Macro F1 của phần giữ lại cao hơn toàn bộ 0,0466 [+0,0413; +0,0523] và 0,0505 [+0,0449; +0,0566]. Các khoảng này có thể hẹp hơn thực tế vì tập huấn luyện có cụm tin gần trùng. Ngưỡng chưa được kiểm tra trên văn bản người dùng thật hay văn bản OCR.
+\item \textbf{Xác suất và ngưỡng rà soát.} Xác suất hiển thị là đầu ra trực tiếp của mô hình, không nên đọc như tỉ lệ đoán đúng. Nhiệt độ và ngưỡng độ chắc của bản đóng băng được chọn trên dạng có cấu trúc với mức rà 20\% (mục \ref{sec:calib-results}), không phải trên dạng gần với văn bản người dùng. Trên test, mức rà là 19,4\% ở dạng có cấu trúc và 20,2\% ở dạng trang tuyển dụng, nhưng lên 34,8\% ở dạng bài đăng. Người dùng dán tin ngắn vì vậy sẽ gặp khuyến nghị xem lại nhiều hơn mức dự tính. Ngưỡng chưa được kiểm tra trên văn bản người dùng thật hay văn bản OCR.
 \item \textbf{Phạm vi thử nghiệm.} Ứng dụng chưa có xác thực người dùng và chưa giới hạn tần suất gọi; chỉ \texttt{/ocr} có giới hạn hai yêu cầu cùng lúc. Vì vậy ứng dụng chỉ phù hợp để trình diễn và học tập.
 \end{itemize}
