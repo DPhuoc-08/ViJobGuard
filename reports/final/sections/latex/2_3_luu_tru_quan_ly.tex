@@ -1,0 +1,54 @@
+\subsection{Lưu trữ và quản lý dữ liệu}
+\label{sec:data-storage}
+
+\subsubsection{Cấu trúc thư mục \texttt{data/}}
+
+Dữ liệu nằm trong thư mục \texttt{data/} của mỗi máy, không bao giờ nằm trong repo (\texttt{.gitignore} chặn \texttt{/data/} và mọi file \texttt{.csv}, trừ bảng kết quả, sổ đăng ký và các file dự đoán chỉ gồm mã tin và xác suất). Hình~\ref{fig:data-tree} mô tả cây thư mục và nội dung từng nhánh.
+
+\begin{figure}[htbp]
+\centering\footnotesize
+\begin{minipage}{.95\linewidth}
+\begin{verbatim}
+data/
+|-- raw/         train.csv, dev.csv, test.csv của ViReCAX (12.054 tin), chỉ đọc
+|-- interim/     kết quả trung gian của phân tích; tạo lại được
+|-- splits/
+|   |-- v1/      bộ chia ngưỡng 0,9 (8.437 / 1.147 / 2.298), giữ để đối chiếu
+|   `-- v2/      bộ chia hiện hành, ngưỡng 0,7 (8.437 / 1.000 / 1.988)
+|                train.csv, val.csv, test.csv, removed.csv, MD5SUMS
+|-- segmented/   cache tách từ VnCoreNLP (cho PhoBERT)
+|-- ocr_pairs/   cặp ảnh - văn bản chuẩn cho OCR: synthetic_test_v2/, real/
+`-- real_labels/ nhãn thành viên gán cho tin trong ảnh thật, giữ ngoài repo
+\end{verbatim}
+\end{minipage}
+\caption{Cây thư mục \texttt{data/} và nội dung từng nhánh.}
+\label{fig:data-tree}
+\end{figure}
+
+Cây thư mục tách dữ liệu gốc (chỉ đọc), bộ chia đã đóng băng (có checksum) và kết quả trung gian (tạo lại được), nên không bước nào ghi đè lên dữ liệu gốc. Với mô hình, nhóm chỉ đọc \texttt{splits/v2/} qua \texttt{load\_data()}, nên mọi thí nghiệm dùng cùng một tập huấn luyện, validation, test và cùng cột \texttt{fold}.
+
+\subsubsection{Quản lý phiên bản và quyền truy cập}
+
+Bảng~\ref{tab:versions} tóm tắt hai phiên bản của bộ chia và lý do chuyển sang bản v2.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Hai phiên bản của bộ chia và lý do ra bản mới.}
+\label{tab:versions}
+\begin{tabular}{llcp{.2\linewidth}p{.3\linewidth}}\toprule
+Bản & Ngày & Ngưỡng & train / val / test & Lý do \\
+\midrule
+v1 & 29/10/2026 & 0,9 & 8.437 / 1.147 / 2.298 & Ngưỡng mặc định ban đầu, chưa kiểm tra bằng mắt \\
+\textbf{v2} & 01/11/2026 & \textbf{0,7} & 8.437 / 1.000 / 1.988 & Đọc tay hai vòng: mọi cặp $\geq 0{,}7$ là cùng một tin (28/28); 13,3\% tin validation/test của v1 vẫn có tin huấn luyện giống \\
+\bottomrule\end{tabular}
+\end{table}
+
+Tập huấn luyện giữ nguyên giữa v1 và v2 (cùng 8.437 tin), chỉ validation và test nhỏ đi vì bỏ các tin giống tập huấn luyện, và validation, test của v2 không còn tin nào giống một tin huấn luyện. Mỗi dòng trong \texttt{results.csv} ghi rõ bản dữ liệu đã dùng (cột \texttt{phien\_ban\_du\_lieu}).
+
+Các quy định quản lý:
+\begin{itemize}
+\item \textbf{Không sửa file đã đóng băng.} Không ai sửa file trong \texttt{data/splits/v*/}; nếu phát hiện lỗi cần ra phiên bản mới (v3) và giữ nguyên v2. Sai lệch được \texttt{MD5SUMS} phát hiện (mục~\ref{sec:data-quality-auto}).
+\item \textbf{Lưu trữ.} Bộ chia nằm ở Kaggle dataset \textbf{private}, chỉ chia sẻ cho 5 thành viên; bản mới nhất trên Kaggle là bản hiện hành, v1 nằm trong lịch sử phiên bản của dataset.
+\item \textbf{Quyền sử dụng.} Theo thỏa thuận ViReCAX (có chữ ký của giảng viên hướng dẫn): dữ liệu chỉ dùng cho nghiên cứu phi lợi nhuận và giáo dục, \textbf{không phát tán}, kể cả bản đã chỉnh sửa. Vì vậy dữ liệu không đưa lên repo, không bật chế độ công khai, không đóng gói vào ứng dụng; báo cáo chỉ công bố số đếm, tỉ lệ và biểu đồ, không công bố mã tin kèm nội dung.
+\item \textbf{Mã nguồn tách khỏi dữ liệu.} Repo chỉ chứa mã, bảng thống kê, hình và file dự đoán không có nội dung tin; phần lớn test dùng dữ liệu giả, test đọc dữ liệu tự bỏ qua khi máy không có \texttt{data/raw/}.
+\end{itemize}
