@@ -1,10 +1,10 @@
 # Dữ liệu, hiệu chuẩn, ngưỡng rà soát, độ tin cậy nhãn, app: ghi chú vấn đáp (Phước)
 
-Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết quả test, mô hình của app, ngưỡng của mô hình đó, lớp giải thích, hai phép thử về cắt văn bản, và kết quả RQ2 (cập nhật T2 21/12). Tên file nguồn theo dàn ý cũ của BC2, nên mở bằng liên kết.
+Bản v4 (CN 27/12/2026), cho buổi vấn đáp CN 03/01/2027. Bản v4 sửa phần app: app phục vụ `b8_lr`, không phải `b8_lr_mix`. Bản v3 thêm kết quả test, mô hình của app, ngưỡng của mô hình đó, lớp giải thích, hai phép thử về cắt văn bản, và kết quả RQ2 (cập nhật T2 21/12). Tên file nguồn theo dàn ý cũ của BC2, nên mở bằng liên kết.
 
 **Ba câu phải nói đúng:**
-1. PhoBERT là mô hình được chọn cho bài toán, có điểm test 0,6921. App dùng mô hình khác, và mô hình của app **không có điểm test**.
-2. Nhóm đã chọn `b8_lr_mix` cho app, nhưng bản công khai **vẫn chạy `b8_lr`** (kiểm ngày 20/12).
+1. PhoBERT là mô hình được chọn cho bài toán, có điểm test 0,6921. App dùng mô hình khác là `b8_lr`; ở dạng bài đăng, điểm test của nó chỉ là 0,5488. Đừng lấy 0,6921 để nói về app.
+2. Theo luật đặt trước, bản được chọn cho app là `b8_lr_mix`, nhưng app **phục vụ `b8_lr`** vì bản trộn chưa có ngưỡng OCR. Đây là chỗ lệch so với luật, nên tự nói ra trước khi thầy hỏi.
 3. Khoảng tin cậy chứa 0 thì nói "chưa có bằng chứng khác biệt", không nói "bằng nhau".
 
 ## Giải thích phần phụ trách
@@ -55,7 +55,7 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 - Chỉ gắn cờ, không xóa tin, không huấn luyện lại.
 - Bằng chứng tự gán tay: `data/interim/p2_blind.csv` trên máy Phước, không commit vì chứa nội dung tin. [Phước chuẩn bị cách chứng minh, ví dụ lịch sử sửa file.]
 
-**Mô hình của app: `b8_lr_mix`.** Cùng cấu hình với `b8_lr` (TF-IDF + LR), nhưng mỗi tin train xuất hiện ba lần, ở ba dạng. Lý do trộn: app nhận văn bản tự do. Lý do dùng LR: tốn ít bộ nhớ khi chạy cùng OCR trên CPU. PhoBERT vẫn chạy được trên CPU, nên đừng nói PhoBERT "không chạy được".
+**Mô hình của app: luật chọn `b8_lr_mix`, app phục vụ `b8_lr`.** Bản trộn dùng cùng cấu hình với `b8_lr` (TF-IDF + LR), nhưng mỗi tin train xuất hiện ba lần, ở ba dạng. Lý do trộn: app nhận văn bản tự do. Lý do dùng LR: tốn ít bộ nhớ khi chạy cùng OCR trên CPU. PhoBERT vẫn chạy được trên CPU, nên đừng nói PhoBERT "không chạy được".
 - *Luật ghi trước khi chạy:* chọn bản trộn nếu hiệu số trung bình dương ở cả `page` và `post`, mỗi dạng kém ở tối đa 1/5 fold, và dạng có cấu trúc giảm không quá 0,01.
 
 | Dạng (5-fold CV) | `b8_lr` | `b8_lr_mix` | Hiệu số | Số fold kém |
@@ -65,14 +65,16 @@ Bản v3 (CN 20/12/2026), cho buổi vấn đáp CN 03/01/2027. Thêm kết qu�
 | `post` | 0,5665 | 0,5936 | +0,0271 ± 0,0103 | 0/5 |
 
 - *Val một lần, dạng có cấu trúc:* 0,6503 [0,6186; 0,6814]; hiệu số với `b8_lr` là −0,0045 [−0,0191; +0,0100], chứa 0.
-- *Không có điểm test* vì test đã mở ngày 11/12, còn bản trộn huấn luyện ngày 13/12.
-- *Ngưỡng riêng:* $T$ = 0,98754 và $\tau$ = 0,481113, chọn trên OOF gộp `page` và `post`. $T$ gần 1 nên hiệu chuẩn hầu như không đổi gì; tác dụng đến từ $\tau$. Đánh giá chéo theo fold: `page` rà 18,4%, hiệu số +0,0466; `post` rà 21,6%, +0,0505; cả hai tăng ở 5/5 fold. Trên val: rà 16,9%, +0,0284 [+0,0139; +0,0417].
+- *Chỗ lệch so với luật:* app vẫn phục vụ `b8_lr`, vì bản trộn chưa có ngưỡng OCR riêng khi tới hạn triển khai. Đưa bản trộn lên thì chức năng đọc ảnh báo lỗi; mượn ngưỡng của `b8_lr` thì trái với cách chọn ngưỡng. Cái giá là phần chênh ở hai dòng `page` và `post` trong bảng trên.
+- *Điểm test của `b8_lr`:* 0,6316 ở dạng có cấu trúc, 0,6111 ở `page`, 0,5488 ở `post`. Văn bản người dùng gần với hai dạng sau hơn. Bản trộn *không có điểm test*, vì test đã mở ngày 11/12, còn bản trộn huấn luyện ngày 13/12.
+- *Ngưỡng app đang dùng (`b8_lr`):* $T$ = 0,761 và $\tau$ = 0,4928, chọn trên OOF dạng có cấu trúc. Vì vậy trên test, tỉ lệ rà là 19,4% ở dạng có cấu trúc nhưng 34,8% ở `post`. Ngưỡng OCR của `b8_lr` là 0,8914.
+- *Ngưỡng riêng của bản trộn (app chưa dùng):* $T$ = 0,98754 và $\tau$ = 0,481113, chọn trên OOF gộp `page` và `post`. $T$ gần 1 nên hiệu chuẩn hầu như không đổi gì; tác dụng đến từ $\tau$. Đánh giá chéo theo fold: `page` rà 18,4%, hiệu số +0,0466; `post` rà 21,6%, +0,0505; cả hai tăng ở 5/5 fold. Trên val: rà 16,9%, +0,0284 [+0,0139; +0,0417].
 
 Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../reports/progress2/figures/A2_val.md), [ngưỡng](../../reports/progress2/figures/P1_mix_evaluate.md), [bản nháp mục 8.1](../../reports/final/sections/latex/8_1_kien_truc_ung_dung.tex).
 
 **App.** FastAPI và giao diện Gradio, đóng gói Docker. Người dùng dán văn bản, hoặc tải ảnh để OCR, sửa bản chép rồi mới bấm phân loại.
 - *Nơi chạy:* bản có OCR ở Azure Container Apps, 2 vCPU, 4 GiB, từ 0 đến 1 bản chạy, tức là tự tắt khi không có ai dùng. Bản chỉ có văn bản ở Render.
-- *Trạng thái ngày 20/12:* `/health` của cả hai bản trả `b8_lr`. Bản Azure chưa có lớp giải thích. `b8_lr_mix` chưa có ngưỡng OCR, nên nếu bật lên lúc này thì chức năng đọc ảnh báo lỗi.
+- *Trạng thái:* bản cuối phục vụ `b8_lr` xuất từ file đóng băng đã chấm test. [Phước điền sau khi deploy: ngày, `model_sha256` ở `/health` của Azure và Render, `/explain` đã chạy.]
 - *Số đo ngày 19/12, từ máy Phước, với `b8_lr`:* đánh thức từ trạng thái tắt 13,2 giây; ngày 20/12 đo lại được 13,1 giây và 11,7 giây (mỗi lần đo một lượt, số cuối do Hiệp đo). Phân loại văn bản: trung vị 0,139 giây, phân vị 95 là 0,202 giây (40 lượt tuần tự). Đọc ảnh: 7,9–35,6 giây (4 ảnh, 7 lượt). Bộ nhớ cao nhất khoảng 1,55 GB.
 - *Riêng tư:* app không ghi nội dung vào log. Ảnh tải qua giao diện nằm tạm trên đĩa, bị xóa ngay sau khi đọc vào bộ nhớ; ảnh bị bỏ dở được xóa sau khoảng 15 phút.
 - *Trọng số:* để ở kho riêng tư trên Hugging Face, vì từ vựng TF-IDF lấy từ tin ViReCAX. App so mã SHA-256 trước khi nạp.
@@ -116,7 +118,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 11. **Vì sao chọn $\tau$ trên OOF, không chọn trên val?** Chọn trên val rồi báo số trên val thì số bị lạc quan. Điểm yếu là OOF đến từ năm mô hình fold, còn khi dùng là mô hình học toàn bộ train. Tỉ lệ rà của PhoBERT trên val là 22,9%, lệch khỏi 20%, nên giả định hai bên giống nhau chỉ gần đúng.
 
-12. **Sao không dùng ngưỡng của `b8_lr` cho `b8_lr_mix`?** Hai mô hình cho xác suất khác nhau: $T$ là 0,761 và 0,98754. Ngoài ra, ngưỡng của `b8_lr` chọn trên dạng có cấu trúc nên chuyển rà 33,8% tin `post` trên OOF, thay vì 20%. Điểm yếu: ngưỡng mới chưa được thử trên văn bản người dùng thật hay văn bản OCR.
+12. **App đang dùng ngưỡng nào, có hợp với văn bản người dùng không?** Ngưỡng của `b8_lr`, chọn trên dạng có cấu trúc với ngân sách rà 20%. Nó chưa hợp với tin ngắn: ở dạng `post`, tỉ lệ rà lên 33,8% trên OOF và 34,8% trên test. Người dán tin ngắn sẽ gặp lời nhắc xem lại nhiều hơn dự tính. Ngưỡng của `b8_lr_mix` chọn trên `page` và `post` nên gần 20% hơn, nhưng không mượn được: hai mô hình cho xác suất khác nhau, $T$ là 0,761 và 0,98754. Điểm yếu: chưa ngưỡng nào được thử trên văn bản người dùng thật hay văn bản OCR.
 
 ### Nhãn
 
@@ -126,13 +128,13 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 ### App
 
-15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy, không phải vì PhoBERT không chạy được trên CPU. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, bản trộn đạt 0,5936 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, `b8_lr` 10,0% (so sánh mô tả; bản trộn `b8_lr_mix` chưa được đo). Về chi phí trên CPU: PhoBERT cần khoảng 2,5 GB bộ nhớ và 156 ms mỗi văn bản, LR cần 165 MB và 2,1 ms. Điểm yếu: nhóm chưa đo PhoBERT chạy cùng OCR trong mức 4 GiB, và chưa thử PhoBERT học trộn ba dạng.
+15. **PhoBERT điểm cao nhất, sao app dùng TF-IDF?** Đây là đánh đổi lấy chi phí chạy, không phải vì PhoBERT không chạy được trên CPU. Cái giá là có thật: trên CV ở dạng `post`, PhoBERT đạt 0,6130, còn `b8_lr` mà app phục vụ đạt 0,5665 (so sánh mô tả, chưa kiểm định). Thêm một lý do: trên 300 ảnh thật, OCR làm PhoBERT đổi nhãn 21,0% số ảnh, `b8_lr` 10,0% (cũng là so sánh mô tả). Về chi phí trên CPU: PhoBERT cần khoảng 2,5 GB bộ nhớ và 156 ms mỗi văn bản, LR cần 165 MB và 2,1 ms. Điểm yếu: nhóm chưa đo PhoBERT chạy cùng OCR trong mức 4 GiB, và chưa thử PhoBERT học trộn ba dạng.
 
-16. **Mô hình của app không có điểm test, sao tin được?** Bằng chứng là CV và một lần val. Lợi thế ở `page` và `post` chỉ dựa trên CV, không có KTC. Mở lại test cho nó thì phá nguyên tắc mở một lần. Muốn có số thật cần một tập mới, gồm văn bản người dùng dán và được gán nhãn độc lập.
+16. **Luật chọn `b8_lr_mix`, sao app lại dùng `b8_lr`? Có phải vì thấy điểm test không?** Không. Bản trộn chưa có ngưỡng OCR riêng khi tới hạn triển khai, nên đưa lên thì mất chức năng đọc ảnh, một yêu cầu của đề tài. Lúc quyết định, nhóm đã biết điểm test của `b8_lr` nhưng không dựa vào điểm đó; bản trộn cũng không có điểm test để so. Cái giá trên CV là thấp hơn trung bình 0,0135 ở `page` và 0,0271 ở `post`. Báo cáo ghi rõ chỗ lệch này. Bước tiếp theo là chọn ngưỡng OCR cho bản trộn rồi mới đổi.
 
 17. **Mức tăng của bản trộn do đâu?** Chưa tách được. Có thể do mô hình đã thấy dạng `page` và `post`. Cũng có thể do mỗi tin lặp ba lần: điều chuẩn yếu đi tương đối, và bộ lọc "từ có trong ít nhất hai văn bản" gần như mất tác dụng.
 
-18. **App đang chạy mô hình nào?** `b8_lr`, kiểm ngày 20/12. File này được huấn luyện lại cùng cấu hình, mã băm khác với file đã chấm test. Bản `b8_lr_mix` đã chọn xong và đã ở trên kho riêng tư (Khang đưa lên ngày 20/12), còn chờ ngưỡng OCR rồi mới triển khai. [Phước mở `/health` và sửa câu này trước buổi thi.]
+18. **App đang chạy mô hình nào?** `b8_lr`, xuất từ đúng file đóng băng đã chấm test, không huấn luyện lại. Mã băm ở `/health` là của file xuất nên khác mã trong `freeze_manifest.yaml`; `meta.json` ghi cả hai, và khi xuất, script kiểm xác suất trùng với file gốc. [Phước điền mã ở `/health` và ngày kiểm sau khi deploy, rồi mở lại trước buổi thi.]
 
 19. **Vì sao lần đầu mở app chậm?** App tự tắt khi không ai dùng để tiết kiệm. Lần gọi đầu phải khởi động và nạp mô hình, đo được khoảng 12–13 giây. Trước khi demo, mở `/health` trước. Số đo ít và tuần tự, nhóm chưa đo nhiều người dùng cùng lúc.
 
