@@ -17,3 +17,5 @@
   outputs: [reports/progress1/figures/B10c_salary_deviation.md]
 - cmd: python -m src.features.obfuscation
   outputs: [reports/progress1/figures/B10a_obfuscation.md]
+- cmd: python -m src.eda.text_checks
+  outputs: [reports/final/figures/B5_text_checks.md]
