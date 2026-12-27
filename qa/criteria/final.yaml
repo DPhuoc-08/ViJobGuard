@@ -563,8 +563,8 @@ criteria:
 - {id: CON-03, group: consistency, check_by: script, requirement: "Không còn mã nội bộ, từ nội bộ, tham chiếu hỏng",
    pass_if: "MECH M4-wording có chạy và không có mục [internal-code], [plan-jargon], [broken-ref]", fail_if: "Có ít nhất một mục như vậy (báo động giả trong tài liệu tham khảo thì ghi rõ và để người điều phối quyết)",
    unverified_if: "Không có MECH M4-wording", source: "PLAN:239 (luật 8 của nhóm)"}
-- {id: CON-05, group: consistency, check_by: reviewer, requirement: "Hình và bảng được nhắc trong văn bản",
-   pass_if: "Mọi hình và bảng được nhắc bằng số trong văn bản. Tham chiếu hỏng ('??') chấm ở CON-03, không chấm ở đây", source: "PLAN:239 (luật 8 của nhóm); bc2.yaml CON-03"}
+- {id: CON-05, group: consistency, check_by: reviewer, requirement: "Hình và bảng được nhắc trong văn bản, số mục dẫn đúng",
+   pass_if: "Mọi hình và bảng được nhắc bằng số trong văn bản, và mỗi số mục được dẫn trỏ đúng mục có nội dung đang nói tới. Tham chiếu hỏng ('??') chấm ở CON-03, không chấm ở đây", source: "PLAN:239 (luật 8 của nhóm); bc2.yaml CON-03"}
 - {id: CON-04, group: consistency, check_by: reviewer, requirement: "Không mâu thuẫn số trong nội bộ báo cáo",
    pass_if: "Cùng một đại lượng có cùng giá trị ở mọi chỗ (tóm tắt, bảng, văn, kết luận). Đại lượng là số đo hoặc số đếm; số thứ tự mục sai chấm ở CON-05", fail_if: "Có đại lượng có hai giá trị", source: "PLAN:238; MLP:78 ('logic')"}
 - {id: CON-08, group: consistency, check_by: reviewer, requirement: "Kết luận cuối có kết quả đỡ",
