@@ -1,0 +1,100 @@
+\subsection{Kiểm tra chất lượng dữ liệu}
+\label{sec:eda-quality}
+
+Các kiểm tra dưới đây chỉ đánh dấu, không sửa giá trị bất thường hay nhãn. Bộ v2 chỉ được làm sạch định dạng (bỏ thẻ HTML, chuẩn hóa NFC, gộp khoảng trắng, sửa mã che). Ngoại lệ duy nhất là việc loại tin validation/test gần trùng với tập huấn luyện (mục~\ref{sec:eda-dup}), vì nó làm sai cách đánh giá chứ không chỉ là một giá trị lỗi. Với mỗi vấn đề, nhóm đếm cả số tin và số cụm tin gần trùng chứa chúng, vì một tin đăng lại nhiều lần có thể làm một lỗi trông phổ biến hơn thực tế.
+
+\subsubsection{Ngoại lệ và dữ liệu bất thường}
+
+Ngoại lệ được xác định bằng quy tắc IQR: giá trị nhỏ hơn $Q_1 - 1{,}5\cdot\mathrm{IQR}$ hoặc lớn hơn $Q_3 + 1{,}5\cdot\mathrm{IQR}$, tính trên các tin có giá trị (Bảng~\ref{tab:b13a-iqr}). Tỉ lệ theo nhãn là số tin ngoại lệ chia cho số tin có giá trị của nhãn đó; cột cuối tính lại khi mỗi cụm tin gần trùng chỉ giữ một tin. Vì \texttt{min\_age} dồn ở 18--20 (IQR $=2$), mọi tuổi tối thiểu từ 24 trở lên đều bị đánh dấu, dù đó là tuổi hợp lệ (ví dụ việc giúp việc nhận người 50--57 tuổi); ngược lại \texttt{max\_age} trải rộng nên không có ngoại lệ nào. Bất thường thật nằm ở \texttt{vacancy} (giá trị giữ chỗ 999 và 3 ô ghi số tiền, xem mục~\ref{sec:eda-invalid}) và ở hai đầu của lương: lương cao lớn nhất 500 triệu/tháng (5 tin), lương thấp nhỏ nhất 0,52 triệu/tháng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Ngoại lệ theo quy tắc IQR trên tập huấn luyện. Tỉ lệ theo nhãn tính trên số tin có giá trị của nhãn đó.}
+\label{tab:b13a-iqr}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrcc}\toprule
+Biến & Rào dưới & Rào trên & Số tin ngoại lệ (số cụm) & \% tin có giá trị & CLEAN / WARNING / SEEDING (\%) & Một tin mỗi cụm (\%) \\
+\midrule
+\texttt{vacancy} & $-4$ & 12 & 312 (242) & 8,5 & 4,9 / 12,4 / 9,3 & 5,1 / 9,3 / 8,2 \\
+\texttt{min\_age} & 15 & 23 & 764 (752) & 11,5 & 13,1 / 9,0 / 11,0 & 14,0 / 9,9 / 12,2 \\
+\texttt{max\_age} & 2,5 & 86,5 & 0 & 0 & 0 / 0 / 0 & 0 / 0 / 0 \\
+Lương thấp & 2,7 & 11,5 & 676 (590) & 9,3 & 5,5 / 19,0 / 6,6 & 5,7 / 17,6 / 6,2 \\
+Lương cao & $-2{,}5$ & 25,5 & 422 (393) & 6,4 & 3,3 / 10,5 / 8,3 & 3,3 / 11,7 / 8,6 \\
+\bottomrule\end{tabular}}
+\end{table}
+
+Quy tắc IQR đánh dấu cả giá trị hợp lệ (764 tin \texttt{min\_age}), nên chỉ dùng để sàng lọc; tỉ lệ ngoại lệ cao hơn ở WARNING và vẫn giữ khi mỗi cụm chỉ tính một tin (lương thấp: 17,6\% so với 5,7\% ở CLEAN). Vì ngoại lệ có thể chính là tín hiệu của nhãn, nhóm không xóa chúng; đặc trưng lương dùng thang log và độ lệch so với trung vị ngành (mục~\ref{sec:risk-features}).
+
+\subsubsection{Trùng lặp}
+\label{sec:eda-dup}
+
+Quy trình khử trùng đã trình bày ở mục~\ref{sec:preprocessing} và phần đọc tay ở mục~\ref{sec:data-quality}; ở đây chỉ tóm tắt những gì nó cho biết về chất lượng dữ liệu.
+\begin{itemize}
+\item Không có tin trùng hoàn toàn, kể cả khi bỏ số điện thoại, URL và chữ số trước khi so (hash lỏng không bắt được cặp nào).
+\item Tin gần trùng thì rất nhiều: trên 12.054 tin gốc có 7.960 cặp có cosine TF-IDF ký tự $\geq 0{,}7$ (riêng tập huấn luyện: 3.814 cặp). Trong 35 cặp đọc tay, cả 28 cặp $\geq 0{,}7$ đều là cùng một tin đăng lại (KTC 95\% Wilson 0,88--1,00). Trên toàn bộ 12.054 tin gốc có 794 cụm gồm hơn một tin (2.499 tin); cụm lớn nhất có 157 tin.
+\item Rò rỉ trong bộ chia gốc: 17,0\% tin validation và 17,6\% tin test có một tin huấn luyện giống $\geq 0{,}7$.
+\item Nhiễu nhãn: 35,1\% cặp $\geq 0{,}7$ của bộ gốc (tập huấn luyện: 35,0\%) mang nhãn khác nhau dù là cùng một tin, phần lớn (75\%) là WARNING $\leftrightarrow$ SEEDING.
+\end{itemize}
+Bộ v2 loại 629 tin validation/test gần trùng với tập huấn luyện (205 validation, 424 test); tập huấn luyện giữ nguyên, các tin gần trùng được gom thành cụm và cross-validation 5-fold chia theo cụm. Với mô hình cơ sở TF-IDF + LR, chưa có bằng chứng tin trùng làm điểm validation bị thổi phồng (hiệu Macro F1 trước $-$ sau $= +0{,}0026$, KTC 95\% $[-0{,}0104;\ +0{,}0153]$ chứa 0), nhưng khử trùng vẫn giữ để validation/test không chứa lại tin đã có trong tập huấn luyện. Nhiễu nhãn giữa các tin trùng giới hạn độ chính xác ở ranh giới WARNING/SEEDING, nên nhóm rà nhãn đáng ngờ ở mục~\ref{sec:label-quality} và không xóa tin nào.
+
+\subsubsection{Dữ liệu không hợp lệ}
+\label{sec:eda-invalid}
+
+Các ngưỡng hợp lệ: tuổi trong $[15, 65]$ (15 là tuổi lao động tối thiểu theo Bộ luật Lao động 2019; 65 cao hơn tuổi nghỉ hưu cao nhất, nam 62 từ năm 2028, nữ 60 từ năm 2035); lương thấp $\leq$ lương cao; lương sau quy đổi nằm trong 0,5--500 triệu/tháng (Bảng~\ref{tab:b13b-invalid}). Không có tin nào có tuổi tối thiểu lớn hơn tuổi tối đa hay lương bằng 0. Hai trường hợp hợp lệ nhưng được ghi chú, không tính là lỗi: 6 tin nhận người 16--17 tuổi (lao động chưa thành niên, hợp pháp với công việc bị hạn chế; cả 6 là WARNING, thuộc 4 cụm) và 6 tin có tuổi tối thiểu bằng tuổi tối đa.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Giá trị không hợp lệ trên tập huấn luyện. Ví dụ chỉ gồm trường được kiểm tra.}
+\label{tab:b13b-invalid}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrcl}\toprule
+Vấn đề & Số tin (cụm) & CLEAN / WARNING / SEEDING & Ví dụ \\
+\midrule
+\texttt{vacancy} không phải số & 3 (3) & 1 / 0 / 2 & \texttt{vacancy} = ``7.500.000'' (số tiền nhập nhầm ô) \\
+\texttt{vacancy} = 999 (giá trị giữ chỗ) & 5 (1) & 0 / 4 / 1 & \texttt{vacancy} = ``999'' \\
+Tuổi ngoài $[15, 65]$ & 4 (4) & 2 / 0 / 2 & \texttt{max\_age} = ``70'' \\
+Lương tối thiểu $>$ tối đa & 11 (11) & 2 / 8 / 1 & \texttt{min\_salary} = ``700'', \texttt{max\_salary} = ``15.000.000'', theo ngày \\
+Lương không đọc được: số trần 100--999 theo tháng & 39 (34) & 7 / 31 / 1 & \texttt{min\_salary} = ``250'', \texttt{max\_salary} = ``450'', theo tháng \\
+Lương không đọc được: ngoài 0,5--500 triệu/tháng & 4 (4) & 0 / 4 / 0 & \texttt{min\_salary} = ``5.85'', theo ngày \\
+\bottomrule\end{tabular}}
+\end{table}
+
+Dữ liệu không hợp lệ rất ít (dưới 1\% số tin) và phần lớn là WARNING (35/43 tin lương không đọc được, 8/11 tin lương ngược), nhưng chưa đủ để kết luận lỗi nhập đi kèm nhãn vì nhiều nhóm chỉ đến từ vài tin gốc (5 tin \texttt{vacancy} = 999 là một tin đăng lại). Tuổi, số lượng tuyển và địa điểm không được dùng làm đặc trưng riêng, nên các giá trị này chỉ được đánh dấu; mức lương không đọc được thì coi là thiếu.
+
+\subsubsection{Dữ liệu không đồng nhất}
+\label{sec:eda-inconsistent}
+
+\begin{itemize}
+\item \texttt{job\_type}: 120 chuỗi khác nhau (kể cả chuỗi trống) nhưng chỉ có 27 nhóm ngành: một tin chọn được nhiều ngành, nối bằng ``;'', và mỗi tổ hợp thành một chuỗi mới (423 tin, 400 cụm). Ngoài ra 7 tin chọn cả 27 nhóm (3 cụm) và 16 tin lặp một nhóm hai lần (11 cụm).
+\item \texttt{location}: 393 chuỗi, gần như đồng nhất: trong các chuỗi không bị che chỉ 2 tin viết khác (chữ thường, ví dụ ``quận Hoàng Mai, Hà Nội'') và 5 tin dùng tên quận cũ (``Quận 2, TP.HCM'' thay vì ``TP. Thủ Đức''). Vấn đề chính là 626 tin (7,4\%) không đọc được tỉnh/thành vì bị ViReCAX che. Con số này khác 14,2\% ở mục~\ref{sec:eda-attr-dist} vì 14,2\% đếm tin có \texttt{\textless{}XXX\textgreater{}} ở bất kỳ đâu trong \texttt{location}, kể cả khi tỉnh vẫn đọc được.
+\item Đơn vị lương đổi theo \texttt{salary\_type}: cùng trường \texttt{min\_salary}, lương tháng ghi bằng đồng (``7.000.000''), còn lương giờ hoặc ngày thường ghi số trần theo nghìn (``25'' theo giờ là 25 nghìn đồng). 138 tin ghi ``Theo giờ'' hoặc ``Theo ngày'' nhưng mức lương thực ra là lương tháng.
+\end{itemize}
+Dùng nguyên văn thì \texttt{job\_type} thành 120 hạng mục thưa, trong đó cùng một ngành nằm rải ở nhiều chuỗi, và \texttt{min\_salary} không thể đọc riêng vì đơn vị phụ thuộc \texttt{salary\_type}. Vì vậy lương được đọc bằng cả hai trường qua \texttt{salary.py}; nếu đọc riêng \texttt{min\_salary}, cùng một mức lương theo hai đơn vị khác nhau sẽ bị coi là khác nhau. Việc tách 27 nhóm chỉ dùng cho phân tích; đặc trưng lương so với ngành dùng chuỗi \texttt{job\_type} nguyên văn.
+
+\subsubsection{Tổng hợp cách xử lý}
+\label{sec:eda-handling}
+
+Bảng~\ref{tab:b13c-handling} tổng hợp các vấn đề chất lượng dữ liệu và cách xử lý đã áp dụng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Vấn đề chất lượng dữ liệu và cách xử lý đã áp dụng.}
+\label{tab:b13c-handling}
+\begin{tabular}{p{.27\linewidth}p{.22\linewidth}p{.43\linewidth}}\toprule
+Vấn đề & Quy mô (tập huấn luyện) & Cách xử lý đã áp dụng \\
+\midrule
+Dữ liệu thiếu & 18,2\% ô; 90,0\% tin & Không điền giá trị giả; ô trống giữ rỗng, văn bản ghép ghi ``(trống)''; nhóm chưa kiểm tra mô hình có dựa quá nhiều vào dấu này hay không \\
+Ngoại lệ IQR & 312--764 tin mỗi biến (trừ \texttt{max\_age}) & Giữ nguyên (IQR chỉ để sàng lọc); đặc trưng lương dùng thang log \\
+Tin gần trùng & 3.814 cặp $\geq 0{,}7$; rò rỉ 17\% validation/test & Đã loại 629 tin validation/test (v2); tập huấn luyện gom cụm, cross-validation chia theo cụm \\
+Nhiễu nhãn giữa tin trùng & 35,0\% cặp $\geq 0{,}7$ & Không xóa; rà ở mục~\ref{sec:label-quality}; kiểm tra tỉ lệ theo nhãn bằng một tin mỗi cụm \\
+\texttt{vacancy} không phải số & 3 tin & Chỉ đánh dấu; trường này không dùng làm đặc trưng riêng \\
+\texttt{vacancy} = 999 & 5 tin (1 cụm) & Chỉ đánh dấu; trường này không dùng làm đặc trưng riêng \\
+Tuổi $>$ 65 & 4 tin & Chỉ đánh dấu; trường này không dùng làm đặc trưng riêng \\
+Lương tối thiểu $>$ tối đa & 11 tin & \texttt{salary.py} đổi chỗ hai mức; ở 6/11 tin, mức đáng ngờ là số trần 18--32 ở \texttt{min\_salary}, nên cách đổi chỗ có thể sai ở các tin này \\
+Lương không đọc được & 43 tin & Để thiếu (500 có thể là 500 nghìn hay 500 triệu) \\
+\texttt{job\_type} đa lựa chọn & 120 chuỗi / 27 nhóm & Chỉ tách nhóm khi phân tích; không mã hóa thành đặc trưng \\
+\texttt{location} viết khác, tên quận cũ & 2 + 5 tin & Chỉ đánh dấu; trường này không dùng làm đặc trưng riêng \\
+\texttt{location} không rõ tỉnh & 626 tin (7,4\%) & Chỉ đánh dấu; trường này không dùng làm đặc trưng riêng \\
+Đơn vị lương theo \texttt{salary\_type} & 138 tin ghi sai loại & \texttt{salary.py} đọc theo cả hai trường và đọc lại các tin này như lương tháng \\
+\bottomrule\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:b13c-handling} cho thấy chỉ một vấn đề được xử lý bằng cách bỏ tin (tin validation/test gần trùng với tập huấn luyện); các vấn đề khác được giữ nguyên trong v2; chỉ dữ liệu thiếu và lương được xử lý ở bước làm đặc trưng, theo cùng một cách cho tập huấn luyện, validation và test.

@@ -21735,6 +21735,24 @@
 - key: manual:b10c_overall_train_salary_median
   value: '8.6'
   source: 'reports/progress1/figures/B10c_salary_deviation.md dòng 3: overall train median 8.6'
+- key: manual:b11_vacancy_present_percent
+  value: '43.5'
+  source: 'reports/progress1/figures/B11_descriptive.md bảng biến số: 3672/8437 tin có giá trị vacancy (100 - 56,5%)'
+- key: manual:b11_vacancy_var_no_999
+  value: '515.7'
+  source: 'reports/progress1/figures/B11_descriptive.md mục Nhận xét: phương sai vacancy khi bỏ 5 tin ghi 999'
+- key: manual:b12_vif_complete_posts
+  value: '2564'
+  source: 'reports/progress1/figures/B12_correlation.md mục B12b tiêu đề cột: n = 2564 tin đủ cả 7 biến số'
+- key: manual:b13_example_max_salary_daily
+  value: '15000000'
+  source: 'reports/progress1/figures/B13_outliers_invalid.md mục B13b: ví dụ max_salary = "15.000.000"'
+- key: manual:b13_example_monthly_salary
+  value: '7000000'
+  source: 'reports/progress1/figures/B13_outliers_invalid.md mục B13c: ví dụ min_salary theo tháng ghi bằng đồng "7.000.000"'
+- key: manual:b13_example_vacancy_salary
+  value: '7500000'
+  source: 'reports/progress1/figures/B13_outliers_invalid.md và B11_descriptive.md: ví dụ ô vacancy ghi "7.500.000"'
 - key: manual:b6a_doc_original_ci_low
   value: '20.7'
   source: 'reports/progress1/figures/B6_extractor_accuracy.md bảng B6a dòng 3: 1/1 = 100,0 [20,7; 100,0]'

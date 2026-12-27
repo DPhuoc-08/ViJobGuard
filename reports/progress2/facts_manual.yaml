@@ -200,3 +200,10 @@
 - {key: label_quality_below_threshold_phobert, value: 1412, source: "reports/progress2/figures/B23_label_quality.md mục phobert: tin không đạt ngưỡng lớp nào"}
 - {key: phobert_peak_rss_mb, value: 2538, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
 - {key: lr_peak_rss_mb, value: 165, source: "docs/model_card.md, bảng độ trễ và bộ nhớ, dòng RAM sau lần gọi đầu / đỉnh"}
+# Các mục BC1 ghép vào báo cáo cuối kỳ (27/12/2026): số nằm ở câu văn/tiêu đề cột/ví dụ bảng nguồn
+- {key: b11_vacancy_var_no_999, value: 515.7, source: "reports/progress1/figures/B11_descriptive.md mục Nhận xét: phương sai vacancy khi bỏ 5 tin ghi 999"}
+- {key: b11_vacancy_present_percent, value: 43.5, source: "reports/progress1/figures/B11_descriptive.md bảng biến số: 3672/8437 tin có giá trị vacancy (100 - 56,5%)"}
+- {key: b12_vif_complete_posts, value: 2564, source: "reports/progress1/figures/B12_correlation.md mục B12b tiêu đề cột: n = 2564 tin đủ cả 7 biến số"}
+- {key: b13_example_vacancy_salary, value: 7500000, source: 'reports/progress1/figures/B13_outliers_invalid.md và B11_descriptive.md: ví dụ ô vacancy ghi "7.500.000"'}
+- {key: b13_example_max_salary_daily, value: 15000000, source: 'reports/progress1/figures/B13_outliers_invalid.md mục B13b: ví dụ max_salary = "15.000.000"'}
+- {key: b13_example_monthly_salary, value: 7000000, source: 'reports/progress1/figures/B13_outliers_invalid.md mục B13c: ví dụ min_salary theo tháng ghi bằng đồng "7.000.000"'}
