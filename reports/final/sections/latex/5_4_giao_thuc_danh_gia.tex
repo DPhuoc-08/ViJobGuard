@@ -17,7 +17,7 @@ Giao thức được chốt trước khi chạy và áp dụng cho mọi mô hì
   \item Lần tinh chỉnh PhoBERT đầu tiên trên một fold: giả thuyết được commit trong file cấu hình trước khi chạy, nhưng dòng trong sổ đăng ký được thêm sau.
   \item PhoBERT trên validation: cách báo khoảng tin cậy cho ba seed (ensemble ba seed) được chốt sau khi đã có số validation; validation không chạy lại.
   \item Các phân tích CER theo loại ảnh và độ tin cậy OCR được đăng ký sau khi nhóm đã xem số thăm dò trên một phần nhỏ ảnh thật.
-  \item Phân tích hiệu chuẩn của PhoBERT và SVM được đăng ký khi Macro F1 trên validation của chúng đã biết, nhưng tham số nhiệt độ và ngưỡng chỉ học trên dự đoán ngoài fold.
+  \item Phân tích hiệu chuẩn của cả ba mô hình (TF-IDF + LR, TF-IDF + SVM và PhoBERT) được đăng ký khi Macro F1 trên validation của chúng đã biết, nhưng tham số nhiệt độ và ngưỡng chỉ học trên dự đoán ngoài fold.
   \item So sánh TF-IDF cộng đặc trưng rủi ro: khoảng tin cậy nêu trong dự đoán đã đăng ký không được dùng, vì nhóm thống nhất báo cross-validation bằng trung bình và độ lệch chuẩn qua fold.
   \item Phân tích lỗi (mục~\ref{sec:error-analysis}): phần đếm lỗi chính có dòng đăng ký trước; phần đọc tay 50 tin đã đăng ký nhưng không làm (lý do ở mục~\ref{sec:error-analysis}), còn phép đếm số trường trống theo nhóm trong các tin đoán sai là phép đếm mô tả bổ sung, không có dòng đăng ký riêng.
   \end{itemize}
