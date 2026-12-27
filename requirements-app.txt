@@ -9,6 +9,7 @@ scikit-learn==1.9.1
 numpy==2.3.5
 pandas==3.1.0
 joblib==1.6.0
-PyYAML==6.0.3
+# PaddleX 3.7 (ảnh Docker kèm OCR) đòi đúng 6.0.2; đổi số này sẽ làm Dockerfile.ocr không cài được.
+PyYAML==6.0.2
 # Chỉ để chạy tests/test_app.py
 httpx==0.28.1
