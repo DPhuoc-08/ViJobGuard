@@ -13,7 +13,7 @@ Vector ẩn của token `<s>` ghép với đặc trưng rủi ro rồi qua MLP; 
 | bỏ nhóm obfuscation | `hybrid_noobfuscation` | 29 | 3e-5 | 4 | 16 | 256 | 42 | True | 256 | 0.1 |
 | đối chứng, mọi đặc trưng bằng 0 | `hybrid_control` | 35 | 3e-5 | 4 | 16 | 256 | 42 | True | 256 | 0.1 |
 
-Encoder `vinai/phobert-base`, GPU: Kaggle T4, 1 GPU.
+Encoder `vinai/phobert-base`, GPU: Kaggle T4, 1 GPU. Phiên bản thư viện: `docs/reproduce.md`, bước 4.
 
 ## Thời gian huấn luyện (phút, mỗi fold)
 

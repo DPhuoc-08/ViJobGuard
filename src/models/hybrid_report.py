@@ -313,7 +313,7 @@ def b20_markdown(runs: dict, base: dict, val: dict | None, gpu: str, rerun: pd.D
         lines.append(f"| {variant_label(v)} | `{r['model_id']}` | {r['n_features']} | {fmt_lr(c['lr'])} | {c['epochs']} | "
                      f"{c['batch_size']} | {c['max_len']} | {c['seed']} | {c['fp16']} | {c['hidden']} | {c['dropout']:g} |")
     missing = [variant_label(v) for v in VARIANTS if v not in runs]
-    lines += ["", f"Encoder `vinai/phobert-base`, GPU: {gpu}." + (f" Chưa chạy: {', '.join(missing)}." if missing else ""),
+    lines += ["", f"Encoder `vinai/phobert-base`, GPU: {gpu}. Phiên bản thư viện: `docs/reproduce.md`, bước 4." + (f" Chưa chạy: {', '.join(missing)}." if missing else ""),
               "", "## Thời gian huấn luyện (phút, mỗi fold)", "", *_fold_header("Biến thể", ["Tổng"])]
     for v, r in runs.items():
         s = [r["seconds"][k] / 60 for k in range(N_FOLDS)]
