@@ -68,8 +68,8 @@ Mất kết nối Internet & Chạy ứng dụng trên máy cá nhân, với fil
 \end{tabularx}
 \end{table}
 
-% CẦN CẬP NHẬT: thử cả ba phương án với mô hình của bản triển khai cuối trước buổi trình diễn, rồi ghi kết quả. Render chỉ tải file mới khi khởi động lại; so model_sha256 ở /health của hai nơi.
-Bảng này là kế hoạch, còn phải thử lại với mô hình của bản triển khai cuối. Các phương án dự phòng phải dùng cùng mô hình với bản chính. Nếu không, cùng một tin có thể nhận nhãn khác nhau. Mã mô hình là một biến cấu hình của từng nơi chạy, nên cần kiểm tra \texttt{/health} ở mỗi nơi.
+% CẦN CẬP NHẬT: thử hai phương án còn lại (dán văn bản trên giao diện Azure, chạy trên máy cá nhân khi ngắt mạng) trước buổi trình diễn, rồi ghi kết quả.
+Ngày 28/12/2026, nhóm đã thử phương án dùng Render: bản này nạp cùng file mô hình, và trên các tin thử ở trên cho cùng nhãn, xác suất và dấu hiệu giải thích như bản trên Azure. Hai phương án còn lại phải thử với bản triển khai cuối trước buổi trình diễn. Các phương án dự phòng phải dùng cùng mô hình với bản chính. Nếu không, cùng một tin có thể nhận nhãn khác nhau. Mã mô hình là một biến cấu hình của từng nơi chạy, nên cần kiểm tra \texttt{/health} ở mỗi nơi.
 
 \subsubsection{Giới hạn}
 

@@ -1,10 +1,11 @@
 # App ViJobGuard (#115, A1)
 
-FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Render (gói free). Trọng số nằm ở repo private trên Hugging Face Hub.
+FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker. Bản cuối có OCR chạy trên Azure Container Apps; bản chỉ xử lý văn bản chạy trên Render (gói free) để dự phòng. Trọng số nằm ở repo private trên Hugging Face Hub.
 
-- **URL công khai:** https://vijobguard.onrender.com (giao diện `/ui`; gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút)
+- **URL công khai (bản cuối, có OCR):** https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io (giao diện `/ui`; tự tắt khi không có người dùng, lần mở đầu phải chờ khởi động)
+- **URL dự phòng (chỉ văn bản):** https://vijobguard.onrender.com (gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút; `/ocr` trả 503)
 - Giao diện `/ui` · Tài liệu API `/docs` · Trạng thái `/health`
-- Mô hình bản A1: TF-IDF âm tiết 1–2gram + LR `class_weight=balanced` (cấu hình B8), fit trên train v2. Sau G2 đổi sang mô hình tốt nhất (#130).
+- Mô hình: `b8_lr` (TF-IDF âm tiết 1–2gram + LR `class_weight=balanced`, cấu hình B8, fit trên train v2), xuất từ file đóng băng (#220). Deploy ngày 28/12/2026; `/health` ở cả hai nơi trả `model_sha256` = `a8de08dc70ad548271a69f869ac1aa4e9bb02ff67ceacd07d094001db088bab0`.
 
 ## API
 
@@ -69,14 +70,15 @@ Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hì
 2. `python -m app.export_model --push vijobguard/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
 3. Tạo token **fine-grained chỉ đọc** repo ở bước 2.
 4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3.
-5. Đợi build xong, mở `https://<tên service>.onrender.com/health`.
-6. Điền URL vào đầu file này và `base_url` trong `qa/app_cases.yaml`, rồi chạy `python -m qa.scripts.mech_check --only app`.
+5. Trong Settings → Build & Deploy, đặt **Branch** là `main`. Nếu còn gắn nhánh cũ, Render vẫn build lại mã cũ dù `main` đã đổi (gặp ngày 28/12/2026).
+6. Đợi build xong, mở `https://<tên service>.onrender.com/health`, rồi gọi thử `/explain`: `/health` chỉ cho biết mô hình, không cho biết phiên bản mã.
+7. Điền URL vào đầu file này và `base_url` trong `qa/app_cases.yaml`, rồi chạy `python -m qa.scripts.mech_check --only app`.
 
 Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
 `/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` trên repo model. Mã của file đóng băng (G4) nằm ở `source_sha256` trong cùng file.
 
-## Deploy bản có OCR lên Azure Container Apps (chạy thử)
+## Deploy bản có OCR lên Azure Container Apps (bản cuối)
 
 Bản này dùng `Dockerfile.ocr`, cấu hình 2 vCPU và 4 GiB RAM, tự tắt khi không có người dùng. Lệnh build, push và deploy nằm ở đầu `scripts/deploy_azure.sh`:
 

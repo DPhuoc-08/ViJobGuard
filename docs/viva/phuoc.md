@@ -74,7 +74,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 **App.** FastAPI và giao diện Gradio, đóng gói Docker. Người dùng dán văn bản, hoặc tải ảnh để OCR, sửa bản chép rồi mới bấm phân loại.
 - *Nơi chạy:* bản có OCR ở Azure Container Apps, 2 vCPU, 4 GiB, từ 0 đến 1 bản chạy, tức là tự tắt khi không có ai dùng. Bản chỉ có văn bản ở Render.
-- *Trạng thái:* bản cuối trên Azure (28/12) phục vụ `b8_lr` xuất từ file đóng băng đã chấm test. `/health` trả `model_sha256` = `a8de08dc…bab0`; `/explain` và `/ocr` đã chạy. [Phước điền sau khi deploy lại Render từ `main`: ngày, `/explain` ở Render đã chạy.]
+- *Trạng thái:* bản cuối trên Azure (28/12) phục vụ `b8_lr` xuất từ file đóng băng đã chấm test. `/health` trả `model_sha256` = `a8de08dc…bab0`; `/explain` và `/ocr` đã chạy. Render cùng ngày cũng đã lên mã mới, trả cùng `model_sha256`, `/explain` đã chạy; bản này không cài OCR nên `/ocr` báo không sẵn sàng.
 - *Số đo ngày 19/12, từ máy Phước, với `b8_lr`:* đánh thức từ trạng thái tắt 13,2 giây; ngày 20/12 đo lại được 13,1 giây và 11,7 giây (mỗi lần đo một lượt, số cuối do Hiệp đo). Phân loại văn bản: trung vị 0,139 giây, phân vị 95 là 0,202 giây (40 lượt tuần tự). Đọc ảnh: 7,9–35,6 giây (4 ảnh, 7 lượt). Bộ nhớ cao nhất khoảng 1,55 GB.
 - *Riêng tư:* app không ghi nội dung vào log. Ảnh tải qua giao diện nằm tạm trên đĩa, bị xóa ngay sau khi đọc vào bộ nhớ; ảnh bị bỏ dở được xóa sau khoảng 15 phút.
 - *Trọng số:* để ở kho riêng tư trên Hugging Face, vì từ vựng TF-IDF lấy từ tin ViReCAX. App so mã SHA-256 trước khi nạp.
