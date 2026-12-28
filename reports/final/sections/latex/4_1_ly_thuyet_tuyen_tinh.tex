@@ -1,7 +1,7 @@
 \subsection{TF-IDF và các mô hình tuyến tính}
 \label{sec:linear-theory}
 
-Hai mô hình cổ điển của nhóm đều có hai bước: biểu diễn văn bản bằng vectơ TF-IDF trên n-gram, rồi học một bộ phân loại tuyến tính trên vectơ đó. Với phân loại văn bản, cách làm này là mô hình cơ sở mạnh và rẻ: số chiều lớn nhưng vectơ thưa, và các từ hay cụm từ đặc trưng cho từng lớp thường đủ để tách lớp bằng một siêu phẳng \cite{joachims1998text,wang2012baselines}. Mục này trình bày ba thành phần: TF-IDF, hồi quy logistic và SVM tuyến tính. Cấu hình cụ thể của từng mô hình nằm ở mục \ref{sec:classic-method}.
+Hai mô hình cổ điển của nhóm đều có hai bước: biểu diễn văn bản bằng vectơ TF-IDF trên n-gram, rồi học một bộ phân loại tuyến tính trên vectơ đó. Với phân loại văn bản, cách làm này là mô hình cơ sở mạnh và rẻ: số chiều lớn nhưng vectơ thưa, và các từ hay cụm từ đặc trưng cho từng lớp thường đủ để tách lớp bằng một siêu phẳng \cite{joachims1998text,wang2012baselines}. Mục này trình bày ba thành phần: TF-IDF, hồi quy logistic và SVM tuyến tính. Cách áp dụng vào bài toán nằm ở mục \ref{sec:classic-method}, còn cấu hình cụ thể của từng mô hình nằm ở mục \ref{sec:classic-config}.
 
 \subsubsection{Biểu diễn TF-IDF}
 

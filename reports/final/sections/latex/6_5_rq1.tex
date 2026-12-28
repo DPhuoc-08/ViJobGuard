@@ -135,7 +135,7 @@ Riêng hai lớp khó, kết quả không hoàn toàn cùng chiều. Ở SEEDING
 \item Lưới tham số của PhoBERT nhỏ và giá trị được chọn nằm ở biên số epoch.
 \item Cùng năm fold vừa dùng để chọn cấu hình PhoBERT vừa dùng để báo điểm cross-validation.
 \item Cách báo khoảng tin cậy qua ensemble được quyết định sau khi đã có số validation.
-\item Ba con số PhoBERT không cùng loại mô hình: trên validation là ensemble ba seed, trên cross-validation là một seed, còn mô hình cơ sở luôn là một mô hình đơn.
+\item Ba con số PhoBERT không cùng loại mô hình: trên validation là ensemble ba seed, trên cross-validation và test là một seed (seed 42), còn mô hình cơ sở luôn là một mô hình đơn.
 \item Tập validation nhỏ (1.000 tin) nên khoảng tin cậy rộng.
 \item Số trong bài báo ViReCAX được đo trên cách chia dữ liệu khác, trước khi khử trùng lặp, nên không so trực tiếp với các số ở đây.
 \end{itemize}

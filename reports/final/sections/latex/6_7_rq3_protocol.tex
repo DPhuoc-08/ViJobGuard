@@ -107,7 +107,7 @@ Loại ảnh & Số ảnh & Thiếu điểm & Tin nguồn & Trung vị $q_i$ & $
 \label{fig:h13-confidence-cer}
 \end{figure}
 
-Ở cả ba loại ảnh, KTC 95\% của $\rho$ đều nằm dưới 0, phù hợp với giả thuyết đã đăng ký: ảnh có điểm nhận dạng cao hơn thường có CER thấp hơn. Trên ảnh thật, $\rho$ bằng −0,488, gần 0 hơn so với ảnh dựng sạch (−0,689) và nhiễu (−0,746). Điểm của từng dòng không đánh giá thứ tự ghép các dòng. Quan trọng hơn, tương quan với CER chưa cho biết ảnh nào sẽ khiến bộ phân loại đổi nhãn. Nhóm chọn ngưỡng theo ca đổi nhãn, không chọn từ biểu đồ.
+Ở cả ba loại ảnh, KTC 95\% của $\rho$ đều nằm dưới 0, phù hợp với giả thuyết đã đăng ký: ảnh có điểm nhận dạng cao hơn thường có CER thấp hơn. Trên ảnh thật, $\rho$ bằng $-$0,488, gần 0 hơn so với ảnh dựng sạch ($-$0,689) và nhiễu ($-$0,746). Điểm của từng dòng không đánh giá thứ tự ghép các dòng. Quan trọng hơn, tương quan với CER chưa cho biết ảnh nào sẽ khiến bộ phân loại đổi nhãn. Nhóm chọn ngưỡng theo ca đổi nhãn, không chọn từ biểu đồ.
 
 \subsubsection{Giao thức đánh giá tỉ lệ đổi dự đoán và ngưỡng rà soát}
 
@@ -129,7 +129,7 @@ Ngưỡng này dựa trên điểm nhận dạng chữ, khác với ngưỡng d�
 
 \subsubsection{Kết quả trên ảnh chụp màn hình thật}
 
-Trong bốn mô hình ở Bảng~\ref{tab:rq3-flips}, TF-IDF + LR có tỉ lệ đổi dự đoán thấp nhất (10,0\%) và PhoBERT đơn có tỉ lệ cao nhất (21,0\%) trên 300 ảnh thật. Cả bốn mô hình đều đổi nhãn thường xuyên hơn ở nhóm CER từ 25\% trở lên so với nhóm dưới 10\%. Tuy nhiên, chỉ SVM có tỉ lệ tăng qua cả ba khoảng. Với LR, tỉ lệ cao nhất nằm ở khoảng giữa; với hai cấu hình PhoBERT, đây lại là khoảng có tỉ lệ thấp nhất. Các so sánh này mang tính mô tả.
+Trong bốn mô hình ở Bảng~\ref{tab:rq3-flips}, TF-IDF + LR có tỉ lệ đổi dự đoán thấp nhất (10,0\%) và PhoBERT seed 42 có tỉ lệ cao nhất (21,0\%) trên 300 ảnh thật. Cả bốn mô hình đều đổi nhãn thường xuyên hơn ở nhóm CER từ 25\% trở lên so với nhóm dưới 10\%. Tuy nhiên, chỉ SVM có tỉ lệ tăng qua cả ba khoảng. Với LR, tỉ lệ cao nhất nằm ở khoảng giữa; với hai cấu hình PhoBERT, đây lại là khoảng có tỉ lệ thấp nhất. Các so sánh này mang tính mô tả.
 
 \begin{table}[htbp]
 \centering
@@ -143,13 +143,13 @@ Mô hình & Số ca & Toàn tập [KTC 95\%] & \shortstack[c]{CER $<$ 10\%\\$n=6
 \midrule
 TF-IDF + LR & 30 & 10,0\% [6,7; 13,3] & 6,5\% & 14,5\% & 9,8\% \\
 TF-IDF + SVM & 35 & 11,7\% [8,0; 15,7] & 3,2\% & 5,5\% & 16,4\% \\
-PhoBERT (đơn) & 63 & 21,0\% [16,0; 26,0] & 14,5\% & 7,3\% & 27,3\% \\
+PhoBERT seed 42 & 63 & 21,0\% [16,0; 26,0] & 14,5\% & 7,3\% & 27,3\% \\
 PhoBERT (ensemble ba seed) & 54 & 18,0\% [13,7; 22,7] & 9,7\% & 5,5\% & 24,6\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Theo nguồn ảnh, tỉ lệ đổi dự đoán trên web và Facebook lần lượt là 10,5\% và 8,3\% với LR, 13,6\% và 5,6\% với SVM, 23,7\% và 12,5\% với PhoBERT đơn, 20,6\% và 9,7\% với PhoBERT ensemble ba seed. Khi chia theo sai số không tính thứ tự, chỉ LR có tỉ lệ tăng qua ba khoảng (8,2\%, 12,5\% và 37,5\%). Khoảng cuối chỉ có 8 ảnh, trong đó LR đổi nhãn ở 3 ảnh, nên tỉ lệ này dễ dao động.
+Theo nguồn ảnh, tỉ lệ đổi dự đoán trên web và Facebook lần lượt là 10,5\% và 8,3\% với LR, 13,6\% và 5,6\% với SVM, 23,7\% và 12,5\% với PhoBERT seed 42, 20,6\% và 9,7\% với PhoBERT ensemble ba seed. Khi chia theo sai số không tính thứ tự, chỉ LR có tỉ lệ tăng qua ba khoảng (8,2\%, 12,5\% và 37,5\%). Khoảng cuối chỉ có 8 ảnh, trong đó LR đổi nhãn ở 3 ảnh, nên tỉ lệ này dễ dao động.
 
 Trên nửa đánh giá, LR chuyển 124 trong 150 ảnh sang rà (82,7\%) và bắt 13 trong 15 ca đổi dự đoán (86,7\%). Như vậy, lợi thế quan sát được so với rà ngẫu nhiên cùng số ảnh là 4,0 điểm phần trăm, với KTC 95\% từ $-15{,}3$ đến $+19{,}3$ điểm. Hai cấu hình PhoBERT bắt được 78,3\% và 76,9\% số ca đổi, đều dưới mục tiêu 80\% đặt ra trên nửa chọn.
 
@@ -167,13 +167,13 @@ Mô hình & $\tau$ & \shortstack[c]{Ảnh\\chuyển rà} & \shortstack[c]{Ca đ�
 \midrule
 TF-IDF + LR & 0,8914 & 82,7\% & 13/15 & 86,7 [66,7; 100,0] & +4,0 [$-$15,3; +19,3] & 7,7\% \\
 TF-IDF + SVM & 0,8919 & 84,0\% & 15/17 & 88,2 [71,4; 100,0] & +4,2 [$-$12,6; +18,0] & 8,3\% \\
-PhoBERT (đơn) & 0,8873 & 75,3\% & 18/23 & 78,3 [59,1; 94,7] & +2,9 [$-$14,8; +18,0] & 13,5\% \\
+PhoBERT seed 42 & 0,8873 & 75,3\% & 18/23 & 78,3 [59,1; 94,7] & +2,9 [$-$14,8; +18,0] & 13,5\% \\
 PhoBERT (ensemble ba seed) & 0,8844 & 70,0\% & 20/26 & 76,9 [58,3; 93,1] & +6,9 [$-$9,4; +22,8] & 13,3\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Các ngưỡng chuyển 70,0\%--84,0\% ảnh sang rà thủ công. Cả bốn KTC của hiệu so với rà ngẫu nhiên đều chứa 0 (Bảng~\ref{tab:rq3-review}). Chưa có bằng chứng rằng dùng điểm OCR giúp tìm thêm ca đổi dự đoán khi giữ nguyên khối lượng rà soát. Nhóm đề xuất hiển thị điểm này để người dùng kiểm tra và sửa văn bản trước khi phân loại, thay vì dùng điểm thấp làm lý do duy nhất để chặn dự đoán. Mỗi ngưỡng chỉ được đánh giá với chính mô hình ghi trong bảng.
+Các ngưỡng chuyển 70,0\%--84,0\% ảnh sang rà thủ công. Cả bốn KTC của hiệu so với rà ngẫu nhiên đều chứa 0 (Bảng~\ref{tab:rq3-review}). Chưa có bằng chứng rằng dùng điểm OCR giúp tìm thêm ca đổi dự đoán khi giữ nguyên khối lượng rà soát. Vì vậy, trong ứng dụng (mục~\ref{sec:app-ocr}), điểm này chỉ dùng để nhắc người dùng kiểm tra và sửa văn bản trước khi phân loại, không dùng để chặn dự đoán. Mỗi ngưỡng chỉ được đánh giá với chính mô hình ghi trong bảng.
 
 \subsubsection{Mức thay đổi Macro F1 trên ảnh dựng}
 
@@ -191,17 +191,17 @@ Trong lần mở test duy nhất (mục~\ref{sec:test-results}), nhóm đánh gi
 \toprule
 \textbf{Mô hình} & \textbf{Loại ảnh} & \textbf{Macro F1 gốc} & \textbf{Macro F1 OCR} & \textbf{$\Delta$Macro F1 [KTC 95\%]} \\
 \midrule
-TF-IDF + LR & Sạch & 0,5269 & 0,5135 & −0,0134 [−0,0488; +0,0142] \\
-TF-IDF + LR & Nhiễu & 0,5269 & 0,5004 & −0,0266 [−0,0706; +0,0067] \\
-TF-IDF + SVM & Sạch & 0,5392 & 0,5530 & +0,0138 [−0,0162; +0,0534] \\
-TF-IDF + SVM & Nhiễu & 0,5392 & 0,5443 & +0,0051 [−0,0402; +0,0526] \\
-PhoBERT seed 42 & Sạch & 0,6109 & 0,5962 & −0,0147 [−0,0835; +0,0606] \\
-PhoBERT seed 42 & Nhiễu & 0,6109 & 0,5302 & −0,0807 [−0,1685; +0,0059] \\
+TF-IDF + LR & Sạch & 0,5269 & 0,5135 & $-$0,0134 [$-$0,0488; +0,0142] \\
+TF-IDF + LR & Nhiễu & 0,5269 & 0,5004 & $-$0,0266 [$-$0,0706; +0,0067] \\
+TF-IDF + SVM & Sạch & 0,5392 & 0,5530 & +0,0138 [$-$0,0162; +0,0534] \\
+TF-IDF + SVM & Nhiễu & 0,5392 & 0,5443 & +0,0051 [$-$0,0402; +0,0526] \\
+PhoBERT seed 42 & Sạch & 0,6109 & 0,5962 & $-$0,0147 [$-$0,0835; +0,0606] \\
+PhoBERT seed 42 & Nhiễu & 0,6109 & 0,5302 & $-$0,0807 [$-$0,1685; +0,0059] \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ước lượng điểm của $\Delta F$ trên ảnh nhiễu thấp hơn trên ảnh sạch ở cả ba mô hình. Mức giảm quan sát lớn nhất thuộc về PhoBERT trên ảnh nhiễu (−0,0807), nhưng KTC 95\% trải từ −0,1685 đến +0,0059. Cả sáu KTC đều chứa 0 (Bảng~\ref{tab:rq3-synth}): chưa có bằng chứng khác biệt ở từng cặp. Kết quả này không chứng minh hai đầu vào tương đương. Nhóm không dùng tập test để chọn lại mô hình, cấu hình OCR hay ngưỡng rà soát.
+Ước lượng điểm của $\Delta F$ trên ảnh nhiễu thấp hơn trên ảnh sạch ở cả ba mô hình. Mức giảm quan sát lớn nhất thuộc về PhoBERT trên ảnh nhiễu ($-$0,0807), nhưng KTC 95\% trải từ $-$0,1685 đến +0,0059. Cả sáu KTC đều chứa 0 (Bảng~\ref{tab:rq3-synth}): chưa có bằng chứng khác biệt ở từng cặp. Kết quả này không chứng minh hai đầu vào tương đương. Nhóm không dùng tập test để chọn lại mô hình, cấu hình OCR hay ngưỡng rà soát.
 
 \textbf{Trả lời RQ3.} Khi thay bản chép bằng văn bản OCR, tỉ lệ đổi dự đoán của bốn mô hình ở Bảng~\ref{tab:rq3-flips} dao động từ 10,0\% đến 21,0\%. Trên cùng 300 ảnh thật, mô hình kết hợp PhoBERT với đặc trưng rủi ro (bỏ cờ thiếu trường, seed 42) đổi nhãn ở 66 ảnh, tức 22,0\% (KTC 95\% [17,3; 27,0]; mục~\ref{sec:rq2}). Nhóm không chọn ngưỡng OCR cho mô hình kết hợp. Các tỉ lệ này đo độ nhạy với OCR, không cho biết dự đoán nào đúng.
 
