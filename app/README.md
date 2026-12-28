@@ -78,7 +78,7 @@ Bản đang chạy: `MODEL_ID` không đặt trong `render.yaml` nên dùng mặ
 
 Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
-`/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` của mô hình đã đóng băng (G4).
+`/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` trên repo model. Mã của file đóng băng (G4) nằm ở `source_sha256` trong cùng file.
 
 ## Deploy bản có OCR lên Azure Container Apps (bản chính)
 
@@ -111,16 +111,18 @@ Phân bố nhãn thật trên train: 0,433 / 0,328 / 0,239. Tái tạo bằng `p
 
 **Giới hạn của bản A1:** tin càng ít thông tin (chỉ tiêu đề + mô tả) thì mô hình càng kém; giao diện nhắc người dùng dán đủ tin. Bản huấn luyện trộn nhiều dạng được cân nhắc ở A2.
 
-**Hash mô hình:** mỗi lần chạy `export_model` cho file `model.joblib` có sha256 khác (xác suất giống hệt). Hash trong `meta.json` là của đúng file đã tải lên repo private; sau khi đóng băng (G4) thì không xuất lại.
+**Hash mô hình:** mỗi lần chạy `export_model` cho file `model.joblib` có sha256 khác (xác suất giống hệt). Hash trong `meta.json` là của đúng file đã tải lên repo private; từ khi đóng băng (G4), chỉ xuất bằng `--from-joblib` từ file đóng băng, không huấn luyện lại.
 
-**Mô hình của app cuối kỳ: `b8_lr_mix` (A2, #217; #220).** Cùng cấu hình B8, học trên train trộn ba dạng; không fit lại mà xuất từ file đóng băng `b8_lr_mix.joblib` (SHA-256 `e27388a8…294d`, ghi trong `KNOWN_SHA256` của `app/export_model.py`):
+**Mô hình của app cuối kỳ: `b8_lr` xuất từ file đóng băng (#220).** Không fit lại. File nguồn là `b8_lr.joblib` đã chấm trên test (SHA-256 `4d7d868f…1ff9`, ghi trong [freeze_manifest.yaml](../reports/progress2/freeze_manifest.yaml) và `KNOWN_SHA256` của `app/export_model.py`):
 
 ```bash
-python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix   # ghi models/b8_lr_mix/
-python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix --push vijobguard/vijobguard-models
+python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr   # ghi models/b8_lr/
+python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr --push vijobguard/vijobguard-models
 ```
 
-Script dừng nếu hash file nguồn sai. Nó tách bước TF-IDF + LR ra pipeline nhận `list[str]` (ảnh Docker không có `src/models/`), kiểm xác suất trùng file nguồn trên văn bản train (lệch ≤ 1e-12), rồi ghi `meta.json` có `source_sha256` (file đóng băng) và `sha256` (file `model.joblib` app tải). App chọn mô hình bằng biến môi trường `MODEL_ID=b8_lr_mix` (mặc định vẫn `b8_lr` cho đến khi `b8_lr_mix/` có trên repo model).
+Theo luật chọn của A2 (#217), bản được chọn là `b8_lr_mix` (cùng cấu hình B8, học trên train trộn ba dạng, file nguồn `e27388a8…294d`). Bản này đã có trên repo model nhưng chưa được phục vụ vì chưa có ngưỡng O4 cho luồng ảnh. Khi có ngưỡng, đổi bằng `MODEL_ID=b8_lr_mix`.
+
+Script dừng nếu hash file nguồn sai. Nó tách bước TF-IDF + LR ra pipeline nhận `list[str]` (ảnh Docker không có `src/models/`), kiểm xác suất trùng file nguồn trên văn bản train (lệch ≤ 1e-12), rồi ghi `meta.json` có `source_sha256` (file đóng băng) và `sha256` (file `model.joblib` app tải). App chọn mô hình bằng biến môi trường `MODEL_ID`, mặc định `b8_lr`.
 
 ## Quyền riêng tư
 

@@ -144,7 +144,7 @@ Sau G4, các bảng trên test đọc lại `preds/*/test*.csv` đã lưu (khôn
 
 ## 8. Chọn mô hình cho app (A2), xuất trọng số và kiểm thử app
 
-Mô hình của app là **`b8_lr_mix`** (cùng cấu hình B8, huấn luyện trên train trộn 3 dạng `structured`, `page`, `post`, chọn bằng 5-fold CV ở #217):
+Bản cuối của ứng dụng phục vụ **`b8_lr`** xuất từ file đã đóng băng ở G4 (#220), không huấn luyện lại. Theo luật chọn ở A2 (#217), mô hình được chọn bằng 5-fold CV là `b8_lr_mix` (cùng cấu hình B8, huấn luyện trên train trộn ba dạng `structured`, `page`, `post`), nhưng bản trộn chưa có ngưỡng OCR riêng khi tới hạn triển khai nên không được đưa lên ứng dụng (chi tiết ở mục 8.1 và 8.2 báo cáo cuối kỳ); các lệnh A2 bên dưới giữ nguyên để tái lập phép chọn mô hình:
 
 ```bash
 # A2 bước 1: chọn mô hình bằng 5-fold CV trên dạng page/post (không đọc val/test)
@@ -154,7 +154,8 @@ python -m src.models.app_select cv              # → reports/progress2/figures/
 python -m src.models.app_select val             # → reports/progress2/figures/A2_val.md, preds/b8_lr_mix/val.csv, checkpoints/b8_lr_mix.joblib
 
 # Xuất trọng số đã đóng băng sang định dạng app (kiểm SHA-256 nguồn khớp KNOWN_SHA256, xác suất trùng trên train)
-python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix
+python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr          # bản triển khai cuối (#220)
+python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix  # bản thử nghiệm A2 (không triển khai)
 # Thêm --push <user>/<repo> để đẩy lên kho Hugging Face private (chỉ kho private)
 ```
 
@@ -181,8 +182,9 @@ Trọng số **không** nằm trong repo hay ZIP nộp bài: theo [docs/data_car
 
 1. `b8_lr.joblib`, `svm.joblib`: đúng hai file trọng số đóng băng có SHA-256 ghi trong `reports/progress2/freeze_manifest.yaml` (fit lại trên máy khác sẽ khác byte/hash).
 2. `phobert_s42/model.safetensors` kèm `config.json`: checkpoint PhoBERT seed 42 khớp `freeze_manifest.yaml`.
-3. Mô hình của app — **`b8_lr_mix`**: file nguồn `checkpoints/b8_lr_mix.joblib` (SHA-256 `e27388a865db7110b5498a744d2a7c5afffcd7defaebffa348e3e5d7688e294d`, xem `reports/progress2/figures/A2_val.md`) và bản xuất cho app `models/b8_lr_mix/model.joblib` kèm `meta.json` (có cả `source_sha256` lẫn `sha256` riêng của file app).
-4. `SHA256SUMS` và README ngắn hướng dẫn nạp: LR/SVM qua `joblib.load`, PhoBERT qua `src.models.frozen`, app qua biến môi trường `MODEL_DIR`.
+3. Mô hình của app — **`b8_lr`** (#220): bản xuất cho app `models/b8_lr/model.joblib` kèm `meta.json`, xuất bằng `--from-joblib` từ đúng file đóng băng `b8_lr.joblib` ở mục 1 (`source_sha256` = `4d7d868f63580a2417d5b096cdf0921fa1e17467a6ff54b0c6700b9f3fb21ff9`, khớp `freeze_manifest.yaml`; `sha256` của file xuất = `a8de08dc70ad548271a69f869ac1aa4e9bb02ff67ceacd07d094001db088bab0`, khớp `model_sha256` ở `/health` của cả Azure và Render ngày 28/12/2026).
+4. Bản thử nghiệm A2 (không triển khai) — **`b8_lr_mix`**: file nguồn `checkpoints/b8_lr_mix.joblib` (SHA-256 `e27388a865db7110b5498a744d2a7c5afffcd7defaebffa348e3e5d7688e294d`, xem `reports/progress2/figures/A2_val.md`) và bản xuất `models/b8_lr_mix/model.joblib` kèm `meta.json` (lưu để tái lập thí nghiệm A2, không phục vụ trên app).
+5. `SHA256SUMS` và README ngắn hướng dẫn nạp: LR/SVM qua `joblib.load`, PhoBERT qua `src.models.frozen`, app qua biến môi trường `MODEL_DIR`.
 
 Trong báo cáo cuối kỳ và trong tài liệu này chỉ ghi SHA-256 và cách xin quyền truy cập, không ghi liên kết công khai tới trọng số.
 

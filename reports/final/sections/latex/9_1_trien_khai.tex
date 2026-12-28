@@ -19,7 +19,7 @@ Dịch vụ được cấp 2 vCPU và 4 GiB bộ nhớ, với số bản chạy 
 \item \textbf{Phải chờ khi dịch vụ vừa thức dậy.} Khi số bản chạy về 0, yêu cầu tiếp theo phải chờ dịch vụ khởi động và nạp mô hình phân loại. Ảnh đầu tiên còn phải chờ nạp hai mô hình OCR.
 % CẦN CẬP NHẬT: hai số dưới đo ngày 20/12/2026 với mô hình b8_lr; thay bằng số đo trên bản triển khai cuối và giữ khớp với mục 9.2.
 Trong một lần đo ngày 20/12/2026 trên bản chạy thử, yêu cầu đầu tiên mất khoảng 12 giây; sau đó, lần gọi OCR đầu tiên mất khoảng 8 giây. Lần gọi này dùng một ảnh trắng, nên con số chủ yếu là thời gian nạp mô hình OCR. Ảnh chụp tin thật có nhiều dòng chữ cần nhận dạng nên phải chờ lâu hơn: khi mô hình đã nạp sẵn, một ảnh mẫu chỉ có ba dòng chữ đã mất khoảng 2 giây.
-\item \textbf{Không tăng số bản khi nhiều người dùng cùng lúc.} Giới hạn một bản giữ chi phí và bộ nhớ trong mức dự tính, nhưng khi nhiều ảnh được gửi cùng lúc, các ảnh sau phải chờ. Riêng đường dẫn \texttt{/ocr} từ chối yêu cầu thứ ba bằng thông báo bận; giới hạn này có trong mã nguồn nhưng chưa có ở bản đang chạy thử.
+\item \textbf{Không tăng số bản khi nhiều người dùng cùng lúc.} Giới hạn một bản giữ chi phí và bộ nhớ trong mức dự tính, nhưng khi nhiều ảnh được gửi cùng lúc, các ảnh sau phải chờ. Riêng đường dẫn \texttt{/ocr} chỉ nhận hai yêu cầu cùng lúc và từ chối yêu cầu thứ ba bằng thông báo bận.
 \end{itemize}
 
 \subsubsection{Quy trình đưa lên và kiểm tra}
@@ -30,8 +30,23 @@ Trong lúc bản mới khởi động, bản cũ vẫn có thể trả lời. V�
 
 Đường dẫn \texttt{/health} không cho biết phiên bản ảnh Docker. Khi chỉ đổi mã nguồn mà giữ mô hình, phải thử thêm một chức năng mới của ảnh đó để biết bản mới đã chạy.
 
-% CẦN CẬP NHẬT: sau khi triển khai bản cuối (b8_lr_mix), thay đoạn dưới bằng địa chỉ công khai, mã mô hình và mã băm đọc từ /health, ngày kiểm. Không ghi điểm test cho mô hình này vì không có.
-Tại thời điểm viết, địa chỉ công khai vẫn phục vụ mô hình chỉ học trên dạng có cấu trúc. File này được huấn luyện lại với cùng cấu hình và cùng tập huấn luyện như bản đóng băng, không phải chính file đã chấm trên test. Bản trộn đã được chọn (mục \ref{sec:app-model-choice}) và đã có trên kho riêng tư, nhưng chưa được đưa lên vì chưa có ngưỡng OCR riêng: nếu đưa lên ngay, chức năng đọc ảnh sẽ báo lỗi.
+Bản triển khai cuối được đưa lên ngày 28/12/2026 và phục vụ bản TF-IDF + hồi quy logistic đóng băng, tại địa chỉ:
+
+\begin{center}
+\small \url{https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io}
+\end{center}
+
+\noindent File trên kho được xuất từ đúng file đã chấm trên test và không huấn luyện lại; khi xuất, xác suất của hai file trùng nhau trên toàn bộ văn bản huấn luyện. Bản chạy thử trước đó dùng một file huấn luyện lại với cùng cấu hình, nên mã băm của hai bản khác nhau. Bản huấn luyện trộn đã có trên kho riêng tư nhưng không được đưa lên vì chưa có ngưỡng OCR riêng (mục \ref{sec:app-model-choice}).
+
+Ngay sau khi đưa lên, nhóm kiểm tra bản này bằng tin và ảnh tự soạn:
+
+\begin{itemize}
+\item \textbf{Đúng mô hình.} Mã băm ở \texttt{/health} bắt đầu bằng \texttt{a8de08dc}, trùng toàn bộ với mã mà bước xuất in ra. Trên năm tin thử, nhãn và xác suất của \texttt{/predict} trùng với file đóng băng đến bốn chữ số thập phân.
+\item \textbf{Đúng phiên bản mã nguồn.} Trên năm tin thử khác, \texttt{/explain} trả các dấu hiệu, câu trích và khuyến nghị giống hệt mã nguồn chạy trên máy cá nhân. Bản chạy thử ngày 20/12/2026 chưa có đường dẫn này.
+\item \textbf{Đọc ảnh.} \texttt{/ocr} đọc được ảnh thử và dùng đúng ngưỡng của mô hình đang phục vụ. Khi gửi ba ảnh cùng lúc, hai ảnh được xử lý và một yêu cầu nhận thông báo bận.
+\end{itemize}
+
+Các phép thử này chỉ xác nhận bản đưa lên chạy đúng như bản đã kiểm trên máy, không đo chất lượng phân loại.
 
 \subsubsection{Phương án trình diễn}
 
@@ -53,8 +68,8 @@ Mất kết nối Internet & Chạy ứng dụng trên máy cá nhân, với fil
 \end{tabularx}
 \end{table}
 
-% CẦN CẬP NHẬT: thử cả ba phương án với mô hình của bản triển khai cuối trước buổi trình diễn, rồi ghi kết quả. render.yaml chưa đặt MODEL_ID nên bản Render sẽ tiếp tục phục vụ b8_lr nếu không cấu hình thêm.
-Bảng này là kế hoạch, còn phải thử lại với mô hình của bản triển khai cuối. Các phương án dự phòng phải dùng cùng mô hình với bản chính. Nếu không, cùng một tin có thể nhận nhãn khác nhau. Mã mô hình là một biến cấu hình của từng nơi chạy, nên cần kiểm tra \texttt{/health} ở mỗi nơi.
+% CẦN CẬP NHẬT: thử hai phương án còn lại (dán văn bản trên giao diện Azure, chạy trên máy cá nhân khi ngắt mạng) trước buổi trình diễn, rồi ghi kết quả.
+Ngày 28/12/2026, nhóm đã thử phương án dùng Render: bản này nạp cùng file mô hình, và trên các tin thử ở trên cho cùng nhãn, xác suất và dấu hiệu giải thích như bản trên Azure. Hai phương án còn lại phải thử với bản triển khai cuối trước buổi trình diễn. Các phương án dự phòng phải dùng cùng mô hình với bản chính. Nếu không, cùng một tin có thể nhận nhãn khác nhau. Mã mô hình là một biến cấu hình của từng nơi chạy, nên cần kiểm tra \texttt{/health} ở mỗi nơi.
 
 \subsubsection{Giới hạn}
 
