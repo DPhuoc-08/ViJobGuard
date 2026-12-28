@@ -12,6 +12,8 @@ Dùng cho buổi vấn đáp online CN 03/01/2027. Người mở app làm theo t
 
 **Từ nay đến buổi bảo vệ:** không đẩy lại `b8_lr` lên repo model và không đổi `MODEL_ID`. Mỗi lần xuất cho một `sha256` khác, nên app sẽ lệch với mã ghi ở đây và trong báo cáo.
 
+**Từ sau lượt kiểm ở mục 1 đến hết buổi bảo vệ:** không merge vào `main`. Render gắn nhánh `main`, nên một lần merge có thể làm bản dự phòng build lại đúng lúc trình diễn. Nếu buộc phải merge, chờ Render build xong rồi kiểm lại `/health` và `/explain`.
+
 ## 1. Một ngày trước (T7 02/01)
 
 - [ ] Chạy `python -m qa.scripts.mech_check --only app`: bản Azure đạt 18/18 ca.
@@ -20,6 +22,7 @@ Dùng cho buổi vấn đáp online CN 03/01/2027. Người mở app làm theo t
 - [ ] Thử trọn một lượt trên `/ui`: dán tin và phân loại; tải ảnh, sửa bản chép rồi phân loại.
 - [ ] Mở được video dự phòng (#222), và lưu một bản trên máy của người trình bày.
 - [ ] Thử phương án chạy trên máy (mục 4) khi đã ngắt mạng.
+- [ ] Báo cả nhóm ngừng merge vào `main` cho đến hết buổi bảo vệ.
 - [ ] Chốt ai chia sẻ màn hình và ai thay nếu người đó mất mạng.
 
 ## 2. Mười lăm phút trước
@@ -60,5 +63,5 @@ uvicorn app.main:app --port 7860 --workers 1   # mở http://127.0.0.1:7860/ui
 | Ngày, giờ | Nơi | Kết quả |
 |---|---|---|
 | 28/12/2026, 21:08 | Azure | `mech_check --only app`: 18/18 ca; `/health` đúng mã |
-| 28/12/2026, 21:10 | Render | 16/18 ca; `/health` đúng mã, `/explain` trả 200. Hai ca không đạt là ca ảnh: `image-no-text` nhận 503 vì không cài OCR; `image-too-large-file` hết giờ khi gửi ảnh quá 20 MiB, chưa rõ nguyên nhân. Các ca văn bản đều đạt |
+| 28/12/2026, 21:10 | Render | 16/18 ca; `/health` đúng mã, `/explain` trả 200. Hai ca không đạt là ca ảnh: `image-no-text` nhận 503 vì không cài OCR; `image-too-large-file` hết giờ vì Render nhận dữ liệu tải lên rất chậm (Phước đo: file 21 MB mới gửi được khoảng 1 MB sau 110 giây), chưa tới bước ứng dụng kiểm dung lượng. Các ca văn bản đều đạt |
 | | Chạy trên máy | Chưa thử |

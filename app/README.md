@@ -70,11 +70,11 @@ Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hì
 1. `hf auth login` bằng token có quyền write (chạy trong terminal của bạn; token không đưa vào chat hay repo).
 2. Repo model đã có `b8_lr/` của bản cuối thì **bỏ qua bước này**. Mỗi lần xuất cho một `sha256` khác, đẩy lại sẽ làm mã trên app lệch với báo cáo. Chỉ khi dựng kho mới: `python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr --push <repo>` (script tạo repo **private** nếu chưa có và từ chối nếu repo không private). Không bỏ `--from-joblib`: thiếu cờ này script huấn luyện lại.
 3. Tạo token **fine-grained chỉ đọc** repo ở bước 2.
-4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3.
+4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3. Trong Settings của service, đặt **Branch** là `main`; nếu còn gắn nhánh cũ, Render sẽ build mã cũ (gặp ngày 28/12/2026).
 5. Đợi build xong, mở `https://<tên service>.onrender.com/health`.
 6. Chạy `python -m qa.scripts.mech_check --only app --app-url https://<tên service>.onrender.com`. Bản này không cài OCR, nên các ca đọc ảnh không áp dụng.
 
-Bản đang chạy: `MODEL_ID` không đặt trong `render.yaml` nên dùng mặc định `b8_lr`. Render chỉ tải file mô hình mới khi khởi động lại.
+Bản đang chạy: `MODEL_ID` không đặt trong `render.yaml` nên dùng mặc định `b8_lr`. Render chỉ tải file mô hình mới khi khởi động lại. Service gắn nhánh `main`, nên mỗi lần merge vào `main` có thể làm Render build lại.
 
 Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
