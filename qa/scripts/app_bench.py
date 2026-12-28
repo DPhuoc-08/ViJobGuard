@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import http.client
 import json
 import math
 import platform
@@ -32,6 +33,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -58,24 +60,54 @@ def nearest_rank(xs: list[float], p: float) -> float:
     return s[max(1, math.ceil(p * len(s))) - 1]
 
 
+_CONNS: dict[tuple[str, str, int | None], http.client.HTTPConnection] = {}
+
+
+def _get_conn(scheme: str, host: str, port: int | None, timeout: float) -> http.client.HTTPConnection:
+    key = (scheme, host, port)
+    conn = _CONNS.get(key)
+    if conn is None:
+        cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+        conn = cls(host, port, timeout=timeout)
+        _CONNS[key] = conn
+    else:
+        conn.timeout = timeout
+        if conn.sock is not None:
+            conn.sock.settimeout(timeout)
+    return conn
+
+
 def call(method: str, url: str, payload: dict | None = None, timeout: float = 180, *,
          body: bytes | None = None, content_type: str | None = None) -> tuple[int, float, bytes]:
     if payload is not None and body is not None:
         raise ValueError("pass either payload or body, not both")
-    headers = {}
+    headers = {"Connection": "keep-alive"}
     if payload is not None:
         body = json.dumps(payload).encode()
         headers["Content-Type"] = "application/json"
     elif body is not None:
         headers["Content-Type"] = content_type or "application/octet-stream"
-    req = urllib.request.Request(url, data=body, method=method, headers=headers)
-    t0 = time.perf_counter()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+    u = urllib.parse.urlsplit(url)
+    path = u.path + (f"?{u.query}" if u.query else "")
+    key = (u.scheme, u.hostname or "", u.port)
+    for attempt in range(2):
+        conn = _get_conn(u.scheme, u.hostname or "", u.port, timeout)
+        t0 = time.perf_counter()
+        try:
+            conn.request(method, path, body=body, headers=headers)
+            r = conn.getresponse()
             raw = r.read()
             return r.status, time.perf_counter() - t0, raw
-    except urllib.error.HTTPError as e:
-        return e.code, time.perf_counter() - t0, e.read()
+        except (http.client.RemoteDisconnected, http.client.CannotSendRequest, ConnectionResetError, BrokenPipeError):
+            conn.close()
+            _CONNS.pop(key, None)
+            if attempt == 1:
+                raise
+        except Exception:
+            conn.close()
+            _CONNS.pop(key, None)
+            raise
+    raise RuntimeError("unreachable")
 
 
 class RssSampler(threading.Thread):
