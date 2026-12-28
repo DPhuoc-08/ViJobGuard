@@ -182,7 +182,7 @@ Trọng số **không** nằm trong repo hay ZIP nộp bài: theo [docs/data_car
 
 1. `b8_lr.joblib`, `svm.joblib`: đúng hai file trọng số đóng băng có SHA-256 ghi trong `reports/progress2/freeze_manifest.yaml` (fit lại trên máy khác sẽ khác byte/hash).
 2. `phobert_s42/model.safetensors` kèm `config.json`: checkpoint PhoBERT seed 42 khớp `freeze_manifest.yaml`.
-3. Mô hình của app — **`b8_lr`** (#220): bản xuất cho app `models/b8_lr/model.joblib` kèm `meta.json`, xuất bằng `--from-joblib` từ đúng file đóng băng `b8_lr.joblib` ở mục 1 (`source_sha256` = `4d7d868f63580a2417d5b096cdf0921fa1e17467a6ff54b0c6700b9f3fb21ff9`, khớp `freeze_manifest.yaml`; `sha256` của file xuất: *CẦN CẬP NHẬT theo mã Khang gửi ở #220*, phải khớp `model_sha256` ở `/health`).
+3. Mô hình của app — **`b8_lr`** (#220): bản xuất cho app `models/b8_lr/model.joblib` kèm `meta.json`, xuất bằng `--from-joblib` từ đúng file đóng băng `b8_lr.joblib` ở mục 1 (`source_sha256` = `4d7d868f63580a2417d5b096cdf0921fa1e17467a6ff54b0c6700b9f3fb21ff9`, khớp `freeze_manifest.yaml`; `sha256` của file xuất = `a8de08dc70ad548271a69f869ac1aa4e9bb02ff67ceacd07d094001db088bab0`, khớp `model_sha256` ở `/health` của cả Azure và Render ngày 28/12/2026).
 4. Bản thử nghiệm A2 (không triển khai) — **`b8_lr_mix`**: file nguồn `checkpoints/b8_lr_mix.joblib` (SHA-256 `e27388a865db7110b5498a744d2a7c5afffcd7defaebffa348e3e5d7688e294d`, xem `reports/progress2/figures/A2_val.md`) và bản xuất `models/b8_lr_mix/model.joblib` kèm `meta.json` (lưu để tái lập thí nghiệm A2, không phục vụ trên app).
 5. `SHA256SUMS` và README ngắn hướng dẫn nạp: LR/SVM qua `joblib.load`, PhoBERT qua `src.models.frozen`, app qua biến môi trường `MODEL_DIR`.
 
