@@ -1,10 +1,12 @@
 # App ViJobGuard (#115, A1)
 
-FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker trên Render (gói free). Trọng số nằm ở repo private trên Hugging Face Hub.
+FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker. Bản chính có đọc ảnh chạy trên Azure Container Apps; bản dự phòng chỉ xử lý văn bản chạy trên Render (gói free). Trọng số nằm ở repo private trên Hugging Face Hub.
 
-- **URL công khai:** https://vijobguard.onrender.com (giao diện `/ui`; gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút)
+- **URL chính (Azure, có đọc ảnh):** https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io (giao diện `/ui`; tự tắt khi không có người dùng, lần mở đầu chờ khoảng 12 giây theo lần đo 20/12/2026)
+- **URL dự phòng (Render, chỉ văn bản):** https://vijobguard.onrender.com (gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút; `/ocr` trả 503)
 - Giao diện `/ui` · Tài liệu API `/docs` · Trạng thái `/health`
-- Mô hình bản A1: TF-IDF âm tiết 1–2gram + LR `class_weight=balanced` (cấu hình B8), fit trên train v2. Sau G2 đổi sang mô hình tốt nhất (#130).
+- Mô hình: `b8_lr`, TF-IDF âm tiết 1–2gram + LR `class_weight=balanced` (cấu hình B8), xuất từ file đóng băng đã chấm trên test (#220). `/health` của cả hai nơi phải trả cùng `model_sha256`.
+- Trước buổi trình diễn: làm theo [docs/demo_checklist.md](../docs/demo_checklist.md).
 
 ## API
 
@@ -28,13 +30,13 @@ Lỗi đầu vào: thiếu trường `text`, có trường lạ, chuỗi rỗng,
 
 ```bash
 uv pip install -r requirements-app.txt     # trong .venv của repo (Python 3.12)
-python -m app.export_model                 # cần data/splits/v2/; ghi models/b8_lr/ (không commit)
+python -m app.export_model                 # HUẤN LUYỆN LẠI để thử khi phát triển, không phải file của bản cuối; cần data/splits/v2/; ghi models/b8_lr/ (không commit)
 uvicorn app.main:app --port 7860           # mở http://127.0.0.1:7860
 python -m qa.scripts.mech_check --only app --app-url http://127.0.0.1:7860
 pytest tests/test_app.py
 ```
 
-Không có `data/` thì đặt `HF_MODEL_REPO=vijobguard/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private.
+Không có `data/` thì đặt `HF_MODEL_REPO=vijobguard/vijobguard-models` và `HF_TOKEN=<token đọc>`; app tải mô hình từ repo private. App ưu tiên thư mục `models/b8_lr/` nếu có, nên muốn chạy đúng mô hình của bản cuối thì thư mục này phải trống hoặc chứa đúng file tải từ repo model.
 
 ## OCR trên CPU (#221, tùy chọn)
 
@@ -59,24 +61,26 @@ CPU i5-11400H, một tiến trình FastAPI với B8 LR, PaddleOCR 3.7.0 và Viet
 
 Đỉnh RSS của cả tiến trình Linux (`ru_maxrss / 1024`) tăng từ **237,0 MiB** sau khi nạp LR lên **1.499,1 MiB** sau bốn ảnh. Gói 512 MB không đủ. Mẫu nhỏ này chưa đo tải đồng thời, ảnh lớn nhất hay mô hình PhoBERT. Cần đo lại khi chốt cấu hình triển khai.
 
-## Deploy lên Render (gói free)
+## Deploy lên Render (gói free, dự phòng)
 
-Hugging Face Spaces chạy Docker/Gradio trên CPU miễn phí nay cần gói PRO (lỗi 402 ngày 18/11/2026), nên app chạy trên Render. Gói free: 512 MB RAM (app dùng khoảng 220 MB), **ngủ sau 15 phút không có truy cập**, lần gọi đầu sau đó mất khoảng 1 phút. Trước buổi demo, mở `/health` trước vài phút.
+Hugging Face Spaces chạy Docker/Gradio trên CPU miễn phí nay cần gói PRO (lỗi 402 ngày 18/11/2026), nên bản đầu tiên của app chạy trên Render; nay Render là bản dự phòng chỉ xử lý văn bản, vì không đủ bộ nhớ cho OCR. Gói free: 512 MB RAM (app dùng khoảng 220 MB), **ngủ sau 15 phút không có truy cập**, lần gọi đầu sau đó mất khoảng 1 phút. Trước buổi demo, mở `/health` trước vài phút.
 
 Trọng số **chỉ** ở repo model private (docs/data_card.md, mục "Mô hình đã huấn luyện và app công khai"); ảnh Docker chỉ chứa code (Dockerfile chép đúng các file liệt kê, kèm `.dockerignore`). App tải mô hình lúc khởi động.
 
 1. `hf auth login` bằng token có quyền write (chạy trong terminal của bạn; token không đưa vào chat hay repo).
-2. `python -m app.export_model --push vijobguard/vijobguard-models`: tạo repo model **private** nếu chưa có rồi tải `b8_lr/` lên (script từ chối nếu repo không private).
+2. Repo model đã có `b8_lr/` của bản cuối thì **bỏ qua bước này**. Mỗi lần xuất cho một `sha256` khác, đẩy lại sẽ làm mã trên app lệch với báo cáo. Chỉ khi dựng kho mới: `python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr --push <repo>` (script tạo repo **private** nếu chưa có và từ chối nếu repo không private). Không bỏ `--from-joblib`: thiếu cờ này script huấn luyện lại.
 3. Tạo token **fine-grained chỉ đọc** repo ở bước 2.
 4. render.com → New → **Blueprint** → chọn repo GitHub này (cấp quyền cho Render GitHub App) → Render đọc `render.yaml`, hỏi giá trị `HF_TOKEN`: dán token ở bước 3.
 5. Đợi build xong, mở `https://<tên service>.onrender.com/health`.
-6. Điền URL vào đầu file này và `base_url` trong `qa/app_cases.yaml`, rồi chạy `python -m qa.scripts.mech_check --only app`.
+6. Chạy `python -m qa.scripts.mech_check --only app --app-url https://<tên service>.onrender.com`. Bản này không cài OCR, nên các ca đọc ảnh không áp dụng.
+
+Bản đang chạy: `MODEL_ID` không đặt trong `render.yaml` nên dùng mặc định `b8_lr`. Render chỉ tải file mô hình mới khi khởi động lại.
 
 Chạy ảnh Docker ở máy: `docker build -t vijobguard . && docker run -p 7860:7860 -e HF_MODEL_REPO=vijobguard/vijobguard-models -e HF_TOKEN=<token đọc> vijobguard`.
 
 `/health` trả `model_sha256`; số này phải trùng `sha256` trong `meta.json` của mô hình đã đóng băng (G4).
 
-## Deploy bản có OCR lên Azure Container Apps (chạy thử)
+## Deploy bản có OCR lên Azure Container Apps (bản chính)
 
 Bản này dùng `Dockerfile.ocr`, cấu hình 2 vCPU và 4 GiB RAM, tự tắt khi không có người dùng. Lệnh build, push và deploy nằm ở đầu `scripts/deploy_azure.sh`:
 
@@ -87,6 +91,8 @@ MODEL_ID=b8_lr_mix bash scripts/deploy_azure.sh <tag>    # đổi mô hình, sau
 
 - Script chỉ hỏi `HF_TOKEN` (chỉ đọc) ở lần tạo app đầu tiên và không hiện khi gõ. Token lưu thành secret trên Azure, không ghi ra file.
 - Build phải có `--provenance=false --sbom=false`. Thiếu hai cờ này, Azure Container Apps Express báo "Authentication failed" khi kéo ảnh dù quyền đúng.
+- Biến môi trường trên Azure: `HF_MODEL_REPO`, `MODEL_ID` và secret `HF_TOKEN` (chỉ đọc). Không ghi giá trị token vào repo.
+- Sau khi deploy, script chỉ so `model_id`, mà bản cũ có thể cùng `model_id`. Phải tự so `model_sha256` ở `/health` với `sha256` trong `meta.json` trên repo model, gọi thử một chức năng mới của ảnh, rồi chạy `python -m qa.scripts.mech_check --only app`.
 
 ## Văn bản tự do và dạng đầu vào
 
