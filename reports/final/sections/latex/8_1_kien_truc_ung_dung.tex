@@ -40,7 +40,6 @@ Mô hình được nạp một lần khi dịch vụ khởi động. Nếu nạp
 
 Trước khi nạp, ứng dụng tính mã băm SHA-256 của file mô hình và so với giá trị ghi trong file mô tả đi kèm. Hai giá trị khác nhau thì ứng dụng từ chối chạy. Sau khi nạp, ứng dụng kiểm tra thêm rằng mô hình có đúng ba nhãn. Người kiểm tra có thể đọc mã băm ở \texttt{/health} để biết mô hình nào đang phục vụ.
 
-% CẦN CẬP NHẬT: đoạn dưới chỉ đúng khi kho riêng tư đã có file b8_lr xuất bằng --from-joblib (source_sha256 = 4d7d868f...), thay cho file huấn luyện lại cf053aa1. Xác nhận qua /health rồi xóa chú thích này.
 File dùng cho bản triển khai cuối không phải là file đã đóng băng khi huấn luyện, mà được xuất từ file đó và không huấn luyện lại. Bước xuất kiểm tra mã băm của file nguồn, chỉ giữ phần TF-IDF và bộ phân loại, rồi so xác suất của hai bản trên văn bản của tập huấn luyện; nếu có khác biệt vượt mức sai số số học, bước xuất dừng lại. File mô tả ghi cả mã băm của file nguồn và của file xuất, nên có thể truy ngược từ ứng dụng về lần huấn luyện.
 
 Phép kiểm này phát hiện file mô hình bị hỏng hoặc không khớp file mô tả. Nếu cả hai file cùng bị thay, do nhầm lẫn hay do người có quyền ghi vào kho, phép kiểm vẫn qua, vì hai file nằm cùng một chỗ.
@@ -59,14 +58,11 @@ Ngưỡng OCR phụ thuộc vào mô hình phân loại, vì được chọn the
 
 \subsubsection{Quyền riêng tư và điều kiện sử dụng dữ liệu}
 
-Văn bản và ảnh được gửi từ trình duyệt đến máy chủ để xử lý. Ứng dụng không ghi nội dung này vào nhật ký; nhật ký truy cập mặc định của máy chủ ghi địa chỉ kết nối, phương thức, đường dẫn và mã trạng thái của từng yêu cầu. Văn bản và ảnh gửi qua API chỉ được giữ trong bộ nhớ. Ảnh tải lên qua giao diện được Gradio ghi vào một thư mục tạm; ứng dụng xóa ảnh ngay sau khi đọc vào bộ nhớ, trước khi chạy OCR, và định kỳ xóa các ảnh bị bỏ lại quá 15 phút, ví dụ khi người dùng rời trang giữa chừng. Tính năng gửi thống kê sử dụng và lưu lịch sử chạy của Gradio được tắt.
-% CẦN CẬP NHẬT: kiểm lại cấu hình nhật ký trên nền tảng triển khai cuối.
+Văn bản và ảnh được gửi từ trình duyệt đến máy chủ để xử lý. Ứng dụng không ghi nội dung này vào nhật ký; nhật ký truy cập mặc định của máy chủ ghi địa chỉ kết nối, phương thức, đường dẫn và mã trạng thái của từng yêu cầu. Khi đọc nhật ký ứng dụng của bản trên Azure ngày 28/12/2026, nhóm không thấy nội dung của các tin đã gửi thử. Văn bản và ảnh gửi qua API chỉ được giữ trong bộ nhớ. Ảnh tải lên qua giao diện được Gradio ghi vào một thư mục tạm; ứng dụng xóa ảnh ngay sau khi đọc vào bộ nhớ, trước khi chạy OCR, và định kỳ xóa các ảnh bị bỏ lại quá 15 phút, ví dụ khi người dùng rời trang giữa chừng. Tính năng gửi thống kê sử dụng và lưu lịch sử chạy của Gradio được tắt.
 
 Trọng số của mô hình được giữ riêng tư, vì thỏa thuận sử dụng ViReCAX không cho phát tán dữ liệu. Từ vựng của mô hình TF-IDF chứa các cụm một và hai âm tiết lấy từ tin huấn luyện, nên nhóm coi trọng số là sản phẩm dẫn xuất của dữ liệu. Ứng dụng được đóng gói thành ảnh Docker, tức gói phần mềm dùng để triển khai, theo hai bản. Bản chỉ xử lý văn bản không cài các thư viện OCR, nên chức năng đọc ảnh ở bản này báo lỗi. Bản có OCR cài thêm hai mô hình của mục trên và chứa sẵn trọng số công khai của chúng. Cả hai bản chỉ chép các file mã nguồn và file ngưỡng được liệt kê, không chứa dữ liệu ViReCAX hay trọng số do nhóm huấn luyện; mô hình phân loại được tải từ kho riêng tư khi dịch vụ khởi động. Ứng dụng không có đường dẫn nào trả về tin của ViReCAX hay từ vựng của mô hình.
 
-% CẦN CẬP NHẬT: nơi chạy đã chốt là Azure Container Apps; đoạn dưới còn mô tả bản chạy thử, viết lại sau khi triển khai bản cuối. Số đo bộ nhớ và độ trễ thuộc mục 9.2, chỉ điền khi đã đo trên bản triển khai.
-% CẦN CẬP NHẬT khi triển khai lại: bản trên Azure ngày 20/12 cũ hơn mã mô tả ở mục này.
-Nhóm chọn Azure Container Apps làm nơi chạy bản có OCR, với 2 vCPU và 4 GiB bộ nhớ; lý do chọn và quy trình đưa lên ở mục \ref{sec:deployment}. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản đang chạy thử (kiểm ngày 20/12/2026) cũ hơn mã mô tả ở mục này: chưa có \texttt{/explain} và chưa giới hạn hai yêu cầu cùng lúc ở \texttt{/ocr}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker.
+Nhóm chọn Azure Container Apps làm nơi chạy bản có OCR, với 2 vCPU và 4 GiB bộ nhớ; lý do chọn và quy trình đưa lên ở mục \ref{sec:deployment}. Dịch vụ chạy tối đa một bản và tự tắt khi không có truy cập; lần truy cập đầu tiên sau đó phải chờ dịch vụ khởi động và nạp lại mô hình. Bản triển khai cuối, đưa lên ngày 28/12/2026, có đủ các đường dẫn ở Bảng \ref{tab:app-endpoints}; kết quả kiểm tra sau khi đưa lên cũng ở mục \ref{sec:deployment}. Mã truy cập kho mô hình được lưu dưới dạng thông tin bí mật của nền tảng, không nằm trong ảnh Docker.
 
 \subsubsection{Chọn mô hình cho ứng dụng}
 \label{sec:app-model-choice}
@@ -79,7 +75,7 @@ Nhóm chọn Azure Container Apps làm nơi chạy bản có OCR, với 2 vCPU v
 \end{itemize}
 
 Phép thử huấn luyện trộn cho PhoBERT cần GPU và chưa được thực hiện.
-% CẦN CẬP NHẬT: ghi quyết định cuối cùng về PhoBERT trong ứng dụng sau khi chốt nơi chạy, kèm số đo bộ nhớ và độ trễ ở mục 9.2.
+% CẦN CẬP NHẬT: đối chiếu số bộ nhớ và độ trễ của PhoBERT ở đoạn trên với mục 9.2 khi mục đó hoàn tất.
 
 \textbf{Luật chọn.} Luật được ghi vào sổ đăng ký trước khi chạy. Bản trộn được chọn nếu thỏa cả ba điều kiện trên 5-fold cross-validation: hiệu số Macro F1 trung bình so với bản đóng băng dương ở cả dạng trang tuyển dụng và dạng bài đăng; ở mỗi dạng này, bản trộn kém hơn trong tối đa 1 trên 5 fold; và ở dạng có cấu trúc, Macro F1 giảm không quá 0,01. Nếu không thỏa, ứng dụng giữ bản đóng băng. Ba bản của một tin luôn nằm cùng một fold, nên mô hình không được huấn luyện trên tin mà nó dự đoán. Bước này diễn ra sau khi tập test đã được mở cho các mô hình khác, nhưng không đọc validation hay test.
 

@@ -74,7 +74,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 **App.** FastAPI và giao diện Gradio, đóng gói Docker. Người dùng dán văn bản, hoặc tải ảnh để OCR, sửa bản chép rồi mới bấm phân loại.
 - *Nơi chạy:* bản có OCR ở Azure Container Apps, 2 vCPU, 4 GiB, từ 0 đến 1 bản chạy, tức là tự tắt khi không có ai dùng. Bản chỉ có văn bản ở Render.
-- *Trạng thái:* bản cuối phục vụ `b8_lr` xuất từ file đóng băng đã chấm test. [Phước điền sau khi deploy: ngày, `model_sha256` ở `/health` của Azure và Render, `/explain` đã chạy.]
+- *Trạng thái:* bản cuối trên Azure (28/12) phục vụ `b8_lr` xuất từ file đóng băng đã chấm test. `/health` trả `model_sha256` = `a8de08dc…bab0`; `/explain` và `/ocr` đã chạy. [Phước điền sau khi deploy lại Render từ `main`: ngày, `/explain` ở Render đã chạy.]
 - *Số đo ngày 19/12, từ máy Phước, với `b8_lr`:* đánh thức từ trạng thái tắt 13,2 giây; ngày 20/12 đo lại được 13,1 giây và 11,7 giây (mỗi lần đo một lượt, số cuối do Hiệp đo). Phân loại văn bản: trung vị 0,139 giây, phân vị 95 là 0,202 giây (40 lượt tuần tự). Đọc ảnh: 7,9–35,6 giây (4 ảnh, 7 lượt). Bộ nhớ cao nhất khoảng 1,55 GB.
 - *Riêng tư:* app không ghi nội dung vào log. Ảnh tải qua giao diện nằm tạm trên đĩa, bị xóa ngay sau khi đọc vào bộ nhớ; ảnh bị bỏ dở được xóa sau khoảng 15 phút.
 - *Trọng số:* để ở kho riêng tư trên Hugging Face, vì từ vựng TF-IDF lấy từ tin ViReCAX. App so mã SHA-256 trước khi nạp.
@@ -134,7 +134,7 @@ Nguồn: [CV](../../reports/progress2/figures/A2_app_model_cv.md), [val](../../r
 
 17. **Mức tăng của bản trộn do đâu?** Chưa tách được. Có thể do mô hình đã thấy dạng `page` và `post`. Cũng có thể do mỗi tin lặp ba lần: điều chuẩn yếu đi tương đối, và bộ lọc "từ có trong ít nhất hai văn bản" gần như mất tác dụng.
 
-18. **App đang chạy mô hình nào?** `b8_lr`, xuất từ đúng file đóng băng đã chấm test, không huấn luyện lại. Mã băm ở `/health` là của file xuất nên khác mã trong `freeze_manifest.yaml`; `meta.json` ghi cả hai, và khi xuất, script kiểm xác suất trùng với file gốc. [Phước điền mã ở `/health` và ngày kiểm sau khi deploy, rồi mở lại trước buổi thi.]
+18. **App đang chạy mô hình nào?** `b8_lr`, xuất từ đúng file đóng băng đã chấm test, không huấn luyện lại. Mã băm ở `/health` là của file xuất nên khác mã trong `freeze_manifest.yaml`; `meta.json` ghi cả hai, và khi xuất, script kiểm xác suất trùng với file gốc. Kiểm ngày 28/12: `/health` trên Azure trả `a8de08dc…bab0`, còn mã trong `freeze_manifest.yaml` là `4d7d868f…1ff9`. Mở lại `/health` trước buổi thi.
 
 19. **Vì sao lần đầu mở app chậm?** App tự tắt khi không ai dùng để tiết kiệm. Lần gọi đầu phải khởi động và nạp mô hình, đo được khoảng 12–13 giây. Trước khi demo, mở `/health` trước. Số đo ít và tuần tự, nhóm chưa đo nhiều người dùng cùng lúc.
 
