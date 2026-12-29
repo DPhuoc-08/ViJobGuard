@@ -8,7 +8,8 @@
 Cách đo:
 - Lần gọi đầu là GET /health, tính riêng ("first call"): nếu app đang ngủ thì đây là thời gian thức dậy.
   Tiếp theo gọi GET /health lần hai để ghi riêng độ trễ khi app đã thức.
-- Mỗi loại văn bản gọi POST /predict: 1 lần làm ấm, rồi n lần tuần tự. Lấy p50 và p95 theo hạng gần nhất
+- Mỗi loại văn bản gọi POST /predict: 1 lần làm ấm, rồi n lần tuần tự trên kết nối HTTP/1.1 keep-alive
+  (nếu kết nối bị ngắt sẽ tự mở lại một lần và đếm vào cột Reconnects). Lấy p50 và p95 theo hạng gần nhất
   (nearest-rank); thời gian tính ở phía máy gọi, gồm cả mạng.
 - Luồng ảnh (khi --ocr-n > 0): gửi 1 lần POST /ocr đầu tiên (byte thô, application/octet-stream) và ghi
   riêng thời gian lần đọc ảnh đầu tiên sau khi thức (lần này có thể gồm bước nạp mô hình OCR lười), sau đó
@@ -61,6 +62,7 @@ def nearest_rank(xs: list[float], p: float) -> float:
 
 
 _CONNS: dict[tuple[str, str, int | None], http.client.HTTPConnection] = {}
+_RECONNECTS = 0
 
 
 def _get_conn(scheme: str, host: str, port: int | None, timeout: float) -> http.client.HTTPConnection:
@@ -79,6 +81,7 @@ def _get_conn(scheme: str, host: str, port: int | None, timeout: float) -> http.
 
 def call(method: str, url: str, payload: dict | None = None, timeout: float = 180, *,
          body: bytes | None = None, content_type: str | None = None) -> tuple[int, float, bytes]:
+    global _RECONNECTS
     if payload is not None and body is not None:
         raise ValueError("pass either payload or body, not both")
     headers = {"Connection": "keep-alive"}
@@ -103,6 +106,7 @@ def call(method: str, url: str, payload: dict | None = None, timeout: float = 18
             _CONNS.pop(key, None)
             if attempt == 1:
                 raise
+            _RECONNECTS += 1
         except Exception:
             conn.close()
             _CONNS.pop(key, None)
@@ -175,6 +179,7 @@ def default_ocr_images(custom_image: Path | None = None) -> list[tuple[str, str,
 
 def bench(url: str, n: int, *, ocr_n: int = 0, ocr_timeout: float = 180.0,
           ocr_images: list[tuple[str, str, bytes]] | None = None) -> dict:
+    reconn_start = _RECONNECTS
     status, first, raw = call("GET", url + "/health")
     if status != 200:
         raise RuntimeError(f"/health returned {status}")
@@ -185,13 +190,14 @@ def bench(url: str, n: int, *, ocr_n: int = 0, ocr_timeout: float = 180.0,
     rows = []
     for name, (text, desc) in TEXTS.items():
         call("POST", url + "/predict", {"text": text})          # khởi động riêng loại này, không tính
-        secs, bad = [], 0
+        secs, bad, reconn0 = [], 0, _RECONNECTS
         for _ in range(n):
             st, s, _raw = call("POST", url + "/predict", {"text": text})
             if st != 200:
                 bad += 1
             secs.append(s)
         rows.append({"kind": name, "desc": desc, "chars": len(text), "n": n, "errors": bad,
+                     "reconnects": _RECONNECTS - reconn0,
                      "p50_ms": 1000 * nearest_rank(secs, 0.50), "p95_ms": 1000 * nearest_rank(secs, 0.95),
                      "max_ms": 1000 * max(secs)})
     ocr_first_s, ocr_first_status, ocr_rows = None, None, []
@@ -201,17 +207,19 @@ def bench(url: str, n: int, *, ocr_n: int = 0, ocr_timeout: float = 180.0,
             # Lần đọc ảnh đầu tiên sau khi thức ghi riêng (có thể bao gồm nạp mô hình OCR).
             ocr_first_status, ocr_first_s, _ = call("POST", url + "/ocr", body=imgs[0][2], timeout=ocr_timeout)
             for kind, desc, data in imgs:
-                secs, bad = [], 0
+                secs, bad, reconn0 = [], 0, _RECONNECTS
                 for _ in range(ocr_n):
                     st, s, _raw = call("POST", url + "/ocr", body=data, timeout=ocr_timeout)
                     if st != 200:
                         bad += 1
                     secs.append(s)
                 ocr_rows.append({"kind": kind, "desc": desc, "bytes": len(data), "n": ocr_n, "errors": bad,
+                                 "reconnects": _RECONNECTS - reconn0,
                                  "p50_ms": 1000 * nearest_rank(secs, 0.50),
                                  "p95_ms": 1000 * nearest_rank(secs, 0.95),
                                  "max_ms": 1000 * max(secs)})
     return {"health": health, "first_call_s": first, "warm_health_s": warm_health,
+            "reconnects": _RECONNECTS - reconn_start,
             "rows": rows, "ocr_first_s": ocr_first_s, "ocr_first_status": ocr_first_status,
             "ocr_rows": ocr_rows}
 
@@ -225,13 +233,14 @@ def to_markdown(r: dict) -> str:
              + (" (after the app slept: wake-up time)" if r["first_call_s"] > 5 else "")]
     if r.get("warm_health_s") is not None:
         lines.append(f"- Second call (GET /health, warm): {r['warm_health_s']:.2f} s")
-    lines += ["- Each text: 1 warm-up call, then n sequential POST /predict calls; p50/p95 by nearest rank, "
+    lines += [f"- Reconnects (HTTP/1.1 keep-alive retries across entire run): {r.get('reconnects', 0)}",
+              "- Each text: 1 warm-up call, then n sequential POST /predict calls; p50/p95 by nearest rank, "
               "measured at the client (network included).", "",
-              "| Text | Characters | n | Errors | p50 (ms) | p95 (ms) | Max (ms) |",
-              "|---|---|---|---|---|---|---|"]
+              "| Text | Characters | n | Errors | Reconnects | p50 (ms) | p95 (ms) | Max (ms) |",
+              "|---|---|---|---|---|---|---|---|"]
     for row in r["rows"]:
         lines.append(f"| {row['kind']} ({row['desc']}) | {row['chars']} | {row['n']} | {row['errors']} | "
-                     f"{row['p50_ms']:.0f} | {row['p95_ms']:.0f} | {row['max_ms']:.0f} |")
+                     f"{row.get('reconnects', 0)} | {row['p50_ms']:.0f} | {row['p95_ms']:.0f} | {row['max_ms']:.0f} |")
     if r.get("ocr_rows"):
         lines += ["", "## Image flow (POST /ocr, raw bytes)"]
         if r.get("ocr_first_s") is not None:
@@ -239,11 +248,12 @@ def to_markdown(r: dict) -> str:
             lines.append(f"- First /ocr call (separate from runs below, includes lazy OCR model load if cold): "
                          f"{r['ocr_first_s']:.2f} s{st_note}")
         lines += ["",
-                  "| Image | Size (KB) | n | Errors | p50 (ms) | p95 (ms) | Max (ms) |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| Image | Size (KB) | n | Errors | Reconnects | p50 (ms) | p95 (ms) | Max (ms) |",
+                  "|---|---|---|---|---|---|---|---|"]
         for row in r["ocr_rows"]:
             lines.append(f"| {row['kind']} ({row['desc']}) | {row['bytes'] / 1024:.1f} | {row['n']} | "
-                         f"{row['errors']} | {row['p50_ms']:.0f} | {row['p95_ms']:.0f} | {row['max_ms']:.0f} |")
+                         f"{row['errors']} | {row.get('reconnects', 0)} | {row['p50_ms']:.0f} | "
+                         f"{row['p95_ms']:.0f} | {row['max_ms']:.0f} |")
     else:
         lines += ["", "Image flow: skipped (`--ocr-n 0`)."]
     if r.get("memory"):

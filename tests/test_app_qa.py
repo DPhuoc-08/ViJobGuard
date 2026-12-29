@@ -179,15 +179,76 @@ def test_bench_runs_ocr_with_separate_timeout_and_first_call(monkeypatch):
 def test_markdown_has_rows_ocr_and_memory():
     md = to_markdown({"when": "t", "target": "local uvicorn", "url": "http://x", "client": "c",
                       "health": {"model_id": "m", "model_sha256": "s"}, "first_call_s": 0.1,
-                      "warm_health_s": 0.05,
-                      "rows": [{"kind": "short", "desc": "d", "chars": 10, "n": 3, "errors": 0,
+                      "warm_health_s": 0.05, "reconnects": 2,
+                      "rows": [{"kind": "short", "desc": "d", "chars": 10, "n": 3, "errors": 0, "reconnects": 1,
                                 "p50_ms": 4.0, "p95_ms": 9.0, "max_ms": 9.0}],
                       "ocr_first_s": 12.3, "ocr_first_status": 200,
                       "ocr_rows": [{"kind": "blank_png", "desc": "white", "bytes": 2048, "n": 3, "errors": 0,
-                                    "p50_ms": 8000.0, "p95_ms": 9000.0, "max_ms": 9000.0}],
+                                    "reconnects": 1, "p50_ms": 8000.0, "p95_ms": 9000.0, "max_ms": 9000.0}],
                       "memory": {"startup_s": 1.0, "rss_idle_mib": 200.0, "rss_peak_mib": 210.0}})
-    assert "| short (d) | 10 | 3 | 0 | 4 | 9 | 9 |" in md
-    assert "| blank_png (white) | 2.0 | 3 | 0 | 8000 | 9000 | 9000 |" in md
+    assert "Reconnects (HTTP/1.1 keep-alive retries across entire run): 2" in md
+    assert "| short (d) | 10 | 3 | 0 | 1 | 4 | 9 | 9 |" in md
+    assert "| blank_png (white) | 2.0 | 3 | 0 | 1 | 8000 | 9000 | 9000 |" in md
     assert "First /ocr call" in md and "12.30 s" in md
     assert "| Peak RSS during the benchmark | 210 |" in md
     assert "wake-up" not in md
+
+
+def test_call_counts_reconnect_and_retries_once(monkeypatch):
+    import http.client
+
+    monkeypatch.setattr(app_bench, "_CONNS", {})
+    monkeypatch.setattr(app_bench, "_RECONNECTS", 0)
+    attempts = {"n": 0}
+
+    class FakeResp:
+        status = 200
+
+        def read(self):
+            return b'{"status":"ok"}'
+
+    class FakeConn:
+        sock = None
+
+        def __init__(self, host, port, timeout=None):
+            self.timeout = timeout
+
+        def request(self, method, path, body=None, headers=None):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise http.client.RemoteDisconnected("closed")
+
+        def getresponse(self):
+            return FakeResp()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(http.client, "HTTPConnection", FakeConn)
+    st, _, raw = app_bench.call("GET", "http://127.0.0.1:9999/health")
+    assert st == 200 and raw == b'{"status":"ok"}'
+    assert attempts["n"] == 2 and app_bench._RECONNECTS == 1
+
+
+def test_bench_records_reconnects_per_row(monkeypatch):
+    monkeypatch.setattr(app_bench, "_RECONNECTS", 0)
+    calls = {"predict": 0, "ocr": 0}
+
+    def fake_call(method, url, payload=None, timeout=180, *, body=None, content_type=None):
+        if url.endswith("/health"):
+            return 200, 0.1, b'{"status":"ok","model_id":"b8_lr","model_sha256":"abc"}'
+        if url.endswith("/predict"):
+            calls["predict"] += 1
+            if calls["predict"] == 2:      # lần đo đầu tiên của nhóm short
+                app_bench._RECONNECTS += 1
+            return 200, 0.05, b'{"label":"clean","probs":{}}'
+        calls["ocr"] += 1
+        if calls["ocr"] == 2:              # lần đo đầu tiên của ảnh
+            app_bench._RECONNECTS += 1
+        return 200, 1.0, b'{"text":"","needs_review":true}'
+
+    monkeypatch.setattr(app_bench, "call", fake_call)
+    out = app_bench.bench("http://x", 2, ocr_n=2, ocr_images=[("blank_png", "white", b"\x89PNG")])
+    assert out["reconnects"] == 2
+    assert out["rows"][0]["reconnects"] == 1 and out["rows"][1]["reconnects"] == 0
+    assert out["ocr_rows"][0]["reconnects"] == 1
