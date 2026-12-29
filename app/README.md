@@ -2,7 +2,7 @@
 
 FastAPI + giao diện Gradio gắn vào cùng app, chạy bằng Docker. Bản chính có đọc ảnh chạy trên Azure Container Apps; bản dự phòng chỉ xử lý văn bản chạy trên Render (gói free). Trọng số nằm ở repo private trên Hugging Face Hub.
 
-- **URL chính (Azure, có đọc ảnh):** https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io (giao diện `/ui`; tự tắt khi không có người dùng, lần mở đầu chờ khoảng 12 giây theo lần đo 20/12/2026)
+- **URL chính (Azure, có đọc ảnh):** https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io (giao diện `/ui`; tự tắt khi không có người dùng, lần mở đầu chờ khoảng 12–18 giây theo hai lần đo 20/12 và 29/12/2026)
 - **URL dự phòng (Render, chỉ văn bản):** https://vijobguard.onrender.com (gói free ngủ sau 15 phút, lần mở đầu chờ khoảng 1 phút; `/ocr` trả 503)
 - Giao diện `/ui` · Tài liệu API `/docs` · Trạng thái `/health`
 - Mô hình: `b8_lr`, TF-IDF âm tiết 1–2gram + LR `class_weight=balanced` (cấu hình B8), xuất từ file đóng băng đã chấm trên test (#220). `/health` của cả hai nơi phải trả cùng `model_sha256`.
@@ -119,6 +119,8 @@ Phân bố nhãn thật trên train: 0,433 / 0,328 / 0,239. Tái tạo bằng `p
 python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr   # ghi models/b8_lr/
 python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr --push vijobguard/vijobguard-models
 ```
+
+**Lệnh `--push` đã chạy ngày 28/12/2026, không chạy lại.** Mỗi lần xuất cho một `sha256` khác, nên đẩy lại sẽ làm mã ở `/health` lệch với báo cáo.
 
 Theo luật chọn của A2 (#217), bản được chọn là `b8_lr_mix` (cùng cấu hình B8, học trên train trộn ba dạng, file nguồn `e27388a8…294d`). Bản này đã có trên repo model nhưng chưa được phục vụ vì chưa có ngưỡng O4 cho luồng ảnh. Khi có ngưỡng, đổi bằng `MODEL_ID=b8_lr_mix`.
 

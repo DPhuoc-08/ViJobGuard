@@ -27,7 +27,7 @@ Dùng cho buổi vấn đáp online CN 03/01/2027. Người mở app làm theo t
 
 ## 2. Mười lăm phút trước
 
-- [ ] Mở `/health` của Azure. App tự tắt khi không có người dùng, nên lần mở đầu phải chờ (khoảng 12 giây trong lần đo 20/12/2026).
+- [ ] Mở `/health` của Azure. App tự tắt khi không có người dùng, nên lần mở đầu phải chờ (khoảng 12–18 giây trong hai lần đo 20/12 và 29/12/2026).
 - [ ] Mở `/health` của Render. Gói miễn phí ngủ sau 15 phút, lần mở đầu có thể chờ khoảng 1 phút.
 - [ ] So lại `model_sha256` của hai nơi với bảng trên.
 - [ ] Trên `/ui` của Azure, tải ảnh mẫu một lần để nạp sẵn mô hình OCR. Ảnh đầu tiên luôn lâu hơn các ảnh sau.
