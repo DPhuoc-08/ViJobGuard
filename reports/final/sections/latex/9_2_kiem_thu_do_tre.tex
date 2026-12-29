@@ -1,0 +1,81 @@
+\subsection{Kiểm thử ca biên, độ trễ và bộ nhớ}
+\label{sec:app-testing}
+
+Mục này ghi lại kết quả kiểm thử ca biên, độ trễ và bộ nhớ của bản triển khai cuối đưa lên ngày 28/12/2026 trên Azure Container Apps (mục~\ref{sec:deployment}), phục vụ mô hình TF-IDF kết hợp hồi quy logistic xuất từ file đóng băng (mã băm bắt đầu bằng \texttt{a8de08dc}). Toàn bộ văn bản và ảnh kiểm thử do nhóm tự viết hoặc sinh tự động, không dùng dữ liệu ViReCAX. Các phép đo này chỉ kiểm tra tính ổn định và thời gian đáp ứng của dịch vụ, không đánh giá chất lượng phân loại.
+
+\subsubsection{Kiểm thử ca biên trên địa chỉ công khai}
+
+Bộ kiểm thử tự động gồm 18 ca gửi trực tiếp tới địa chỉ công khai: một ca kiểm tra trạng thái dịch vụ (\texttt{/health}), 13 ca cho đường dẫn phân loại văn bản (\texttt{/predict}) và bốn ca cho đường dẫn đọc ảnh (\texttt{/ocr}, gửi byte ảnh thô). Ngày 28/12/2026, cả 18/18 ca đều đạt trên bản Azure (khớp kết quả chạy độc lập của hai thành viên khác trong cùng ngày). Bảng~\ref{tab:app-edge-cases} tóm tắt các nhóm ca kiểm.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kết quả kiểm thử 18 ca biên trên bản triển khai cuối trên Azure (28/12/2026).}
+\label{tab:app-edge-cases}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}r>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{.15\linewidth}@{}}
+\toprule
+Nhóm ca kiểm & Số ca & Nội dung kiểm tra và mã phản hồi kỳ vọng & Kết quả \\
+\midrule
+Trạng thái (\texttt{/health}) & 1 & Dịch vụ sẵn sàng, trả mã mô hình và mã băm (HTTP 200) & 1/1 đạt \\
+Văn bản hợp lệ (\texttt{/predict}) & 5 & Tin đầy đủ, chỉ tiêu đề, tin có số điện thoại bị che, tin tiếng Anh, tin lặp 400 đoạn ngắn (HTTP 200 hoặc 422/413 theo giới hạn) & 5/5 đạt \\
+Văn bản lỗi hoặc quá dài (\texttt{/predict}) & 8 & Chuỗi rỗng, toàn khoảng trắng, chỉ có biểu tượng cảm xúc, chỉ thẻ HTML, thiếu trường văn bản, sai kiểu số, thêm trường lạ (HTTP 400 hoặc 422); văn bản lớn hơn 50.000 ký tự (HTTP 413) & 8/8 đạt \\
+Luồng ảnh (\texttt{/ocr}) & 4 & File không phải ảnh (HTTP 422), ảnh nhiều hơn 25.000.000 điểm ảnh (HTTP 422), file lớn hơn 20 MB (HTTP 413), ảnh trắng không có chữ (HTTP 200, văn bản rỗng và bật cờ rà soát) & 4/4 đạt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên bản dự phòng chỉ xử lý văn bản đặt tại Render (cùng mô hình và mã băm \texttt{a8de08dc}), toàn bộ 14 ca trạng thái và văn bản đều đạt trong cùng ngày 28/12/2026. Các ca ảnh không áp dụng cho bản dự phòng vì gói miễn phí không cài OCR (đường dẫn \texttt{/ocr} trả mã không khả dụng theo thiết kế).
+
+\subsubsection{Độ trễ đường dẫn văn bản và ảnh}
+
+Độ trễ trên Azure và Render được đo tuần tự ngày 28/12/2026 từ một máy cá nhân (Windows, Python 3.11) dùng kết nối HTTP/1.1 giữ sống để tránh chi phí bắt tay TLS lặp lại, tính thời gian trọn vòng ở phía máy gọi nên bao gồm cả đường truyền mạng. Với mỗi mức độ dài văn bản, kịch bản gửi một lượt làm ấm rồi đo 30 lượt liên tiếp, báo phân vị p50 và p95 theo hạng gần nhất (nearest-rank). Luồng ảnh gửi năm lượt liên tiếp cho từng ảnh mẫu sau khi mô hình OCR đã nạp sẵn. Bảng~\ref{tab:app-latency} đặt cạnh nhau số đo bản triển khai cuối trên Azure và Render (28/12/2026) cùng lượt đo đối chứng trên máy cá nhân ngày 08/12/2026 (bản chỉ văn bản, không qua mạng).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Độ trễ (ms) ở phía máy gọi của bản triển khai cuối trên Azure và Render (28/12/2026, mã \texttt{a8de08dc}, giữ sống HTTP/1.1, 0 lỗi HTTP) và lượt đo đối chứng cục bộ (08/12/2026, mã \texttt{a1a2bed0}, kết nối mới mỗi lượt).}
+\label{tab:app-latency}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+Đầu vào và nơi chạy & Cỡ mẫu & Số lỗi & p50 (ms) & p95 (ms) & Tối đa (ms) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Azure Container Apps — văn bản (\texttt{POST /predict}, 28/12/2026)}} \\
+Ngắn (199 ký tự) & 30 & 0 & 55 & 98 & 217 \\
+Trung bình (1.990 ký tự) & 30 & 0 & 84 & 172 & 389 \\
+Dài (19.900 ký tự) & 30 & 0 & 73 & 80 & 112 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Azure Container Apps — ảnh (\texttt{POST /ocr}, 28/12/2026, OCR đã nạp sẵn)}} \\
+Ảnh trắng 800$\times$600 (1,2 KB, chỉ phát hiện vùng chữ) & 5 & 0 & 483 & 508 & 508 \\
+Ảnh chữ tiếng Việt 900$\times$260 (18,8 KB, ba dòng) & 5 & 0 & 2.493 & 2.619 & 2.619 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Render dự phòng — văn bản (\texttt{POST /predict}, 28/12/2026, không OCR)}} \\
+Ngắn (199 ký tự) & 30 & 0 & 66 & 85 & 87 \\
+Trung bình (1.990 ký tự) & 30 & 0 & 63 & 76 & 80 \\
+Dài (19.900 ký tự) & 30 & 0 & 82 & 100 & 112 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Máy cá nhân cục bộ — văn bản (08/12/2026, mã \texttt{a1a2bed0}, kết nối mới mỗi lượt)}} \\
+Ngắn (199 ký tự) & 30 & 0 & 4 & 19 & 24 \\
+Trung bình (1.990 ký tự) & 30 & 0 & 5 & 19 & 23 \\
+Dài (19.900 ký tự) & 30 & 0 & 14 & 25 & 26 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở đường dẫn văn bản trên Azure, p50 nằm trong khoảng 55--84 ms và p95 từ 80--172 ms (0 lỗi HTTP trên 90 lượt gọi). Bản dự phòng trên Render cho mức gần như nhau khi dịch vụ đã thức (p50 63--82 ms, p95 76--100 ms). Ở lượt đo đối chứng trên máy cục bộ ngày 08/12/2026 với bản chỉ văn bản cùng cấu hình mô hình (mã băm \texttt{a1a2bed0}, mở kết nối mới mỗi lượt), p50 chỉ còn 4--14 ms và p95 tối đa 25 ms, gợi ý phần lớn độ trễ người dùng gặp ở luồng văn bản nằm ở đường truyền mạng chứ không phải suy luận mô hình.
+
+Ở đường dẫn ảnh trên Azure (sau khi mô hình OCR đã nạp sẵn), ảnh trắng chỉ chạy bước phát hiện vùng chữ mất p50 483 ms (p95 508 ms), còn ảnh mẫu ba dòng chữ tiếng Việt chạy đủ phát hiện và nhận dạng mất p50 2.493 ms (p95 2.619 ms), không có lỗi HTTP.
+
+\textbf{Thời gian thức dậy từ trạng thái ngủ.} Lượt đo độ trễ tối 28/12/2026 chạy ngay sau bộ 18 ca kiểm nên dịch vụ trên Azure đã ở trạng thái thức: \texttt{GET /health} lần đầu mất 0,40 giây (gồm bắt tay TLS), lần hai mất 0,07 giây, và lần gọi \texttt{POST /ocr} đầu tiên mất 0,59 giây. Để đo trực tiếp thời gian thức dậy của bản triển khai cuối (mã \texttt{a8de08dc}), nhóm chạy thêm một lượt sáng 29/12/2026 khi Azure đang ở 0 bản chạy (máy gọi macOS, Python 3.12, mở kết nối mới mỗi lượt): \texttt{GET /health} đầu tiên mất 17,64 giây, \texttt{GET /health} lần hai mất 0,22 giây, và lần gọi \texttt{POST /ocr} đầu tiên (gồm bước nạp hai mô hình OCR) mất 9,41 giây. Đặt cạnh lượt đo từ 0 bản chạy ngày 20/12/2026 trên cùng cấu hình Azure (2 vCPU, 4 GiB; 11,65 giây cho \texttt{GET /health} đầu tiên, 0,14 giây cho lần hai và 7,65 giây cho \texttt{POST /ocr} đầu tiên), hai lượt đo thực hiện từ hai máy và hai đường mạng khác nhau (mỗi bên một lần) nên chỉ ước lượng thời gian thức dậy khoảng 12--18 giây (lần gọi ảnh đầu tiên 7,65--9,41 giây) và không kết luận bản cuối khởi động chậm hơn. Trước khi trình diễn vẫn cần gọi trước \texttt{/health} và một ảnh mẫu như nêu ở mục~\ref{sec:deployment}.
+
+\subsubsection{Bộ nhớ tiến trình}
+
+Ở lượt đo cục bộ ngày 08/12/2026 với bản chỉ xử lý văn bản cùng cấu hình mô hình (mã băm \texttt{a1a2bed0}), tiến trình (tổng bộ nhớ thường trú của tiến trình chính và tiến trình con) khởi động tới khi \texttt{/health} trả 200 trong 10,0 giây, tiêu thụ 225 MiB ở trạng thái rảnh và đạt đỉnh 227 MiB trong suốt lượt đo 90 yêu cầu văn bản; mức này nằm gọn trong giới hạn 512 MB của gói miễn phí Render. Với bản triển khai cuối có OCR trên Azure (28/12/2026), chỉ số \texttt{WorkingSetBytes} (giá trị lớn nhất theo phút trên Azure Monitor) đạt đỉnh 1,50 GB (1.431 MiB) khi gửi ba ảnh tự soạn đồng thời (hai ảnh được xử lý) và đạt 1,40 GB (1.333 MiB) trong giai đoạn chạy 18 ca kiểm và đo độ trễ tuần tự. Kết quả này nhất quán với mức khoảng 1,5 GiB ghi nhận trên máy cá nhân với bốn ảnh chụp tin thật đã che thông tin cá nhân (mục~\ref{sec:deployment}), lớn hơn 512 MB của Render và nằm trong mức cấp 4 GiB của Azure Container Apps.
+
+\subsubsection{Giới hạn của phép đo}
+
+\begin{itemize}
+\item \textbf{Chưa đo tải đồng thời ở quy mô lớn.} Mọi lượt đo độ trễ gửi yêu cầu tuần tự từ một máy gọi tại một thời điểm (tối 28/12/2026); thời gian đáp ứng thực tế thay đổi theo mạng của người dùng và sẽ tăng khi nhiều ảnh được gửi cùng lúc (mục~\ref{sec:deployment} chỉ cho tối đa hai yêu cầu OCR song song).
+\item \textbf{Chưa ghi số lần tự nối lại ở lượt đo ngày 28/12.} Kịch bản đo giữ kết nối HTTP/1.1 tự mở lại kết nối một lần khi phía máy chủ ngắt kết nối; phiên bản chạy tối 28/12/2026 chưa ghi lại số lần nối lại này, nên cột \texttt{Số lỗi} chỉ đếm các phản hồi HTTP khác 200. Kịch bản đã được bổ sung bộ đếm và cột báo số lần nối lại cho các lượt đo về sau.
+\item \textbf{Số đo cục bộ là lượt đối chứng ngày 08/12.} Số liệu độ trễ không qua mạng và bộ nhớ 225--227 MiB lấy từ lượt đo ngày 08/12/2026 trên file xuất trước đó cùng cấu hình mô hình (mã \texttt{a1a2bed0}, kết nối mới mỗi lượt), chưa đo lại cục bộ với file \texttt{a8de08dc}; ngoài ra cấu hình CPU máy cá nhân khác với Azure nên so sánh độ trễ chỉ mang tính gợi ý.
+\item \textbf{Ảnh mẫu đơn giản và số lượt đo thức dậy ít.} Ảnh chữ dùng để đo độ trễ (900$\times$260 điểm ảnh, ba dòng chữ trên nền trắng) và các ảnh tự soạn khi theo dõi Azure Monitor chỉ có vài dòng chữ, nên cả độ trễ lẫn đỉnh bộ nhớ 1,50 GB (1.431 MiB) chưa phải mức tối đa với ảnh chụp tin tuyển dụng nhiều đoạn chữ. Khoảng thức dậy 12--18 giây cũng chỉ dựa trên hai lượt đo đơn lẻ (20/12 và 29/12) từ hai máy và hai đường mạng khác nhau.
+\end{itemize}
