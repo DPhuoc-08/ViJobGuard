@@ -88,6 +88,12 @@ def test_perturb_ocr_noise_is_deterministic_and_preserves_row_count():
     assert any(x != y for x, y in zip(b1["text"], a1["text"]))
     assert corrupt_ocr_text("", np.random.default_rng(0), rate=0.1) == ""
 
+    df_nan = _toy_split_df()
+    df_nan.loc[1, "company_name"] = np.nan
+    _, after_nan = perturb_ocr_noise(df_nan, seed=42, rate=0.10)
+    assert after_nan.loc[1, "company_name"] == ""
+    assert "công ty: nan" not in after_nan.loc[1, "text"]
+
 
 def test_run_suite_and_markdown_table_with_three_mock_models():
     df = _toy_split_df()

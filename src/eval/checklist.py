@@ -9,7 +9,7 @@ retraining or touching the locked test split:
 - ocr_noise (INV): corrupt 5% of Vietnamese diacritic / visually confusable characters across content fields ->
   expect argmax predicted label to remain invariant.
 
-    python -m src.eval.checklist                         # run on val with available frozen models -> docs/checklist_n1.md
+    python -m src.eval.checklist                         # run on val with available frozen models -> docs/checklist_n1_results.md
     python -m src.eval.checklist --models b8_lr svm      # explicit model list
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ import pandas as pd
 from src.data.clean import clean_value, format_texts
 from src.data.load import LABELS
 from src.data.split import VERSION, load_data
-from src.eval.lock import MANIFEST_PATH, sha256_file
+from src.eval.lock import MANIFEST_PATH
 from src.features.salary_deviation import wilson_ci
 from src.models.frozen import CHECKPOINTS_DIR, freeze, predict_phobert, predict_sklearn
 from src.models.predict import download_weights, manifest_entry, verify_weights, weights_location
@@ -148,7 +148,7 @@ def perturb_ocr_noise(df: pd.DataFrame, input_format: str = "structured", seed: 
     after = sub.copy()
     for col in CONTENT_FIELDS:
         if col in after.columns:
-            after[col] = [corrupt_ocr_text(str(val or ""), rng, rate=rate) for val in after[col]]
+            after[col] = [corrupt_ocr_text(val, rng, rate=rate) for val in after[col].fillna("").astype(str)]
     return _prepare_features(sub, input_format), _prepare_features(after, input_format)
 
 
@@ -290,8 +290,6 @@ def main(argv: list[str] | None = None) -> None:
 
     df = _load_allowed_split(args.split, version=args.version)
     predictors = build_frozen_predictors(args.models, version=args.version, phobert_weights=args.phobert_weights)
-    if args.phobert_weights:
-        _ = sha256_file(args.phobert_weights)
     results = run_suite(df, predictors, input_format=args.input_format)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(format_markdown_table(results, args.split, args.input_format), encoding="utf-8")
