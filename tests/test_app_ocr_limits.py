@@ -3,9 +3,11 @@ import asyncio
 import threading
 
 import pytest
-from fastapi import HTTPException
 
-from app import ocr
+pytest.importorskip("fastapi", reason="app deps not installed (pip install -r requirements-app.txt)")
+from fastapi import HTTPException  # noqa: E402
+
+from app import ocr  # noqa: E402
 
 
 class FakeRequest:
