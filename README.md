@@ -2,6 +2,17 @@
 
 Phân loại tin tuyển dụng tiếng Việt thành CLEAN / WARNING / SEEDING trên dữ liệu ViReCAX (CSC14005, HCMUS).
 
+## Dùng thử ứng dụng
+
+| Bản | Địa chỉ | Dán văn bản | Đọc ảnh |
+|---|---|---|---|
+| **Azure (bản chính)** | <https://vijobguard.agreeablemeadow-f880f696.eastasia.azurecontainerapps.io/ui> | Có | Có |
+| Render (bản dự phòng) | <https://vijobguard.onrender.com/ui> | Có | Không, vì gói miễn phí chỉ có 512 MB bộ nhớ |
+
+Hai bản chạy cùng một mô hình và tự tắt khi không có người dùng, nên lần mở đầu phải chờ. Ảnh đầu tiên cũng lâu hơn các ảnh sau. Nhãn chỉ để hỗ trợ người đọc: tin được gán CLEAN chưa chắc đã an toàn.
+
+Cách chạy trên máy và cách triển khai: [app/README.md](app/README.md).
+
 ## Cài đặt
 
 ```bash
