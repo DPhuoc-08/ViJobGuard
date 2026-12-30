@@ -1,6 +1,6 @@
 # Hạ tầng đánh giá, SVM, B18, B22: ghi chú vấn đáp (Hiệp)
 
-Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 (so sánh) và 7.2 (phân tích lỗi) của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis,B27_train_insample}.md` và `reports/progress2/registry.csv` (M1, B22). Số test lấy từ lượt G4 ngày 11/12/2026: mục 6.4 (`6_4_test_eval.md`), 7.1 (`7_1_fit_analysis.md`), 7.6 và `reports/progress2/test_lock.yaml`. Số của app lấy từ `reports/final/figures/A4_app_bench.md` (branch `test/app-edge-cases`, #219, chưa merge).
+Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 (so sánh) và 7.2 (phân tích lỗi) của BC2 (`reports/progress2/sections/`), `reports/progress2/figures/{M1_svm,B18_compare,B22_error_analysis,B27_train_insample}.md` và `reports/progress2/registry.csv` (M1, B22). Số test lấy từ lượt G4 ngày 11/12/2026: mục 6.4 (`6_4_test_eval.md`), 7.1 (`7_1_fit_analysis.md`), 7.6 và `reports/progress2/test_lock.yaml`. Số của app lấy từ mục 9.2 (`reports/final/sections/latex/9_2_kiem_thu_do_tre.tex`) và `reports/final/figures/A4_app_bench.md` (#219, #290, đã merge vào `main`).
 
 ## Giải thích phần phụ trách
 
@@ -35,7 +35,12 @@ Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 
 - Recall SEEDING trên test: SVM 0,4864, LR 0,6310, PhoBERT 0,7631 (cùng chiều với val).
 - **B21-synth** (ảnh dựng từ 100 tin test, phần của Đạt): cả sáu KTC 95% của ΔMacro F1 (ba mô hình × sạch/nhiễu) đều chứa 0, nên chưa có bằng chứng OCR làm giảm điểm.
 
-**App (A4, #219), đo trước A5, trên bản A1 dùng B8 LR.** 14/14 ca văn bản qua ở cả máy local và URL công khai; 4 ca ảnh còn `pending` ở lượt đo trên bản Render vì bản Render không cài OCR (endpoint `/ocr` đã có trong mã nguồn từ #221). Trên URL Render: p50 0,6–0,9 s, p95 4,9–7,9 s, lần thức dậy sau khi ngủ 53 s. Cùng mô hình chạy ở máy: p50 4–14 ms. Vậy độ trễ chủ yếu do mạng và nền tảng, không do mô hình. RAM tiến trình ở máy 225 MiB lúc rảnh, cao nhất 227 MiB (đo trên Windows, không phải container Render). Phải đo lại trên bản deploy cuối (A5).
+**App (A4, #219; mục 9.2), bản triển khai cuối ngày 28–29/12/2026 trên Azure Container Apps (2 vCPU, 4 GiB, 0–1 bản chạy), phục vụ `b8_lr` xuất từ file đóng băng (`a8de08dc…`).**
+- *Ca biên (28/12):* Azure đạt 18/18 ca (1 sức khỏe, 5 văn bản hợp lệ, 8 văn bản lỗi/quá dài, 4 ca ảnh `/ocr`). Bản dự phòng Render (cùng `a8de08dc…`, không cài OCR) đạt 14/14 ca trạng thái và văn bản (`/ocr` trả mã không khả dụng theo thiết kế).
+- *Độ trễ khi đã thức (28/12, giữ sống HTTP/1.1, phía máy gọi gồm mạng, 0 lỗi HTTP):* Azure văn bản (`n = 30` mỗi mức) p50 55–84 ms, p95 80–172 ms; Render dự phòng gần như nhau (p50 63–82 ms, p95 76–100 ms). Luồng ảnh trên Azure (`n = 5`, OCR đã nạp sẵn): ảnh trắng chỉ phát hiện vùng chữ p50 483 ms (p95 508 ms), ảnh mẫu ba dòng tiếng Việt p50 2.493 ms (khoảng 2,5 giây; p95 2.619 ms).
+- *Thời gian thức dậy từ 0 bản chạy trên Azure:* khoảng 12–18 giây qua hai lượt đo đơn lẻ từ hai máy và hai đường mạng khác nhau — bản cuối 29/12 mất 17,64 s (lần hai 0,22 s; `/ocr` đầu gồm nạp OCR 9,41 s) và bản trước 20/12 mất 11,65 s (lần hai 0,14 s; `/ocr` đầu 7,65 s), nên không kết luận bản cuối chậm hơn.
+- *Đối chứng cục bộ (08/12/2026, bản chỉ văn bản cùng cấu hình nhưng file xuất cũ `a1a2bed0…`, mở kết nối mới mỗi lượt):* p50 4–14 ms, p95 19–25 ms, khởi động 10,0 s, RAM 225 MiB lúc rảnh / 227 MiB đỉnh — gợi ý phần lớn độ trễ văn bản trên URL công khai nằm ở đường truyền mạng (lưu ý khác CPU với Azure).
+- *Bộ nhớ trên Azure Monitor (`WorkingSetBytes`, 28/12):* đỉnh 1,50 GB (1.431 MiB) khi gửi 3 ảnh tự soạn đồng thời (2 ảnh được xử lý) và 1,40 GB (1.333 MiB) trong lượt kiểm 18 ca và đo độ trễ tuần tự; nằm gọn trong mức cấp 4 GiB. Giới hạn: ảnh thử chỉ có vài dòng chữ nên chưa phải mức tối đa, và lượt đo 28/12 chạy trước khi bổ sung bộ đếm số lần tự nối lại trong `app_bench.py`.
 
 **SVM (M1, #123).**
 - TF-IDF n-gram âm tiết (`min_df=2`, tf sublinear) và `LinearSVC` bọc `CalibratedClassifierCV` (sigmoid, `cv=3`) để có xác suất.
@@ -84,7 +89,7 @@ Số liệu lấy từ mục 4 (lựa chọn mô hình), 5.2 (cấu hình), 6.2 
 
 14. **Test đã mở, nếu bây giờ phát hiện lỗi trong code đánh giá thì sao?** `lock.py` từ chối chạy lại vì đã có `test_lock.yaml`. Xác suất test đã lưu trong `preds/`, nên lỗi ở bước tính chỉ số sửa được bằng cách tính lại từ file đó, không cần dự đoán lại. Nếu lỗi ở mô hình hay dự đoán thì mọi số mới là phân tích sau khi đã thấy test, phải ghi rõ như vậy và giữ số G4 gốc.
 
-15. **Tại sao app báo p95 tới 7,9 s, có phải mô hình chậm?** Không. Cùng mô hình chạy ở máy có p95 ≤ 25 ms. Trên Render free phần lớn thời gian là mạng, hàng đợi của nền tảng và lần thức dậy (53 s). Số đo từ một máy, một lượt, nên chỉ là mô tả; sẽ đo lại trên bản deploy cuối.
+15. **Vì sao lần gọi đầu mất hơn 10 giây còn phần lớn các lần sau dưới 0,2 giây?** Azure Container Apps cấu hình 0–1 bản chạy nên tự tắt khi không có người dùng; yêu cầu đầu phải chờ dịch vụ khởi động và nạp mô hình phân loại (khoảng 12–18 giây qua hai lượt đo đơn lẻ ngày 20/12 và 29/12: 11,65 s và 17,64 s), và ảnh đầu tiên mất thêm 7,65–9,41 giây để nạp hai mô hình OCR. Khi dịch vụ đã thức và dùng kết nối HTTP/1.1 giữ sống, luồng văn bản trên Azure có p50 55–84 ms, p95 80–172 ms (0 lỗi HTTP; Render dự phòng gần như nhau: p50 63–82 ms, p95 76–100 ms). Lượt đối chứng cục bộ ngày 08/12 với cùng cấu hình nhưng file xuất cũ `a1a2bed0…` (mở kết nối mới mỗi lượt) có p50 4–14 ms, p95 ≤ 25 ms, gợi ý phần lớn độ trễ văn bản còn lại nằm ở đường truyền mạng chứ không phải suy luận mô hình. Riêng luồng ảnh dù OCR đã nạp sẵn vẫn chậm hơn văn bản (ảnh mẫu ba dòng tiếng Việt p50 khoảng 2,5 giây; ảnh chụp nhiều dòng thật sẽ lâu hơn).
 
 ## Ôn cho buổi hỏi chéo (#226: Khang hỏi Hiệp câu 10, 15, 19)
 
