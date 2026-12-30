@@ -2,9 +2,9 @@
 
 Hướng dẫn chạy lại, từ dữ liệu đã đóng băng tới từng bảng số trong báo cáo. Mỗi bước ghi: lệnh, đầu ra, cần gì (CPU, GPU, Java, ảnh OCR) và kết quả chạy thử.
 
-**Chạy thử bản sạch ngày 08/12/2026** (Hiệp, #224): `git archive` của `main` tại `8e695cf` giải nén vào thư mục mới, chỉ thêm `data/splits/v2/`; venv mới Python 3.12.16 cài bằng `uv pip install -r requirements.txt` (torch 2.15.0+cpu, transformers 5.27.0, scikit-learn 1.9.1, pandas 3.1.2, numpy 2.5.5); Windows 11, CPU, không GPU. Cột "Chạy thử" bên dưới ghi kết quả lượt đó (**khớp** = trùng từng byte sau khi bỏ ký tự CR của Windows) và phần cập nhật sau khi ghép `main` (`948dae8`, ngày 20/12/2026: sau G4, A2, `rq3_predict` và sửa M6).
+**Chạy thử bản sạch ngày 30/12/2026** (Hiệp, #224): `git archive` của `main` tại `99e24c5` giải nén vào thư mục mới, chỉ thêm `data/splits/v2/`; venv mới Python 3.12.16 cài đúng `requirements.txt` bằng `uv` (torch 2.15.0+cpu, transformers 5.22.2, accelerate 1.15.0, scikit-learn 1.9.1, pandas 3.1.0, numpy 2.5.4); Windows 11, CPU, không GPU, không đặt `HF_TOKEN`. (Các lệnh cần kiểm lịch sử commit bằng `git` như `mech_check --only reproduce`, `app_select`, `calibration evaluate` được kiểm bổ sung trong `git worktree` sạch tại cùng commit `99e24c5`.) Cột "Chạy thử" bên dưới ghi kết quả lượt này (**khớp** = trùng từng byte sau khi bỏ ký tự CR của Windows).
 
-Tóm tắt lượt chạy thử 08/12 (32 lệnh): **15 bảng `.md` khớp từng byte** (H8, B10, B10c, B11, B12, B13, B18, B22b, B24, B27, CV accuracy, H2, H4, H5, P1 chọn ngưỡng) và `preds/b8_lr/{oof,val}.csv`; 7 lệnh không chạy được vì thiếu `data/raw/`, VnCoreNLP hoặc đầu ra từng fold từ Kaggle; 2 lệnh từ chối đúng thiết kế (`calibration evaluate`, `lock --check` với trọng số fit lại). Các lỗi tìm thấy đã sửa trên nhánh `chore/reproduce-zip`: thứ tự dòng bằng nhau ở B12 giữa pandas 2.3 và 3.1, đọc/ghi UTF-8 ở `missing.py`/`review.py`/`split.py` trên Windows, và giữ phần viết tay khi chạy lại `ngrams.py` (B5) và `obfuscation.py` (B10a). File `.png` khác byte giữa các máy (font, phiên bản matplotlib) nên không so.
+Tóm tắt lượt chạy thử 30/12 trên `main@99e24c5`: **19 bảng `.md` và file cấu hình khớp từng byte** (H8, B10, B10a, B10c, B11, B12, B13, B5, B5 `text_checks`, H2, H4, H5, B18, B18-test, B22b, B24, B27, CV accuracy, P1 chọn ngưỡng + `p1_thresholds.yaml`), cùng `preds/b8_lr/{oof,val}.csv` và `preds/svm/train_insample.csv`; 8 lệnh trên bản sạch không chạy được vì thiếu `data/raw/`, VnCoreNLP, GPU/đầu ra từng fold từ Kaggle hoặc tập ảnh dựng RQ3; 6 lệnh bảo vệ giao thức/hash từ chối đúng thiết kế (`calibration evaluate`, `calibration evaluate-test`, `lock --check`, `app_select cv`, `app_select val`, `app.export_model` với file `.joblib` fit lại). Phát hiện và sửa lỗi thiếu `pytest.importorskip("fastapi")` ở `tests/test_app_ocr_limits.py` khi chạy `pytest` trong venv chỉ cài `requirements.txt`. File `.png` khác byte giữa các máy (font, phiên bản matplotlib) nên không so. (Lượt chạy thử bản sạch đầu tiên ngày 08/12/2026 tại `8e695cf` trước G4 đã sửa thứ tự dòng hòa ở B12, mã hóa UTF-8 trên Windows ở `missing.py`/`review.py`/`split.py` và giữ phần viết tay ở B5/B10a.)
 
 ## 0. Cài đặt
 
@@ -71,7 +71,7 @@ Chỉ đọc train (trừ H8 đếm nhãn cả ba tập). CPU, mỗi lệnh dư�
 | Xem lại lưới CV của SVM | `python -m src.models.svm --cv-only` | màn hình | chạy được, 6 phút |
 | Dự đoán OOF và val của B8 (fit lại cấu hình đã chốt) | `python -m src.models.b8_preds` | `preds/b8_lr/{oof,val}.csv` | **khớp** |
 | Fit lại LR, SVM đã đóng băng; kiểm xác suất val trùng `preds/` | `python -m src.models.frozen` | `checkpoints/*.joblib` | chạy được, sai lệch ≤ 1e-6 |
-| Dự đoán in-sample (xét overfit) | `python -m src.eval.train_insample` | B27, `preds/*/train_insample.csv` | B27 **khớp**; vài xác suất khác ở chữ số thứ 8 |
+| Dự đoán in-sample (xét overfit) | `python -m src.eval.train_insample` | B27, `preds/*/train_insample.csv` | B27 và `preds/svm/train_insample.csv` **khớp**; `preds/b8_lr/train_insample.csv` khác ở chữ số thứ 8 trên 7/8.437 dòng |
 
 Lệnh gốc đã ghi các dòng trong `reports/progress1/results.csv` (chỉ chạy lần đầu, không chạy lại): `python -m src.models.b8_baseline`, `python -m src.models.svm --nguoi … --gia-thuyet …`.
 
@@ -104,7 +104,7 @@ Chỉ đọc `preds/` và nhãn train/val; không huấn luyện, không đọc 
 | B18, H12 (val) | `python -m src.eval.compare --models svm b8_lr phobert phobert_ens --base svm` | **khớp** (thứ tự `--models` quyết định thứ tự dòng) |
 | B24 | `python -m src.eval.compare --formats --models b8_lr phobert svm` | **khớp** |
 | P1 chọn ngưỡng (trên OOF) | `python -m src.eval.calibration select --models b8_lr phobert svm` | **khớp**, kể cả `p1_thresholds.yaml`; phải truyền đủ các mô hình đã đăng ký |
-| P1 đánh giá trên val | `python -m src.eval.calibration evaluate --models …` | từ chối chạy lại đúng thiết kế (mỗi mô hình chỉ đánh giá val một lần) |
+| P1 đánh giá trên val | `python -m src.eval.calibration evaluate --models …` | từ chối chạy lại đúng thiết kế (mỗi mô hình chỉ đánh giá val một lần; cần bản clone có `.git` để kiểm commit) |
 | B22b | `python -m src.eval.error_missing` | **khớp** |
 | B23 | `python -m src.eval.label_quality run --models b8_lr` | cần `data/interim/near_pairs.csv` (từ `src.data.dedup`, cần `data/raw/`) |
 | B22 | `python -m src.eval.error_analysis counts` (sau B23) | cần file cờ của B23 trong `data/interim/`; phần đọc tay (`sample`, `score`) không tái lập bằng máy |
@@ -122,12 +122,12 @@ python -m src.eval.lock --nguoi … --ma G4 --gia-thuyet …
 
 Sau G4, các bảng trên test đọc lại `preds/*/test*.csv` đã lưu (không chạy dự đoán lại và không mở lại khóa):
 
-| Bảng / hình sau G4 | Lệnh | Đầu ra |
-|---|---|---|
-| B18-test, H12-test, bảng 3 dạng đầu vào trên test | `python -m src.eval.test_report` | `B18_compare_test.md`, `H12_confusion_test.png` (và `G4_macro_precision_recall.md`) |
-| P1 ngưỡng rà soát trên test | `python -m src.eval.calibration evaluate-test` | `P1_test.md` (chỉ chạy một lần sau G4; script từ chối ghi đè nếu đã đánh giá) |
+| Bảng / hình sau G4 | Lệnh | Đầu ra | Chạy thử |
+|---|---|---|---|
+| B18-test, H12-test (3 dạng đầu vào trên test) | `python -m src.eval.test_report` | `B18_compare_test.md`, `H12_confusion_test.png` (`G4_macro_precision_recall.md` tính từ `B18_compare_test.md`) | `B18_compare_test.md` **khớp** |
+| P1 ngưỡng rà soát trên test | `python -m src.eval.calibration evaluate-test` | `P1_test.md` (chỉ chạy một lần sau G4) | từ chối chạy lại đúng thiết kế (`P1_test.md` đã tồn tại) |
 
-`lock` từ chối mọi lần chạy lại khi đã có `test_lock.yaml` hoặc dòng `che_do=test`. Hash của file `.joblib` phụ thuộc máy (cùng xác suất, khác byte), nên `lock --check` trên file `.joblib` fit lại ở máy khác sẽ từ chối đúng thiết kế. Trọng số gốc không nằm trong repo hay ZIP: xem mục "Mô hình đã lưu" bên dưới.
+`lock` từ chối mọi lần chạy lại khi đã có `test_lock.yaml` hoặc dòng `che_do=test` (lượt chạy thử 30/12: `lock --check` từ chối đúng thiết kế vì `test_lock.yaml` đã tồn tại). Hash của file `.joblib` phụ thuộc máy (cùng xác suất, khác byte), nên nếu chưa mở test thì `lock --check` trên file `.joblib` fit lại ở máy khác cũng từ chối đúng thiết kế. Trọng số gốc không nằm trong repo hay ZIP: xem mục "Mô hình đã lưu" bên dưới.
 
 ## 7. OCR (RQ3)
 
@@ -139,8 +139,10 @@ Sau G4, các bảng trên test đọc lại `preds/*/test*.csv` đã lưu (khôn
   ```
 - Tính ΔMacro F1 ghép cặp trên ảnh dựng sau G4 (đọc `reference.csv`, `clean.csv`, `noisy.csv` từ `rq3_predict --synthetic-dataset`, ghép trang theo tin nguồn):
   ```bash
-  python -m src.ocr.rq3_synthetic               # → reports/progress2/figures/B21_synthetic_delta.md
+  python -m src.ocr.rq3_synthetic --dataset <thư mục ảnh dựng> --preds-dir <thư mục dự đoán> --out reports/progress2/figures/B21_synthetic_delta.md
   ```
+
+Chạy thử (30/12): `rq3_predict --help` chạy được; `rq3_synthetic` không chạy trên bản sạch vì thiếu thư mục ảnh dựng và file dự đoán OCR từ tập ảnh (không commit).
 
 ## 8. Chọn mô hình cho app (A2), xuất trọng số và kiểm thử app
 
@@ -156,8 +158,10 @@ python -m src.models.app_select val             # → reports/progress2/figures/
 # Xuất trọng số đã đóng băng sang định dạng app (kiểm SHA-256 nguồn khớp KNOWN_SHA256, xác suất trùng trên train)
 python -m app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr          # bản triển khai cuối (#220)
 python -m app.export_model --from-joblib checkpoints/b8_lr_mix.joblib --model-id b8_lr_mix  # bản thử nghiệm A2 (không triển khai)
-# Thêm --push <user>/<repo> để đẩy lên kho Hugging Face private (chỉ kho private)
+# Thêm --push <user>/<repo> để đẩy lên kho Hugging Face private (chỉ kho private; KHÔNG chạy lại --push sau ngày 28/12/2026 vì đổi sha256)
 ```
+
+Chạy thử (30/12): trong bản clone có `.git`, cả `app_select cv` và `app_select val` đều từ chối chạy lại đúng thiết kế (`A2_app_model_cv.md` và `preds/b8_lr_mix/val.csv` đã tồn tại; trên bản `git archive` không có `.git` thì dừng ở bước kiểm dòng `registry.csv` đã commit). `app.export_model --from-joblib checkpoints/b8_lr.joblib --model-id b8_lr` từ chối đúng thiết kế trên file `.joblib` fit lại cục bộ vì SHA-256 khác bản đóng băng G4 (`4d7d868f…`).
 
 Dự đoán hàng loạt ở dòng lệnh và đo tốc độ suy luận: `python -m src.models.predict`, `python -m src.models.predict_bench`. Chạy local, deploy, ca kiểm `qa/app_cases.yaml` và đo độ trễ/RAM (`python -m qa.scripts.app_bench`): xem [app/README.md](../app/README.md).
 
@@ -169,10 +173,11 @@ python -m qa.scripts.facts --check              # facts.yaml khớp các bảng 
 python -m qa.scripts.mech_check --reproduce     # pytest + giao thức + registry + riêng tư + tái lập từng byte
 ```
 
-Chạy thử sau khi cập nhật theo `main` (`948dae8`, ngày 20/12/2026):
-- `pytest` (Windows, Python 3.11, `PYTHONUTF8=1`, không cài `accelerate`): **944 passed, 18 skipped, 19 failed** (16 test OCR cần quyền tạo symlink trên Windows, 2 test Trainer thiếu `accelerate`, 1 test `tarfile` trên Python 3.11 so với 3.12). Trên Linux Python 3.12 (CI, cài đủ `requirements.txt`), các lỗi phụ thuộc Windows/Python 3.11 này không xảy ra.
+Chạy thử bản sạch trên `main` (`99e24c5`, ngày 30/12/2026, Windows 11, Python 3.12.16, venv sạch cài đúng `requirements.txt`, `PYTHONUTF8=1`, `MPLBACKEND=Agg`, không `HF_TOKEN`):
+- `pytest -q`: **1.132 passed, 13 skipped, 27 failed** (sau khi thêm `pytest.importorskip("fastapi")` ở `tests/test_app_ocr_limits.py` cho venv không cài `requirements-app.txt`). Cả 27 lỗi đều do môi trường Windows/bản `git archive` không có `HF_TOKEN`: 16 test tạo symlink trên Windows, 8 test tải tokenizer `vinai/phobert-base` (repo gated cần `HF_TOKEN`, #240), 2 test `test_calibration_mix.py` khác CRLF/LF khi so byte trên Windows, và 1 test `git check-ignore` trong `test_train_phobert.py` cần thư mục `.git`. Trên Linux Python 3.12 (CI, có `.git`, `HF_TOKEN` và cài đủ `requirements.txt` + `requirements-app.txt`), toàn bộ qua xanh.
 - `facts --check`: **khớp** (`facts.yaml is up to date`).
-- `mech_check --only reproduce`: **7/7 bảng trong `qa/reproduce.yaml` khớp từng byte** (B11, H8, B5, B13, B12, B10c, B10a).
+- `mech_check --only reproduce`: cần bản clone có `.git` để tạo worktree tạm (trên bản `git archive` không có `.git` báo `UNVERIFIED`); chạy trên bản clone tại `99e24c5` với cùng venv Python 3.12.16: **PASS 8/8 bảng trong `qa/reproduce.yaml` khớp từng byte** (B11, H8, B5, B13, B12, B10c, B10a, B5 `text_checks`).
+- `python scripts/make_zip.py --list --ref 99e24c5`: **554 file** vào ZIP, 1 file bỏ qua, 0 file bị chặn.
 
 ## Mô hình đã lưu
 
