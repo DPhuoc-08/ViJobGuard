@@ -17,8 +17,7 @@ Dịch vụ được cấp 2 vCPU và 4 GiB bộ nhớ, với số bản chạy 
 
 \begin{itemize}
 \item \textbf{Phải chờ khi dịch vụ vừa thức dậy.} Khi số bản chạy về 0, yêu cầu tiếp theo phải chờ dịch vụ khởi động và nạp mô hình phân loại. Ảnh đầu tiên còn phải chờ nạp hai mô hình OCR.
-% CẦN CẬP NHẬT: hai số dưới đo ngày 20/12/2026 với mô hình b8_lr; thay bằng số đo trên bản triển khai cuối và giữ khớp với mục 9.2.
-Trong một lần đo ngày 20/12/2026 trên bản chạy thử, yêu cầu đầu tiên mất khoảng 12 giây; sau đó, lần gọi OCR đầu tiên mất khoảng 8 giây. Lần gọi này dùng một ảnh trắng, nên con số chủ yếu là thời gian nạp mô hình OCR. Ảnh chụp tin thật có nhiều dòng chữ cần nhận dạng nên phải chờ lâu hơn: khi mô hình đã nạp sẵn, một ảnh mẫu chỉ có ba dòng chữ đã mất khoảng 2 giây.
+Hai lần đo, một trên bản chạy thử ngày 20/12/2026 và một trên bản triển khai cuối ngày 29/12/2026, cho thời gian chờ của yêu cầu đầu tiên khoảng 12--18 giây; sau đó, lần gọi OCR đầu tiên mất thêm khoảng 8--9 giây (mục \ref{sec:app-testing}). Lần gọi này dùng một ảnh trắng, nên con số chủ yếu là thời gian nạp mô hình OCR. Ảnh chụp tin thật có nhiều dòng chữ cần nhận dạng nên phải chờ lâu hơn: khi mô hình đã nạp sẵn, một ảnh mẫu chỉ có ba dòng chữ đã mất khoảng 2,5 giây.
 \item \textbf{Không tăng số bản khi nhiều người dùng cùng lúc.} Giới hạn một bản giữ chi phí và bộ nhớ trong mức dự tính, nhưng khi nhiều ảnh được gửi cùng lúc, các ảnh sau phải chờ. Riêng đường dẫn \texttt{/ocr} chỉ nhận hai yêu cầu cùng lúc và từ chối yêu cầu thứ ba bằng thông báo bận.
 \end{itemize}
 
@@ -76,5 +75,5 @@ Ngày 28/12/2026, nhóm đã thử phương án dùng Render: bản này nạp c
 \begin{itemize}
 \item \textbf{Phụ thuộc dịch vụ ngoài.} Mỗi lần khởi động, dịch vụ phải tải được mô hình từ kho riêng tư nếu chưa có file tại chỗ. Khi kho không truy cập được hoặc mã truy cập hết hạn, dịch vụ không khởi động được. Địa chỉ công khai cũng chỉ tồn tại khi gói dành cho sinh viên còn hiệu lực.
 \item \textbf{Triển khai còn bước thủ công.} Việc dựng ảnh, chạy script và đối chiếu mã băm do người thực hiện, chưa được tự động hóa.
-\item \textbf{Số đo bộ nhớ có phạm vi hẹp.} Mức khoảng 1,5 GiB đến từ bốn ảnh gửi lần lượt, chưa gồm tải đồng thời hay ảnh có kích thước lớn nhất được phép. Mức cấp 4 GiB có phần dự trữ so với số đo này, nhưng nhóm chưa xác định bộ nhớ tối đa trong mọi trường hợp.
+\item \textbf{Số đo bộ nhớ có phạm vi hẹp.} Mức khoảng 1,5 GiB đến từ bốn ảnh gửi lần lượt. Trên bản triển khai cuối, nhóm chỉ thử thêm ba ảnh tự soạn gửi cùng lúc, mỗi ảnh có vài dòng chữ (mục \ref{sec:app-testing}), và chưa thử ảnh có kích thước lớn nhất được phép. Mức cấp 4 GiB có phần dự trữ so với số đo này, nhưng nhóm chưa xác định bộ nhớ tối đa trong mọi trường hợp.
 \end{itemize}
