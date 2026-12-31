@@ -1,8 +1,8 @@
-# PhoBERT, mã mô hình kết hợp và file mô hình của app — ghi chú vấn đáp
+# PhoBERT, mã huấn luyện mô hình kết hợp và file mô hình của app — ghi chú vấn đáp
 
 ## Giải thích phần phụ trách
 
-**Vai của Khang.** Phân tích văn bản, tiền xử lý và huấn luyện PhoBERT (RQ1), viết mã mô hình kết hợp cho RQ2, viết công cụ xuất mô hình cho app. Phước chuẩn bị và chạy RQ2 trên GPU, và là người xuất file rồi triển khai bản cuối ngày 28/12.
+**Vai của Khang.** Phân tích văn bản, tiền xử lý và huấn luyện PhoBERT (RQ1). Với RQ2, Khang viết mã huấn luyện, gộp fold và báo cáo kết quả, cùng phần lưu và nạp mô hình; Phước phụ trách ma trận đặc trưng và bản đầu của mã kiến trúc ghép (`hybrid.py`), rồi chuẩn bị và chạy RQ2 trên GPU. Với app, Khang viết phần xuất mô hình từ file đóng băng trong `export_model.py`; bản đầu của file này là của Phước. Phước là người xuất file và triển khai bản cuối ngày 28/12.
 
 **Câu hỏi.** Trên dữ liệu đã khử trùng lặp, PhoBERT tinh chỉnh có đạt Macro F1 cao hơn TF-IDF kết hợp hồi quy logistic (LR) một cách có ý nghĩa thống kê không, nhất là ở WARNING và SEEDING? Bài toán có ba lớp: CLEAN, WARNING, SEEDING. Macro F1 là trung bình F1 của ba lớp, mỗi lớp trọng số như nhau.
 
